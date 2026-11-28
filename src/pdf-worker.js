@@ -1,5 +1,5 @@
 // The PDF worker has its own Map prototype; adapt it before loading PDF.js.
-import {ensurePdfMapCompatibility} from './pdf-compat.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {ensurePdfMapCompatibility} from './pdf-compat.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
 ensurePdfMapCompatibility();
-const {WorkerMessageHandler}=await import('./vendor/pdfjs/pdf.worker.mjs?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9');
+const {WorkerMessageHandler}=await import('./vendor/pdfjs/pdf.worker.mjs?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149');
 export {WorkerMessageHandler};

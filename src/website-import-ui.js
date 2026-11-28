@@ -1,10 +1,10 @@
-import {sb} from './api.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
-import {esc} from './utils.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
-import {fieldHelp} from './components.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
-import {WEBSITE_IMPORT_GROUPS} from './website-import-contract.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
-import {openWebsiteDirectories} from './website-directory-adoption.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
-import {openNativeWebsiteCatalogue} from './website-native-catalogue-ui.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
-import {openWebsiteProducts} from './website-product-adoption.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {sb} from './api.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
+import {esc} from './utils.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
+import {fieldHelp} from './components.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
+import {WEBSITE_IMPORT_GROUPS} from './website-import-contract.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
+import {openWebsiteDirectories} from './website-directory-adoption.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
+import {openNativeWebsiteCatalogue} from './website-native-catalogue-ui.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
+import {openWebsiteProducts} from './website-product-adoption.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
 export async function openWebsiteImport({rpc,website,name,resources,current=()=>true,onCreateStore=null}){
  const readable=new Set(resources.filter(r=>r.readable).map(r=>r.name));
  const dialog=document.createElement('dialog');dialog.className='api-user-dialog';
@@ -12,7 +12,7 @@ export async function openWebsiteImport({rpc,website,name,resources,current=()=>
  const rpcArgs=action=>({p_website:website,p_action:action,p_job:status?.job?.id});
  const transient=error=>/fetch|network|timeout|timed out|connection closed|HTTP (502|503|504)/i.test(error?.message||String(error));
  const retryRead=async task=>{for(let attempt=0;attempt<3;attempt++)try{return await task();}catch(error){if(!transient(error)||attempt===2)throw error;await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));}};
- const load=async()=>{status=await retryRead(()=>rpc('totus_web_import',{p_website:website,p_action:status?'progress':'status'}));};
+ const load=async()=>{status=await retryRead(()=>rpc('totus_web_import',{p_website:website,p_action:'progress'}));};
  const active=()=>dialog.isConnected&&current();
  const mapping=()=>{
   const web=registry?.websites?.find(w=>w.key===website);
