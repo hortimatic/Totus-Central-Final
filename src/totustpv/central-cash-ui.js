@@ -1,5 +1,5 @@
-import {esc,csv,download} from '../utils.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {printTpvMarkup} from './documents.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
+import {esc,csv,download} from '../utils.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {printTpvMarkup} from './documents.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
 const money=(value,currency='EUR')=>new Intl.NumberFormat('es-ES',{style:'currency',currency}).format(value/100);
 const recordedMoney=(value,currency)=>Number.isSafeInteger(value)?money(value,currency):'Sin dato';
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
@@ -96,6 +96,7 @@ export function createCentralCashUI({native=false,actor,client,canExport=()=>fal
   download(new Blob(['\ufeff'+csv(rows,[...context,...headers,{label:'Moneda',get:()=>currency}],{decimalComma:true})],{type:'text/csv;charset=utf-8'}),'TPV-'+pane+(native?'':'-pruebas')+'.csv');message='Exportados '+rows.length+' registros de esta sesión.';
  }
  async function mount(target,initial=null){
+  if(target&&root===target&&root.isConnected&&owner===actor()&&!initial)return;
   dispose();root=target;if(!root)return;owner=actor();call=client(owner);const stamp=generation;
   root.onsubmit=event=>{
    if(event.target.matches('[data-central-cash-detail-search]')){event.preventDefault();const value=new FormData(event.target).get('detailSearch')?.trim()||'';

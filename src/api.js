@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {moduleReads} from './module-navigation.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {readProfileDirectory} from './profile-directory.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {documentMimeType} from './file-utils.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {state} from './state.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {timedStartup} from './startup-timing.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {setRolePermissions} from './permissions.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e';
+import {readAccountDocumentPage} from './account-document-page.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {moduleReads} from './module-navigation.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {readProfileDirectory} from './profile-directory.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {documentMimeType} from './file-utils.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {state} from './state.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {timedStartup} from './startup-timing.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {setRolePermissions} from './permissions.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=6cc7be58abd415530bcf0468e9cf1846e016a2e9';
 export const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -203,15 +203,15 @@ export async function reloadAudit({full=false}={}){
  const owner=dataOwner(),generation=++auditReadGeneration;
  let cache=!full&&auditHistoryCache?.owner===owner?auditHistoryCache:null;
  const since=rows=>rows?.reduce((last,r)=>String(r.created_at||'')>last?String(r.created_at):last,'')||'';
- const history=(table,rows)=>timedStartup('audit:'+table,()=>select(table,{order:'created_at',ascending:false,filter:since(rows)?q=>q.gte('created_at',since(rows)):undefined}));
+ const history=(table,rows)=>timedStartup('audit:'+table,()=>select(table,{order:'created_at',ascending:false,limit:full?undefined:500,allowTruncated:!full,filter:since(rows)?q=>q.gte('created_at',since(rows)):undefined}));
  let [newEvents,newUsers,chat,tasks,stock,cleanup]=await Promise.all([
   history('ops_audit_log',cache?.events),
   state.user.role==='admin'?history('team_user_audit_log',cache?.users):Promise.resolve([]),
-  timedStartup('audit:ops_chat_events',()=>select('ops_chat_events',{order:'created_at',ascending:false})),
-  timedStartup('audit:ops_task_events',()=>select('ops_task_events',{order:'created_at',ascending:false})),
+  timedStartup('audit:ops_chat_events',()=>select('ops_chat_events',{order:'created_at',ascending:false,limit:full?undefined:500,allowTruncated:!full})),
+  timedStartup('audit:ops_task_events',()=>select('ops_task_events',{order:'created_at',ascending:false,limit:full?undefined:500,allowTruncated:!full})),
   // Historical snapshots can contain whole receipts; the log only needs their
   // immutable event reference. Re-read under current RLS on every refresh.
-  timedStartup('audit:ops_stock_revisions',()=>select('ops_stock_revisions',{order:'created_at',ascending:false,columns:'id,receipt_id,revision,action,actor_email,created_at'})),
+  timedStartup('audit:ops_stock_revisions',()=>select('ops_stock_revisions',{order:'created_at',ascending:false,limit:full?undefined:500,allowTruncated:!full,columns:'id,receipt_id,revision,action,actor_email,created_at'})),
   select('ops_audit_log',{order:'id',columns:'id',filter:q=>q.eq('action','limpiar_historial'),limit:1,allowTruncated:true})
  ]);
  if(dataOwner()!==owner||generation!==auditReadGeneration)return;
