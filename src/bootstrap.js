@@ -19,7 +19,7 @@ async function loadClient(){
 }
 try{
  await loadClient();
- await import('./app.js?v=92d388846d3f31a3ccc8592cb3b8b720e23304cd');
+ await import('./app.js?v=f1d5b8806296e7fb68b8d25458060fd074eedd8e');
 }catch{
  const message=document.getElementById('loginMessage');
  if(message){
