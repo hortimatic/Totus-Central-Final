@@ -1,4 +1,4 @@
-import {monthRange} from './utils.js?v=f14f8355c6bfdcc7592664c8511c51c78f8be331';
+import {monthRange} from './utils.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
 const dateFilter=()=>({...monthRange(),store:'all',query:''});
 export const state={
  session:null,user:null,route:'inicio',loading:false,
