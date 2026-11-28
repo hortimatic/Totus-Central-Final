@@ -1,5 +1,5 @@
-import {createOnlineOrderBell} from './header-online-orders.js?v=105370328d38286b1581c343a61d9bb55a717f76';
-import {esc} from './utils.js?v=105370328d38286b1581c343a61d9bb55a717f76';
+import {createOnlineOrderBell} from './header-online-orders.js?v=25f864677d480339259e1ef35a1463395bd623e2';
+import {esc} from './utils.js?v=25f864677d480339259e1ef35a1463395bd623e2';
 
 export function calendarDays(year,month){
  const first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7;
