@@ -1,5 +1,5 @@
-import {positionColumnPanel,standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow,columnSettingsCaption} from './column-settings.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
-import {compareTableValues} from './table-sort.js?v=b00e3efdc4cae13f1942a0d989485fe3e28e4149';
+import {positionColumnPanel,standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow,columnSettingsCaption} from './column-settings.js?v=105370328d38286b1581c343a61d9bb55a717f76';
+import {compareTableValues} from './table-sort.js?v=105370328d38286b1581c343a61d9bb55a717f76';
 /** Shared presentation and personal layouts; never writes business records. */
 export function installSharedTableArrows(root=document,{owner=()=>null}={}){
  const entries=new Map(),abort=new AbortController();let frame=0;
