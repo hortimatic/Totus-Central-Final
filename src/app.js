@@ -156,7 +156,10 @@ const totusTpvUI=createTpvWorkspace({referencePreview:new URLSearchParams(locati
   if(!document.activeElement?.closest('#loginForm'))(loginEmail?$('#loginPassword'):$('#loginEmail')).focus();
  },
  onOnlineOrders:()=>headerTools.openOnlineOrders(),canOnlineOrders:()=>can('ventas','view'),
- createLiveAdapter:()=>{const actorId=state.user.id;const catalogueAdapter=createLocalTpvAdapter({actorId,currentActor:()=>state.user?.id,storage:localStorage,invoke:(name,args)=>rpc(name,args),nativeIdentifiers:true});return createCentralTpvAdapter({actorId,catalogueAdapter,storage:localStorage,invoke:tpvClient(actorId),canReadCentralCatalogue:()=>state.user?.id===actorId&&can('totustpv','view')&&can('productos','view'),centralCatalogueSource:selection=>{if(state.user?.id!==actorId||!can('totustpv','view'))throw Error('La sesión del TPV ha cambiado.');return productosUI.catalogueSnapshot(selection);}});},
+ createLiveAdapter:()=>{const actorId=state.user.id;const catalogueAdapter=createLocalTpvAdapter({actorId,currentActor:()=>state.user?.id,storage:localStorage,invoke:(name,args)=>rpc(name,args),nativeIdentifiers:true});return createCentralTpvAdapter({actorId,catalogueAdapter,storage:localStorage,invoke:tpvClient(actorId),bindRefundSettlement:(id,method)=>{
+  if(state.user?.id!==actorId)throw Error('La sesión del TPV ha cambiado.');
+  return rpc('totus_tpv_bind_refund_settlement',{p_refund:id,p_method:method});
+ },canReadCentralCatalogue:()=>state.user?.id===actorId&&can('totustpv','view')&&can('productos','view'),centralCatalogueSource:selection=>{if(state.user?.id!==actorId||!can('totustpv','view'))throw Error('La sesión del TPV ha cambiado.');return productosUI.catalogueSnapshot(selection);}});},
  createCentralLocalAdapter:()=>createLocalTpvAdapter({actorId:state.user.id,currentActor:()=>state.user?.id,storage:localStorage,invoke:(name,args)=>rpc(name,args),nativeIdentifiers:false}),
  readConfiguration:createTpvConfigurationReader({actor:()=>state.user,rpc,
   readTarget:async({connectionId})=>{try{return await rpc('totus_tpv_target_policy',{p_connection:connectionId});}catch(error){if(error?.message==='TPV_TARGET_NOT_REGISTERED')return null;throw error;}},

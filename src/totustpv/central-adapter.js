@@ -48,7 +48,7 @@ export function catalogueImageUrl(origin,path){
   typeof path==='string'&&/^\/img\/p\/(?:[0-9]\/)+[0-9]+\.jpg$/.test(path))return base.origin+path;}catch{}
  return null;
 }
-export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.randomUUID(),catalogueCache=createOfflineCatalogueCache,centralCatalogueSource=()=>null,canReadCentralCatalogue=()=>true,catalogueAdapter=null,sourceStore=createOfflineSourceStore}={}){
+export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.randomUUID(),catalogueCache=createOfflineCatalogueCache,centralCatalogueSource=()=>null,canReadCentralCatalogue=()=>true,catalogueAdapter=null,bindRefundSettlement=null,sourceStore=createOfflineSourceStore}={}){
  need(typeof invoke==='function'&&actorId&&storage,'No se puede preparar el puesto.');
  let stations=[],selected=null,session=null,prepared=new Map(),localSnapshots=new Map(),returnSources=new Map(),customer=null,activeDraft=null,cachedPaymentOptions=null,offlineAccessDenied=false;
  const key='totus:tpv:requests:v1:'+actorId;
@@ -419,13 +419,14 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    const references=source.originalPaymentReferences;
    const payment_intent=references&&typeof references==='object'&&!Array.isArray(references)?Object.entries(references).map(([method,external_reference])=>({method,external_reference})):null;
    return {saleId,reference:'Pedido #'+source.orderId,pendingRefund:source.pendingRefund,availablePayments:clone(source.remaining_payments),requireOriginalPayment:source.returnPolicy?.requireOriginalPayment===true,
-    voucherEnabled:source.returnPolicy?.voucherEnabled===true,voucherExpiryDays:source.returnPolicy?.voucherExpiryDays||30,
+    canSettleInCash:typeof bindRefundSettlement==='function',voucherEnabled:source.returnPolicy?.voucherEnabled===true,voucherExpiryDays:source.returnPolicy?.voucherExpiryDays||30,
     originalPaymentReferences:documentPaymentReferences({kind:'receipt',payment_intent}),
     lines:source.items.map(line=>({productId:String(line.detail_id),name:line.name,remainingQty:line.remaining_quantity}))};},
   async prepareRefund({operationId,saleId,items,reason,refundMethod='original'}){const source=returnSources.get(saleId);need(source,'Vuelve a consultar la venta.');
    const asVoucher=refundMethod==='voucher';
    if(asVoucher)need(source.returnPolicy?.voucherEnabled===true,'Esta caja no tiene activada la emisión de vales de devolución.');
-   const effectiveMethod=asVoucher?'original':refundMethod;
+   const settlement=typeof bindRefundSettlement==='function'&&['cash','voucher'].includes(refundMethod)?refundMethod:null;
+   const effectiveMethod=asVoucher||settlement==='cash'?'original':refundMethod;
    const chosen=items.map(item=>({detailId:Number(item.productId),qty:item.qty,restock:item.restock}));
    let total=0;for(const item of chosen){const row=source.items.find(row=>row.detail_id===item.detailId);
     need(row&&Number.isSafeInteger(item.qty)&&item.qty>0&&item.qty<=row.remaining_quantity,'Cantidad de devolución no válida.');
@@ -436,10 +437,30 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    let remaining=total;let payments=[];if(source.returnPolicy?.requireOriginalPayment===true){payments=originalRefundPayments(total,source.remaining_payments);remaining=0;}else for(const method of effectiveMethod==='original'?['cash','card','bizum','transfer','cheque']:[effectiveMethod]){const amount=Math.min(remaining,source.remaining_payments[method]||0);
     if(amount>0){payments.push({method,amountCents:amount});remaining-=amount;}}
    need(remaining===0,'No se puede distribuir este reintegro con los pagos originales.');
-   return {...await call('prepare-refund',{saleId,items:chosen,payments,...(reason?{reason}:{})},operationId),payments,...(asVoucher?{refundAsVoucher:true,voucherExpiryDays:source.returnPolicy?.voucherExpiryDays||30}:{})};},
+   const prepared=await call('prepare-refund',{saleId,items:chosen,payments,...(reason?{reason}:{})},operationId);
+   let settled;
+   if(settlement){
+    try{
+     settled=await bindRefundSettlement(operationId,settlement);
+     need(settled?.id===operationId&&settled.method===settlement,'No se ha podido verificar el medio de reintegro.');
+    }catch(error){
+     const denial=error?.code||error?.message||'';
+     if(/TPV_REFUND_(CASH_INSUFFICIENT|VOUCHER_DISABLED|AMOUNT_INVALID)/.test(denial)){
+      const cancelled=await call('cancel-refund',{},operationId).catch(()=>null);
+      if(cancelled?.status==='cancelled'){
+       const rejected=Error(denial.includes('CASH_INSUFFICIENT')?'La caja no tiene suficiente efectivo para este reintegro. Puedes elegir un vale.':'El vale no está disponible para esta devolución.');
+       rejected.refundPreparationCancelled=true;throw rejected;
+      }
+     }
+     const pending=Error('No se ha verificado el medio de reintegro. Reintenta el cálculo con los mismos datos o cancela la preparación.');
+     pending.refundPreparationPending=true;throw pending;
+    }
+   }
+   return {...prepared,payments:settlement==='cash'&&total>0?[{method:'cash',amountCents:total}]:payments,
+    ...(asVoucher?{refundAsVoucher:true,voucherExpiryDays:settled?.voucherExpiryDays??source.returnPolicy?.voucherExpiryDays??30}:{})};},
   async submitRefund({operationId,totalCents,refundConfirmed,approvalId}){need(refundConfirmed===true,'Confirma el reintegro al cliente.');
    try{const res=await call('submit-refund',{confirmation:{operationId,totalCents,currency:'EUR',accepted:true,...(approvalId?{approvalId}:{})}},operationId);if(res?.status==='confirmed')catalogueAdapter?.invalidateCatalogue?.();return res;}
-   catch(error){if(['TPV_ACTION_APPROVAL_REQUIRED','TPV_APPROVAL_INVALID'].includes(error.code))throw error;return {id:operationId,status:'uncertain',totalCents,retryRefundForbidden:true};}},
+   catch(error){if(error.code==='TPV_REFUND_CASH_INSUFFICIENT')throw Error('La caja ya no tiene suficiente efectivo para confirmar este reintegro. Comprueba el saldo antes de continuar.');if(['TPV_ACTION_APPROVAL_REQUIRED','TPV_APPROVAL_INVALID'].includes(error.code))throw error;return {id:operationId,status:'uncertain',totalCents,retryRefundForbidden:true};}},
   async cancelRefund(id){return call('cancel-refund',{},id);},async recoverRefund(id){const res=await call('recover-refund',{},id);if(res?.status==='confirmed')catalogueAdapter?.invalidateCatalogue?.();return res;},
   async sessionSummary(){return summary(await call('cash-summary'));},
   async cashReports({sessionId}={}){return call('cash-reports',sessionId?{reportSessionId:sessionId}:{});},
