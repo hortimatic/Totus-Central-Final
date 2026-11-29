@@ -152,7 +152,7 @@
 #salesRoot .sales-period{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #salesRoot .sales-period-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 300px;gap:3px;padding:3px;border:1px solid var(--line);border-radius:var(--r,8px);background:var(--surface)}
 #salesRoot .sales-period-tabs button{min-width:0;padding-inline:4px}
-#salesRoot .sales-period-tabs button[aria-pressed=true]{background:var(--accent,#2563eb);color:var(--appearance-button-ink,#fff);border-color:transparent}
+#app #salesRoot .sales-period-tabs .btn[aria-pressed=true]{background:var(--appearance-primary-bg,var(--accent,#2563eb));color:var(--appearance-button-ink,#fff);border-color:transparent}
 #salesRoot .sales-period-nav,#salesRoot .sales-filter-actions{display:flex;align-items:center;gap:6px}
 #salesRoot .sales-period-nav output{font-size:12px;text-align:center;min-width:126px}
 #salesRoot :is(.sales-range-fields,.sales-filter-grid){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:8px}
