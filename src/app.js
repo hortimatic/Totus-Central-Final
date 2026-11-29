@@ -191,6 +191,7 @@ const totusTpvUI=createTpvWorkspace({referencePreview:new URLSearchParams(locati
  canSignatureSettings:()=>can('ventas','edit'),
  signaturePolicyStore:(drawer,settings=null)=>rpc('totus_tpv_signature_policy',{p_connection:drawer.connectionId,p_shop:drawer.shopId,p_drawer:drawer.id,p_settings:settings}),
  returnPolicyStore:(drawer,settings=null)=>rpc('totus_tpv_return_policy',{p_connection:drawer.connectionId,p_shop:drawer.shopId,p_drawer:drawer.id,p_settings:settings}),
+ readThermalReturn:(drawerId,saleId,refundId)=>rpc('totus_tpv_thermal_return',{p_drawer:drawerId,p_sale:saleId,p_refund:refundId}),
  issueRefundVoucher:(refundId,drawerId)=>rpc('totus_tpv_issue_refund_voucher',{p_refund:refundId,p_drawer:drawerId}),
  canCustomer:action=>can('clientes',action),
  canBilling:()=>can('facturacion','view'),onBilling:openTpvBilling,
