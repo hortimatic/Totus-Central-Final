@@ -1,9 +1,9 @@
-import {saleDisplayReference} from './record-identifiers.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {esc,money} from './utils.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {expenseCostAmount} from './calculations.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {activityChartHtml} from './dashboard-activity.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {homeDateRange} from './home-period.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {fieldHelp} from './components.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
+import {saleDisplayReference} from './record-identifiers.js';
+import {esc,money} from './utils.js';
+import {expenseCostAmount} from './calculations.js';
+import {activityChartHtml} from './dashboard-activity.js';
+import {homeDateRange} from './home-period.js';
+import {fieldHelp} from './components.js';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map();
@@ -37,7 +37,9 @@ export function nativeHomeRead(reads,shop,range,sales=[],media=new Map()){
  const seenIds=new Set(rows.map(r=>String(r.id)));
  for(const extra of summaryOrders)if(!seenIds.has(String(extra.id))){rows.push(extra);chartRows.push(extra);seenIds.add(String(extra.id));}
  const total=(native.salesCents-native.refundCents)/100;
- return {shop,rows,chartRows,currencies:new Map([['EUR','EUR']]),detailsByOrder:detail,complete:true,native,nativeStats:{count:native.saleCount,total,ticket:native.saleCount?native.salesCents/100/native.saleCount:null,complete:true},top:native.top.map(p=>({name:p.name,qty:p.quantity,reference:p.reference||'',productId:p.id,attributeId:'0',image:media.get(String(p.id))||''})),totalUnits:native.top.reduce((n,p)=>n+Number(p.quantity),0),...range,checked:new Date().toLocaleString('es-ES')};
+ const topMap=new Map();for(const p of native.top){const k=String(p.id||p.reference||p.name);const prev=topMap.get(k);if(prev)prev.qty+=Number(p.quantity||0);else topMap.set(k,{name:p.name,qty:Number(p.quantity||0),reference:p.reference||'',productId:p.id,attributeId:'0',image:media.get(String(p.id))||''});}
+ const topSorted=[...topMap.values()].sort((a,b)=>b.qty-a.qty);
+ return {shop,rows,chartRows,currencies:new Map([['EUR','EUR']]),detailsByOrder:detail,complete:true,native,nativeStats:{count:native.saleCount,total,ticket:native.saleCount?native.salesCents/100/native.saleCount:null,complete:true},top:topSorted,totalUnits:topSorted.reduce((n,p)=>n+p.qty,0),...range,checked:new Date().toLocaleString('es-ES')};
 }
 function nativeFinance(w,data,expenses){
  const reads=Object.values(data||{}),range=homeDateRange(w),expected=w.scope.store==='all'?null:w.scope.store;
