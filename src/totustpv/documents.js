@@ -1,15 +1,15 @@
-import {code128Modules} from './code128.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {barcodeSvg} from './barcode-labels.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {promotionReceiptHtml} from './promotions.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {loyaltyReceiptHtml} from './loyalty.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {ticketLogoData} from './ticket-branding.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {taxSummaryHtml} from './tax-summary.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {receiptNumber} from './receipt-series.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {documentPaymentReferences} from './payment-reference.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
+import {code128Modules} from './code128.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {barcodeSvg} from './barcode-labels.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {promotionReceiptHtml} from './promotions.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {loyaltyReceiptHtml} from './loyalty.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {ticketLogoData} from './ticket-branding.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {taxSummaryHtml} from './tax-summary.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {receiptNumber} from './receipt-series.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {documentPaymentReferences} from './payment-reference.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 const discountAmount=value=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
@@ -48,7 +48,7 @@ function customerHtml(customer,o){if(!o.showCustomer||!customer?.invoice)return 
 function barcodeHtml(document,o,preview){if(!o.showBarcode)return '';
  const url=receiptBarcodeUrl(document.reference_barcode,document.reference);
  const local=(document.central_sale===true||!preview&&!url&&document.reference_barcode===undefined)&&typeof document.reference==='string'&&/^[A-Za-z0-9/_-]{1,21}$/.test(document.reference)?barcodeSvg(code128Modules('R:'+document.reference)):null;
- const content=local?'<div style="height:14mm">'+local+'</div>'+ (o.showOrderReference?'<small>'+esc(document.reference)+'</small>':''):preview?
+ const content=local?'<div class="tpv-local-barcode" style="height:14mm;overflow:hidden">'+local.replace('<svg ','<svg style="display:block;width:100%;height:100%" ')+'</div>'+ (o.showOrderReference?'<small>'+esc(document.reference)+'</small>':''):preview?
   '<div class="tpv-sample-barcode" aria-label="Ejemplo de código de barras"></div><small>Ejemplo · sin pedido real</small>':url?
   `<img class="tpv-reference-barcode" src="${url}" alt="Código de barras del pedido #${esc(document.order_id)}" style="display:block;box-sizing:border-box;width:100%;height:14mm;background:#fff">${o.showOrderReference?`<small>${esc(document.reference)}</small>`:''}`:
   '<small>Código de barras no disponible. Usa el número de pedido.</small>';

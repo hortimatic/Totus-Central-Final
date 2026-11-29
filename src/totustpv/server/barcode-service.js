@@ -1,5 +1,5 @@
-import {barcodeTargetPage,barcodePlan} from '../barcode-options.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {barcodeLabels} from '../barcode-labels.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
+import {barcodeTargetPage,barcodePlan} from '../barcode-options.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {barcodeLabels} from '../barcode-labels.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
 
 /** Capture the complete membership before asking for one generation approval.
  * Each request reads one bounded native page. The durable cursor, rather than

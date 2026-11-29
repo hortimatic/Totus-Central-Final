@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {createCentralStoreData} from './central-store-data.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
-import {savedWebsiteTranslations} from './website-localization.js?v=d94f2b61a8034c72e591b84d30629f18c7a56e43';
+import {productDisplayId} from './record-identifiers.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {createCentralStoreData} from './central-store-data.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {savedWebsiteTranslations} from './website-localization.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
 
 const clone=value=>structuredClone(value);
 export const centralDefaultCatalogue=p=>{
