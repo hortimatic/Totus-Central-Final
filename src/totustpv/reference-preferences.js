@@ -1,5 +1,5 @@
 import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
-import {receiptOptions} from './receipt-options.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
+import {receiptOptions} from './receipt-options.js?v=0bf7ffd72657ed1ba6f2759c9329b7291ccfb658';
 import {customerDisplayOptions} from './customer-display.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {searchPreferences} from './search-preferences.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {cataloguePreferences} from './catalogue-preferences.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
