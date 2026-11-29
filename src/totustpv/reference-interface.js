@@ -1,6 +1,6 @@
 import {RECEIPT_DEFAULTS} from './receipt-options.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {workstationIcon} from './workstation-visual.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=cdb05ff1d993333c41518fd29b516ac31eb064ca';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=80ffeec269c798eaa782fafa2726413e8566a4c1';
 import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
