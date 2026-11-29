@@ -1,9 +1,9 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=a3e0d7a2f00d8b9a4bf6054dc877e4770a09be0d';
-import {esc} from './utils.js?v=a3e0d7a2f00d8b9a4bf6054dc877e4770a09be0d';
-import {textValue} from './productos-core.js?v=a3e0d7a2f00d8b9a4bf6054dc877e4770a09be0d';
-import {PRODUCT_WRITE_FIELDS,isLocalizedWriteField} from './productos-write-contract.js?v=a3e0d7a2f00d8b9a4bf6054dc877e4770a09be0d';
-import {showProductDialog} from './productos-dialogs.js?v=a3e0d7a2f00d8b9a4bf6054dc877e4770a09be0d';
-import {fieldHelp} from './components.js?v=a3e0d7a2f00d8b9a4bf6054dc877e4770a09be0d';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
+import {esc} from './utils.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
+import {textValue} from './productos-core.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
+import {PRODUCT_WRITE_FIELDS,isLocalizedWriteField} from './productos-write-contract.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
+import {showProductDialog} from './productos-dialogs.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
+import {fieldHelp} from './components.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
 
 const resources={manufacturers:'Marcas',suppliers:'Proveedores',product_options:'Atributos',product_option_values:'Valores de atributo',product_features:'Características',product_feature_values:'Valores de característica'};
 const captions={value:'Valor',name:'Nombre',public_name:'Nombre público',active:'Activo',description:'Descripción',short_description:'Resumen',meta_title:'Título SEO',meta_description:'Descripción SEO',meta_keywords:'Palabras clave',group_type:'Representación',position:'Posición',color:'Color'};
