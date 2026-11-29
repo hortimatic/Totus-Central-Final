@@ -1,14 +1,14 @@
-import {productDisplayId} from './record-identifiers.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {columnSettingsRow} from './column-settings.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {productGallery} from './productos-gallery.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {esc} from './utils.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {fieldHelp} from './components.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
+import {productDisplayId} from './record-identifiers.js';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js';
+import {columnSettingsRow} from './column-settings.js';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js';
+import {productGallery} from './productos-gallery.js';
+import {STITCH_VIEWS} from './productos-stitch-template.js';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js';
+import {esc} from './utils.js';
+import {fieldHelp} from './components.js';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.
@@ -402,6 +402,7 @@ export function stitchRequest({legacyHtml,output}){
  for(const key of ['operation','source_store','store','product_id','url']){const node=actual.querySelector('[data-pr-request="'+key+'"]')?.closest('label');if(node)cards[0].append(node);}
  const info=document.createElement('p');info.className='font-body-sm text-body-sm text-on-surface-variant';info.textContent='Completa los datos que conozcas. ChatGPT comprobará el proveedor y las dos tiendas; no se inventan datos ni se envía un alta al copiar el encargo.';cards[0].append(info);
  const build=actual.querySelector('[data-pr-action="request-build"]');if(build)cards[1].append(build);
+ const alert=actual.querySelector('[role="alert"]');if(alert)cards[1].append(alert);
  const prompt=actual.querySelector('textarea[readonly]')||document.createElement('textarea');prompt.readOnly=true;prompt.rows=14;prompt.textContent=output||'';prompt.setAttribute('aria-label','Encargo completo para ChatGPT');cards[1].append(prompt);
  let copy=actual.querySelector('[data-pr-action="request-copy"]');if(!copy){copy=document.createElement('button');copy.textContent='Copiar para ChatGPT';action(copy,'request-copy');}copy.disabled=!output;cards[1].append(copy);
  const fields=document.createElement('div');fields.className='grid grid-cols-2 gap-space-md';
