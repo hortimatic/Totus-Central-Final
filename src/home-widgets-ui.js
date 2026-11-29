@@ -1,27 +1,27 @@
-import {fieldHelp} from './components.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {productDisplayId} from './record-identifiers.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {inicio as renderHomeSources} from './pages/main.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {readPool} from './read-pool.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {fieldHelp} from './components.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {productDisplayId} from './record-identifiers.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {inicio as renderHomeSources} from './pages/main.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {readPool} from './read-pool.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {nextOpeningSummary} from './home-openings-view.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {state,getFilters} from './state.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {esc,money} from './utils.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {storeConnection} from './prestashop-readonly.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {prestashopReadiness} from './prestashop-ui.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {productPhoto} from './productos-catalog.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {centralProductRecord} from './central-product-adapter.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
-import {archiveAccepted} from './historical-acceptance.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {nextOpeningSummary} from './home-openings-view.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {state,getFilters} from './state.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {esc,money} from './utils.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {storeConnection} from './prestashop-readonly.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {prestashopReadiness} from './prestashop-ui.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {productPhoto} from './productos-catalog.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {centralProductRecord} from './central-product-adapter.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {archiveAccepted} from './historical-acceptance.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -339,7 +339,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  const nativeReader=createHomeReader(rpc);
  const columnQueries=new Map();
  let root=null,grid=null,model=null,original=null,sources=new Map(),edit=false,selected=null,panelView='closed',advancedOpen=false,styleItems=[],stylesBusy=false,stylesError='',owner=null,token=0,remoteReady=false,busy=false,connections=null,connectionsTask=null;
- const ordersData=new Map(),queries=new Map(),catalogData=new Map(),catalogQueries=new Map();let activeDrag=null,activeResize=null;
+ const ordersData=new Map(),queries=new Map(),catalogData=new Map(),catalogQueries=new Map(),salesByShop=new Map(),mediaByShop=new Map();let activeDrag=null,activeResize=null,cachedDashboard=null,sessionCachedAt=0;
  let financialObserver=null;const readProgress=new Map();
  const financialWidget=()=>{const f=getFilters('inicio'),gain=model?.widgets.find(w=>w.type==='home.gain');if(gain)return {...gain,id:'financial-margin'};return {id:'financial-margin',type:'home.gain',scope:{store:safeStore(f.store)},filters:{from:f.from,to:f.to}};};
  const completedOrders=new Map();let completedOwner='';
@@ -732,8 +732,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const own=owner;try{
    const saved=await rpc('totus_home_dashboard',{p_action:'read',p_layout:null,p_expected_revision:null});
    if(!live()||owner!==own)return;
-   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);draw();for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);}
-  }catch(error){if(live()){const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
+   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
+   for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);
+  }catch(error){if(live()){for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
  }
  async function save(keepEditorOpen=false){if(busy||!live()||!model)return false;
   if(!changed()){if(!keepEditorOpen){edit=false;selected=null;panelView='closed';draw();}status('No hay cambios del Inicio pendientes de guardar.');return true}
@@ -751,6 +752,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(Number(checked.revision)!==Number(result.revision)||JSON.stringify(persisted.widgets)!==JSON.stringify(normalizedSnapshot.widgets)||JSON.stringify(persisted.settings)!==JSON.stringify(normalizedSnapshot.settings))throw Error('La relectura no coincide con el diseño guardado.');
    model.revision=String(checked.revision);
    original={...structuredClone(snapshot),revision:model.revision};
+   cachedDashboard=structuredClone(original);
    if(JSON.stringify(model.widgets)!==JSON.stringify(snapshot.widgets)||JSON.stringify(model.settings)!==JSON.stringify(snapshot.settings)){
     status('Se verificó el guardado anterior, pero hay cambios nuevos pendientes de guardar.',true);
     return false;
@@ -796,7 +798,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   for(const shop of PRESTA_SHOPS(w)){
    if(catalogQueries.has(shop)||(!force&&catalogData.has(shop)))continue;
    const task=(async()=>{try{
-    const result=await rpc('totus_local_store_workspace',{p_store:shop,p_kind:'products',p_action:'list'});
+    let result;
+    try{result=await rpc('totus_central_product_catalogue_fast',{p_store:shop});}
+    catch(err){if(!/does not exist|no existe|unknown rpc|not implemented|42883|PGRST202/i.test(String(err?.message||err||'')))throw err;result=await rpc('totus_local_store_workspace',{p_store:shop,p_kind:'products',p_action:'list'});}
     if(!live()||epoch!==token)return;
     if(result.storeId!==shop||!Array.isArray(result.items))throw Error('Catálogo de otra tienda.');
     const rows=result.items.map(centralProductRecord);
@@ -804,6 +808,35 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    }catch(e){if(live()&&epoch===token)catalogData.set(shop,{rows:[],issues:[],complete:false,error:e.message});}
    finally{if(live()&&epoch===token){catalogQueries.delete(shop);refreshShopWidgets();}}})();catalogQueries.set(shop,task);
   }
+ }
+ function readShopSales(shop,force=false){
+  if(force)salesByShop.delete(shop);
+  if(!salesByShop.has(shop)){
+   const task=(async()=>{
+    let result;
+    try{result=await rpc('totus_central_sales_fast',{p_store:shop});}
+    catch(err){if(!/does not exist|no existe|unknown rpc|not implemented|42883|PGRST202/i.test(String(err?.message||err||'')))throw err;result=await rpc('totus_local_store_workspace',{p_store:shop,p_kind:'sales',p_action:'list'});}
+    if(result?.storeId!==shop||!Array.isArray(result.items))throw Error('La consulta de ventas no corresponde a la tienda seleccionada.');
+    return result.items;
+   })();
+   task.catch(()=>{if(salesByShop.get(shop)===task)salesByShop.delete(shop);});
+   salesByShop.set(shop,task);
+  }
+  return salesByShop.get(shop);
+ }
+ async function readShopMedia(shop,ids,force=false){
+  if(force)mediaByShop.delete(shop);
+  let known=mediaByShop.get(shop);
+  if(!known){known=new Map();mediaByShop.set(shop,known);}
+  const missing=ids.filter(id=>!known.has(String(id)));
+  for(let start=0;start<missing.length;start+=200){
+   const slice=missing.slice(start,start+200);
+   const photos=await rpc('totus_home_product_media',{p_store:shop,p_ids:slice});
+   if(photos?.storeId!==shop||!Array.isArray(photos.items))throw Error('Imágenes de otra tienda.');
+   for(const id of slice)if(!known.has(String(id)))known.set(String(id),'');
+   for(const item of photos.items)known.set(String(item.id),item.imageUrl||'');
+  }
+  return known;
  }
  async function fetchFor(w,force=false){
   if(w?.type==='prestashop.quality')return fetchCatalog(w,force);
@@ -814,19 +847,13 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const key=[shop,range.from,range.to].join('|');
    if(queries.has(key)||(!force&&ordersData.has(key)))continue;
    const task=(async()=>{try{
-    const summary=await nativeReader.read(shop,range.from,range.to,force);
-    const result=await rpc('totus_local_store_workspace',{p_store:shop,p_kind:'sales',p_action:'list'});
+    const [summary,sales]=await Promise.all([nativeReader.read(shop,range.from,range.to,force),readShopSales(shop,force)]);
     if(!live()||epoch!==token)return;
-    if(result?.storeId!==shop||!Array.isArray(result.items))throw Error('La consulta de ventas no corresponde a la tienda seleccionada.');
-    const ids=[...new Set([...(summary.top||[]).map(p=>p.id),...result.items.flatMap(s=>(s.snapshot?.lines||[]).map(l=>l.productId))])].filter(id=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id));
-    const media=new Map();
-    for(let start=0;start<ids.length;start+=200){
-     const photos=await rpc('totus_home_product_media',{p_store:shop,p_ids:ids.slice(start,start+200)});
-     if(photos?.storeId!==shop||!Array.isArray(photos.items))throw Error('Imágenes de otra tienda.');
-     for(const item of photos.items)media.set(String(item.id),item.imageUrl||'');
-    }
+    const ids=[...new Set([...(summary.top||[]).map(p=>p.id),...sales.flatMap(s=>(s.snapshot?.lines||[]).map(l=>l.productId))])].filter(id=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id));
+    const media=await readShopMedia(shop,ids,force);
     if(!live()||epoch!==token)return;
-    ordersData.set(key,nativeHomeRead([summary],shop,range,result.items,media));
+    ordersData.set(key,nativeHomeRead([summary],shop,range,sales,media));
+    sessionCachedAt=Date.now();
    }catch(error){if(live()&&epoch===token)ordersData.set(key,{shop,rows:[],currencies:new Map(),complete:false,error:String(error.message||error)});}
    finally{if(live()&&epoch===token){queries.delete(key);refreshShopWidgets();}}})();
    queries.set(key,task);
@@ -834,15 +861,18 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  }
 
  function mount(target){
-  const identity=JSON.stringify([state.user?.id,state.user?.role]);if(completedOwner!==identity){completedOrders.clear();completedOwner=identity;}
-  undoStack.length=0;redoStack.length=0;scopedSources.clear();nativeReader.clear();token++;root=target?.querySelector('.dashboard-page');grid=null;connections=null;connectionsTask=null;queries.clear();readProgress.clear();ordersData.clear();catalogData.clear();catalogQueries.clear();edit=false;selected=null;panelView='closed';styleItems=[];stylesError='';stylesBusy=false;remoteReady=false;owner=state.user?.id;
+  const identity=JSON.stringify([state.user?.id,state.user?.role]),sameIdentity=completedOwner===identity,freshSession=sameIdentity&&sessionCachedAt>0&&(Date.now()-sessionCachedAt)<=90000;
+  if(!sameIdentity){completedOrders.clear();completedOwner=identity;cachedDashboard=null;sessionCachedAt=0;}
+  undoStack.length=0;redoStack.length=0;scopedSources.clear();token++;root=target?.querySelector('.dashboard-page');grid=null;connections=null;connectionsTask=null;queries.clear();readProgress.clear();catalogQueries.clear();
+  if(!freshSession){nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();catalogData.clear();}
+  edit=false;selected=null;panelView='closed';styleItems=[];stylesError='';stylesBusy=false;remoteReady=!!(sameIdentity&&cachedDashboard);owner=state.user?.id;
   if(!root||!owner||!can('inicio','view'))return;
   target.querySelectorAll('[data-local-store-workspace]').forEach(node=>node.remove());
   sources=collectExisting(root);for(const [type,id] of defaultSpecs)if(sources.has(id)&&!sources.has(type))sources.set(type,sources.get(id));const hero=root.querySelector('.dashboard-hero');const cashEntry=hero?.querySelector('[data-action="closing-new"]');if(cashEntry){cashEntry.removeAttribute('data-action');cashEntry.dataset.homeCommand='open-cash';cashEntry.textContent='Cajas del TPV';}
   const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Operativa de hoy · Inicio personalizado</strong><p>Organiza tus indicadores y consultas sin perder las funciones actuales.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir widgets</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Diseño general</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos compartidos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar cambios</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar diseño</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio">⚙</button></div>`;
   const shell=document.createElement('div');shell.className='home-widget-shell';grid=document.createElement('div');grid.className='home-widget-grid';const drawer=document.createElement('aside');drawer.className='home-widgets-drawer';drawer.dataset.homeDrawer='';drawer.hidden=true;shell.append(grid,drawer);
   hero?.after(toolbar,shell);if(!hero)root.append(toolbar,shell);
-  model=createDefault();original=structuredClone(model);
+  model=sameIdentity&&cachedDashboard?structuredClone(cachedDashboard):createDefault();original=structuredClone(model);
   // Source nodes are moved, never reimplemented; original data-action handlers stay intact.
   root.addEventListener('click',e=>{if(e.target.closest('[data-home-columns-popover]'))return;if(e.target.closest('.home-editor-advanced>summary'))advancedOpen=!advancedOpen;const el=e.target.closest('[data-home-command]');if(!el||!root.contains(el))return;e.preventDefault();e.stopPropagation();command(el.dataset.homeCommand,el.dataset.id,el)},true);
   root.addEventListener('change',e=>{if(e.target.closest('[data-home-columns-popover]'))return;const el=e.target;if(el.hasAttribute('data-home-column-position')){const w=find(el.dataset.id),key=el.dataset.homeColumnPosition;if(!edit||!w||key==='order')return;const columns=selectedOrderColumns(w).slice(),index=columns.indexOf(key),dest=Math.max(1,Math.min(columns.length-1,Number(el.value)));if(index<1)return;columns.splice(index,1);columns.splice(dest,0,key);mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns}}));return;}if(el.hasAttribute('data-home-category')){root.querySelector('[data-home-drawer]').dataset.category=el.value;renderDrawer();return}if(el.hasAttribute('data-home-switch-widget')){if(!edit||!model.widgets.some(w=>w.id===el.value&&!w.hidden&&permitted(w,can)))return;selected=el.value;panelView='widget';draw();return}if(el.hasAttribute('data-home-general')){const key=el.dataset.homeGeneral;mutate(m=>({...m,settings:homeCanvasSettings({...m.settings,[key]:el.value})}));status('Diseño general actualizado. Guarda los cambios para conservarlo en tu cuenta.');return}if(el.hasAttribute('data-home-column')){const w=find(el.dataset.id),column=el.dataset.homeColumn;if(!w||w.type!=='prestashop.orders'||!HOME_ORDER_COLUMNS.includes(column)||column==='order')return;const current=selectedOrderColumns(w),next=el.checked?[...current,column]:current.filter(x=>x!==column);if(next.length<2){status('El widget necesita al menos dos columnas visibles.',true);draw();return}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns:next}}));return}if(!el.dataset.homeConfig&&!el.dataset.homeFilter)return;const w=find(el.dataset.id);if(!w)return;
@@ -987,9 +1017,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   root.addEventListener('dragover',e=>{if(edit&&activeDrag&&e.target.closest('[data-home-widget]'))e.preventDefault()},true);
   root.addEventListener('drop',e=>{const target=e.target.closest('[data-home-widget]');if(!edit||!target||!activeDrag)return;e.preventDefault();const from=model.widgets.findIndex(w=>w.id===activeDrag),to=model.widgets.findIndex(w=>w.id===target.dataset.homeWidget);if(from>=0&&to>=0&&from!==to){moveTo(activeDrag,to);status('Cambios pendientes de guardar.')}activeDrag=null},true);
   root.addEventListener('dragend',()=>{activeDrag=null;root.classList.remove('home-pointer-editing')},true);
-  draw();void load();
-  // Read the authorized native ledger; never query or mutate an external shop from Inicio.
-  for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);
+  draw();
+  if(sameIdentity&&cachedDashboard){for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);if(!freshSession)void load();}
+  else void load();
  }
- return {mount,dispose({clearCache=false}={}){if(clearCache){completedOrders.clear();completedOwner='';}financialObserver?.disconnect();taskCalendar.reset();token++;root=null;grid=null;ordersData.clear();queries.clear();readProgress.clear();catalogData.clear();catalogQueries.clear();connections=null;connectionsTask=null;model=null;owner=null},hasUnsaved:()=>changed()};
+ return {mount,dispose({clearCache=false}={}){if(clearCache){completedOrders.clear();completedOwner='';cachedDashboard=null;sessionCachedAt=0;nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();catalogData.clear();}financialObserver?.disconnect();taskCalendar.reset();token++;root=null;grid=null;queries.clear();readProgress.clear();catalogQueries.clear();connections=null;connectionsTask=null;model=null;owner=null},hasUnsaved:()=>changed()};
 }
