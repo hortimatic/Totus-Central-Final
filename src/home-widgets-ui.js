@@ -310,13 +310,20 @@ function prestashopInspector(w,columnQuery=''){
  if(w.type==='prestashop.orders'){html+=pick('tableDensity','Densidad de filas',[['compact','Compacta: más pedidos a la vista'],['normal','Normal: equilibrio'],['comfortable','Cómoda: más espacio']],w.filters.tableDensity||'normal');html+=columnsInspector(w,columnQuery)}
  return html;
 }
+function orderWidthKey(w){return 'totus.home-orders.widths.v1:'+(state.user?.id||'anon')+':'+w.id;}
+function readOrderWidths(w){
+ const defaults={order:122,reference:145,products:300,customer:150,total:100,payment:130,status:100,date:155,employee:170,margin:115};
+ try{const saved=JSON.parse(localStorage.getItem(orderWidthKey(w))||'{}');for(const k of Object.keys(defaults))if(Number.isFinite(Number(saved[k]))&&Number(saved[k])>=65&&Number(saved[k])<=900)defaults[k]=Math.round(Number(saved[k]));}catch{}
+ return defaults;
+}
 function configureOrderColumns(host,w){
  const visible=selectedOrderColumns(w),table=host.querySelector('.home-orders-table');
  if(!table)return;
- const widths={order:96,reference:145,products:300,customer:150,total:100,payment:130,status:100,date:155,employee:170,margin:110};
+ const widths=readOrderWidths(w);
  table.style.setProperty('--home-orders-width',visible.reduce((sum,key)=>sum+widths[key],0)+'px');
+ table.querySelector('colgroup')?.remove();
  const group=document.createElement('colgroup');
- for(const key of visible){const col=document.createElement('col');col.style.width=widths[key]+'px';group.append(col)}
+ for(const key of visible){const col=document.createElement('col');col.dataset.colKey=key;col.style.width=widths[key]+'px';group.append(col);}
  table.prepend(group);
  for(const row of table.querySelectorAll('tr')){
   const cells=[...row.children];
@@ -324,6 +331,11 @@ function configureOrderColumns(host,w){
   if(cells.length!==HOME_ORDER_COLUMNS.length)continue;
   visible.forEach(key=>row.append(cells[HOME_ORDER_COLUMNS.indexOf(key)]));
   HOME_ORDER_COLUMNS.filter(key=>!visible.includes(key)).forEach(key=>cells[HOME_ORDER_COLUMNS.indexOf(key)].remove());
+ }
+ for(const [i,th] of [...table.querySelectorAll('thead th')].entries()){
+  const key=visible[i];if(!key||th.querySelector('.home-col-resizer'))continue;
+  const handle=document.createElement('span');handle.className='home-col-resizer';handle.dataset.homeColResize=key;handle.dataset.id=w.id;handle.setAttribute('role','separator');handle.setAttribute('aria-orientation','vertical');handle.title='Arrastra para ajustar el ancho';
+  th.append(handle);
  }
 }
 export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=()=>{},onOpenProduct=null,onOpenTasks=()=>{},onOpenExpense=()=>{},onOpenCash=()=>{},confirm=async message=>window.confirm(message)}){
@@ -881,6 +893,17 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    p.card.dataset.resizePreview=p.mode==='mobile'?size.heightPx+' px':size.w+' columnas · '+size.heightPx+' px';
   };
   root.addEventListener('pointerdown',e=>{
+   const colHandle=e.target.closest('[data-home-col-resize]');
+   if(colHandle){
+    const table=colHandle.closest('.home-orders-table'),th=colHandle.closest('th'),key=colHandle.dataset.homeColResize,wid=colHandle.dataset.id,w=find(wid);
+    if(!table||!th||!w)return;
+    e.preventDefault();e.stopPropagation();
+    const startX=e.clientX,startW=th.getBoundingClientRect().width,widths=readOrderWidths(w),visible=selectedOrderColumns(w),col=table.querySelector('colgroup col[data-col-key="'+CSS.escape(key)+'"]');
+    const move=ev=>{const nextW=Math.max(65,Math.min(900,Math.round(startW+(ev.clientX-startX))));widths[key]=nextW;if(col)col.style.width=nextW+'px';table.style.setProperty('--home-orders-width',visible.reduce((s,k)=>s+widths[k],0)+'px');};
+    const up=()=>{removeEventListener('pointermove',move,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);try{localStorage.setItem(orderWidthKey(w),JSON.stringify(widths));}catch{}};
+    addEventListener('pointermove',move,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+    return;
+   }
    const handle=e.target.closest('[data-home-resize]');if(!edit||busy||!handle)return;
    const w=find(handle.dataset.homeResize),card=handle.closest('[data-home-widget]');if(!w||!card)return;
    e.preventDefault();e.stopPropagation();

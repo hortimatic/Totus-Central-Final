@@ -125,9 +125,9 @@
 .home-ps-metric{background:color-mix(in srgb,var(--accent,#2367d1) 2%,var(--panel,#fff))}
 .home-columns-inspector,.home-ps-inspector{border:1px solid var(--line,#dbe4ef);border-radius:8px;padding:10px 8px;margin:12px 0;min-width:0}
 .home-columns-inspector legend,.home-ps-inspector legend{font-weight:700;color:var(--ink,#17253b);font-size:12px;padding:0 6px}
-.home-orders-table th:first-child{position:sticky;left:0;z-index:3;background:var(--panel,#fff);min-width:125px;width:125px}
-.home-orders-table td:first-child{position:sticky;left:0;z-index:1;background:var(--panel,#fff);min-width:125px;width:125px;overflow:visible}
-.home-orders-table td:first-child .home-order-link{white-space:nowrap;max-width:none}
+.home-orders-table th:first-child{position:sticky;left:0;z-index:3;background:var(--panel,#fff)}
+.home-orders-table td:first-child{position:sticky;left:0;z-index:1;background:var(--panel,#fff)}
+.home-orders-table td:first-child .home-order-link{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .home-activity-margin-card{display:grid;grid-template-columns:minmax(210px,1.2fr) minmax(180px,1fr) auto;gap:16px;align-items:center;padding:12px 14px;margin-bottom:12px;border:1px solid var(--line,#dce5ee);border-radius:var(--r,12px);background:color-mix(in srgb,var(--accent,#0284c7) 4%,var(--panel,#fff))}
 .home-activity-margin-main{display:flex;flex-direction:column;gap:2px}
 .home-activity-margin-main small{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted,#607187)}
