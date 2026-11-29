@@ -1,4 +1,4 @@
-import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js';
+import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=66b08b40f3c100508e6a8b134241770ea7bef15b';
 import {openWebsiteImport} from './website-import-ui.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {centralSaleRow,centralSaleLines,centralSalesMargin} from './central-sales-data.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
@@ -6,7 +6,7 @@ import {websiteName} from './website-registry.js?v=a8872b9a5429a4c30a555a28304e3
 import {concurrentRead} from './concurrent-read.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {catalogQualityPanel} from './catalog-quality-ui.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {catalogQualityReport} from './catalog-quality.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
-import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
+import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=66b08b40f3c100508e6a8b134241770ea7bef15b';
 import {enhanceProductSelects} from './productos-controls.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {approximateOrderMargin} from './prestashop-margin.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {loadOrderSellers} from './prestashop-order-seller.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
