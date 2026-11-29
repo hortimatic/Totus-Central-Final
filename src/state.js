@@ -1,6 +1,6 @@
 import {monthRange} from './utils.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce54';
 const dateFilter=()=>({...monthRange(),store:'all',query:''});
-export const state={
+export const state=(globalThis.__totusCentralState??={
  session:null,user:null,route:'inicio',loading:false,
  views:{
    cajas:{mode:'list',id:null},
@@ -22,7 +22,7 @@ export const state={
    informes:dateFilter()
  },
  data:{activityLogError:'',auditError:'',auditUpdatedAt:null,auditLoading:false,backupConfig:null,backupRuns:[],recoveryJobs:[],roles:[],rolePermissions:[],userPermissions:[],settings:null,storageUsage:{status:'pending'},team:[],profiles:[],stores:[],drawers:[],categories:[],suppliers:[],closings:[],closingDrawers:[],expenses:[],expenseLines:[],customers:[],series:[],invoices:[],invoiceLines:[],documents:[],documentRemovals:[],taxPayments:[],fiscalAdjustments:[],incomeAdjustments:[],audit:[],templates:[],brands:[],families:[],products:[],variants:[],providers:[],providerPrices:[],competitors:[],consultations:[]}
-};
+});
 export const isAdmin=()=>state.user?.role==='admin';
 export const isManager=()=>['admin','gerente'].includes(state.user?.role);
 export const setRoute=id=>state.route=id;
