@@ -6,11 +6,12 @@ export function lineOptions(value){
 }
 export const lineOptionsFromForm=fields=>({allowPriceChanges:fields.get('allowPriceChanges')==='on',requireSaleNote:fields.get('requireSaleNote')==='on',allowNameChanges:fields.get('allowNameChanges')==='on'});
 export function lineOptionsHtml(value,canEdit,{showPrice=true,showName=true,showNote=true}={}){
- const options=lineOptions(value),hidden=key=>`<input type="hidden" name="${key}" value="${options[key]?'on':'off'}">`,check=(key,label)=>`<label class="tpv-check"><input type="checkbox" name="${key}" ${options[key]?'checked':''} ${canEdit?'':'disabled'}> ${label}</label>`;
- return `<fieldset><legend>Opciones del ticket</legend>
- ${showPrice?check('allowPriceChanges','Permitir fijar el precio de un artículo en este ticket')+'<details class="tpv-info-help"><summary aria-label="Ayuda: opciones del ticket">i</summary><div role="note">Requiere permiso para editar ventas. El precio del catálogo se conserva.</div></details>':hidden('allowPriceChanges')}
- ${showName?check('allowNameChanges','Permitir cambiar el nombre de un artículo en esta venta')+'<details class="tpv-info-help"><summary aria-label="Ayuda: opciones del ticket">i</summary><div role="note">El nombre del catálogo se conserva.</div></details>':hidden('allowNameChanges')}
- ${showNote?check('requireSaleNote','Pedir una nota interna antes de cobrar')+'<details class="tpv-info-help"><summary aria-label="Ayuda: opciones del ticket">i</summary><div role="note">La nota se guarda en el pedido y solo es visible para el equipo.</div></details>':hidden('requireSaleNote')}
+ const options=lineOptions(value),hidden=key=>`<input type="hidden" name="${key}" value="${options[key]?'on':'off'}">`;
+ const row=(key,label,help)=>`<div class="tpv-setting-row"><div class="tpv-setting-label"><label class="tpv-check"><input type="checkbox" name="${key}" ${options[key]?'checked':''} ${canEdit?'':'disabled'}> ${label}</label><details class="tpv-info-help" name="tpv-settings-help"><summary aria-label="Ayuda: ${label}">i</summary><div role="note">${help}</div></details></div></div>`;
+ return `<fieldset class="tpv-line-options"><legend>Opciones del ticket</legend>
+ ${showPrice?row('allowPriceChanges','Permitir fijar el precio de un artículo en este ticket','Requiere permiso para editar ventas. El precio del catálogo se conserva.'):hidden('allowPriceChanges')}
+ ${showName?row('allowNameChanges','Permitir cambiar el nombre de un artículo en esta venta','El nombre del catálogo se conserva.'):hidden('allowNameChanges')}
+ ${showNote?row('requireSaleNote','Pedir una nota interna antes de cobrar','La nota se guarda en el pedido y solo es visible para el equipo.'):hidden('requireSaleNote')}
  </fieldset>`;
 }
 export function lineAdjustment(value){

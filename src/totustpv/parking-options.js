@@ -11,7 +11,13 @@ export function parkingOptionsFromForm(fields){
  const raw=fields.get('parkingTtlDays');need(typeof raw==='string'&&/^(0|1|7|15|30|90|365)$/.test(raw),'Elige una caducidad disponible para los tickets.');
  return parkingOptions({enabled:fields.get('parkingEnabled')==='on',ttlDays:Number(raw)});
 }
-export function parkingOptionsHtml(value,canEdit){const options=parkingOptions(value);return `<fieldset class="tpv-parking-options" ${canEdit?'':'disabled'}><legend>Tickets aparcados</legend><label class="tpv-check"><input type="checkbox" name="parkingEnabled" ${options.enabled?'checked':''}> Permitir aparcar tickets</label><label>Validez desde el último aparcado<select name="parkingTtlDays">${Object.entries(PARKING_DURATIONS).map(([days,label])=>`<option value="${days}" ${Number(days)===options.ttlDays?'selected':''}>${label}</option>`).join('')}</select></label><details class="tpv-info-help"><summary aria-label="Ayuda: validez de tickets aparcados">i</summary><div role="note">Desactivar el aparcado conserva los tickets anteriores. La validez se fija al guardar cada ticket; cambiarla no altera los ya guardados. Al recuperar y volver a aparcar un ticket, su plazo empieza de nuevo. Un ticket caducado se conserva para consulta y archivo, pero no se recupera para cobrar.</div></details></fieldset>`;}
+export function parkingOptionsHtml(value,canEdit){
+ const options=parkingOptions(value);
+ return `<fieldset class="tpv-parking-options" ${canEdit?'':'disabled'}><legend>Tickets aparcados</legend>
+ <div class="tpv-setting-row"><label class="tpv-check"><input type="checkbox" name="parkingEnabled" ${options.enabled?'checked':''}> Permitir aparcar tickets</label></div>
+ <div class="tpv-setting-row tpv-setting-row-control"><div class="tpv-setting-label"><label for="tpv-parking-duration">Validez desde el último aparcado</label><details class="tpv-info-help" name="tpv-settings-help"><summary aria-label="Ayuda: validez de tickets aparcados">i</summary><div role="note">Desactivar el aparcado conserva los tickets anteriores. El plazo se fija al aparcar cada ticket y vuelve a empezar si lo recuperas y lo aparcas de nuevo. Los caducados se pueden consultar y archivar.</div></details></div>
+ <select id="tpv-parking-duration" name="parkingTtlDays">${Object.entries(PARKING_DURATIONS).map(([days,label])=>`<option value="${days}" ${Number(days)===options.ttlDays?'selected':''}>${label}</option>`).join('')}</select></div></fieldset>`;
+}
 /** The server decides expiry. An old response without these fields remains compatible. */
 export function parkingExpiry(value){
  need(value&&typeof value==='object'&&!Array.isArray(value),'No se ha podido comprobar la validez del ticket.');

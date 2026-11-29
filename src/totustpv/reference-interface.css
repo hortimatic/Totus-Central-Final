@@ -504,3 +504,40 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
   .totus-tpv .tpv-sound-settings { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .tpv-sound-settings > .btn { grid-column:1/-1; justify-self:start; }
 }
+
+.totus-tpv .tpv-reference-settings .tpv-setting-row {
+  position:relative; display:flex; flex-wrap:wrap; align-items:center;
+  gap:6px 12px; min-height:32px;
+}
+.totus-tpv .tpv-reference-settings .tpv-setting-row-control { justify-content:space-between; }
+.totus-tpv .tpv-reference-settings .tpv-setting-row .tpv-setting-label { flex:0 1 auto; }
+.totus-tpv .tpv-reference-settings .tpv-setting-row .tpv-setting-label > :is(label,h4) { margin:0; }
+.totus-tpv .tpv-reference-settings .tpv-setting-row select { width:auto; max-width:100%; min-height:32px; }
+.totus-tpv .tpv-reference-connected .tpv-setting-row .tpv-check input { width:16px; height:16px; }
+.totus-tpv .tpv-reference-settings .tpv-general-connected { display:grid; gap:10px; }
+.totus-tpv .tpv-general-connected > :is(section,form) { margin:0; padding:10px 12px; }
+.totus-tpv .tpv-general-connected [data-tpv-form="reference-policy"] {
+  grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:8px 14px;
+}
+.totus-tpv .tpv-general-connected [data-tpv-form="reference-policy"] > fieldset {
+  min-width:0; padding:4px 8px; margin:0; border:1px solid var(--line); border-radius:6px;
+}
+.totus-tpv .tpv-setting-actions,
+.totus-tpv .tpv-reference-settings .tpv-reference-connected form > :is(.inline-actions,footer) {
+  grid-column:1/-1; display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; margin:0;
+}
+.totus-tpv .tpv-reference-settings .tpv-reference-connected form > button[type="submit"] {
+  justify-self:end; width:auto; max-width:100%; margin:0;
+}
+.totus-tpv .tpv-reference-settings .tpv-settings-card > footer { padding-top:8px !important; }
+.totus-tpv .tpv-reference-settings .tpv-settings-card > footer > .primary { min-width:0; }
+@container (max-width:850px) {
+  .totus-tpv .tpv-general-connected [data-tpv-form="reference-policy"] { grid-template-columns:minmax(0,1fr); }
+}
+.totus-tpv .tpv-reference-settings .tpv-general-connected > .tpv-setting-facts {
+  display:grid; grid-template-columns:minmax(0,1fr) auto;
+}
+.totus-tpv .tpv-reference-settings .tpv-setting-facts > strong { white-space:nowrap; }
+.totus-tpv .tpv-reference-settings .tpv-setting-actions { padding:0; border:0; }
+.totus-tpv .tpv-reference-settings .tpv-setting-facts h4 { font-size:15px; line-height:1.3; }
+.totus-tpv .tpv-reference-settings .tpv-setting-facts > strong { font-size:13px; }
