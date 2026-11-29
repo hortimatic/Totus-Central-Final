@@ -1,27 +1,27 @@
-import {fieldHelp} from './components.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {productDisplayId} from './record-identifiers.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {inicio as renderHomeSources} from './pages/main.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {readPool} from './read-pool.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
+import {fieldHelp} from './components.js';
+import {productDisplayId} from './record-identifiers.js';
+import {inicio as renderHomeSources} from './pages/main.js';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js';
+import {readPool} from './read-pool.js';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {nextOpeningSummary} from './home-openings-view.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {state,getFilters} from './state.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {esc,money} from './utils.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {storeConnection} from './prestashop-readonly.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {prestashopReadiness} from './prestashop-ui.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {productPhoto} from './productos-catalog.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {centralProductRecord} from './central-product-adapter.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {archiveAccepted} from './historical-acceptance.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js';
+import {nextOpeningSummary} from './home-openings-view.js';
+import {state,getFilters} from './state.js';
+import {esc,money} from './utils.js';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js';
+import {storeConnection} from './prestashop-readonly.js';
+import {prestashopReadiness} from './prestashop-ui.js';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js';
+import {loadOrderSellers} from './prestashop-order-seller.js';
+import {sourceCents,catalogIssues} from './prestashop-insights.js';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js';
+import {productPhoto} from './productos-catalog.js';
+import {centralProductRecord} from './central-product-adapter.js';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js';
+import {createHomeTaskCalendar} from './home-task-calendar.js';
+import {archiveAccepted} from './historical-acceptance.js';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -47,10 +47,14 @@ const metric=(label,value)=>`<div class="home-ps-metric"><small>${esc(label)}</s
 const allowedWidths=w=>[1,2,3,4,5,6,7,8,9,10,11,12].filter(x=>x>=HOME_WIDGET_CATALOG[w.type].minWidth&&x<=HOME_WIDGET_CATALOG[w.type].maxWidth);
 function periodControls(w){
  const period=['day','week','month','custom'].includes(w.filters.period)?w.filters.period:'custom',dates=dateRange(w);
- const buttons=[['day','Día'],['week','Semana'],['month','Mes'],['custom','Personalizado']].map(([key,name])=>'<button type="button" data-home-command="period-'+key+'" data-id="'+esc(w.id)+'" aria-pressed="'+(key===period?'true':'false')+'">'+name+'</button>').join('');
  const storeOptions=(w.type==='prestashop.summary'?homeStores():homeStores()).map(s=>'<option value="'+esc(s.key)+'" '+(safeStore(w.scope.store)===s.key?'selected':'')+'>'+esc(s.name)+'</option>').join('');
  const allOption=w.type==='prestashop.summary'?'':'<option value="all" '+(safeStore(w.scope.store)==='all'?'selected':'')+'>Todas las tiendas</option>';
  const storePicker='<label>Tienda <select data-home-filter="store" data-id="'+esc(w.id)+'" aria-label="Tienda de consulta">'+allOption+storeOptions+'</select></label>';
+ if(w.type==='home.activity'){
+  const fmt=s=>s?s.split('-').reverse().join('/'):'';
+  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div><small class="home-period-mode">Periodo aplicado: '+esc(fmt(dates.from))+' a '+esc(fmt(dates.to))+' · Formato español DD/MM/AAAA</small></div>';
+ }
+ const buttons=[['day','Día'],['week','Semana'],['month','Mes'],['custom','Personalizado']].map(([key,name])=>'<button type="button" data-home-command="period-'+key+'" data-id="'+esc(w.id)+'" aria-pressed="'+(key===period?'true':'false')+'">'+name+'</button>').join('');
  const metricPicker=w.type==='prestashop.summary'?'<label>Mostrar en la gráfica <select data-home-filter="chartMetric" data-id="'+esc(w.id)+'" aria-label="Métrica de la gráfica" title="Cambia las barras entre número de pedidos válidos e importe vendido por hora o día. No cambia las cifras del resumen."><option value="orders" '+(w.filters.chartMetric!=='sales'?'selected':'')+'>Número de pedidos</option><option value="sales" '+(w.filters.chartMetric==='sales'?'selected':'')+'>Importe vendido (€)</option></select></label>':w.type==='prestashop.top'?'<label>Vista <select data-home-filter="productView" data-id="'+esc(w.id)+'"><option value="table" '+(w.filters.productView!=='bars'?'selected':'')+'>Tabla</option><option value="bars" '+(w.filters.productView==='bars'?'selected':'')+'>Barras</option></select></label>':'';
  const picker=period==='month'?'<label>Mes <input type="month" aria-label="Elegir mes" data-home-filter="periodMonth" data-id="'+esc(w.id)+'" value="'+esc(dates.to.slice(0,7))+'"></label>':
  period==='day'||period==='week'?'<label>Fecha <input type="date" aria-label="Elegir fecha" data-home-filter="periodDate" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>':
@@ -698,7 +702,18 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(action==='close-ticket'){root.querySelector('[data-home-ticket]')?.remove();return;}
   if(action==='open-order'){
    const shop=el.dataset.shop,orderId=el.dataset.order,read=[...ordersData.values()].find(r=>r.shop===shop&&r.rows?.some(o=>String(o.id)===orderId)),row=read?.rows.find(o=>String(o.id)===orderId);if(!row)return;
-   root.querySelector('[data-home-ticket]')?.remove();const dialog=document.createElement('dialog');dialog.dataset.homeTicket='';dialog.innerHTML='<h2>Ticket '+esc(row.reference)+'</h2><p>'+esc(labelStore(shop))+' · '+esc(row.date_add)+'</p><p>'+esc(row.customer_name||'Cliente de mostrador')+' · '+esc(row.payment)+'</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Producto</th><th>Cantidad</th><th>Importe</th></tr></thead><tbody>'+(read.detailsByOrder?.get(orderId)||[]).map(l=>'<tr><td><span class="home-order-product-line">'+homeOrderProductImage(l)+esc(l.name)+'</span></td><td>'+esc(String(l.qty))+'</td><td>'+esc(money(Number(l.total_price_tax_incl)))+'</td></tr>').join('')+'</tbody></table></div><p><strong>Total '+esc(money(Number(row.total_paid_tax_incl)))+'</strong></p><button type="button" class="btn" data-home-command="close-ticket">Cerrar ticket</button>';root.append(dialog);dialog.showModal();return;
+   const lines=read.detailsByOrder?.get(orderId)||[];
+   const sumGross=lines.reduce((s,l)=>s+Number(l.total_price_tax_incl||0),0),sumNet=lines.reduce((s,l)=>s+Number(l.total_price_tax_excl||0),0);
+   const hasCost=lines.length>0&&lines.every(l=>l.cost_net!=null&&Number.isFinite(Number(l.cost_net)));
+   const sumCost=hasCost?lines.reduce((s,l)=>s+Number(l.cost_net)*Number(l.qty||0),0):null;
+   const sumMargin=hasCost?sumNet-sumCost:null,marginPct=hasCost&&sumNet>0?(sumMargin/sumNet*100):null;
+   root.querySelector('[data-home-ticket]')?.remove();const dialog=document.createElement('dialog');dialog.dataset.homeTicket='';dialog.className='home-ticket-dialog';dialog.style.width='min(960px,94vw)';dialog.style.maxWidth='94vw';
+   dialog.innerHTML='<header class="home-ticket-head"><div><h2>Ticket '+esc(row.reference)+'</h2><p>'+esc(labelStore(shop))+' · '+esc(row.date_add)+' · '+esc(row.current_state||'Confirmada')+'</p><p><strong>Cliente:</strong> '+esc(row.customer_name||'Cliente de mostrador')+' · <strong>Pago:</strong> '+esc(row.payment||'No informado')+'</p></div><button type="button" class="btn secondary" data-home-command="close-ticket">Cerrar</button></header><div class="table-wrap"><table class="data-table"><thead><tr><th>Producto</th><th>Referencia</th><th>Uds</th><th>PVP unit.</th><th>Base s/IVA</th><th>Total c/IVA</th><th>Coste</th><th>Margen €</th><th>Margen %</th></tr></thead><tbody>'+lines.map(l=>{
+    const qty=Number(l.qty||0),gross=Number(l.total_price_tax_incl||0),net=Number(l.total_price_tax_excl||0),unit=qty>0?gross/qty:gross;
+    const lineCost=l.cost_net!=null&&Number.isFinite(Number(l.cost_net))?Number(l.cost_net)*qty:null;
+    const lineMargin=lineCost!=null?net-lineCost:null,linePct=lineMargin!=null&&net>0?(lineMargin/net*100):null;
+    return '<tr><td><span class="home-order-product-line">'+homeOrderProductImage(l)+'<span>'+esc(l.name)+'</span></span></td><td><code>'+esc(l.reference||'—')+'</code></td><td>'+esc(String(qty))+'</td><td>'+esc(money(unit))+'</td><td>'+esc(money(net))+'</td><td><strong>'+esc(money(gross))+'</strong></td><td>'+esc(lineCost!=null?money(lineCost):'Sin coste')+'</td><td>'+esc(lineMargin!=null?money(lineMargin):'—')+'</td><td>'+esc(linePct!=null?linePct.toFixed(1)+' %':'—')+'</td></tr>';
+   }).join('')+'</tbody></table></div><footer class="home-ticket-totals"><div class="home-ticket-summary"><span>Base productos: <b>'+esc(money(sumNet))+'</b></span><span>Impuestos: <b>'+esc(money(Math.max(0,sumGross-sumNet)))+'</b></span><span>Coste neto: <b>'+esc(sumCost!=null?money(sumCost):'Pendiente')+'</b></span><span>Margen comercial: <b>'+esc(sumMargin!=null?money(sumMargin)+(marginPct!=null?' ('+marginPct.toFixed(1)+' %)':''):'Pendiente')+'</b></span><strong>Total cobrado: '+esc(money(Number(row.total_paid_tax_incl)))+'</strong></div><div class="inline-actions"><button type="button" class="btn secondary" data-home-command="open-orders">Abrir en Ventas</button><button type="button" class="btn primary" data-home-command="close-ticket">Cerrar ticket</button></div></footer>';root.append(dialog);dialog.showModal();return;
   }
   if(action==='prev-page'||action==='next-page'){const w=find(id);if(!w)return;const current=Number(w.filters.page)||0;model=setHomeWidgetConfig(model,id,{filters:{page:Math.max(0,current+(action==='prev-page'?-1:1))}});queryApplied();draw();return}
   if(action==='columns-reset'){const w=find(id);if(!edit||!w||w.type!=='prestashop.orders')return;mutate(m=>setHomeWidgetConfig(m,id,{filters:{columns:HOME_ORDER_COLUMNS.slice()}}));return}
@@ -725,7 +740,8 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const checked=await rpc('totus_home_dashboard',{p_action:'read',p_layout:null,p_expected_revision:null});
    if(!live()||owner!==own)return false;
    const persisted=readHomeDashboard(checked?.layout);
-   if(Number(checked.revision)!==Number(result.revision)||JSON.stringify(persisted.widgets)!==JSON.stringify(snapshot.widgets)||JSON.stringify(persisted.settings)!==JSON.stringify(snapshot.settings))throw Error('La relectura no coincide con el diseño guardado.');
+   const normalizedSnapshot=readHomeDashboard(snapshot);
+   if(Number(checked.revision)!==Number(result.revision)||JSON.stringify(persisted.widgets)!==JSON.stringify(normalizedSnapshot.widgets)||JSON.stringify(persisted.settings)!==JSON.stringify(normalizedSnapshot.settings))throw Error('La relectura no coincide con el diseño guardado.');
    model.revision=String(checked.revision);
    original={...structuredClone(snapshot),revision:model.revision};
    if(JSON.stringify(model.widgets)!==JSON.stringify(snapshot.widgets)||JSON.stringify(model.settings)!==JSON.stringify(snapshot.settings)){
