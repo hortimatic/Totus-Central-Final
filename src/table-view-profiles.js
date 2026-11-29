@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
-import {showProductDialog} from './productos-dialogs.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {esc} from './utils.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
+import {showProductDialog} from './productos-dialogs.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
 
 // Share presentation only: never queries, product data, sessions or credentials.
 export async function openTableViewProfiles({root,trigger,rpc,table,layout,onApply,current=()=>true}){

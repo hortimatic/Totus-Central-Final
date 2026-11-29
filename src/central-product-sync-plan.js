@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 const localized=(value,language)=>{const rows=Array.isArray(value)?value:value?.language;return Array.isArray(rows)?rows.find(row=>String(row.id??row.language_id)===language)?.value:value;};
 const decimalFields=new Set(['price','wholesale_price','weight','width','height','depth','additional_shipping_cost','minimal_quantity','low_stock_threshold','unit_price_ratio','ecotax']);
