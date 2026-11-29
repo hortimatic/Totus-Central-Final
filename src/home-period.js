@@ -10,6 +10,7 @@ export function homePeriodBounds(mode,anchor=homeToday()){
 export function homeDateRange(w,today=homeToday()){
  const filters=w.filters||{};
  if(['day','week','month'].includes(filters.period)&&filters.inheritPeriod!==false)return homePeriodBounds(filters.period,today);
+ if(!valid(filters.from)&&['home.income','home.expenses','home.result','home.internal','home.activity'].includes(w.type))return homePeriodBounds('month',today);
  return {from:valid(filters.from)?filters.from:minusDays(today,6),to:valid(filters.to)?filters.to:today};
 }
 export function shiftedHomePeriod(w,direction,today=homeToday()){
