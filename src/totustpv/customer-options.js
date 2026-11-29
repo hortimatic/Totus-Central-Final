@@ -1,5 +1,5 @@
-import {columnSettingsRow} from '../column-settings.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
-import {customerSettings,CUSTOMER_FORM_FIELDS,ADDRESS_FORM_FIELDS} from './customer-settings.js?v=d41e9a63b8054c27f182e93b60c47a5d28e13f90';
+import {columnSettingsRow} from '../column-settings.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
+import {customerSettings,CUSTOMER_FORM_FIELDS,ADDRESS_FORM_FIELDS} from './customer-settings.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const need=ok=>{if(!ok)throw Error('Revisa los campos y sus posiciones antes de guardar.');};
 const ids=value=>{need(typeof value==='string');const list=value?value.split(','):[];need(list.length<=20&&list.every(id=>/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id))&&new Set(list.map(id=>id.toLowerCase())).size===list.length);return list;};
