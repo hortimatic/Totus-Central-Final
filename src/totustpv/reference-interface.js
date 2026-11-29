@@ -5,7 +5,41 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';
 const helpText={
- 'CFG-01-01':'Emite un sonido al incorporar una unidad al ticket. No modifica el precio ni las existencias.',
+ 'CFG-02-04':'Elige cómo se escriben la fecha y la hora de la venta.',
+ 'CFG-02-05':'Encabezado impreso encima de los datos del establecimiento.',
+ 'CFG-02-09':'Mensaje que aparece al pie del ticket, por ejemplo las condiciones de devolución.',
+ 'CFG-02-10':'Añade al ticket el nombre y la dirección de facturación del cliente seleccionado.',
+ 'CFG-02-11':'Imprime el teléfono guardado en la dirección de facturación.',
+ 'CFG-02-12':'Imprime el correo del cliente si figura en el pedido.',
+ 'CFG-02-13':'Incluye las observaciones guardadas en la dirección de facturación.',
+ 'CFG-02-14':'Añade la dirección de entrega junto a los datos de facturación.',
+ 'CFG-02-15':'Muestra la empresa que figura en la dirección de facturación.',
+ 'CFG-02-18':'Ajusta el tamaño del texto del ticket impreso.',
+ 'CFG-02-19':'Cambia la tipografía del ticket de venta y de regalo.',
+ 'CFG-02-20':'Permite consultar e imprimir copias de los pedidos de la web desde el TPV.',
+ 'CFG-02-21':'Abre el justificante en pantalla después de confirmar la venta.',
+ 'CFG-02-23':'Muestra la referencia del pedido como texto para poder buscarla a mano.',
+ 'CFG-02-24':'Indica la variante vendida, como color o talla, cuando figura en el pedido.',
+ 'CFG-02-25':'Imprime la referencia del catálogo bajo el nombre del artículo.',
+ 'CFG-02-26':'Añade una columna con el descuento en euros de cada línea.',
+ 'CFG-02-28':'Muestra el precio anterior al descuento si quedó registrado en la venta.',
+ 'CFG-02-29':'Muestra el precio de una unidad, aunque la línea tenga varias.',
+ 'CFG-02-30':'Detalla el porcentaje de descuento por grupo de cliente cuando consta en el pedido.',
+ 'CFG-02-31':'Permite mostrar los descuentos del regalo sin revelar sus precios ni el total pagado.',
+ 'CFG-02-32':'Controla si se muestran los importes de artículos rebajados. El total del ticket se conserva.',
+ 'CFG-02-33':'Imprime los medios de pago y el importe registrado por cada uno.',
+ 'CFG-02-34':'Incluye el nombre del operador que atendió la venta.',
+ 'CFG-02-35':'Imprime la dirección del establecimiento en la cabecera.',
+ 'CFG-02-37':'Añade la dirección web del comercio a la cabecera.',
+ 'CFG-02-38':'Muestra el impuesto correspondiente a cada línea.',
+ 'CFG-02-39':'Numera los artículos en el mismo orden en que aparecen impresos.',
+ 'CFG-02-40':'El ticket de compra lleva siempre un código para buscar el pedido. Esta opción lo muestra también en otros documentos cuando tienen un código disponible.',
+ 'CFG-02-41':'Muestra el total descontado en el resumen del justificante.',
+ 'CFG-02-42':'Incluye en el total los descuentos de línea y de precios específicos que figuran en el pedido.',
+ 'CFG-02-43':'Detalla los vales o descuentos del ticket con sus importes.',
+ 'CFG-02-44':'Imprime la referencia de la operación guardada por el operador para localizar el cobro.',
+
+ 'CFG-01-01':'Confirma con un sonido cada artículo añadido al ticket o a una entrada de mercancía.',
  'CFG-01-02':'Muestra u oculta el desglose del IVA. Los impuestos se siguen calculando en ambos casos.',
  'CFG-02-02':'El logo se configura en la cabecera de este apartado. Desactiva esta opción para imprimir sin imagen.',
  'CFG-02-27':'Muestra el precio por kg, litro u otra unidad del producto cuando se guardó con la venta. No reconstruye precios de pedidos antiguos con datos actuales. El ticket regalo lo oculta.',
@@ -17,14 +51,14 @@ const helpText={
  'CFG-09-14':'Muestra las unidades disponibles junto al artículo. Su visibilidad no autoriza vender sin existencias.',
  'CFG-09-15':'Muestra la referencia interna junto al nombre del producto.'
 };
-const fieldHelp=(f,binding)=>helpText[f.id]||(binding.member?'Incluye este campo entre los criterios de búsqueda de artículos.':binding.initialCategory?'Categoría que se muestra al abrir el catálogo del puesto seleccionado.':binding.text?'Este texto se incluye en la presentación del documento según las opciones activas.':binding.group==='receipt'?'Se aplica a los tickets del puesto seleccionado. La vista previa permite revisar su presentación antes de imprimir.':binding.group==='customerDisplay'?'Se aplica a la pantalla para cliente del puesto seleccionado.':f.label+'. Guarda los cambios para aplicarlos al puesto seleccionado.');
+const fieldHelp=(f,binding)=>helpText[f.id]||(binding.member?'Incluye este campo entre los criterios de búsqueda de artículos.':binding.initialCategory?'Categoría que se muestra al abrir el catálogo del puesto seleccionado.':binding.text?'Este texto se incluye en la presentación del documento según las opciones activas.':binding.group==='customerDisplay'?'Se aplica a la pantalla para cliente del puesto seleccionado.':f.label+'. Guarda los cambios para aplicarlos al puesto seleccionado.');
 const fieldHtml=(f,settings,editable,draft,categories)=>{
- f={...f,label:({'CFG-01-02':'Mostrar desglose del IVA','CFG-02-02':'Mostrar logo del establecimiento'}[f.id]||f.label)};
+ f={...f,label:({'CFG-01-02':'Mostrar desglose del IVA','CFG-02-02':'Mostrar logo del establecimiento','CFG-02-40':'Código de barras en otros documentos'}[f.id]||f.label)};
  const binding=REFERENCE_PREFERENCE_FIELDS[f.id];
  if(binding){
   const value=Object.hasOwn(draft,f.id)?draft[f.id]:binding.group==='root'?settings[binding.key]:binding.member?settings[binding.group][binding.key].includes(binding.member):settings[binding.group][binding.key],disabled=editable?'':'disabled';
   const control=binding.initialCategory?`<select name="${f.id}" id="reference-${f.id}" aria-label="${esc(f.label)}" ${disabled}>${[{id:0,label:'Todas las categorías'},...categories.filter(row=>!settings.catalogue.excludedCategories.includes(row.id))].map(row=>`<option value="${row.id}" ${String(row.id)===String(value)?'selected':''}>${esc(row.label||row.name)}</option>`).join('')}</select>`:binding.categories?`<div class="tpv-reference-category-choice"><select multiple name="${f.id}" aria-label="${esc(f.label)}" id="reference-${f.id}" ${disabled}>${categories.map(row=>`<option value="${row.id}" ${Array.isArray(value)&&value.map(String).includes(String(row.id))?'selected':''}>${esc(row.label||row.name)}</option>`).join('')}</select><button type="button" class="btn secondary" data-tpv-action="reference-clear-categories" ${disabled}>Mostrar todas las categorías</button></div>`:binding.options?`<select name="${f.id}" id="reference-${f.id}" aria-label="${esc(f.label)}" ${disabled}>${binding.options.map(([key,label])=>`<option value="${esc(key)}" ${String(key)===String(value)?'selected':''}>${esc(label)}</option>`).join('')}</select>`:binding.text?`<${binding.text>80?'textarea':'input'} name="${f.id}" id="reference-${f.id}" aria-label="${esc(f.label)}" maxlength="${binding.text}" ${binding.text>80?'rows="3"':`value="${esc(value)}"`} ${disabled}>${binding.text>80?esc(value):''}${binding.text>80?'</textarea>':''}`:binding.color?`<input type="color" name="${f.id}" id="reference-${f.id}" value="${esc(value)}" ${disabled}>`:`<div class="tpv-reference-switch" role="group" aria-label="${esc(f.label)}">${[[true,'On'],[false,'Off']].map(([key,label])=>`<label><input type="radio" name="${f.id}" value="${key}" ${String(key)===String(value)?'checked':''} ${disabled}><span>${label}</span></label>`).join('')}</div>`;
-  return `<div class="tpv-reference-option"><div class="tpv-setting-label"><label for="reference-${f.id}">${esc(f.label)}</label><details class="tpv-info-help"><summary aria-label="Ayuda: ${esc(f.label)}">i</summary><div role="note">${esc(fieldHelp(f,binding))}</div></details></div>${control}</div>`;
+  return `<div class="tpv-reference-option"><div class="tpv-setting-label"><label for="reference-${f.id}">${esc(f.label)}</label><details class="tpv-info-help" name="tpv-settings-help"><summary aria-label="Ayuda: ${esc(f.label)}">i</summary><div role="note">${esc(fieldHelp(f,binding))}</div></details></div>${control}</div>`;
  }
 
  return `<div class="tpv-reference-option tpv-option-unavailable"><span class="tpv-option-label">${esc(f.label)}</span><span class="tpv-option-status">No disponible aquí</span></div>`;
@@ -56,7 +90,7 @@ export function receiptSetupFieldsHtml(receipt,{disabled=false,preview='',number
  const pending=original.fields.filter(f=>(numbering?['CFG-02-17','CFG-02-36']:['CFG-02-03','CFG-02-06','CFG-02-07','CFG-02-08','CFG-02-17','CFG-02-36']).includes(f.id)&&!(loyalty&&f.id==='CFG-02-36')&&!(promotion&&f.id==='CFG-02-17'));
  return `<div class="tpv-receipt-setup-layout"><fieldset ${disabled?'disabled':''}>${preferenceGroupsHtml('Ticket',fields,settings,!disabled,draft,[])}${pending.length?`<details class="tpv-settings-group"><summary>Funciones aún pendientes de completar</summary><div>${pending.map(f=>`<div class="tpv-reference-option" data-setting-requirement="${f.id}"><span>${esc(f.label)}</span><span class="tpv-option-status">Pendiente</span></div>`).join('')}</div></details>`:''}</fieldset><aside class="tpv-settings-ticket-preview"><h5>Vista previa</h5><div data-receipt-setup-preview>${preview}</div></aside></div>`;
 }
-export function referenceSettingsHtml(section='General',{values={},editable=false,draft={},practice=false,preview='',giftPreview='',categories=[],connectedHtml='',coveredIds=[],scopeHtml='',brandingHtml='',administrationHtml='',generalSetupHtml='',onlineOrdersHtml=''}={}){
+export function referenceSettingsHtml(section='General',{values={},editable=false,draft={},practice=false,preview='',giftPreview='',categories=[],connectedHtml='',coveredIds=[],scopeHtml='',brandingHtml='',soundHtml='',administrationHtml='',generalSetupHtml='',onlineOrdersHtml=''}={}){
  const settings=normalizeReferencePreferences(values);
  const original=REFERENCE_SETTINGS.find(g=>g.name===section)||REFERENCE_SETTINGS[0];
  const fields=(section==='Interfaz'?[{id:'UI-VIEW-MODE',label:'Vista del catálogo al iniciar'},{id:'UI-SHOW-PRODUCT-PRICES',label:'Mostrar precios en las tarjetas de artículos'},{id:'UI-VARIANT-GROUPING',label:'Mostrar variaciones en el catálogo'},...original.fields]:section==='Ticket'?[...original.fields,{id:'UI-CUSTOMER-EXTRA-FIELD',label:'Dato adicional que se imprime'},{id:'UI-CUSTOMER-EXTRA-LABEL',label:'Título del dato adicional'}]:original.fields).filter(f=>!coveredIds.includes(f.id)&&(!connectedHtml||!f.id.startsWith('CFG-13-')));
@@ -64,14 +98,14 @@ export function referenceSettingsHtml(section='General',{values={},editable=fals
  return `<section class="tpv-reference-settings" aria-label="Configuración de TotusTPV">
  <header><div><small>TOTUSTPV · AJUSTES</small><h3>Configuración</h3></div><button type="button" class="btn secondary" data-tpv-action="sale">Volver al mostrador</button></header>${scopeHtml}
  <div class="tpv-reference-settings-layout"><nav aria-label="Apartados de configuración"><label class="tpv-settings-mobile-section">Apartado<select aria-label="Apartado de configuración" data-tpv-settings-section>${REFERENCE_SETTINGS.map(g=>`<option value="${esc(g.name)}" ${g===original?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label><label class="tpv-settings-search">Buscar un ajuste<input type="search" data-tpv-settings-search placeholder="Logo, permisos, stock…" autocomplete="off"></label><p class="tpv-settings-search-status" data-tpv-settings-search-status role="status" hidden></p>${REFERENCE_SETTINGS.map(g=>`<button type="button" class="${g===original?'active':''}" data-tpv-reference-section="${esc(g.name)}" data-tpv-settings-keywords="${esc([g.name,...g.fields.map(f=>f.label)].join(' '))}" aria-current="${g===original?'page':'false'}">${esc(g.name)}</button>`).join('')}</nav>
- <article><header class="tpv-settings-section-head"><h4>${esc(original.name)}</h4><p class="tpv-reference-status">${generalSetupHtml?'Ajustes guardados en Central · no requieren una web.':practice?'Modo práctica · cambios guardados en este navegador.':'Ajustes del puesto seleccionado · sujetos a tus permisos.'}</p></header>
+ <article><header class="tpv-settings-section-head"><h4>${esc(original.name)}</h4><p class="tpv-reference-status">${generalSetupHtml?'Ajustes guardados en Central · no requieren una web.':practice?'Modo práctica · cambios guardados en este navegador.':'Ajustes del puesto seleccionado.'}</p></header>
  <div class="tpv-settings-editor"><div class="tpv-settings-fields">
  ${generalSetupHtml}${generalSetupHtml&&section==='General'?connectedHtml:''}${generalSetupHtml&&section==='Estados y formas de pago'?`<details class="tpv-settings-card tpv-settings-pending"><summary>Funciones pendientes de completar</summary><ul>${original.fields.filter(f=>!coveredIds.includes(f.id)&&!['CFG-04-06','CFG-04-07','CFG-04-08','CFG-04-09','CFG-04-11','CFG-04-12'].includes(f.id)).map(f=>`<li>${esc(f.label)}</li>`).join('')}</ul></details>`:''}${generalSetupHtml&&section==='Permisos'?`<details class="tpv-settings-card tpv-settings-pending"><summary>Confirmaciones y reglas de edición</summary><p>El cambio de operador, su identificación y la edición de artículos se configuran en General. Las confirmaciones sensibles se preparan en este apartado y se aplican al asignar el puesto. La autorización de totales negativos y la edición de pedidos ya confirmados siguen pendientes.</p></details>`:''}${generalSetupHtml&&section==='Devoluciones'?'<section class="tpv-settings-card"><h5>Importes y documentos</h5><p>Las devoluciones verificadas generan su abono y no pueden superar el importe pendiente de la venta original, incluidos sus descuentos.</p><button type="button" class="btn secondary" data-tpv-reference-section="Ticket">Configurar ajuste de puntos en Ticket</button><details class="tpv-settings-pending"><summary>Opciones pendientes de completar</summary><ul><li>Tratamiento del saldo sobrante y vales de devolución</li><li>Referencia segura del cobro original configurable</li><li>Consulta entre establecimientos autorizados</li></ul></details></section>':''}${generalSetupHtml&&section==='Funciones especiales'?`${onlineOrdersHtml}<section class="tpv-settings-card"><h5>Identificación de productos</h5><button type="button" class="btn secondary" data-tpv-reference-section="Códigos barras">Configurar generador de códigos de barras</button><details class="tpv-settings-pending"><summary>Opciones pendientes de completar</summary><ul>${original.fields.filter(f=>!coveredIds.includes(f.id)&&!['CFG-06-01','CFG-06-02','CFG-06-03','CFG-06-04','CFG-06-09','CFG-06-10','CFG-06-11'].includes(f.id)).map(f=>'<li>'+esc(f.label)+'</li>').join('')}</ul></details></section>`:''}${generalSetupHtml?'':` ${section==='Ticket'&&brandingHtml?`<div class="tpv-settings-card">${brandingHtml}</div>`:''}
- ${supported.length?`<form data-tpv-form="reference-preferences" class="tpv-settings-card"><header><h5>Presentación y uso</h5></header>${preferenceGroupsHtml(section,supported,settings,editable,draft,categories)}<footer><button type="submit" class="btn primary" ${!editable?'disabled':''}>Guardar cambios</button></footer></form>`:''}
+ ${supported.length?`<form data-tpv-form="reference-preferences" class="tpv-settings-card"><header><h5>Presentación y uso</h5></header>${preferenceGroupsHtml(section,supported,settings,editable,draft,categories)}${section==='General'?soundHtml:''}<footer><button type="submit" class="btn primary" ${!editable?'disabled':''}>Guardar cambios</button></footer></form>`:''}
  ${connectedHtml?`<div class="tpv-reference-connected">${connectedHtml}</div>`:''}
  ${practice&&pending.length?`<details class="tpv-settings-card tpv-settings-pending" ${!supported.length&&!connectedHtml?'open':''}><summary>Ajustes administrativos de la tienda <span>${pending.length}</span></summary><p>La práctica no configura los permisos ni las reglas de una tienda real. Selecciona un puesto conectado para administrar sus ajustes.</p>${administrationHtml}</details>`:''}
 `}
- </div>${section==='Ticket'&&!generalSetupHtml&&preview?`<aside class="tpv-settings-ticket-preview"><h5>Vista previa del ticket</h5><p>Ejemplo de impresión</p><div data-tpv-reference-preview>${preview}</div>${giftPreview?`<details data-tpv-gift-preview-shell ${settings.receipt.showGiftDiscounts?'open':''}><summary>Vista previa del ticket regalo</summary><div data-tpv-gift-preview>${giftPreview}</div></details>`:''}<p data-tpv-reference-preview-feedback role="status"></p></aside>`:''}</div></article></div></section>`;
+ </div>${section==='Ticket'&&!generalSetupHtml&&preview?`<aside class="tpv-settings-ticket-preview"><h5>Vista previa del ticket</h5><div data-tpv-reference-preview>${preview}</div>${giftPreview?`<details data-tpv-gift-preview-shell ${settings.receipt.showGiftDiscounts?'open':''}><summary>Vista previa del ticket regalo</summary><div data-tpv-gift-preview>${giftPreview}</div></details>`:''}<p data-tpv-reference-preview-feedback role="status"></p></aside>`:''}</div></article></div></section>`;
 }
 
 export function referenceActionsHtml(live,available={}){

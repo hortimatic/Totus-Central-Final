@@ -45,9 +45,9 @@ function customerHtml(customer,o){if(!o.showCustomer||!customer?.invoice)return 
   ${o.showCustomerPhone&&invoice.phone?`<div>Tel. ${esc(invoice.phone)}</div>`:''}${o.showCustomerEmail&&customer.email?`<div>${esc(customer.email)}</div>`:''}
   ${o.showAddressComment&&invoice.comment?`<p style="white-space:pre-wrap">${esc(invoice.comment)}</p>`:''}
   ${o.showDeliveryAddress&&customer.delivery?`<strong>Entrega</strong><div>${esc(customer.delivery.name)}</div><p>${address(customer.delivery)}</p>`:''}</section>`;}
-function barcodeHtml(document,o,preview){if(!o.showBarcode)return '';
+function barcodeHtml(document,o,preview){if(document.kind!=='receipt'&&!o.showBarcode)return '';
  const url=receiptBarcodeUrl(document.reference_barcode,document.reference);
- const local=(document.central_sale===true||!preview&&!url&&document.reference_barcode===undefined)&&typeof document.reference==='string'&&/^[A-Za-z0-9/_-]{1,21}$/.test(document.reference)?barcodeSvg(code128Modules('R:'+document.reference)):null;
+ const local=(document.central_sale===true||!preview&&!url&&document.kind==='receipt')&&typeof document.reference==='string'&&/^[A-Za-z0-9/_-]{1,21}$/.test(document.reference)?barcodeSvg(code128Modules('R:'+document.reference)):null;
  const content=local?'<div class="tpv-local-barcode" style="height:14mm;overflow:hidden">'+local.replace('<svg ','<svg style="display:block;width:100%;height:100%" ')+'</div>'+ (o.showOrderReference?'<small>'+esc(document.reference)+'</small>':''):preview?
   '<div class="tpv-sample-barcode" aria-label="Ejemplo de código de barras"></div><small>Ejemplo · sin pedido real</small>':url?
   `<img class="tpv-reference-barcode" src="${url}" alt="Código de barras del pedido #${esc(document.order_id)}" style="display:block;box-sizing:border-box;width:100%;height:14mm;background:#fff">${o.showOrderReference?`<small>${esc(document.reference)}</small>`:''}`:

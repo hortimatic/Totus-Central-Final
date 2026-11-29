@@ -461,3 +461,46 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-col-net,
 .totus-tpv .tpv-col-profit,
 .totus-tpv .tpv-col-margin { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+.totus-tpv .tpv-reference-settings-layout > article { padding:14px; }
+.totus-tpv .tpv-settings-section-head { margin-bottom:10px; }
+.totus-tpv .tpv-settings-editor, .totus-tpv .tpv-settings-fields { gap:12px; }
+.totus-tpv .tpv-settings-card { padding:12px; }
+.totus-tpv .tpv-settings-card > footer { margin-top:10px; }
+.totus-tpv .tpv-reference-connected { margin-top:8px; padding-top:8px; }
+.totus-tpv .tpv-reference-connected > section { margin-bottom:10px; padding-bottom:10px; }
+.totus-tpv .tpv-reference-connected form { gap:8px; }
+.totus-tpv .tpv-settings-group { margin:6px 0; }
+.totus-tpv .tpv-settings-group > summary { padding:8px 10px; }
+.totus-tpv .tpv-settings-group .tpv-reference-option {
+  min-height:40px;
+  padding-block:4px;
+  gap:8px;
+  grid-template-columns:minmax(0,1fr) minmax(110px,36%);
+}
+.totus-tpv .tpv-setting-label { gap:6px; }
+.totus-tpv .tpv-setting-label > label { flex:0 1 auto; font-size:13px; }
+.totus-tpv .tpv-setting-label > .tpv-info-help > summary { width:20px; height:20px; }
+.totus-tpv .tpv-setting-label > .tpv-info-help[open] { position:static; }
+.totus-tpv .tpv-setting-label:has(details[open]) { flex-wrap:wrap; }
+.totus-tpv .tpv-reference-option:has(.tpv-setting-label details[open]) { position:relative; }
+.totus-tpv .tpv-setting-label > .tpv-info-help > div {
+  position:absolute; inset:calc(100% - 2px) auto auto 0;
+  width:min(290px,100%); padding:8px 10px;
+}
+.totus-tpv .tpv-settings-group:has(.tpv-setting-label details[open]) { overflow:visible; }
+.totus-tpv .tpv-reference-option > :is(input, select),
+.totus-tpv .tpv-reference-switch > label span { min-height:32px; height:auto; }
+.totus-tpv .tpv-sound-settings {
+  display:grid; grid-template-columns:minmax(120px,1fr) minmax(100px,1fr) auto;
+  align-items:end; gap:8px 12px; padding:8px 0;
+}
+.tpv-sound-settings > label { display:grid; gap:4px; margin:0; }
+.tpv-sound-settings > label:has(output) { grid-template-columns:1fr auto; }
+.tpv-sound-settings input[type=range] { grid-column:1/-1; width:100%; min-height:32px; padding:0; }
+.tpv-sound-settings > small { grid-column:1/-1; color:var(--muted); }
+.totus-tpv .tpv-settings-ticket-preview { align-self:start; }
+@container (max-width:520px) {
+  .totus-tpv .tpv-sound-settings { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .tpv-sound-settings > .btn { grid-column:1/-1; justify-self:start; }
+}
