@@ -1,7 +1,7 @@
-import {createCommercialSetupPanel} from './commercial-setup.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
-import {createSensitiveSetupPanel} from './sensitive-setup.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
-import {createCheckoutRulesPanel} from './checkout-rules.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
-import {createGeneralSetup} from './general-setup.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {createCommercialSetupPanel} from './commercial-setup.js?v=08e55a4b9abfa2444f185f92aa4a7431fffa6515';
+import {createSensitiveSetupPanel} from './sensitive-setup.js?v=08e55a4b9abfa2444f185f92aa4a7431fffa6515';
+import {createCheckoutRulesPanel} from './checkout-rules.js?v=08e55a4b9abfa2444f185f92aa4a7431fffa6515';
+import {createGeneralSetup} from './general-setup.js?v=08e55a4b9abfa2444f185f92aa4a7431fffa6515';
 import {cashOptions,cashOptionsFromForm,cashOptionsHtml,EURO_CASH_FACES} from './cash-counting.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
 import {paymentOptions,paymentSettingsFromForm,TPV_PAYMENT_NAMES} from './payment-options.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
 const ids=['cash','card','bizum','transfer'],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
