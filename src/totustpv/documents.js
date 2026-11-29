@@ -6,7 +6,7 @@ import {ticketLogoData} from './ticket-branding.js?v=a8872b9a5429a4c30a555a28304
 import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {receiptVouchersHtml} from './receipt-vouchers.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
-import {receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
+import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {taxSummaryHtml} from './tax-summary.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {receiptNumber} from './receipt-series.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
 import {documentPaymentReferences} from './payment-reference.js?v=a8872b9a5429a4c30a555a28304e316c31635a8a';
@@ -53,14 +53,15 @@ function barcodeHtml(document,o,preview){if(document.kind!=='receipt'&&!o.showBa
   `<img class="tpv-reference-barcode" src="${url}" alt="Código de barras del pedido #${esc(document.order_id)}" style="display:block;box-sizing:border-box;width:100%;height:14mm;background:#fff">${o.showOrderReference?`<small>${esc(document.reference)}</small>`:''}`:
   '<small>Código de barras no disponible. Usa el número de pedido.</small>';
  return `<figure class="tpv-order-barcode" style="margin:12px 0 0;text-align:center">${content}</figure>`;}
-export function receiptHtml(document,options,{preview=false}={}){
+export function receiptHtml(document,options,{preview=false,designOnly=false}={}){
  if(!preview&&!document?.existing_document||!['receipt','gift','credit-note'].includes(document?.kind)||document.currency!=='EUR'||!Array.isArray(document.lines))throw Error('Documento no válido.');
- const gift=document.kind==='gift',merchant=document.merchant,o=receiptOptions(options),giftDiscounts=gift&&o.showGiftDiscounts?giftDiscountState(document):null,logo=ticketLogoData(options?.logoData||'')||receiptLogoUrl(document.merchant_logo_origin,merchant.logo_path);
- const number=receiptNumber(document.ticket_number),numberHtml=gift?`<p class="tpv-ticket-number"><strong>REG-${esc(number?.label||document.order_id)}</strong></p>`:number?`<p class="tpv-ticket-number"><strong>${number.kind==='return'?'Abono':'Ticket'} ${esc(number.label)}</strong></p>`:document.return_reference?`<p class="tpv-ticket-number"><strong>${esc(document.return_reference)}</strong></p>`:'';
+ const gift=document.kind==='gift',o=receiptOptions(options),merchant={...document.merchant,...Object.fromEntries(Object.entries(RECEIPT_MERCHANT_FIELDS).filter(([key])=>o[key]).map(([key,field])=>[field,o[key]]))},giftDiscounts=gift&&o.showGiftDiscounts?giftDiscountState(document):null,logo=ticketLogoData(options?.logoData||'')||receiptLogoUrl(document.merchant_logo_origin,merchant.logo_path);
+ const number=receiptNumber(document.ticket_number),numberHtml=designOnly?'':gift?`<p class="tpv-ticket-number"><strong>REG-${esc(number?.label||document.order_id)}</strong></p>`:number?`<p class="tpv-ticket-number"><strong>${number.kind==='return'?'Abono':'Ticket'} ${esc(number.label)}</strong></p>`:document.return_reference?`<p class="tpv-ticket-number"><strong>${esc(document.return_reference)}</strong></p>`:'';
  let date=document.created_at;if(o.dateFormat!=='native'){const parsed=new Date(String(date).replace(' ','T'));if(Number.isFinite(parsed.getTime()))date=new Intl.DateTimeFormat('es-ES',{dateStyle:o.dateFormat==='long'?'long':'short',timeStyle:o.dateFormat==='long'?'medium':'short'}).format(parsed);}
- return `<article class="tpv-document" data-tc-static-table aria-label="Documento de venta" style="font-family:${o.fontFamily==='monospace'?'monospace':'Arial,sans-serif'};font-size:${o.fontSize}px"><header>${o.showLogo?logo?`<img class="tpv-receipt-logo" src="${esc(logo)}" alt="${esc(merchant.name)}" referrerpolicy="no-referrer" style="display:block;max-width:100%;max-height:70px;object-fit:contain;margin:0 auto 8px">`:preview?'<div class="tpv-sample-logo" aria-label="Ejemplo de logo">LOGO</div>':'':''}<h3 style="font-size:${o.titleSize}pt;line-height:1.16;text-align:${o.titleAlign};overflow-wrap:anywhere">${esc(document.kind==='credit-note'?o.returnTitle:gift?o.giftTitle:document.external_order?'Copia del pedido':o.title)}</h3><strong>${esc(merchant.name)}</strong>
+ const footer=o.footer?`<p class="tpv-receipt-footer" style="white-space:pre-wrap;text-align:${o.footerAlign}">${esc(o.footer)}</p>`:'';
+ return `<article class="tpv-document" data-tc-static-table aria-label="Documento de venta" style="font-family:${o.fontFamily==='monospace'?'monospace':'Arial,sans-serif'};font-size:${o.fontSize}px"><header>${o.showLogo?logo?`<img class="tpv-receipt-logo" src="${esc(logo)}" alt="${esc(merchant.name)}" referrerpolicy="no-referrer" style="display:block;max-width:100%;max-height:70px;object-fit:contain;margin:0 auto 8px">`:preview&&!designOnly?'<div class="tpv-sample-logo" aria-label="Ejemplo de logo">LOGO</div>':'':''}<h3 style="font-size:${o.titleSize}pt;line-height:1.16;text-align:${o.titleAlign};overflow-wrap:anywhere">${esc(document.kind==='credit-note'?o.returnTitle:gift?o.giftTitle:document.external_order?'Copia del pedido':o.title)}</h3><strong>${esc(merchant.name)}</strong>
   <p>${[...(o.showAddress?[merchant.address,merchant.address2,merchant.postcode,merchant.city]:[]),merchant.registration,o.showPhone?merchant.phone:''].filter(Boolean).map(esc).join(' · ')}</p>
-  </header>${numberHtml}<p>${preview?(o.showOrderReference?'Ref. EJEMPLO':''):`${document.central_sale?'Venta':'Pedido'} #${esc(document.order_id)}${o.showOrderReference?` · ${esc(document.reference)}`:''}`}${o.showDate?`${!preview||o.showOrderReference?'<br>':''}${esc(date)}`:''}</p>
+  </header>${designOnly?footer:`${numberHtml}<p>${preview?(o.showOrderReference?'Ref. EJEMPLO':''):`${document.central_sale?'Venta':'Pedido'} #${esc(document.order_id)}${o.showOrderReference?` · ${esc(document.reference)}`:''}`}${o.showDate?`${!preview||o.showOrderReference?'<br>':''}${esc(date)}`:''}</p>
   ${o.showWebsite&&receiptWebsiteUrl(document.merchant_origin)?`<small>${esc(receiptWebsiteUrl(document.merchant_origin))}</small>`:''}
   ${o.showOperator&&typeof document.operator_name==='string'&&document.operator_name.trim()?`<small>Te atendió: ${esc(document.operator_name)}</small>`:''}
   ${gift?'':customerHtml(document.customer,o)}
@@ -78,9 +79,9 @@ export function receiptHtml(document,options,{preview=false}={}){
   ${document.external_order&&o.showCustomer&&document.customer_details_unavailable?'<small>Los datos del cliente no están disponibles con tu acceso actual. La copia se muestra sin ellos.</small>':''}
   ${document.external_order&&document.merchant?.details_unavailable?'<small>La tienda no permite consultar su dirección y datos comerciales. Se identifica por su web.</small>':''}
   ${loyaltyReceiptHtml(document)}${promotionReceiptHtml(document,{preview})}
-  ${o.footer?`<p class="tpv-receipt-footer" style="white-space:pre-wrap;text-align:${o.footerAlign}">${esc(o.footer)}</p>`:''}
+  ${footer}
   ${barcodeHtml(document,o,preview)}
-  ${preview?'':'<div class="inline-actions"><button type="button" class="btn secondary" data-tpv-action="close-document">Cerrar documento</button><button type="button" class="btn primary" data-tpv-action="print-document">Imprimir</button></div>'}</article>`;
+  ${preview?'':'<div class="inline-actions"><button type="button" class="btn secondary" data-tpv-action="close-document">Cerrar documento</button><button type="button" class="btn primary" data-tpv-action="print-document">Imprimir</button></div>'}`}</article>`;
 }
 function receiptPreviewDocument(){return {kind:'receipt',existing_document:true,order_id:1,reference:'EJEMPLO',ticket_number:{kind:'sale',prefix:'T-',number:1,label:'T-1'},currency:'EUR',created_at:'2026-11-16 12:30:00',
  merchant_origin:'https://tienda.ejemplo.invalid',operator_name:'Operador de ejemplo',
@@ -102,9 +103,9 @@ export function thermalReturnDocument(sale,refund,id){
   created_at:new Date(refund.createdAt).toLocaleString('es-ES'),total_cents:refund.totalCents,lines,payments:refund.payments,
   ticket_number:refund.ticketNumber,return_reference:'DEV-'+id.toUpperCase()};
 }
-export function receiptPaperPreview(options,{kind='receipt',document=null}={}){
+export function receiptPaperPreview(options,{kind='receipt',document=null,empty=false,merchant={}}={}){
  const sample=receiptPreviewDocument();
- const markup=document?receiptHtml(document,options):kind==='gift'?giftReceiptPreviewHtml(options):kind==='credit-note'?
+ const markup=document?receiptHtml(document,options):empty?receiptHtml({kind,currency:'EUR',lines:[],merchant},options,{preview:true,designOnly:true}):kind==='gift'?giftReceiptPreviewHtml(options):kind==='credit-note'?
   receiptHtml({...sample,kind:'credit-note',ticket_number:{kind:'return',prefix:'D-',number:1,label:'D-1'}},options,{preview:true}):receiptPreviewHtml(options);
  return `<iframe class="tpv-paper-preview" sandbox title="Vista de impresión" srcdoc="${esc(prepareTpvPrintHtml(markup,'Vista de impresión',{preview:true}))}"></iframe>`;
 }

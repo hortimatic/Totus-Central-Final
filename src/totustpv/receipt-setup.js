@@ -19,7 +19,8 @@ export function createReceiptSetup(options){
  const markup=()=>branding.html().replace('Si no subes uno, se utiliza el logo de la tienda conectada cuando está disponible.','Puedes imprimir sin logo o subir el de este establecimiento.').replaceAll('data-tpv-ticket-logo','data-setup-ticket-logo').replaceAll('data-tpv-form="ticket-branding"','data-setup-ticket-branding').replaceAll('data-tpv-action="ticket-logo-remove"','data-setup-logo-remove').replace('Si no subes uno, se utiliza el logo de la tienda conectada cuando está disponible.','Puedes imprimir sin logo o subir el de este establecimiento.');
  const preview=receipt=>{
   const options={...receipt,logoData:branding.logoData(),loyaltyPreview:loyalty.preview(),promotionPreview:promotion.preview()};
-  return receiptPaperPreview(options)+`<details><summary>Ticket regalo</summary>${receiptPaperPreview(options,{kind:'gift'})}</details><details><summary>Ticket de devolución</summary>${receiptPaperPreview(options,{kind:'credit-note'})}</details>`;
+  const paper={empty:true,merchant:{name:selected?.storeName||''}};
+  return receiptPaperPreview(options,paper)+`<details><summary>Ticket regalo</summary>${receiptPaperPreview(options,{...paper,kind:'gift'})}</details><details><summary>Ticket de devolución</summary>${receiptPaperPreview(options,{...paper,kind:'credit-note'})}</details>`;
  };
  return createGeneralSetup({...options,section:'Ticket',settingsTools:{rpc:'totus_tpv_ticket_setup',previewWhileTyping:true,gridClass:'tpv-receipt-setup-fields',validate:receiptSetupSettings,fromForm:receiptSetupFromForm,
  fieldsHtml:(receipt,settings)=>receiptSetupFieldsHtml(receipt,{...settings,numbering:!!series,loyalty:loyalty.isLoaded(),promotion:promotion.isLoaded(),preview:preview(receipt)}),

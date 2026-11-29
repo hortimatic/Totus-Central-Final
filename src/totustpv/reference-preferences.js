@@ -26,7 +26,10 @@ for(const [id,key] of [['UI-RECEIPT-GIFT-TITLE','giftTitle'],['UI-RECEIPT-RETURN
 }
 bind('UI-RECEIPT-DATE','receipt','showDate');
 bind('UI-RECEIPT-PHONE','receipt','showPhone');
+const merchantFields=[['NAME','merchantName','Nombre del establecimiento'],['ADDRESS','merchantAddress','Dirección'],['CITY','merchantCity','Localidad'],['REGISTRATION','merchantRegistration','Datos fiscales'],['PHONE-NUMBER','merchantPhone','Teléfono']];
+for(const [id,key] of merchantFields){const field='UI-RECEIPT-MERCHANT-'+id;bind(field,'receipt',key);fields[field].text=120;fields[field].singleLine=true;}
 export const RECEIPT_LAYOUT_FIELDS=[
+ ...merchantFields.map(([id,,label])=>['UI-RECEIPT-MERCHANT-'+id,label]),
  ['UI-RECEIPT-DATE','Fecha y hora'],['UI-RECEIPT-PHONE','Teléfono del establecimiento'],
  ['UI-RECEIPT-TITLE-ALIGN','Alineación del título'],['UI-RECEIPT-TITLE-SIZE','Tamaño del título'],
  ['UI-RECEIPT-FOOTER-ALIGN','Alineación del texto inferior'],['UI-RECEIPT-GIFT-TITLE','Título del ticket regalo'],
@@ -63,7 +66,7 @@ export function applyReferencePreferences(current,entries){
   if(field.categories){if(!Array.isArray(raw)||raw.some(id=>typeof id!=='string'||!/^[1-9][0-9]{0,9}$/.test(id)))throw Error('Selecciona categorías válidas.');next.catalogue.excludedCategories=raw.map(Number);continue;}
   if(typeof before==='boolean'){if(!['true','false'].includes(raw))throw Error('Selecciona On u Off.');value=raw==='true';}
   else if(field.options){if(!field.options.some(([key])=>String(key)===raw))throw Error('Selecciona una opción disponible.');value=typeof before==='number'?Number(raw):raw;}
-  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw))throw Error('Revisa el texto del ticket.');}
+  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||field.singleLine&&/[\x00-\x1f\x7f]/.test(raw)||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw))throw Error('Revisa el texto del ticket.');}
   else if(field.color&&!/^#[0-9a-f]{6}$/i.test(raw))throw Error('Selecciona un color válido.');
   owner[field.key]=value;
  }

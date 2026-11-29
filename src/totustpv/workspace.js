@@ -456,7 +456,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
  }
  function settingsHtml(){const draftView=formValues.preferences?.viewMode||catalogueView,draftCategory=Number(formValues.preferences?.initialCategoryId??initialCategoryId);return `<section class="card card-pad tpv-settings"><h3>Configuración de TotusTPV</h3><form data-tpv-form="preferences"><h4>Mostrador · tu cuenta y esta caja</h4><label>Vista al iniciar<select name="viewMode">${[['grid','Fotos'],['compact','Compacta'],['list','Lista'],['table','Tabla']].map(([id,label])=>`<option value="${id}" ${id===draftView?'selected':''}>${label}</option>`).join('')}</select></label><label>Categoría al iniciar<select name="initialCategoryId"><option value="0">Todas las categorías</option>${categories.map(c=>`<option value="${c.id}" ${c.id===draftCategory?'selected':''}>${esc(c.label)}</option>`).join('')}</select></label><fieldset><legend>Artículos y ticket</legend>${displayPreferencesHtml(formValues.preferences?displayPreferencesFromForm(new Map(Object.entries(formValues.preferences))):displayOptions)}</fieldset>${searchPreferencesHtml(formValues.preferences?searchSettingsDraft():searchOptions)}${cataloguePreferencesHtml(formValues.preferences?cataloguePreferencesFromForm(new Map(Object.entries(formValues.preferences))):catalogueOptions,categories)}${lineOptionsHtml(formValues.preferences?lineOptionsFromForm(new Map(Object.entries(formValues.preferences))):priceRules,can('edit'))}${parkingOptionsHtml(formValues.preferences&&canSell()?parkingOptionsFromForm(new Map(Object.entries(formValues.preferences))):parkingRules,canSell())}${stockPolicyHtml(formValues.preferences&&canSell()?stockPolicyFromForm(new Map(Object.entries(formValues.preferences))):stockRules,canSell())}${receiptOptionsHtml(receiptSettingsDraft())}${cashOptionsHtml(cashSettingsDraft())}${customerDisplayOptionsHtml(formValues.preferences?customerDisplayOptionsFromForm(new Map(Object.entries(formValues.preferences))):customerScreenOptions)}<section class="tpv-receipt-preview" aria-label="Vista previa del justificante"><h4>Vista previa</h4><div data-tpv-receipt-preview>${receiptPreviewHtml(receiptSettingsDraft())}</div><details data-tpv-gift-preview-shell ${receiptSettingsDraft().showGiftDiscounts?'open':''}><summary>Vista previa del ticket regalo</summary><div data-tpv-gift-preview>${giftReceiptPreviewHtml(receiptSettingsDraft())}</div></details></section><p class="small muted">Se guarda en tu cuenta de Central y se recupera en otros ordenadores. Las columnas de la vista Tabla se configuran desde su propio botón Columnas.</p><button class="btn primary" type="submit">Guardar mostrador</button></form>${numbering?receiptSeriesHtml(numbering,can('edit'),formValues['receipt-series']):''}${budgetSettingsStore?budgetOptionsHtml(budgetRules,canAssign(),formValues['budget-settings']):''}${customerSettingsStore?customerOptionsHtml(customerRules,canAssign(),formValues['customer-settings']):''}${menuLinksStore?menuLinksHtml(customMenuLinks,formValues['menu-links']):''}${operatorSettingsStore?operatorSettingsHtml(operatorRules,canAssign(),formValues['operator-settings']):''}${adapter?.actionPolicy?sensitiveSettingsHtml(sensitiveRules,canAssign(),formValues['sensitive-settings']):''}${adapter?.operatorSwitchPolicy?operatorSwitchPolicyHtml(operatorAuthRules,canAssign(),formValues['operator-auth-settings']):''}${cashVisibilityStore?cashVisibilityHtml(cashVisibilityRules,canAssign(),formValues['cash-visibility']):''}${returnPolicyStore?returnPolicyHtml(returnRules,canReturnPolicy(),formValues['return-policy']):''}${signaturePolicyStore?signatureOptionsHtml(signatureRules,canSignatureSettings(),formValues['signature-policy']):''}${onOnlineOrders&&canOnlineOrders()?`<section class="tpv-order-notices"><h4>Avisos de pedidos online</h4><p>Consulta los avisos y la detección automática de Central. Puedes revisar un aviso sin perder el ticket que estás preparando.</p>${button('online-orders','Abrir avisos de pedidos')}</section>`:''}${canAssign()&&readConfiguration?`<div class="tpv-settings-admin"><h4>Puestos y operadores</h4><p>Asigna establecimientos, cajas y medios de cobro a los usuarios de Central.</p>${button('assign','Configurar puesto y operadores')}</div>`:''}</section>`;}
  function effectiveReceiptStyle(){return {...receiptStyle,showTaxBreakdown:displayOptions.showTaxBreakdown,logoData:ticketBranding.savedLogo()};}
- function receiptSettingsDraft(){return {...(formValues.preferences?receiptOptionsFromForm(new Map(Object.entries(formValues.preferences))):receiptStyle),showTaxBreakdown:formValues.preferences?formValues.preferences.showTaxBreakdown==='on':displayOptions.showTaxBreakdown};}
+ function receiptSettingsDraft(){return {...(formValues.preferences?receiptOptionsFromForm(new Map(Object.entries(formValues.preferences)),receiptStyle):receiptStyle),showTaxBreakdown:formValues.preferences?formValues.preferences.showTaxBreakdown==='on':displayOptions.showTaxBreakdown};}
  function cashSettingsDraft(){const selected=formValues.preferences?.cashDenominations;return selected===undefined?cashStyle:{denominations:(Array.isArray(selected)?selected:[selected]).map(Number)};}
  function receiptSettingsPreviews(options=null){
   if(!options){
@@ -464,12 +464,13 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
    try{current=applyReferencePreferences({receipt:receiptStyle},Object.entries(formValues['reference-preferences']||{}).filter(([id])=>REFERENCE_PREFERENCE_FIELDS[id]?.group==='receipt')).receipt;}catch{}
    options={...current,showTaxBreakdown:displayOptions.showTaxBreakdown,logoData:ticketBranding.logoData()};
   }
+  const merchant=allConfigScope().stores.find(row=>row.id===settingsDrawer()?.storeId)||{};
   const source=receiptPreviewSource?.drawerId===settingsDrawer()?.id?receiptPreviewSource:null;
   return {
    realPreview:!!source,realGiftPreview:!!source?.gift,realReturnPreview:!!source?.refund,canRealPreview:!!settingsSource()?.orders&&typeof settingsSource()?.document==='function',
-   preview:receiptPaperPreview(options,{document:source?.receipt}),
-   giftPreview:receiptPaperPreview(options,{kind:'gift',document:source?.gift}),
-   returnPreview:receiptPaperPreview(options,{kind:'credit-note',document:source?.refund})
+   preview:receiptPaperPreview(options,{document:source?.receipt,empty:true,merchant}),
+   giftPreview:receiptPaperPreview(options,{kind:'gift',document:source?.gift,empty:true,merchant}),
+   returnPreview:receiptPaperPreview(options,{kind:'credit-note',document:source?.refund,empty:true,merchant})
   };
  }
  async function thermalReturn(source,saleId,refundId,drawerId,receiptDocument){
@@ -491,7 +492,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
    }catch(error){if(feedback)feedback.textContent=error.message;}return;
   }
   if(!target.name?.startsWith('receipt-')&&target.name!=='showTaxBreakdown')return;
-  const options={...receiptOptionsFromForm(new FormData(target.form)),showTaxBreakdown:new FormData(target.form).get('showTaxBreakdown')==='on'},preview=host?.querySelector('[data-tpv-receipt-preview]'),giftPreview=host?.querySelector('[data-tpv-gift-preview]');if(preview)preview.innerHTML=receiptPreviewHtml(options);if(giftPreview)giftPreview.innerHTML=giftReceiptPreviewHtml(options);if(target.name==='receipt-showGiftDiscounts'){const shell=host?.querySelector('[data-tpv-gift-preview-shell]');if(shell)shell.open=options.showGiftDiscounts;}}
+  const options={...receiptOptionsFromForm(new FormData(target.form),receiptStyle),showTaxBreakdown:new FormData(target.form).get('showTaxBreakdown')==='on'},preview=host?.querySelector('[data-tpv-receipt-preview]'),giftPreview=host?.querySelector('[data-tpv-gift-preview]');if(preview)preview.innerHTML=receiptPreviewHtml(options);if(giftPreview)giftPreview.innerHTML=giftReceiptPreviewHtml(options);if(target.name==='receipt-showGiftDiscounts'){const shell=host?.querySelector('[data-tpv-gift-preview-shell]');if(shell)shell.open=options.showGiftDiscounts;}}
  function entryWorkstationsHtml(){
   if(entryLoading&&!entryChoices)return '<p class="tpv-entry-loading" role="status">Consultando tiendas y cajas disponibles…</p>';
   const liveCtx=entryChoices?.live||null,centralCtx=entryChoices?.central||null;
@@ -1455,14 +1456,14 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
    nativeReceiptHtml(original,receiptStyle);
    let gift=null;
    try{gift=await loadGiftReceipt({getDocument:args=>source.document(args),saleId:sale.id,options:{...receiptStyle,showGiftDiscounts:true},current});}
-   catch{if(current())notice='El ticket regalo muestra un ejemplo porque el documento real no está disponible.';}
+   catch{if(current())notice='El documento de regalo no está disponible.';}
    if(!current())return;
    const returnedSale=rows.find(row=>row.status==='confirmed'&&row.refunds?.some(item=>item.status==='confirmed'));
    const returned=returnedSale?.refunds.find(item=>item.status==='confirmed');
    let refund=null;
    if(returned&&(source.mode==='central'||readThermalReturn)){
     try{refund=await thermalReturn(source,returnedSale.id,returned.id,drawerId,returnedSale.id===sale.id?original:null);}
-    catch{if(current())notice='Ticket de compra cargado. La vista de devolución muestra un ejemplo.';}
+    catch{if(current())notice='Ticket de compra cargado. El documento de devolución no está disponible.';}
    }
    if(current())receiptPreviewSource={drawerId,receipt:original,gift,refund:refund?.mime==='application/pdf'?null:refund};
   });
@@ -1845,7 +1846,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
     if(!['grid','compact','list','table'].includes(viewMode)||initial!==0&&!categories.some(c=>c.id===initial))throw Error('Selecciona una categoría disponible.');
     const drawer=context.drawers.find(d=>d.id===(settingsDrawerId||session?.drawerId||selectedDrawer));
     const display=displayPreferencesFromForm(fields);
-    const receipt=receiptOptionsFromForm(fields);
+    const receipt=receiptOptionsFromForm(fields,receiptStyle);
     const customerDisplay=customerDisplayOptionsFromForm(fields);
     const searchChoice=searchPreferencesFromForm(fields),catalogueChoice=cataloguePreferencesFromForm(fields);
     if(catalogueChoice.excludedCategories.some(id=>!categories.some(row=>row.id===id)))throw Error('Elige categorías disponibles en esta tienda.');
