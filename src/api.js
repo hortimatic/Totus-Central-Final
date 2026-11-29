@@ -1,18 +1,18 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {moduleReads} from './module-navigation.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {readProfileDirectory} from './profile-directory.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {documentMimeType} from './file-utils.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {state} from './state.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {timedStartup} from './startup-timing.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {setRolePermissions} from './permissions.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=e53a8d19b4704f628c15d92a73041b8e6c542a90';
+import {readAccountDocumentPage} from './account-document-page.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {moduleReads} from './module-navigation.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {readProfileDirectory} from './profile-directory.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {documentMimeType} from './file-utils.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {state} from './state.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {timedStartup} from './startup-timing.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {setRolePermissions} from './permissions.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=c94a71e8b3024f65d819e4a270c53b8f19d64e20';
 export const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
 export async function login(email,password){const r=await sb.auth.signInWithPassword({email,password});assert(r,'Acceso');return r.data.session}
-export async function logout(){await sb.auth.signOut()}
+export async function logout(){invalidateCoreCache();await sb.auth.signOut()}
 export async function recover(email){const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});assert(r,'Recuperación')}
 // Always sort by a unique key before paginating. This prevents missing
 // or duplicated rows when a date/other display sort contains ties.
@@ -48,12 +48,14 @@ async function readWriteRecord(table,id){
  if(id===undefined||id===null)return null;
  const result=await sb.from(table).select().eq('id',id).maybeSingle();assert(result,`Comprobar ${table}`);return result.data;
 }
+const READONLY_RPCS=/^(?:totus_pending_document_removals|totus_storage_usage|totus_home_|totus_central_product_catalogue_fast|totus_central_product_workspace_meta|totus_central_product_resources|totus_central_product_detail|totus_central_product_variant_detail|totus_central_attribute_catalogue|totus_central_product_sync_status|totus_products_creation_metadata|totus_store_products_lookup|totus_store_product_links_list|totus_central_sales_fast|totus_prestashop_context|totus_prestashop_mirror_lookup|totus_sales_context|totus_local_store_read_page|totus_tpv_local_cash_report|totus_tpv_central_cash_|totus_tpv_target_policy|totus_orders_table_layout|totus_directory_context|totus_directory_table|totus_directory_views|totus_shared_interface_styles|totus_my_access|totus_chat_ai_accounts)/;
 export async function insert(table,row){
  const candidate={...row};if(UUID_INSERT_TABLES.has(table)&&candidate.id==null)candidate.id=crypto.randomUUID();
- return verifiedWrite(async()=>{const r=await sb.from(table).insert(candidate).select().single();assert(r,`Crear ${table}`);return r.data},()=>readWriteRecord(table,candidate.id),saved=>matchesSavedFields(saved,candidate));
+ const savedRow=await verifiedWrite(async()=>{const r=await sb.from(table).insert(candidate).select().single();assert(r,`Crear ${table}`);return r.data},()=>readWriteRecord(table,candidate.id),saved=>matchesSavedFields(saved,candidate));
+ invalidateCoreCache([table]);return savedRow;
 }
 export async function update(table,id,row,{expected={}}={}){
- return verifiedWrite(async()=>{
+ const savedRow=await verifiedWrite(async()=>{
   let query=sb.from(table).update(row).eq('id',id);
   for(const [key,value] of Object.entries(expected))query=value===null?query.is(key,null):query.eq(key,value);
   const r=await query.select().single();
@@ -61,14 +63,20 @@ export async function update(table,id,row,{expected={}}={}){
    assert({error:{code:'PGRST116',message:'El registro ha cambiado o ya no tienes permiso. Actualiza la ficha antes de repetir la operación.'}},`Actualizar ${table}`);
   assert(r,`Actualizar ${table}`);return r.data;
  },()=>readWriteRecord(table,id),saved=>matchesSavedFields(saved,row));
+ invalidateCoreCache([table]);return savedRow;
 }
 export async function remove(table,id){
  if(id===undefined||id===null||id==='')throw new Error('Falta el identificador del registro que deseas eliminar.');
  const r=await sb.from(table).delete().eq('id',id).select('id');assert(r,`Eliminar ${table}`);
  if(!Array.isArray(r.data)||r.data.length!==1)throw new Error(`No se eliminó el registro de ${table}. Puede faltar permiso, estar ya borrado o tener referencias protegidas. Actualiza y comprueba su estado.`);
+ invalidateCoreCache([table]);
  return r.data[0];
 }
-export async function rpc(name,args={}){const r=await sb.rpc(name,args);assert(r,name);return r.data}
+export async function rpc(name,args={}){
+ const r=await sb.rpc(name,args);assert(r,name);
+ if(!READONLY_RPCS.test(name)&&!(name==='totus_local_store_workspace'&&(!args?.p_action||args.p_action==='list')))invalidateCoreCache();
+ return r.data;
+}
 export async function invokeTeam(payload){const s=(await sb.auth.getSession()).data.session;if(!s)throw new Error('Sesión no válida');const res=await fetch(`${SUPABASE_URL}/functions/v1/team-admin`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${s.access_token}`,apikey:SUPABASE_KEY},body:JSON.stringify(payload)});const body=await res.json().catch(()=>({}));if(!res.ok)throw new Error(body.error||`Error ${res.status}`);return body}
 export async function invokeRecovery(jobId,action='process',values={}){
  const session=(await sb.auth.getSession()).data.session;
@@ -131,8 +139,17 @@ export async function removeFile(bucket,path){
 const dataOwner=()=>JSON.stringify([state.session?.user?.id||'',state.user?.email||'',state.user?.role||'']);
 let coreReadGeneration=0,auditReadGeneration=0,storageReadGeneration=0,storageSessionGeneration=0;
 // No cached measurement can authorize an upload or be presented as current after a file change.
+const CORE_CACHE_TTL_MS=90000;
+const coreTableCache=new Map();
+let coreCacheOwner='',pendingRemovalsCache=null;
+export function invalidateCoreCache(tables=null){
+ if(!tables){coreTableCache.clear();pendingRemovalsCache=null;return;}
+ for(const table of tables)coreTableCache.delete(table);
+ pendingRemovalsCache=null;
+}
 export function invalidateStorageUsage(){
  ++storageReadGeneration;
+ invalidateCoreCache(['ops_documents']);
  state.data.storageUsage={status:'stale'};
 }
 export function resetStorageUsageSession(){++storageSessionGeneration;invalidateStorageUsage();}
@@ -153,8 +170,10 @@ export async function reloadStorageUsage(){
   return state.data.storageUsage;
  }
 }
-export async function loadCore({route=null,initialProfile=null}={}){
+export async function loadCore({route=null,initialProfile=null,reuseFresh=false}={}){
  const owner=dataOwner(),generation=++coreReadGeneration,current=()=>dataOwner()===owner&&generation===coreReadGeneration;
+ if(coreCacheOwner!==owner){coreTableCache.clear();pendingRemovalsCache=null;coreCacheOwner=owner;}
+ const now=Date.now();
  const tasks=moduleReads([
  ['settings','ops_business_settings'],['backupConfig','ops_backup_config'],['backupRuns','ops_backup_runs','started_at','id,mode,period_key,status,started_at,finished_at,storage_path,size_bytes,rows_count,files_count,error_message,snapshot_revision,archive_sha256,storage_provider,supabase_parts_retired_at,archive_version:archive_manifest->version,archive_bundle_version:archive_manifest->bundle_version'],['recoveryJobs','ops_recovery_jobs','created_at'],['roles','ops_roles','sort_order'],['rolePermissions','ops_role_permissions'],['userPermissions','ops_user_permissions'],['team','team_members'],['profiles','profiles'],['stores','ops_stores'],['drawers','ops_cash_drawers'],['categories','ops_expense_categories'],['suppliers','ops_suppliers'],
  ['closings','ops_daily_closings','business_date'],['closingDrawers','ops_daily_closing_drawers'],['expenses','ops_expenses','expense_date'],['expenseLines','ops_expense_lines'],
@@ -166,18 +185,35 @@ export async function loadCore({route=null,initialProfile=null}={}){
  // A single sign-in must not occupy dozens of database connections while a
  // maintenance lock is pending. Wait for the bounded in-flight reads to finish
  // and publish state only when every required table has loaded successfully.
- const readCount=tasks.length+1,results=new Array(readCount);let next=0,failure=null;
- const worker=async()=>{
-  while(current()&&!failure&&next<readCount){
-   const index=next++;
-   try{
-    if(index===tasks.length)results[index]=await timedStartup('retiradas_documentales',()=>rpc('totus_pending_document_removals'));
-    else{const [,table,order,columns]=tasks[index];results[index]=await timedStartup('core:'+table,()=>table==='profiles'?readProfileDirectory(select,state.user?.id,initialProfile):select(table,{order,ascending:false,columns}));}
+ const readCount=tasks.length+1,results=new Array(readCount),missing=[];let next=0,failure=null;
+ for(let i=0;i<tasks.length;i++){
+  const [,table]=tasks[i],cached=reuseFresh?coreTableCache.get(table):null;
+  if(cached&&now-cached.at<CORE_CACHE_TTL_MS)results[i]=cached.rows;
+  else missing.push(i);
+ }
+ if(reuseFresh&&pendingRemovalsCache&&now-pendingRemovalsCache.at<CORE_CACHE_TTL_MS)results[tasks.length]=pendingRemovalsCache.rows;
+ else missing.push(tasks.length);
+ if(missing.length){
+  const worker=async()=>{
+   while(current()&&!failure&&next<missing.length){
+    const index=missing[next++];
+    try{
+     if(index===tasks.length){
+      const rows=await timedStartup('retiradas_documentales',()=>rpc('totus_pending_document_removals'));
+      results[index]=rows;
+      if(current()&&Array.isArray(rows))pendingRemovalsCache={rows,at:Date.now()};
+     }else{
+      const [,table,order,columns]=tasks[index];
+      const rows=await timedStartup('core:'+table,()=>table==='profiles'?readProfileDirectory(select,state.user?.id,initialProfile):select(table,{order,ascending:false,columns}));
+      results[index]=rows;
+      if(current()&&Array.isArray(rows))coreTableCache.set(table,{rows,at:Date.now()});
+     }
+    }
+    catch(error){failure||=error}
    }
-   catch(error){failure||=error}
-  }
- };
- await Promise.all(Array.from({length:Math.min(4,readCount)},worker));
+  };
+  await Promise.all(Array.from({length:Math.min(8,missing.length)},worker));
+ }
  if(!current())return false;
  if(failure)throw failure;
  const documentRemovals=results[tasks.length];

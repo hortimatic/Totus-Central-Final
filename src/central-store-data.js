@@ -8,7 +8,7 @@ export function chooseCentralStore(owner,stores,preferred=''){
  return ids.includes(preferred)?preferred:ids.includes(saved)?saved:ids[0]||'';
 }
 export function rememberCentralStore(owner,store){if(owner&&uuid(store))try{localStorage.setItem('totus.central-store.v1:'+owner,store);}catch{}}
-export function createCentralStoreData({rpc,actor}){
+export function createCentralStoreData({rpc,actor,fastSales=false}){
  let generation=0;
  const invalidate=()=>{generation++;};
  async function call(name,args){
@@ -72,8 +72,13 @@ export function createCentralStoreData({rpc,actor}){
  }
  async function sales({store}){
   if(!uuid(store))throw Error('Selecciona una tienda válida.');
-  const result=await call('totus_local_store_workspace',{p_store:store,p_kind:'sales'});
+  let result;
+  if(fastSales){
+   try{result=await call('totus_central_sales_fast',{p_store:store});}
+   catch(err){if(!/does not exist|no existe|unknown rpc|not implemented|42883|PGRST202/i.test(String(err?.message||err||'')))throw err;result=await call('totus_local_store_workspace',{p_store:store,p_kind:'sales'});}
+  }else result=await call('totus_local_store_workspace',{p_store:store,p_kind:'sales'});
   if(result?.storeId!==store||!Array.isArray(result.items)||result.items.some(r=>r.store_id!==store||!uuid(r.id)))throw Error('Ventas de otra tienda o incompletas.');
+  if(result.costMap&&typeof result.costMap==='object')Object.defineProperty(result.items,'__costMap',{value:result.costMap,enumerable:false});
   return result.items;
  }
  return {stores,page,all,detail,records,sales,invalidate};
