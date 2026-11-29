@@ -1,5 +1,5 @@
-import {requireOriginalRefundPayments} from '../refund-payments.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {documentPaymentReferences} from '../payment-reference.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
+import {requireOriginalRefundPayments} from '../refund-payments.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {documentPaymentReferences} from '../payment-reference.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const uint=value=>Number.isSafeInteger(value)&&value>=0;
 const positive=value=>uint(value)&&value>0;
@@ -26,7 +26,7 @@ export function refundIntent({scope,sale,available,items,payments,reason}){
    'TPV_REFUND_QUANTITY_EXCEEDED');
   const cumulative=(BigInt(line.allocated_cents)*BigInt(line.returned_quantity+item.qty)*2n+BigInt(line.sold_quantity))/
    (BigInt(line.sold_quantity)*2n),amount=Number(cumulative)-line.refunded_cents;
-  need(uint(amount),'TPV_REFUND_AMOUNT_INVALID');lineAmounts.push({detail_id:item.detailId,amount_cents:amount});
+  need(uint(amount),'TPV_REFUND_AMOUNT_INVALID');lineAmounts.push({detail_id:item.detailId,amount_cents:amount,...(positive(line.product_id)?{product_id:line.product_id,attribute_id:uint(line.attribute_id)?line.attribute_id:0}:{})});
   preview.push({detailId:item.detailId,name:line.name,qty:item.qty,restock:item.restock,amountCents:amount});
   return {detail_id:item.detailId,quantity:item.qty,restock:item.restock};
  });

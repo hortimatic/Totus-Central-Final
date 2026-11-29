@@ -1,15 +1,15 @@
-import {code128Modules} from './code128.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {barcodeSvg} from './barcode-labels.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {promotionReceiptHtml} from './promotions.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {loyaltyReceiptHtml} from './loyalty.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {ticketLogoData} from './ticket-branding.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {taxSummaryHtml} from './tax-summary.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {receiptNumber} from './receipt-series.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
-import {documentPaymentReferences} from './payment-reference.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
+import {code128Modules} from './code128.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {barcodeSvg} from './barcode-labels.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {promotionReceiptHtml} from './promotions.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {loyaltyReceiptHtml} from './loyalty.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {ticketLogoData} from './ticket-branding.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {taxSummaryHtml} from './tax-summary.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {receiptNumber} from './receipt-series.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
+import {documentPaymentReferences} from './payment-reference.js?v=c8e41a97f3024b169d85a73c41028e59b6d47f21';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 const discountAmount=value=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(value/100);
@@ -46,8 +46,9 @@ function customerHtml(customer,o){if(!o.showCustomer||!customer?.invoice)return 
   ${o.showAddressComment&&invoice.comment?`<p style="white-space:pre-wrap">${esc(invoice.comment)}</p>`:''}
   ${o.showDeliveryAddress&&customer.delivery?`<strong>Entrega</strong><div>${esc(customer.delivery.name)}</div><p>${address(customer.delivery)}</p>`:''}</section>`;}
 function barcodeHtml(document,o,preview){if(!o.showBarcode)return '';
- const local=document.central_sale===true&&typeof document.reference==='string'&&/^[A-Za-z0-9/_-]{1,21}$/.test(document.reference)?barcodeSvg(code128Modules('R:'+document.reference)):null;
- const url=receiptBarcodeUrl(document.reference_barcode,document.reference),content=local?'<div style="height:14mm">'+local+'</div>'+ (o.showOrderReference?'<small>'+esc(document.reference)+'</small>':''):preview?
+ const url=receiptBarcodeUrl(document.reference_barcode,document.reference);
+ const local=(document.central_sale===true||!preview&&!url&&document.reference_barcode===undefined)&&typeof document.reference==='string'&&/^[A-Za-z0-9/_-]{1,21}$/.test(document.reference)?barcodeSvg(code128Modules('R:'+document.reference)):null;
+ const content=local?'<div style="height:14mm">'+local+'</div>'+ (o.showOrderReference?'<small>'+esc(document.reference)+'</small>':''):preview?
   '<div class="tpv-sample-barcode" aria-label="Ejemplo de código de barras"></div><small>Ejemplo · sin pedido real</small>':url?
   `<img class="tpv-reference-barcode" src="${url}" alt="Código de barras del pedido #${esc(document.order_id)}" style="display:block;box-sizing:border-box;width:100%;height:14mm;background:#fff">${o.showOrderReference?`<small>${esc(document.reference)}</small>`:''}`:
   '<small>Código de barras no disponible. Usa el número de pedido.</small>';
