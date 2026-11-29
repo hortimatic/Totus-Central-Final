@@ -1,11 +1,11 @@
-import {orderNoticeOptions} from './order-notices.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
-import {signatureOptions} from './signature-options.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
-import {createGeneralSetup} from './general-setup.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
-import {returnPolicy} from './return-policy.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
-import {barcodeOptions,BARCODE_FIELDS} from './barcode-options.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
-import {budgetOptions} from './budget-options.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
+import {orderNoticeOptions} from './order-notices.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {signatureOptions} from './signature-options.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {createGeneralSetup} from './general-setup.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {returnPolicy} from './return-policy.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {barcodeOptions,BARCODE_FIELDS} from './barcode-options.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
+import {budgetOptions} from './budget-options.js?v=8d8ae9c8c73ff3ab956331cf0b78260bac4ab744';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const help=(label,text)=>'<details class="tpv-info-help"><summary aria-label="Ayuda: '+esc(label)+'">i</summary><div role="note">'+esc(text)+'</div></details>';
+const help=(label,text)=>'<details class="tpv-info-help" name="tpv-settings-help"><summary aria-label="Ayuda: '+esc(label)+'">i</summary><div role="note">'+esc(text)+'</div></details>';
 const definitions={
  special:{name:'Funciones especiales',keys:['requireSaleNote','requireQuantity','enabled','acceptanceText','orderAlerts','autoPrintOrders'],validate:value=>{if(typeof value.requireSaleNote!=='boolean'||typeof value.requireQuantity!=='boolean')throw Error('Revisa las reglas de la venta.');const notices=orderNoticeOptions({enabled:value.orderAlerts,autoPrint:value.autoPrintOrders});return {orderAlerts:notices.enabled,autoPrintOrders:notices.autoPrint,requireSaleNote:value.requireSaleNote,requireQuantity:value.requireQuantity,...signatureOptions({enabled:value.enabled,acceptanceText:value.acceptanceText})};},fields:[
  ['orderAlerts','Avisar de pedidos nuevos de esta tienda','boolean','Comprueba pedidos mientras el puesto está abierto. Al activarlo toma los pedidos actuales como punto de partida; el historial anterior no se imprime.'],
@@ -35,7 +35,7 @@ export function createOwnedTpvSetup(section,options){
  const definition=definitions[section];if(!definition)throw Error('Apartado no admitido.');
  const fieldsHtml=(value,{disabled=false}={})=>'<fieldset '+(disabled?'disabled':'')+'><legend>'+esc(definition.name)+'</legend>'+definition.fields.map(([key,label,type,description,choices])=>{
   const control=type==='boolean'?'<label class="tpv-check"><input type="checkbox" name="'+key+'" '+(value[key]?'checked':'')+'>'+esc(label)+'</label>':'<label>'+esc(label)+(type==='select'?'<select name="'+key+'">'+choices.map(([id,text])=>'<option value="'+esc(id)+'" '+(value[key]===id?'selected':'')+'>'+esc(text)+'</option>').join('')+'</select>':'<input name="'+key+'" value="'+esc(value[key])+'" '+(type==='number'?'inputmode="numeric" pattern="[0-9]+"':type==='longtext'?'maxlength="500"':'maxlength="12"')+(type==='number'?' required':'')+'>')+'</label>';
-  return '<div class="tpv-general-field">'+control+help(label,description)+'</div>';
+  return '<div class="tpv-setting-row"><div class="tpv-setting-label">'+control+help(label,description)+'</div></div>';
  }).join('')+'</fieldset>';
  return createGeneralSetup({...options,section:definition.name,invoke:(name,args)=>options.invoke(name,name==='totus_tpv_owned_configuration'?{...args,p_section:section}:args),settingsTools:{rpc:'totus_tpv_owned_configuration',gridClass:'tpv-owned-settings-fields',validate:value=>ownedConfigurationValue(section,value),validateResult:(result,id,drawer)=>{if(result.scopeId!==(section==='budgets'?drawer?.storeId:id))throw Error('La respuesta no corresponde a la tienda o caja seleccionada.');},fieldsHtml,fromForm:form=>{const fields=new FormData(form);return Object.fromEntries(definition.fields.map(([key,,type])=>{const raw=fields.get(key);if(type==='number'&&(typeof raw!=='string'||!/^(0|[1-9][0-9]{0,8})$/.test(raw)))throw Error('Introduce el último número como un entero válido.');return [key,type==='boolean'?raw==='on':type==='number'?Number(raw):raw];}));}}});
 }

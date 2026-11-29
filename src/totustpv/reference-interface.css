@@ -573,3 +573,41 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-general-connected .tpv-setting-row .tpv-setting-label:not(:has(details[open])) { flex-wrap:nowrap; }
 .totus-tpv .tpv-general-connected :is(.inline-actions,.tpv-menu-link-actions) { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; margin:4px 0 0; }
 .totus-tpv .tpv-general-connected :is(.inline-actions,.tpv-menu-link-actions) > .btn { flex:0 1 auto; margin:0; }
+
+.totus-tpv .tpv-settings-scope > .tpv-scope-field {
+  display:grid; align-content:start; gap:4px; min-width:min(100%,180px);
+}
+.totus-tpv .tpv-settings-scope { align-items:start; gap:8px 12px; margin-bottom:10px; }
+.totus-tpv .tpv-scope-field > .tpv-setting-label { position:relative; min-height:20px; }
+.totus-tpv .tpv-scope-field > .tpv-setting-label > label { font-size:12px; }
+.totus-tpv .tpv-settings-scope > label { gap:4px !important; }
+.totus-tpv .tpv-settings-scope select { min-height:36px; }
+.totus-tpv .tpv-setting-label > :is(h4,h5,strong) { margin:0; min-width:0; }
+.totus-tpv .tpv-setting-label > label { min-width:0; }
+.totus-tpv .tpv-setting-label > label:not(.tpv-check) :is(input,select) { max-width:100%; }
+.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) .tpv-setting-row .tpv-setting-label:not(:has(details[open])) { flex-wrap:nowrap; }
+.totus-tpv .tpv-general-setup .tpv-setting-row { position:relative; display:flex; align-items:center; min-height:32px; }
+.totus-tpv .tpv-setting-label > .tpv-info-help[open] { z-index:4; }
+.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) .tpv-settings-group:has(.tpv-info-help[open]) { overflow:visible; }
+
+.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) :is(
+  .tpv-reference-connected, .tpv-general-setup, .tpv-settings-fields
+) form { row-gap:6px; }
+.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) :is(.tpv-reference-connected,.tpv-settings-fields,.tpv-general-setup)
+  form > :is(footer,.inline-actions,.tpv-menu-link-actions), .totus-tpv .tpv-general-setup form > footer {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px;
+  margin:8px 0 0; padding:0; border:0;
+}
+.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) :is(footer,.inline-actions,.tpv-menu-link-actions) > :is(button,.btn) {
+  flex:0 1 auto; width:auto; max-width:100%; margin:0; white-space:normal;
+}
+.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) form :is(fieldset,section) > button[type="submit"],
+.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) form > button[type="submit"] {
+  display:block; justify-self:end; align-self:flex-end; width:auto; max-width:100%;
+  margin:6px 0 0 auto; white-space:normal;
+}
+.totus-tpv .tpv-reference-connected > :is(section,form) { padding:12px; }
+.totus-tpv .tpv-reference-connected :is(.card-pad,fieldset) { min-width:0; }
+@container (max-width:520px) {
+  .totus-tpv .tpv-settings-scope > :is(label,.tpv-scope-field) { min-width:min(100%,140px); }
+}
