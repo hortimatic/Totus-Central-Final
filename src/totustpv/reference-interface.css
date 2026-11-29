@@ -577,7 +577,7 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-settings-scope > .tpv-scope-field {
   display:grid; align-content:start; gap:4px; min-width:min(100%,180px);
 }
-.totus-tpv .tpv-settings-scope { align-items:start; gap:8px 12px; margin-bottom:10px; }
+.totus-tpv .tpv-settings-scope { align-items:end; gap:8px 12px; margin-bottom:10px; }
 .totus-tpv .tpv-scope-field > .tpv-setting-label { position:relative; min-height:20px; }
 .totus-tpv .tpv-scope-field > .tpv-setting-label > label { font-size:12px; }
 .totus-tpv .tpv-settings-scope > label { gap:4px !important; }
@@ -590,11 +590,9 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-setting-label > .tpv-info-help[open] { z-index:4; }
 .totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) .tpv-settings-group:has(.tpv-info-help[open]) { overflow:visible; }
 
-.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) :is(
-  .tpv-reference-connected, .tpv-general-setup, .tpv-settings-fields
-) form { row-gap:6px; }
-.totus-tpv :is(.tpv-reference-settings,.tpv-general-setup) :is(.tpv-reference-connected,.tpv-settings-fields,.tpv-general-setup)
-  form > :is(footer,.inline-actions,.tpv-menu-link-actions), .totus-tpv .tpv-general-setup form > footer {
+.totus-tpv .tpv-reference-settings :is(.tpv-reference-connected,.tpv-settings-fields) form,
+.totus-tpv .tpv-general-setup form { row-gap:6px; }
+.totus-tpv .tpv-reference-settings form > :is(footer,.inline-actions,.tpv-menu-link-actions) {
   display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px;
   margin:8px 0 0; padding:0; border:0;
 }
