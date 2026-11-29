@@ -59,7 +59,7 @@ import {receiptHtml as nativeReceiptHtml,receiptPreviewHtml,giftReceiptPreviewHt
 import {receiptSeries,receiptSeriesFromForm,receiptSeriesHtml,receiptSeriesError,receiptNumber} from './receipt-series.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
 import {receiptOptions,receiptOptionsHtml,receiptOptionsFromForm} from './receipt-options.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
 import {createReceiptDelivery} from './receipt-delivery.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
-import {orderLookupInput} from './central-adapter.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
+import {orderLookupInput} from './central-adapter.js?v=553bfa1823472bea9757b5d8c1d3f160d26ba8f5';
 import {createTpvCustomerPanel} from './customers.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
 import {createCashReportsPanel} from './cash-reports.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
 import {createStockIntake} from './stock-intake.js?v=f72b14c9a5084e36d192b470c8e51a3f90d26e41';
