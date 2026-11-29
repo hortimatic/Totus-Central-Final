@@ -194,6 +194,11 @@
 #salesRoot .sales-orders .ps-orders-table thead th{position:sticky;top:0;z-index:3;height:36px;text-transform:none;letter-spacing:normal}
 #salesRoot .sales-orders .ps-orders-table th>button{min-height:24px}
 #salesRoot .sales-orders .ps-order-thumbs img{width:28px;height:28px}
+#salesRoot .sales-orders .ps-orders-table button[data-ps-table-action=expand]{
+ display:flex;align-items:center;justify-content:flex-start;gap:5px;box-sizing:border-box;width:100%;height:32px;min-height:32px;padding:0 7px;text-align:left
+}
+#salesRoot .sales-order-reference{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 #salesRoot .sales-orders .ps-order-expanded td{padding:0}
 #salesRoot .sales-order-detail{position:sticky;left:0;width:var(--sales-viewport,100%);box-sizing:border-box;padding:clamp(10px,2.2vw,20px);background:var(--surface,#f3f6fb)}
 #salesRoot .sales-order-detail h4{margin:0 0 8px}
