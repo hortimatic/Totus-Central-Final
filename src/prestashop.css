@@ -144,3 +144,52 @@
 .ps-orders-table-navigation>*{pointer-events:auto;background:var(--panel,#fff)}
 .ps-orders-table-navigation>span{margin-right:auto;padding:5px 8px;border-radius:var(--r,6px)}
 .ps-orders-table-navigation>button{box-shadow:0 2px 6px #10203024}
+
+/* Tabla de Ventas de Central */
+#salesRoot .sales-orders{min-width:0}
+#salesRoot .sales-order-filters{display:grid;gap:10px}
+#salesRoot .sales-order-filters [hidden]{display:none!important}
+#salesRoot .sales-period{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#salesRoot .sales-period-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 300px;gap:3px;padding:3px;border:1px solid var(--line);border-radius:var(--r,8px);background:var(--surface)}
+#salesRoot .sales-period-tabs button{min-width:0;padding-inline:4px}
+#salesRoot .sales-period-tabs button[aria-pressed=true]{background:var(--accent,#2563eb);color:var(--appearance-button-ink,#fff);border-color:transparent}
+#salesRoot .sales-period-nav,#salesRoot .sales-filter-actions{display:flex;align-items:center;gap:6px}
+#salesRoot .sales-period-nav output{font-size:12px;text-align:center;min-width:126px}
+#salesRoot .sales-range-fields,#salesRoot .sales-filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));align-items:end;gap:8px}
+#salesRoot .sales-range-fields label,#salesRoot .sales-filter-grid>label{display:grid;gap:4px;min-width:0;margin:0;font-size:12px}
+#salesRoot .sales-range-fields .ps-daily-toggle{display:flex;align-items:center;gap:6px}
+#salesRoot .sales-order-filters :is(input:not([type=checkbox]),select){width:100%;min-width:0}
+#salesRoot .sales-order-filters .ps-payment-filter{min-width:0}
+#salesRoot .sales-order-filters .ps-payment-filter>div{bottom:auto;top:calc(100% + 4px);min-width:min(230px,70vw);z-index:10}
+#salesRoot .sales-table-toolbar,#salesRoot .sales-pagination{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:12px}
+#salesRoot .sales-table-toolbar{padding:8px 0;border:solid var(--line);border-width:1px 0;background:var(--panel);position:sticky;top:var(--appearance-header,70px);z-index:5}
+#salesRoot .sales-table-toolbar>.ps-order-table-tools{margin:0;padding:0;border:0;background:none;justify-content:flex-start}
+#salesRoot .sales-table-toolbar>.ps-orders-table-navigation{position:static;margin:0 0 0 auto;pointer-events:auto}
+#salesRoot .sales-pagination .ps-list-controls{margin:0;gap:5px}
+#salesRoot .sales-pagination button{min-height:32px}
+#salesRoot .sales-orders .ps-orders-table-viewport{overflow:auto;max-height:min(64dvh,720px);scrollbar-width:thin;overscroll-behavior:contain}
+#salesRoot .sales-orders .ps-orders-table-viewport::-webkit-scrollbar{height:8px;width:8px}
+#salesRoot .sales-orders .ps-orders-table{border-collapse:separate;border-spacing:0;min-width:100%!important}
+#salesRoot .sales-orders .ps-orders-table thead th{position:sticky;top:0;z-index:3;height:36px;text-transform:none;letter-spacing:normal}
+#salesRoot .sales-orders .ps-orders-table th>button{min-height:24px}
+#salesRoot .sales-orders .ps-order-thumbs img{width:28px;height:28px}
+#salesRoot .sales-orders .ps-order-expanded td{padding:0}
+#salesRoot .sales-order-detail{position:sticky;left:0;width:var(--sales-viewport,100%);box-sizing:border-box;padding:clamp(10px,2.2vw,20px);background:var(--surface,#f3f6fb)}
+#salesRoot .sales-order-detail h4{margin:0 0 8px}
+#salesRoot .sales-order-addresses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:16px;margin:14px 0}
+#salesRoot .sales-order-addresses address{font-style:normal}
+#salesRoot .sales-order-lines,#salesRoot .sales-order-payments{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+#salesRoot .sales-order-lines li{display:grid;grid-template-columns:42px minmax(110px,2fr) minmax(85px,1fr) minmax(40px,auto) minmax(62px,auto);align-items:center;gap:8px;padding:8px;background:var(--panel);border-radius:var(--r,6px)}
+#salesRoot .sales-order-lines li :is(img,.ps-thumb){width:40px;height:40px;object-fit:contain}
+#salesRoot .sales-line-amount{text-align:right}
+#salesRoot .sales-orders .tc-settings-panel .tc-settings-list{min-height:0;max-height:min(38dvh,330px)}
+@media(max-width:640px){
+ #salesRoot .sales-period-nav{margin-inline:auto}
+ #salesRoot .sales-table-toolbar{position:static}
+ #salesRoot .sales-table-toolbar>.ps-orders-table-navigation{margin-left:0}
+ #salesRoot .sales-order-lines li{grid-template-columns:34px minmax(0,1fr) minmax(50px,auto)}
+ #salesRoot .sales-order-lines li :is(img,.ps-thumb){grid-row:span 2;width:32px;height:32px}
+ #salesRoot .sales-line-reference{grid-column:2;grid-row:2}
+ #salesRoot .sales-line-quantity{grid-column:3;grid-row:1;text-align:right}
+ #salesRoot .sales-line-amount{grid-column:3;grid-row:2}
+}
