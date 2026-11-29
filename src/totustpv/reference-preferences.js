@@ -24,7 +24,10 @@ bind('UI-RECEIPT-TITLE-SIZE','receipt','titleSize',[10,11,12,13,14,15,16,17,18].
 for(const [id,key] of [['UI-RECEIPT-GIFT-TITLE','giftTitle'],['UI-RECEIPT-RETURN-TITLE','returnTitle']]){
  bind(id,'receipt',key);fields[id].text=80;
 }
+bind('UI-RECEIPT-DATE','receipt','showDate');
+bind('UI-RECEIPT-PHONE','receipt','showPhone');
 export const RECEIPT_LAYOUT_FIELDS=[
+ ['UI-RECEIPT-DATE','Fecha y hora'],['UI-RECEIPT-PHONE','Teléfono del establecimiento'],
  ['UI-RECEIPT-TITLE-ALIGN','Alineación del título'],['UI-RECEIPT-TITLE-SIZE','Tamaño del título'],
  ['UI-RECEIPT-FOOTER-ALIGN','Alineación del texto inferior'],['UI-RECEIPT-GIFT-TITLE','Título del ticket regalo'],
  ['UI-RECEIPT-RETURN-TITLE','Título del ticket de devolución']
