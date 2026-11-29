@@ -59,7 +59,7 @@ export function createCentralProductAdapter({rpc,actor}){
   }
   const pending=catalogues.get(store),result=await pending;ensure(store);
   if(catalogues.get(store)!==pending)throw Error('El catálogo cambió durante la consulta. Actualiza la selección.');
-  return clone(result);
+  return result;
  }
  async function product(store,id){ensure(store);return data.detail({store,kind:'products',id});}
  async function directory(store,kind){ensure(store);return data.all({store,kind});}
@@ -77,7 +77,7 @@ export function createCentralProductAdapter({rpc,actor}){
     const rows=[],seen=new Set();let after=0,revision,website;
     for(;;){
      ensure(store);if(actor()!==owner)throw Error('La sesión cambió durante la consulta.');
-     const result=await rpc('totus_central_product_resources',{p_store:store,p_resource:resource,p_after:after,p_limit:100});
+     const result=await rpc('totus_central_product_resources',{p_store:store,p_resource:resource,p_after:after,p_limit:1000});
      ensure(store);if(actor()!==owner||result?.storeId!==store||result.resource!==resource||!Array.isArray(result.items)||!Number.isSafeInteger(result.revision)||result.revision<0)throw Error('Recurso auxiliar ajeno a la tienda o incompleto.');
      if(revision!==undefined&&(revision!==result.revision||website!==result.website))throw Error('Los datos auxiliares cambiaron durante la lectura. Actualiza para repetirla.');
      revision=result.revision;website=result.website;

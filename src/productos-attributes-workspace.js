@@ -1,9 +1,9 @@
-import {productPhoto} from './productos-catalog.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {esc} from './utils.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {textValue} from './productos-core.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {prestashopProductImage} from './prestashop-readonly.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {fieldHelp} from './components.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
+import {productPhoto} from './productos-catalog.js';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js';
+import {esc} from './utils.js';
+import {textValue} from './productos-core.js';
+import {prestashopProductImage} from './prestashop-readonly.js';
+import {fieldHelp} from './components.js';
 
 const types={attributes:{label:'Atributos',group:'product_options',values:'product_option_values',parent:'id_attribute_group',description:'Opciones de compra que distinguen combinaciones: color, talla, nicotina…'},features:{label:'Características',group:'product_features',values:'product_feature_values',parent:'id_feature',description:'Información del producto completo: material, capacidad, composición… No crea combinaciones.'}};
 export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCreate,onEdit,onCreate,onProduct,hasProduct,native=false,storeName=websiteName,readAssociations=null}){
@@ -36,11 +36,12 @@ export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCr
   if(!host?.isConnected||busy)return;busy=true;error='';render();const el=host,generation=epoch,who=owner,key=contextKey(shop)+'|'+who;
   try{const resources=[...new Set(Object.values(types).flatMap(t=>[t.group,t.values]))],next={};for(const resource of resources)next[resource]=await all(resource,el,generation,who);if(!current(el,generation,who))return;datasets=next;checked=new Date().toISOString();associations=null;associated=null;cache.set(key,{datasets,checked});}
   catch(e){if(current(el,generation,who))error=e.message;}
-  finally{if(current(el,generation,who)){busy=false;render();}}
+  finally{if(current(el,generation,who)){busy=false;render();host?.querySelector('.prd-attribute-associated')?.scrollIntoView({behavior:'smooth',block:'nearest'});}}
  }
  function mount(el,store){
   const changed=shop!==store||owner!==actor();dispose();host=el;shop=store;owner=actor();if(changed){type='attributes';selected='';query='';valueQuery='';page=0;}const key=contextKey(shop)+'|'+owner,cached=cache.get(key);datasets=cached?.datasets||{};checked=cached?.checked||null;busy=false;error='';associated=null;associations=null;render();
   host.onchange=e=>{if(e.target.matches('[data-attr-query]')){if(e.target.dataset.attrQuery==='groups')query=e.target.value;else valueQuery=e.target.value;page=0;render();}if(e.target.matches('[data-attr-size]')){size=Number(e.target.value);page=0;render();}if(e.target.matches('[data-attr-page]')){page=Math.max(0,(Number(e.target.value)||1)-1);render();}};
+  host.oninput=e=>{if(e.target.matches('[data-attr-query]')){e.stopPropagation();const kind=e.target.dataset.attrQuery,start=e.target.selectionStart,end=e.target.selectionEnd;if(kind==='groups')query=e.target.value;else valueQuery=e.target.value;page=0;render();const next=host.querySelector('[data-attr-query="'+kind+'"]');if(next){next.focus({preventScroll:true});if(start!==null)next.setSelectionRange(start,end);}}};
   host.onclick=event=>{const b=event.target.closest('[data-attr-action]');if(!b||b.disabled)return;event.stopPropagation();const action=b.dataset.attrAction,t=types[type];if(action==='refresh'){void refresh();return;}if(action==='type'){if(!Object.hasOwn(types,b.dataset.type))return;type=b.dataset.type;selected='';query='';valueQuery='';page=0;associated=null;render();return;}if(action==='select'){selected=b.dataset.id;valueQuery='';page=0;associated=null;render();return;}if(action==='edit-group'||action==='edit-value'){if(!canEdit())return;onEdit(action==='edit-group'?t.group:t.values,action==='edit-group'?selected:b.dataset.id,b);return;}if(action==='new-group'||action==='new-value'){if(canCreate())onCreate(action==='new-group'?t.group:t.values,action==='new-value'?selected:null);return;}if(action==='product'){if(associated?.products.some(p=>String(p.id)===b.dataset.id))onProduct(b.dataset.id);return;}if(action==='associated'){void loadAssociations();}};
   // Refresh on entry instead of relying on a timer. Cached rows remain visible.
   void refresh();
@@ -49,9 +50,9 @@ export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCr
   if(busy)return;busy=true;error='';render();const el=host,generation=epoch,who=owner,t=types[type],groupId=selected;
   try{const inventory=associations?{...associations}:readAssociations?await readAssociations(shop):{products:await all('products',el,generation,who)};if(type==='attributes'&&!inventory.combinations)inventory.combinations=await all('combinations',el,generation,who);if(!current(el,generation,who))return;associations=inventory;const values=new Set((datasets[t.values]||[]).filter(v=>String(v[t.parent])===groupId).map(v=>String(v.id))),ids=new Set();let variants=0;for(const v of inventory.combinations||[]){if(type==='attributes'&&((v.associations?.product_option_values||[]).some(id=>values.has(String(id?.id??id)))||native&&(v.__attributes||[]).some(attribute=>{const group=(datasets[t.group]||[]).find(g=>String(g.id)===groupId),names=[textValue(group?.name),textValue(group?.public_name)];return names.includes(attribute.group)&&(datasets[t.values]||[]).some(value=>values.has(String(value.id))&&textValue(value.name)===attribute.value);}))){ids.add(String(v.id_product));variants++;}}if(type==='features')for(const p of inventory.products)if((p.associations?.product_features||[]).some(f=>String(f.id)===groupId))ids.add(String(p.id));associated={products:inventory.products.filter(p=>ids.has(String(p.id))),variants};}
   catch(e){if(current(el,generation,who))error=e.message;}
-  finally{if(current(el,generation,who)){busy=false;render();}}
+  finally{if(current(el,generation,who)){busy=false;render();host?.querySelector('.prd-attribute-associated')?.scrollIntoView({behavior:'smooth',block:'nearest'});}}
  }
  function invalidate(){cache.clear();checked=null;}
- function dispose(){epoch++;if(host){host.onclick=null;host.onchange=null;}host=null;busy=false;}
+ function dispose(){epoch++;if(host){host.onclick=null;host.onchange=null;host.oninput=null;}host=null;busy=false;}
  return {mount,dispose,invalidate,refresh};
 }

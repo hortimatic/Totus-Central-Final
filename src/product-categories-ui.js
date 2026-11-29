@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {directoryText} from './contact-directory-core.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {confirmProductDialog} from './productos-dialogs.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {createCategorySession} from './product-categories-session.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
-import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
+import {esc} from './utils.js';
+import {directoryText} from './contact-directory-core.js';
+import {confirmProductDialog} from './productos-dialogs.js';
+import {createCategorySession} from './product-categories-session.js';
+import {categoryHierarchy,categoryDescendants} from './product-categories-core.js';
 
 export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChanged=()=>{},onState=()=>{}}){
  const session=createCategorySession({rpc,invoke,actor,can}),cache=new Map();
@@ -10,11 +10,23 @@ export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChan
  const valid=(el,n,who)=>host===el&&el?.isConnected&&epoch===n&&owner===who&&actor()===who;
  const language=()=>String((data?.languages.find(l=>l.iso_code==='es'&&String(l.active)==='1')||data?.languages.find(l=>String(l.active)==='1'))?.id||'');
  const localized=()=>categoryHierarchy((data?.items||[]).map(row=>({...row,__label:directoryText(row.name,language())})),{query,direction,sortField});
- function render(){
+ function renderTableBody(rows,editable,name){
+  const tbody=host?.querySelector('.prd-category-table tbody');
+  const countEl=host?.querySelector('[data-category-count]');
+  const noticeEl=host?.querySelector('.prd-category-notice');
+  if(!tbody)return false;
+  if(countEl)countEl.textContent=rows.length+' categorías'+(data?.checkedAt?' · '+new Date(data.checkedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'');
+  if(noticeEl)noticeEl.textContent=busy?'Sincronizando las categorías de '+name+'…':message;
+  tbody.innerHTML=rows.map(row=>'<tr><td><span class="prd-category-name" style="--category-depth:'+Math.min(row.depth,12)+'" title="'+esc(row.path)+'">'+(row.depth?'<span aria-hidden="true">↳ </span>':'')+'<strong>'+esc(row.label)+'</strong></span></td><td>'+esc(row.id)+'</td><td>'+(['1',1].includes(row.active)?'Activa':'Inactiva')+'</td><td><div class="inline-actions"><button class="btn secondary" type="button" data-category-action="edit" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('edit')?'disabled':'')+' aria-label="Editar '+esc(row.label)+'">Editar</button><button class="btn secondary" type="button" data-category-action="child" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('create')?'disabled':'')+' aria-label="Crear subcategoría de '+esc(row.label)+'">Subcategoría</button></div></td></tr>').join('')+(rows.length?'':'<tr><td colspan="4">'+(query?'No hay categorías para esta búsqueda.':'Todavía no hay categorías en esta tienda.')+'</td></tr>');
+  return true;
+ }
+ function render(partial=false){
   if(!host)return;
   const rows=localized(),editable=!!data&&(!data.website||data.connected),name=storeName(shop);
+  if(partial&&renderTableBody(rows,editable,name))return;
   const heading=(field,label)=>'<th aria-sort="'+(sortField===field?(direction==='asc'?'ascending':'descending'):'none')+'"><button type="button" class="tc-sort-button" data-category-action="sort" data-field="'+field+'" aria-label="Ordenar categorías por '+label+'">'+label+' <span class="tc-sort-arrow" aria-hidden="true">'+(sortField===field?(direction==='asc'?'↑':'↓'):'↕')+'</span></button></th>';
-  host.innerHTML='<section class="prd-categories" aria-label="Categorías y subcategorías"><header class="prd-category-heading"><div><h3>Categorías y subcategorías</h3><p>'+esc(name)+(data?.website?' · Web vinculada':' · Tienda física')+'</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-category-action="refresh" '+(busy?'disabled':'')+'>'+(data?.website?'Sincronizar con la web':'Actualizar')+'</button><button type="button" class="btn primary" data-category-action="create" '+(busy||!editable||!can('create')?'disabled':'')+'>Crear categoría</button></div></header><div class="prd-category-tools"><label>Buscar categoría<input type="search" data-category-query placeholder="Nombre, ID o ruta" value="'+esc(query)+'" '+(busy?'disabled':'')+'></label><span>'+rows.length+' categorías'+(data?.checkedAt?' · '+new Date(data.checkedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'')+'</span></div><p role="status" class="prd-category-notice">'+esc(busy?'Sincronizando las categorías de '+name+'…':message)+'</p><div class="prd-category-table"><table><thead><tr>'+heading('name','Nombre')+heading('id','ID')+heading('active','Estado')+'<th>Acciones</th></tr></thead><tbody>'+rows.map(row=>'<tr><td><span class="prd-category-name" style="--category-depth:'+Math.min(row.depth,12)+'" title="'+esc(row.path)+'">'+(row.depth?'<span aria-hidden="true">↳ </span>':'')+'<strong>'+esc(row.label)+'</strong></span></td><td>'+esc(row.id)+'</td><td>'+(['1',1].includes(row.active)?'Activa':'Inactiva')+'</td><td><div class="inline-actions"><button class="btn secondary" type="button" data-category-action="edit" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('edit')?'disabled':'')+' aria-label="Editar '+esc(row.label)+'">Editar</button><button class="btn secondary" type="button" data-category-action="child" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('create')?'disabled':'')+' aria-label="Crear subcategoría de '+esc(row.label)+'">Subcategoría</button></div></td></tr>').join('')+(rows.length?'':'<tr><td colspan="4">'+(query?'No hay categorías para esta búsqueda.':'Todavía no hay categorías en esta tienda.')+'</td></tr>')+'</tbody></table></div><p class="small muted">'+(data?.website?'Los cambios se publican únicamente en la web vinculada a '+esc(name)+'. Sincronizar recoge también los cambios hechos en esa web.':'Estas categorías se guardan en '+esc(name)+' y están disponibles en sus productos.')+'</p></section>';
+  host.innerHTML='<section class="prd-categories" aria-label="Categorías y subcategorías"><header class="prd-category-heading"><div><h3>Categorías y subcategorías</h3><p>'+esc(name)+(data?.website?' · Web vinculada':' · Tienda física')+'</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-category-action="refresh" '+(busy?'disabled':'')+'>'+(data?.website?'Sincronizar con la web':'Actualizar')+'</button><button type="button" class="btn primary" data-category-action="create" '+(busy||!editable||!can('create')?'disabled':'')+'>Crear categoría</button></div></header><div class="prd-category-tools"><label>Buscar categoría<input type="search" data-category-query placeholder="Nombre, ID o ruta" value="'+esc(query)+'" '+(busy?'disabled':'')+'></label><span data-category-count>'+rows.length+' categorías'+(data?.checkedAt?' · '+new Date(data.checkedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'')+'</span></div><p role="status" class="prd-category-notice">'+esc(busy?'Sincronizando las categorías de '+name+'…':message)+'</p><div class="prd-category-table"><table><thead><tr>'+heading('name','Nombre')+heading('id','ID')+heading('active','Estado')+'<th>Acciones</th></tr></thead><tbody></tbody></table></div><p class="small muted">'+(data?.website?'Los cambios se publican únicamente en la web vinculada a '+esc(name)+'. Sincronizar recoge también los cambios hechos en esa web.':'Estas categorías se guardan en '+esc(name)+' y están disponibles en sus productos.')+'</p></section>';
+  renderTableBody(rows,editable,name);
  }
  async function refresh(sync=false){
   if(busy||!host)return;const el=host,n=epoch,who=owner;busy=true;message='';render();
@@ -52,8 +64,8 @@ export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChan
  function mount(el,store){
   unmount();host=el;shop=store;owner=actor();data=cache.get(store)||null;busy=false;message='';query='';render();
   host.onclick=e=>{const b=e.target.closest('[data-category-action]');if(!b||b.disabled)return;e.stopPropagation();const a=b.dataset.categoryAction;if(a==='refresh')void refresh(true);if(a==='create')void edit();if(a==='edit')void edit(b.dataset.id);if(a==='child')void edit(null,b.dataset.id);if(a==='sort'){const next=b.dataset.field;if(!['name','id','active'].includes(next))return;direction=sortField===next&&direction==='asc'?'desc':'asc';sortField=next;render();}};
-  host.onchange=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render();}};
-  host.oninput=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();const start=e.target.selectionStart,end=e.target.selectionEnd;query=e.target.value;render();const input=host.querySelector('[data-category-query]');input.focus({preventScroll:true});if(start!==null)input.setSelectionRange(start,end);}};
+  host.onchange=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render(true);}};
+  host.oninput=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render(true);}};
   void refresh(false);
  }
  function unmount(){epoch++;if(host){host.onclick=null;host.onchange=null;host.oninput=null;}host=null;busy=false;}

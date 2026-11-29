@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=32b737c9f3e23f0e737b4504a3664ac08e51ce53';
+import {websiteKey} from './website-registry.js';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
 export const MODULE_PATHS={totustpv:'tpv',inicio:'inicio',pricing:'precio',ventas:'ventas',productos:'productos',prestashop:'prestashop',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
@@ -34,7 +34,7 @@ const byModule={
  gastos:['expenses','expenseLines','suppliers','categories','documents','taxPayments'],
  facturacion:['invoices','invoiceLines','customers','series','templates','documents'],
  documentos:['documents','expenses','invoices','customers','suppliers','categories'],
- pricing:['brands','families','products','variants','providers','providerPrices','competitors','consultations'],
+ pricing:[],
  ventas:[],totustpv:[],prestashop:['documents','suppliers'],productos:[],cotejos:['documents','suppliers'],equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[]
 };
 const common=['settings','rolePermissions','userPermissions','team','profiles','stores','drawers'];
