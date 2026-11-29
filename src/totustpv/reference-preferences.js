@@ -60,7 +60,7 @@ export function applyReferencePreferences(current,entries){
   if(field.categories){if(!Array.isArray(raw)||raw.some(id=>typeof id!=='string'||!/^[1-9][0-9]{0,9}$/.test(id)))throw Error('Selecciona categorías válidas.');next.catalogue.excludedCategories=raw.map(Number);continue;}
   if(typeof before==='boolean'){if(!['true','false'].includes(raw))throw Error('Selecciona On u Off.');value=raw==='true';}
   else if(field.options){if(!field.options.some(([key])=>String(key)===raw))throw Error('Selecciona una opción disponible.');value=typeof before==='number'?Number(raw):raw;}
-  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||field.key==='title'&&!raw.trim()||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw))throw Error('Revisa el texto del ticket.');}
+  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw))throw Error('Revisa el texto del ticket.');}
   else if(field.color&&!/^#[0-9a-f]{6}$/i.test(raw))throw Error('Selecciona un color válido.');
   owner[field.key]=value;
  }

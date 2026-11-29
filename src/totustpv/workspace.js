@@ -466,14 +466,14 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
   }
   const source=receiptPreviewSource?.drawerId===settingsDrawer()?.id?receiptPreviewSource:null;
   return {
-   realPreview:!!source,realReturnPreview:!!source?.refund,canRealPreview:!!settingsSource()?.orders&&typeof settingsSource()?.document==='function',
+   realPreview:!!source,realGiftPreview:!!source?.gift,realReturnPreview:!!source?.refund,canRealPreview:!!settingsSource()?.orders&&typeof settingsSource()?.document==='function',
    preview:receiptPaperPreview(options,{document:source?.receipt}),
    giftPreview:receiptPaperPreview(options,{kind:'gift',document:source?.gift}),
    returnPreview:receiptPaperPreview(options,{kind:'credit-note',document:source?.refund})
   };
  }
  async function thermalReturn(source,saleId,refundId,drawerId,receiptDocument){
-  if(!live()||!readThermalReturn)return source.document({saleId,refundId,kind:'credit-note'});
+  if(source.mode!=='qa'||!readThermalReturn)return source.document({saleId,refundId,kind:'credit-note'});
   const data=await readThermalReturn(drawerId,saleId,refundId);
   const original=receiptDocument||await source.document({saleId,kind:'receipt'});
   return thermalReturnDocument(original,data,refundId);
@@ -488,7 +488,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
     if(gift)gift.innerHTML=views.giftPreview;
     if(refund)refund.innerHTML=views.returnPreview;
     if(feedback)feedback.textContent='Vista previa actualizada · guarda para conservar los cambios.';
-   }catch{if(feedback)feedback.textContent='Completa los campos para actualizar la vista previa.';}return;
+   }catch(error){if(feedback)feedback.textContent=error.message;}return;
   }
   if(!target.name?.startsWith('receipt-')&&target.name!=='showTaxBreakdown')return;
   const options={...receiptOptionsFromForm(new FormData(target.form)),showTaxBreakdown:new FormData(target.form).get('showTaxBreakdown')==='on'},preview=host?.querySelector('[data-tpv-receipt-preview]'),giftPreview=host?.querySelector('[data-tpv-gift-preview]');if(preview)preview.innerHTML=receiptPreviewHtml(options);if(giftPreview)giftPreview.innerHTML=giftReceiptPreviewHtml(options);if(target.name==='receipt-showGiftDiscounts'){const shell=host?.querySelector('[data-tpv-gift-preview-shell]');if(shell)shell.open=options.showGiftDiscounts;}}
@@ -1450,13 +1450,17 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
    const rows=await source.orders();
    const sale=rows.find(row=>row.status==='confirmed'&&!row.external);
    if(!sale)throw Error('Este puesto todavía no tiene un ticket confirmado para previsualizar.');
-   const [original,gift]=await Promise.all([source.document({saleId:sale.id,kind:'receipt'}),
-    loadGiftReceipt({getDocument:args=>source.document(args),saleId:sale.id,options:{...receiptStyle,showGiftDiscounts:true},current})]);
+   const original=await source.document({saleId:sale.id,kind:'receipt'});
+   if(!current())return;
+   nativeReceiptHtml(original,receiptStyle);
+   let gift=null;
+   try{gift=await loadGiftReceipt({getDocument:args=>source.document(args),saleId:sale.id,options:{...receiptStyle,showGiftDiscounts:true},current});}
+   catch{if(current())notice='El ticket regalo muestra un ejemplo porque el documento real no está disponible.';}
    if(!current())return;
    const returnedSale=rows.find(row=>row.status==='confirmed'&&row.refunds?.some(item=>item.status==='confirmed'));
    const returned=returnedSale?.refunds.find(item=>item.status==='confirmed');
    let refund=null;
-   if(returned&&(central()||readThermalReturn)){
+   if(returned&&(source.mode==='central'||readThermalReturn)){
     try{refund=await thermalReturn(source,returnedSale.id,returned.id,drawerId,returnedSale.id===sale.id?original:null);}
     catch{if(current())notice='Ticket de compra cargado. La vista de devolución muestra un ejemplo.';}
    }
@@ -1667,7 +1671,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
    event.preventDefault();if(!busy)return work(()=>productIntake.prepare());return;}
   const form=event.target.closest('[data-tpv-form]');if(!form||!host.contains(form))return;event.preventDefault();
   if(busy)return;const formKind=form.dataset.tpvForm;
-  if(!['order-notices','barcode-settings','tax-preference','reference-policy','reference-preferences','preferences','configure','receipt-series','budget-settings','customer-settings','menu-links','return-policy','signature-policy','cash-visibility','operator-settings','sensitive-settings','operator-auth-settings','payment-settings'].includes(formKind)&&!(['open','movement','close'].includes(formKind)?canManageCash():canSell()))return;
+  if(!['ticket-branding','order-notices','barcode-settings','tax-preference','reference-policy','reference-preferences','preferences','configure','receipt-series','budget-settings','customer-settings','menu-links','return-policy','signature-policy','cash-visibility','operator-settings','sensitive-settings','operator-auth-settings','payment-settings'].includes(formKind)&&!(['open','movement','close'].includes(formKind)?canManageCash():canSell()))return;
   // Capture form values before work() redraws and disables controls.
   const fields=new FormData(form),kind=form.dataset.tpvForm,storeId=host.querySelector('[data-tpv-store]')?.value||selectedStore||context?.stores?.[0]?.id,
    drawerId=host.querySelector('[data-tpv-drawer]')?.value||selectedDrawer||context?.drawers?.find(d=>d.storeId===storeId)?.id;
@@ -1724,19 +1728,19 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
     if(!ticketSettings&&requested.initialCategoryId&&(!categories.some(row=>row.id===requested.initialCategoryId)||!visibleCatalogueCategories(categories,requested.catalogue.excludedCategories).some(row=>row.id===requested.initialCategoryId)))throw Error('La categoría inicial no está disponible o está oculta. Elige otra.');
     if(!ticketSettings&&requested.catalogue.excludedCategories.some(id=>!categories.some(row=>row.id===id)))throw Error('Selecciona categorías disponibles en esta tienda.');
     if(!ticketSettings&&stockRules.allowOutOfStock&&requested.catalogue.hideUnavailable)throw Error('Para vender sin existencias, desactiva Ocultar sin stock.');
-    const run=generation,owner=identity(),source=adapter,drawerId=settingsDrawerId||session?.drawerId||selectedDrawer;
+    const run=generation,owner=identity(),source=settingsSource(),drawerId=settingsDrawerId||session?.drawerId||selectedDrawer;
     const drawer=settingsDrawer();let observed;
-    if(central()){
+    if(source?.mode==='central'){
      const display=Object.fromEntries(['showPrices','showStock','showReferences'].map(key=>[key,requested.display[key]]));
      const unchanged=normalizeReferencePreferences({viewMode:requested.viewMode,initialCategoryId:requested.initialCategoryId,display:{...displayOptions,...display},receipt:receiptStyle,customerDisplay:customerScreenOptions,search:searchOptions,catalogue:catalogueOptions});
      if(JSON.stringify(unchanged)!==JSON.stringify(requested))throw Error('Estos otros ajustes todavía no tienen guardado en Central. Los cambios se conservan en el formulario.');
-     const saved=await adapter.workspaceOptions({initialCategoryId:requested.initialCategoryId,presentation:{viewMode:requested.viewMode,display}});
+     const saved=await source.workspaceOptions({initialCategoryId:requested.initialCategoryId,presentation:{viewMode:requested.viewMode,display}});
      observed={...requested,initialCategoryId:saved.initialCategoryId,viewMode:saved.viewMode,display:displayPreferences(saved.display)};
      if(JSON.stringify(observed)!==JSON.stringify(requested))throw Error('No se han confirmado las opciones del catálogo guardadas.');
-    }else if(live()){
+    }else if(source?.mode==='qa'){
      if(!workspacePreferences||!drawer)throw Error('No se puede guardar la configuración de esta caja.');
      const saved=await workspacePreferences(drawer);guard();
-     if(run!==generation||owner!==identity()||source!==adapter||drawerId!==(settingsDrawerId||session?.drawerId||selectedDrawer))throw Error('El puesto ha cambiado. Vuelve a abrir su configuración.');
+     if(run!==generation||owner!==identity()||source!==settingsSource()||drawerId!==(settingsDrawerId||session?.drawerId||selectedDrawer))throw Error('El puesto ha cambiado. Vuelve a abrir su configuración.');
      const merged=applyReferencePreferences(saved||{},entries);
      const result=await workspacePreferences(drawer,ticketSettings?{receipt:merged.receipt}:merged);
      observed=normalizeReferencePreferences(ticketSettings?await workspacePreferences(drawer):result);
@@ -1746,7 +1750,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
      local.setItem(key,JSON.stringify(requested));observed=normalizeReferencePreferences(JSON.parse(local.getItem(key)));
      if(JSON.stringify(observed)!==JSON.stringify(requested))throw Error('No se han confirmado los ajustes de práctica.');
     }
-    guard();if(run!==generation||owner!==identity()||source!==adapter||drawerId!==(settingsDrawerId||session?.drawerId||selectedDrawer))throw Error('El puesto ha cambiado. Vuelve a consultar sus ajustes.');
+    guard();if(run!==generation||owner!==identity()||source!==settingsSource()||drawerId!==(settingsDrawerId||session?.drawerId||selectedDrawer))throw Error('El puesto ha cambiado. Vuelve a consultar sus ajustes.');
     const initialChanged=initialCategoryId!==observed.initialCategoryId,refreshSearch=initialChanged||JSON.stringify([searchOptions,catalogueOptions])!==JSON.stringify([observed.search,observed.catalogue]);
     catalogueView=observed.viewMode;initialCategoryId=observed.initialCategoryId;if(initialChanged)categoryId=initialCategoryId;
     displayOptions=observed.display;receiptStyle=observed.receipt;customerScreenOptions=observed.customerDisplay;searchOptions=observed.search;catalogueOptions=observed.catalogue;includeDisabledStock=searchOptions.includeDisabledStock;
@@ -1757,7 +1761,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
      if(pending.length)formValues['reference-preferences']=Object.fromEntries(pending);else delete formValues['reference-preferences'];
     }else delete formValues['reference-preferences'];
     formDirty=Object.keys(formValues).length>0;
-    notice=central()?'Catálogo guardado y comprobado para esta caja.':live()?'Ajustes guardados en tu cuenta y esta caja.':'Ajustes de práctica guardados en este navegador.';
+    notice=source?.mode==='central'?'Catálogo guardado y comprobado para esta caja.':source?.mode==='qa'?'Ajustes guardados en tu cuenta y esta caja.':'Ajustes de práctica guardados en este navegador.';
    }else if(kind==='budget'){
     if(!live()||!lines.length||payment)throw Error('Prepara los artículos del ticket antes de guardar el presupuesto.');
     const {adjustment,coupon,note}=ticketAdjustments();

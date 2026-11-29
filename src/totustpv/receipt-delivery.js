@@ -12,7 +12,7 @@ export function createReceiptDelivery({getDocument,print}){
    if(!current())return null;
    if(document?.existing_document!==true||document.kind!=='receipt'||document.order_id!==sale.orderId||document.currency!=='EUR'||
     !Number.isSafeInteger(document.total_cents)||document.total_cents!==sale.totalCents)throw Error('Document does not match confirmed order');
-   if(o.printAfterSale)print(document,o,{current});
+   if(o.printAfterSale)print(document,{...o,logoData:options?.logoData,showTaxBreakdown:options?.showTaxBreakdown},{current});
    return {document:o.showAfterSale?document:null,printRequested:o.printAfterSale};
   }catch{if(!current())return null;return {warning:'Pedido confirmado. No se ha podido preparar el justificante. Ábrelo desde Documentos.'};}
  }});

@@ -610,7 +610,7 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
   .totus-tpv .tpv-settings-scope > :is(label,.tpv-scope-field) { min-width:min(100%,140px); }
 }
 
-.totus-tpv .tpv-paper-preview { display:block; width:58mm; max-width:100%; height:430px; margin:8px auto; padding:4px 3mm; box-sizing:border-box; background:white; border:1px solid var(--line); color-scheme:light; }
+.totus-tpv .tpv-paper-preview { display:block; width:58mm; max-width:100%; height:clamp(330px,56dvh,570px); margin:8px auto; padding:0; box-sizing:border-box; background:white; border:1px solid var(--line); color-scheme:light; }
 .totus-tpv .tpv-settings-ticket-preview > details { margin-top:8px; }
 .totus-tpv .tpv-settings-ticket-preview > button { margin-top:6px; }
 .totus-tpv .tpv-document :is(.tc-col-resizer,.tc-sort-icon,.tc-sort-indicator) { display:none !important; }
