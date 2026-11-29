@@ -87,7 +87,7 @@ const paymentLabel=method=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transf
  */
 export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
  confirmPassword=null,prepareOperatorLogin=null,onConfigure=null,canConfigure=()=>false,onAppearance=null,canAppearance=()=>false,onChangeOperator=null,readOperatorChoices=null,onOnlineOrders=null,canOnlineOrders=()=>false,onBilling=null,canBilling=()=>false,onCash=null,canCentralCash=()=>false,readSetup=null,createLiveAdapter=null,createCentralLocalAdapter=null,
- readConfiguration=null,generalSetupInvoke=null,storeBrandingSetup=null,storeReceiptSeriesSetup=null,storeLoyaltySetup=null,storePromotionSetup=null,storeCheckoutRules=null,storeCommercialSetup=null,storeSensitiveSetup=null,storeOrderNotices=null,orderNoticeCheckpoint=null,orderPrintCommand=null,configureWorkstation=null,cashVisibilityStore=null,operatorSettingsStore=null,drawerManagement=()=>null,workspacePreferences=null,ticketBrandingStore=null,receiptNumbering=null,budgetSettingsStore=null,customerSettingsStore=null,menuLinksStore=null,returnPolicyStore=null,issueRefundVoucher=null,readThermalReturn=null,canReturnPolicy=()=>false,signaturePolicyStore=null,canSignatureSettings=()=>false,canAssign=()=>false,canCustomer=()=>false,canStock=()=>false,applyInventory=null,catalogueTaxChange=null,canEditProductTax=()=>false,canCreateProduct=()=>false,canReadCost=()=>false,autoOpen=false,referencePreview=false}={}) {
+ readConfiguration=null,generalSetupInvoke=null,storeBrandingSetup=null,storeReceiptSeriesSetup=null,storeLoyaltySetup=null,storePromotionSetup=null,storeCheckoutRules=null,storeCommercialSetup=null,storeSensitiveSetup=null,storeOrderNotices=null,orderNoticeCheckpoint=null,orderPrintCommand=null,configureWorkstation=null,cashVisibilityStore=null,operatorSettingsStore=null,drawerManagement=()=>null,workspacePreferences=null,ticketBrandingStore=null,receiptNumbering=null,budgetSettingsStore=null,customerSettingsStore=null,menuLinksStore=null,returnPolicyStore=null,issueRefundVoucher=null,readTicketOperator=null,readThermalReturn=null,canReturnPolicy=()=>false,signaturePolicyStore=null,canSignatureSettings=()=>false,canAssign=()=>false,canCustomer=()=>false,canStock=()=>false,applyInventory=null,catalogueTaxChange=null,canEditProductTax=()=>false,canCreateProduct=()=>false,canReadCost=()=>false,autoOpen=false,referencePreview=false}={}) {
  let centralSettingsDrawerId='';
  const syncCentralSettingsDrawer=id=>{centralSettingsDrawerId=id;if(!session&&central()&&id){const scope=allConfigScope(),drawer=context?.drawers?.find(row=>row.id===id)||scope.drawers.find(row=>row.id===id);if(drawer){selectedStore=drawer.storeId;selectedDrawer=drawer.id;const storeName=scope.stores.find(row=>row.id===drawer.storeId)?.name||context?.stores?.find(row=>row.id===drawer.storeId)?.name||'la tienda';notice='Configurando '+storeName+' · '+drawer.name+'.';if(host){const bar=host.querySelector('.tpv-workspace-bar'),first=bar?.firstElementChild;if(first){const tmp=document.createElement('div');tmp.innerHTML=contextBar();if(tmp.firstElementChild)first.replaceWith(tmp.firstElementChild);}const note=host.querySelector('.tpv-workarea > p.note[role="status"]');if(note)note.textContent=notice;}}}};
  let checkoutStyle={...CHECKOUT_DEFAULTS};
@@ -199,7 +199,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
  function stationPermission(key){if(!live()&&!central())return true;const drawer=context?.drawers.find(row=>row.id===(session?.drawerId||selectedDrawer||context.drawers[0]?.id));return !!drawer&&drawer[key]===true;}
  const canSell=()=>can('create')&&stationPermission('canSell'),canManageCash=()=>can('create')&&stationPermission('canOpen'),
   canReceiveStock=()=>canStock()&&stationPermission('canSell');
- const receiptDelivery=createReceiptDelivery({getDocument:args=>adapter.document(args),print:printReceipt});
+ const receiptDelivery=createReceiptDelivery({getDocument:args=>ticketDocument(adapter,args,session?.drawerId||selectedDrawer),print:printReceipt});
  const reports=createCashReportsPanel({adapter:()=>adapter,getLogo:()=>ticketBranding.savedLogo(),canOpenCentral:()=>live()&&!!onCash&&canCentralCash(),capturePrintContext:()=>{const run=generation,operator=identity();return()=>run===generation&&operator===identity()&&allowed();}});
  const stockIntake=createStockIntake({adapter:()=>adapter,canEdit:canReceiveStock});
  const canInventory=()=>!live()?can('view'):canStock()&&stationPermission('canReconcile');
@@ -468,15 +468,23 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
   const source=receiptPreviewSource?.drawerId===settingsDrawer()?.id?receiptPreviewSource:null;
   return {
    realPreview:!!source,realGiftPreview:!!source?.gift,realReturnPreview:!!source?.refund,canRealPreview:!!settingsSource()?.orders&&typeof settingsSource()?.document==='function',
-   preview:receiptPaperPreview(options,{document:source?.receipt,empty:true,merchant}),
-   giftPreview:receiptPaperPreview(options,{kind:'gift',document:source?.gift,empty:true,merchant}),
-   returnPreview:receiptPaperPreview(options,{kind:'credit-note',document:source?.refund,empty:true,merchant})
+   preview:receiptPaperPreview(options,{document:source?.receipt,sampleProduct:true,merchant}),
+   giftPreview:receiptPaperPreview(options,{kind:'gift',document:source?.gift,sampleProduct:true,merchant}),
+   returnPreview:receiptPaperPreview(options,{kind:'credit-note',document:source?.refund,sampleProduct:true,merchant})
   };
  }
+ async function ticketDocument(source,args,drawerId){
+  const document=await source.document(args);
+  if(!readTicketOperator||!drawerId||document?.mime==='application/pdf'||!document?.existing_document||(typeof document.operator_name==='string'&&document.operator_name.trim()&&document.operator_name.trim()!=='Operador'))return document;
+  try{
+   const operator=await readTicketOperator(drawerId,args.saleId);
+   return typeof operator==='string'&&operator.trim()?{...document,operator_name:operator}:document;
+  }catch{return document;}
+ }
  async function thermalReturn(source,saleId,refundId,drawerId,receiptDocument){
-  if(source.mode!=='qa'||!readThermalReturn)return source.document({saleId,refundId,kind:'credit-note'});
+  if(source.mode!=='qa'||!readThermalReturn)return ticketDocument(source,{saleId,refundId,kind:'credit-note'},drawerId);
   const data=await readThermalReturn(drawerId,saleId,refundId);
-  const original=receiptDocument||await source.document({saleId,kind:'receipt'});
+  const original=receiptDocument||await ticketDocument(source,{saleId,kind:'receipt'},drawerId);
   return thermalReturnDocument(original,data,refundId);
  }
  function updateReceiptPreview(target){
@@ -1336,7 +1344,7 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
   if(action==='web-orders'&&live()&&receiptStyle.showOnlineTickets&&typeof adapter.webOrders==='function')return work(async()=>{if(returnForm)throw Error('Termina o cancela la devolución actual antes de consultar otros pedidos.');const run=generation,owner=identity(),scope=JSON.stringify([selectedStore,selectedDrawer,session?.id]);history=[];documentPreview=null;webHistory=true;tab='history';const rows=await adapter.webOrders({});if(run!==generation||owner!==identity()||!host||scope!==JSON.stringify([selectedStore,selectedDrawer,session?.id]))return;history=rows;orderLookup='';notice='Historial: últimos 100 pedidos de la web de esta tienda. Sus tickets no registran nuevos cobros en caja.';});
   if(target.dataset.tpvWebReceipt&&live())return work(async()=>{if(!receiptStyle.showOnlineTickets)throw Error('Activa los tickets de pedidos web en Configuración.');documentPreview=null;const run=generation,owner=identity(),scope=JSON.stringify([selectedStore,selectedDrawer,session?.id]),document=await adapter.webReceipt(Number(target.dataset.tpvWebReceipt));if(run!==generation||owner!==identity()||!allowed()||!host||scope!==JSON.stringify([selectedStore,selectedDrawer,session?.id]))return;documentPreview=document;});
   if(target.dataset.tpvDocument&&(live()||central()))return work(async()=>{const run=generation,owner=identity(),documentScope=JSON.stringify([session?.id,session?.storeId,session?.drawerId,selectedStore,selectedDrawer]),current=()=>run===generation&&owner===identity()&&allowed()&&!!host&&documentScope===JSON.stringify([session?.id,session?.storeId,session?.drawerId,selectedStore,selectedDrawer]);
-   const doc=target.dataset.tpvDocument==='return-ticket'?await thermalReturn(adapter,target.dataset.saleId,target.dataset.refundId,session?.drawerId||selectedDrawer):target.dataset.tpvDocument==='gift'?await loadGiftReceipt({getDocument:args=>adapter.document(args),saleId:target.dataset.saleId,options:effectiveReceiptStyle(),current}):await adapter.document({saleId:target.dataset.saleId,kind:target.dataset.tpvDocument,refundId:target.dataset.refundId});
+   const doc=target.dataset.tpvDocument==='return-ticket'?await thermalReturn(adapter,target.dataset.saleId,target.dataset.refundId,session?.drawerId||selectedDrawer):target.dataset.tpvDocument==='gift'?await loadGiftReceipt({getDocument:args=>ticketDocument(adapter,args,session?.drawerId||selectedDrawer),saleId:target.dataset.saleId,options:effectiveReceiptStyle(),current}):await ticketDocument(adapter,{saleId:target.dataset.saleId,kind:target.dataset.tpvDocument,refundId:target.dataset.refundId},session?.drawerId||selectedDrawer);
    if(!current())return;
    if(doc.mime==='application/pdf'){await downloadNativePdf(doc);const number=receiptNumber(doc.ticket_number);notice=number?.kind==='return'?'Devolución '+number.label+' · abono nativo descargado.':'Documento nativo descargado.';}else {nativeReceiptHtml(doc,effectiveReceiptStyle());documentPreview=doc;}});
   if(action==='close-document'){documentPreview=null;render();return;}
@@ -1451,11 +1459,11 @@ export function createTpvWorkspace({actor,can,storage,confirm=async()=>false,
    const rows=await source.orders();
    const sale=rows.find(row=>row.status==='confirmed'&&!row.external);
    if(!sale)throw Error('Este puesto todavía no tiene un ticket confirmado para previsualizar.');
-   const original=await source.document({saleId:sale.id,kind:'receipt'});
+   const original=await ticketDocument(source,{saleId:sale.id,kind:'receipt'},drawerId);
    if(!current())return;
    nativeReceiptHtml(original,receiptStyle);
    let gift=null;
-   try{gift=await loadGiftReceipt({getDocument:args=>source.document(args),saleId:sale.id,options:{...receiptStyle,showGiftDiscounts:true},current});}
+   try{gift=await loadGiftReceipt({getDocument:args=>ticketDocument(source,args,drawerId),saleId:sale.id,options:{...receiptStyle,showGiftDiscounts:true},current});}
    catch{if(current())notice='El documento de regalo no está disponible.';}
    if(!current())return;
    const returnedSale=rows.find(row=>row.status==='confirmed'&&row.refunds?.some(item=>item.status==='confirmed'));
