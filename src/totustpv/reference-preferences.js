@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
-import {receiptOptions} from './receipt-options.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
-import {customerDisplayOptions} from './customer-display.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
-import {searchPreferences} from './search-preferences.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
-import {cataloguePreferences} from './catalogue-preferences.js?v=8acd0959c95df824b02015fbd66c2842a94eb141';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=f216f64ce4fc3cb8f8bf1f4266318d71eddf8d05';
+import {receiptOptions} from './receipt-options.js?v=f216f64ce4fc3cb8f8bf1f4266318d71eddf8d05';
+import {customerDisplayOptions} from './customer-display.js?v=f216f64ce4fc3cb8f8bf1f4266318d71eddf8d05';
+import {searchPreferences} from './search-preferences.js?v=f216f64ce4fc3cb8f8bf1f4266318d71eddf8d05';
+import {cataloguePreferences} from './catalogue-preferences.js?v=f216f64ce4fc3cb8f8bf1f4266318d71eddf8d05';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
@@ -17,6 +17,18 @@ bind('CFG-09-13','display','priceMode',[['gross','Con IVA'],['net','Sin IVA']]);
 bind('CFG-06-11','display','requireQuantity');
 const receiptFields={'02':'showLogo','04':'dateFormat','05':'title','09':'footer','10':'showCustomer','11':'showCustomerPhone','12':'showCustomerEmail','13':'showAddressComment','14':'showDeliveryAddress','15':'showCustomerCompany','16':'showCustomerExtra','18':'fontSize','19':'fontFamily','20':'showOnlineTickets','21':'showAfterSale','22':'printAfterSale','23':'showOrderReference','24':'showAttributes','25':'showReferences','26':'showLineDiscount','27':'showUnitMeasure','28':'showOriginalPrice','29':'showUnitPrice','30':'showGroupDiscount','31':'showGiftDiscounts','32':'showDiscountedPrices','33':'showPayments','34':'showOperator','35':'showAddress','37':'showWebsite','38':'showLineTax','39':'numberLines','40':'showBarcode','41':'showDiscounts','42':'includeLineDiscountsInTotal','43':'showVouchers','44':'showPaymentReferences'};
 for(const [id,key] of Object.entries(receiptFields))bind('CFG-02-'+id,'receipt',key);
+const alignments=[['left','Izquierda'],['center','Centrado'],['right','Derecha']];
+bind('UI-RECEIPT-TITLE-ALIGN','receipt','titleAlign',alignments);
+bind('UI-RECEIPT-FOOTER-ALIGN','receipt','footerAlign',alignments);
+bind('UI-RECEIPT-TITLE-SIZE','receipt','titleSize',[10,11,12,13,14,15,16,17,18].map(n=>[n,n+' pt']));
+for(const [id,key] of [['UI-RECEIPT-GIFT-TITLE','giftTitle'],['UI-RECEIPT-RETURN-TITLE','returnTitle']]){
+ bind(id,'receipt',key);fields[id].text=80;
+}
+export const RECEIPT_LAYOUT_FIELDS=[
+ ['UI-RECEIPT-TITLE-ALIGN','Alineación del título'],['UI-RECEIPT-TITLE-SIZE','Tamaño del título'],
+ ['UI-RECEIPT-FOOTER-ALIGN','Alineación del texto inferior'],['UI-RECEIPT-GIFT-TITLE','Título del ticket regalo'],
+ ['UI-RECEIPT-RETURN-TITLE','Título del ticket de devolución']
+].map(([id,label])=>({id,label}));
 bind('UI-CUSTOMER-EXTRA-FIELD','receipt','customerExtraField',[['taxId','NIF / CIF / identificación fiscal'],['company','Empresa de la dirección'],['comment','Información adicional de la dirección']]);
 bind('UI-CUSTOMER-EXTRA-LABEL','receipt','customerExtraLabel');fields['UI-CUSTOMER-EXTRA-LABEL'].text=40;
 fields['CFG-02-04'].options=[['native','Fecha de la tienda'],['short','Fecha y hora breve'],['long','Fecha y hora completa']];
