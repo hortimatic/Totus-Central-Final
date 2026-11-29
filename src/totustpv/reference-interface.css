@@ -541,3 +541,35 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-reference-settings .tpv-setting-actions { padding:0; border:0; }
 .totus-tpv .tpv-reference-settings .tpv-setting-facts h4 { font-size:15px; line-height:1.3; }
 .totus-tpv .tpv-reference-settings .tpv-setting-facts > strong { font-size:13px; }
+
+.totus-tpv .tpv-stock-screen { display:flex; flex-direction:column; height:100%; min-height:0; padding:10px; gap:8px; box-sizing:border-box; }
+.totus-tpv .tpv-stock-screen > .tpv-screen-heading { margin:0 !important; padding:0 0 8px !important; flex-wrap:wrap; }
+.totus-tpv .tpv-stock-screen > .tpv-screen-heading > .inline-actions { flex:0 1 auto; margin:0; }
+.totus-tpv .tpv-stock-layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; flex:1; min-height:0; gap:8px; }
+.totus-tpv .tpv-stock-layout > .tpv-panel { min-width:0; margin:0; padding:10px; }
+.totus-tpv .tpv-stock-layout > .tpv-stock-intake { overflow:auto; overscroll-behavior:contain; border-top:1px solid var(--line); }
+.totus-tpv .tpv-stock-intake > header { margin:-10px -10px 10px; padding:10px; border-bottom:1px solid var(--line); }
+.totus-tpv .tpv-stock-intake > header > h4 { margin:0; }
+.totus-tpv .tpv-stock-layout .tpv-table-scroll { max-height:none; }
+.totus-tpv .tpv-stock-layout .tpv-stock-pager { justify-content:space-between; }
+.tpv-stock-disabled { align-self:flex-start; margin:0; }
+.totus-tpv .tpv-stock-row { grid-template-columns:minmax(0,1fr) minmax(76px,106px) auto; gap:6px; }
+.totus-tpv .tpv-stock-row > strong { grid-column:auto; overflow-wrap:anywhere; }
+.totus-tpv .tpv-stock-row > label { min-width:0; margin:0; }
+.totus-tpv .tpv-stock-row input { width:100%; min-width:0; }
+.totus-tpv .tpv-stock-total { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:8px 0 0; padding:8px 0 0; }
+.tpv-stock-switch { display:none; }
+@container (max-width:700px) {
+  .totus-tpv .tpv-stock-layout { grid-template-columns:minmax(0,1fr); }
+  .totus-tpv .tpv-stock-switch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .totus-tpv .tpv-stock-switch button[aria-pressed=true] { background:var(--accent); color:white; }
+  .totus-tpv .tpv-stock-pane-catalogue .tpv-stock-intake,
+  .totus-tpv .tpv-stock-pane-ticket .tpv-stock-catalogue { display:none; }
+}
+
+.totus-tpv .tpv-general-connected > :is(form,section) h4 { margin:0; font-size:15px; line-height:1.35; }
+.totus-tpv .tpv-general-connected :is([data-tpv-form="operator-settings"],[data-tpv-form="operator-auth-settings"],[data-tpv-form="menu-links"]) { gap:4px; margin-top:6px; }
+.totus-tpv .tpv-general-connected .tpv-setting-row :is(label,.tpv-check) { margin:0; }
+.totus-tpv .tpv-general-connected .tpv-setting-row .tpv-setting-label:not(:has(details[open])) { flex-wrap:nowrap; }
+.totus-tpv .tpv-general-connected :is(.inline-actions,.tpv-menu-link-actions) { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; margin:4px 0 0; }
+.totus-tpv .tpv-general-connected :is(.inline-actions,.tpv-menu-link-actions) > .btn { flex:0 1 auto; margin:0; }
