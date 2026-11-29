@@ -86,7 +86,7 @@
     const response=await fetch('./build-info.json?fresh='+Date.now(),{cache:'no-store'});
     if(!response.ok)throw new Error('Publicación no verificada');
     const build=await response.json();
-    if(build.environment!=='production'||!/^[0-9a-f]{40}$/.test(build.commit))throw new Error('Sello inválido');
+    if(!['production','final'].includes(build.environment)||!/^[0-9a-f]{40}$/.test(build.commit))throw new Error('Sello inválido');
     if(verified&&loaded!==build.commit){
       const target=new URL(location.href);
       target.searchParams.set('release',build.commit);
