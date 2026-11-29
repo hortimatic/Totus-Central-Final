@@ -1,6 +1,6 @@
-import {canExceedStock,canSellProduct} from './stock-policy.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
-import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
-import {variantDetails} from './catalogue-preferences.js?v=a3e0d7a2f3e23f0e737b4504a3664ac08e51ce56';
+import {canExceedStock,canSellProduct} from './stock-policy.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
+import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
+import {variantDetails} from './catalogue-preferences.js?v=b4f19c83e72a4d0195c8e30f41b7a920d6e5831c';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>Number.isSafeInteger(value)?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100):'—';
 export const TPV_COLUMNS=Object.freeze({photo:{label:'Foto',width:64},name:{label:'Nombre',width:220,sort:'name'},
@@ -30,7 +30,7 @@ export function createCatalogueTable({canReadCost=()=>false}={}){
   if(key==='name'&&row.offlineUnavailable)return esc(row.name)+'<small>Faltan datos de venta guardados</small>';
   if(key==='name'&&row.saleEnabled===false)return esc(row.name)+'<small>'+(canSellProduct(row,policy)?'Desactivado en la web · venta TPV permitida':'Desactivado en la web')+'</small>'+(variantDetails(row)?'<small>'+esc(variantDetails(row))+'</small>':'');
   if(key==='name'&&variantDetails(row))return `${esc(row.name)}<small class="tpv-variant-details">${esc(variantDetails(row))}</small>`;
-  return esc(({id:row.nativeProductId,name:row.name,reference:row.reference,barcode:row.barcode||row.upc,stock:row.stock,manufacturer:row.manufacturer,supplier:row.supplier})[key]??'—');}
+  return esc(({id:row.nativeProductId,name:row.name,reference:row.reference,barcode:row.barcode||row.ean13||row.upc,stock:row.stock,manufacturer:row.manufacturer,supplier:row.supplier})[key]??'—');}
  function tableHtml(items,{sortField='name',sortDirection='asc',canSelect=true,stock=false,stockPolicy}={}){return `<div class="tpv-table-scroll"><table class="data-table tpv-catalogue-table" data-tc-columns-managed style="min-width:${columns.reduce((n,k)=>n+TPV_COLUMNS[k].width,0)+90}px"><colgroup>${columns.map(k=>`<col style="width:${TPV_COLUMNS[k].width}px">`).join('')}<col style="width:90px"></colgroup><thead><tr>${columns.map(key=>{const c=TPV_COLUMNS[key],active=c.sort===sortField;return `<th scope="col" ${c.sort?`aria-sort="${active?(sortDirection==='asc'?'ascending':'descending'):'none'}"`:''}>${c.sort?`<button type="button" data-tpv-sort="${c.sort}" title="Ordenar todos los resultados por ${esc(c.label)}">${esc(c.label)} ${active?(sortDirection==='asc'?'↑':'↓'):'↕'}</button>`:esc(c.label)}</th>`;}).join('')}<th scope="col">Acción</th></tr></thead><tbody>${items.map(row=>`<tr>${columns.map(k=>`<td data-tpv-column="${k}">${cell(k,row,stockPolicy)}</td>`).join('')}<td><button type="button" class="btn secondary" ${stock?'data-tpv-stock':'data-tpv-add'}="${esc(row.id)}" ${row.offlineUnavailable||!canSelect||!stock&&!canSellProduct(row,stockPolicy)||!stock&&!row.chooseVariant&&row.stock<=0&&!canExceedStock(row,stockPolicy)?'disabled':''}>${row.chooseVariant?'Variantes':'Añadir'}</button></td></tr>`).join('')||`<tr><td colspan="${columns.length+1}">No hay artículos con esta búsqueda.</td></tr>`}</tbody></table></div>`;}
  const html=(items,options)=>items.building?priceBuildHtml(items.building):tableHtml(items,options);
  return Object.freeze({setColumns,settingsHtml,html,mount,dispose,columns:()=>[...columns],draft:()=>[...draft],
