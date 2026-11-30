@@ -1,5 +1,5 @@
 // Productos · selección de campos y planes de transferencia SIN escrituras.
-import {WEBSITE_CHOICES as PRODUCT_STORES} from './website-registry.js?v=541a751967d7c732b45a6d6ee9144bca29b171ea';
+import {WEBSITE_CHOICES as PRODUCT_STORES} from './website-registry.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
 export {PRODUCT_STORES};
 export const PRODUCT_SECTIONS=Object.freeze({
  general:['name','reference','ean13','isbn','upc','mpn','active','visibility','condition','show_condition','available_for_order','show_price','online_only','description_short','description'],
