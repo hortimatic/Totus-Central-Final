@@ -253,6 +253,7 @@ html[data-appearance] #app #content .tc-settings-footer>button,.tc-settings-foot
  #content :is(.data-table,.directory-table,.prd-data-table) :is(button,a).btn{white-space:nowrap}
  #content :is(.module-tabs,.directory-sources,.ps-tabs){display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--line);border-radius:var(--r,8px);background:var(--panel)}
  #content :is(.module-tabs,.directory-sources,.ps-tabs)>:is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;font-size:13px;line-height:1.3;border-radius:var(--appearance-button-radius,6px);white-space:nowrap}
+ #content .ps-tabs>button{padding:7px 9px;font-size:12px}
  #content :is(.module-tabs,.directory-sources,.ps-tabs)>:is(button,a):is(.active,[aria-pressed=true],[aria-selected=true]){color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel));box-shadow:none}
  #app #content .prd-v4-nav{padding:4px;background:var(--panel);border:0;border-bottom:1px solid var(--line)}
  #app #content .prd-v4-nav>div{display:flex;flex-wrap:wrap;gap:4px;width:100%}

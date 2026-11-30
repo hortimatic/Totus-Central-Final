@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=b922a9c3ba639751887209d981bd8f163ac76d7b';
+import {websiteKey} from './website-registry.js?v=a378483ffb339a3e7dfbd16388971045b3acf29b';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 export function categoryCreationDraft(input){
