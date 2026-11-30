@@ -81,5 +81,12 @@ export function createCentralStoreData({rpc,actor,fastSales=false}){
   if(result.costMap&&typeof result.costMap==='object')Object.defineProperty(result.items,'__costMap',{value:result.costMap,enumerable:false});
   return result.items;
  }
- return {stores,page,all,detail,records,sales,invalidate};
+ async function salesActivity({store,from,to}){
+  const result=await call('totus_central_sales_activity',{p_store:store,p_from:from,p_to:to});
+  const validEvents=rows=>Array.isArray(rows)&&rows.every(row=>uuid(row.id)&&typeof row.at==='string'&&Number.isSafeInteger(row.cents)&&row.cents>=0);
+  if(result?.storeId!==store||!Array.isArray(result.items)||result.items.some(row=>!uuid(row.id)||row.store_id!==store||row.source!=='connected'||row.mirror_id!==null&&!uuid(row.mirror_id))||
+   !validEvents(result.refunds)||result.movements!==null&&!validEvents(result.movements))throw Error('No se ha podido verificar la actividad de esta tienda.');
+  return result;
+ }
+ return {stores,page,all,detail,records,sales,salesActivity,invalidate};
 }
