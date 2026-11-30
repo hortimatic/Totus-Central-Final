@@ -1,6 +1,6 @@
-import {productIntakeDraft,productIntakeBase,productIntakePlan,productIntakeStage} from '../product-intake-contract.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
-import {inspectTransparentProductPng} from '../../productos-png.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
-import {sha256Text} from '../../productos-write-contract.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {productIntakeDraft,productIntakeBase,productIntakePlan,productIntakeStage} from '../product-intake-contract.js?v=f306b38b770057e7820965f63de79617ac7d949a';
+import {inspectTransparentProductPng} from '../../productos-png.js?v=f306b38b770057e7820965f63de79617ac7d949a';
+import {sha256Text} from '../../productos-write-contract.js?v=f306b38b770057e7820965f63de79617ac7d949a';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const nativeId=value=>typeof value==='string'&&/^[1-9][0-9]{0,14}$/.test(value);
 const requestId=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
