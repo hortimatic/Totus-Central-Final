@@ -10,6 +10,30 @@ const micros=value=>{if(!/^-?\d+(?:\.\d{1,6})?$/.test(String(value)))throw Error
 const net=c=>(BigInt(c.price_cents)*100000000n+(10000n+BigInt(c.tax_basis_points))/2n)/(10000n+BigInt(c.tax_basis_points));
 const gross=(value,tax)=>{const cents=(value*(10000n+BigInt(tax))+50000000n)/100000000n;if(value<0n||cents<0n||cents>999999999n)throw Error('El precio final de una combinación no es válido.');return Number(cents);};
 const primary=p=>String(p.details?.primaryLanguageId||p.details?.sourceData?.__i18n?.primaryLanguageId||translations(p.details?.sourceData?.name)?.[0]?.id||'1');
+// The intake editor receives a retail price in cents; Products stores a net
+// price for the base product and a net price difference for a combination.
+export function centralIntakeChanges(product,variantId,edits,expected){
+ const base=centralDefaultCatalogue(product);
+ const item=variantId?product.catalogue.find(row=>row.variant_id===variantId):base;
+ if(!item||!base)throw Error('El artículo no pertenece a esta tienda.');
+ const baseCost=product.details?.sourceData?.wholesale_price??product.details?.costNet;
+ const actualCost=(variantId?product.variants.find(row=>row.id===variantId)?.cost_net:null)??baseCost;
+ const numericCost=actualCost==null||String(actualCost).trim()===''?NaN:Number(actualCost);
+ const costCents=Number.isFinite(numericCost)&&numericCost>=0?Math.round(numericCost*100):null;
+ const actual={ean13:item.ean||'',wholesale_price:costCents,price:item.price_cents};
+ const asDecimal=value=>{const sign=value<0n?'-':'';const n=value<0n?-value:value;return sign+(n/1000000n)+'.'+String(n%1000000n).padStart(6,'0');};
+ return Object.entries(edits).flatMap(([field,value])=>{
+  if(!Object.hasOwn(actual,field))throw Error('Campo de mercancía no admitido.');
+  if(value===actual[field])return [];
+  if(actual[field]!==expected[field])throw Error('Los datos del artículo han cambiado. Vuelve a añadirlo para revisarlos.');
+  if(field==='ean13')return [{field,value}];
+  if(!Number.isSafeInteger(value)||value<0||value>999999999)throw Error('Introduce un importe válido.');
+  if(field==='wholesale_price')return [{field,value:(value/100).toFixed(2)}];
+  const tax=10000n+BigInt(item.tax_basis_points);
+  const desired=(BigInt(value)*100000000n+tax/2n)/tax;
+  return [{field,value:asDecimal(variantId?desired-net(base):desired)}];
+ });
+}
 export function centralProductChanges(product,resource,id,changes){
  if(!['products','combinations'].includes(resource)||!uuid(product.id)||!uuid(product.store_id)||!uuid(id)||!Array.isArray(changes)||!changes.length||changes.length>100)throw Error('Revisión de producto no válida.');
  const variant=resource==='combinations'?product.variants.find(v=>v.id===id):null;

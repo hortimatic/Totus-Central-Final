@@ -25,7 +25,9 @@ export function createCentralProductEditorSession({data,rpc,actor,canEdit,curren
     else throw Error('La solicitud anterior todavía no puede revisarse.');entries[frontId]=entry;keep(s,entries);
    }
    const parentId=args.resource==='products'?args.record_id:args.expected_product_id;if(!uuid(parentId))throw Error('Selecciona el producto padre de la combinación.');
-   const product=await data.product(store,parentId);s.guard();const built=centralProductEditPayload(product,args.resource,args.record_id,args.changes);
+   const product=await data.product(store,parentId);s.guard();
+   if(args.expectedRevision!==undefined&&product.updated_at!==args.expectedRevision)throw Error('La ficha ha cambiado. Vuelve a cargar el artículo.');
+   const built=centralProductEditPayload(product,args.resource,args.record_id,args.changes);
    const fingerprint=await sha256Text(JSON.stringify({store,resource:args.resource,id:args.record_id,payload:built.payload,changes:built.changes}));s.guard();
    prepared.set(key,{parentId,payload:built.payload,changes:built.changes,fingerprint});
    return {ok:true,store,resource:args.resource,record_id:args.record_id,persisted:false,fingerprint,can_commit:true,changes:built.review,native:true};

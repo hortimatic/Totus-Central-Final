@@ -629,10 +629,21 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-stock-destination{display:grid;gap:3px;min-width:135px;font-size:12px}
 .totus-tpv .tpv-stock-destination select{min-height:34px;width:100%}
 .totus-tpv .tpv-stock-item{display:flex;align-items:center;gap:8px;min-width:0}
-.totus-tpv .tpv-stock-item img,.totus-tpv .tpv-stock-no-photo{flex:0 0 46px;width:46px;height:46px;object-fit:contain}
-.totus-tpv .tpv-stock-no-photo{display:grid;place-items:center;font-size:10px;color:var(--muted)}
-.totus-tpv .tpv-stock-item small{display:block;overflow-wrap:anywhere}
-.totus-tpv .tpv-stock-item-data{grid-column:1/-1;display:flex;align-items:end;flex-wrap:wrap;gap:6px 12px}
-.totus-tpv .tpv-stock-item-data>span{display:grid;gap:2px;font-size:11px}
-.totus-tpv .tpv-stock-ean{display:flex;gap:5px;align-items:end;flex:1 1 185px;max-width:100%}
-.totus-tpv .tpv-stock-ean>label{flex:1;min-width:0}
+
+.totus-tpv .tpv-stock-rows{overflow-x:auto;max-width:100%}
+.totus-tpv .tpv-stock-rows .tpv-stock-row{
+ grid-template-columns:minmax(100px,1fr) 34px 52px 99px 59px 22px;
+ min-width:390px;gap:5px;padding:5px 0;align-items:center;font-size:12px
+}
+.totus-tpv .tpv-stock-rows.has-cost .tpv-stock-row{grid-template-columns:minmax(90px,1fr) 34px 46px 96px 49px 49px 22px;min-width:416px}
+.totus-tpv .tpv-stock-column-labels{font-weight:650;color:var(--muted)}
+.totus-tpv .tpv-stock-item img{flex:0 0 28px;width:28px;height:28px;object-fit:contain}
+.totus-tpv .tpv-stock-item strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.totus-tpv .tpv-stock-row input.tpv-stock-inline{
+ border:none;box-shadow:none;background:transparent;border-radius:0;min-width:0;width:100%;height:27px;min-height:0;padding:2px 1px;color:inherit;font:inherit
+}
+.totus-tpv .tpv-stock-row input.tpv-stock-inline:focus{outline:0;box-shadow:inset 0 -2px var(--accent,#2563eb)}
+.totus-tpv .tpv-stock-row input[type=number]{appearance:textfield}
+.totus-tpv .tpv-stock-row input[type=number]::-webkit-inner-spin-button{appearance:none}
+.totus-tpv .tpv-stock-remove{background:none;border:0;cursor:pointer;padding:0;min-height:24px;font-size:16px;color:var(--muted)}
+.totus-tpv .tpv-stock-variants>header{justify-content:space-between}

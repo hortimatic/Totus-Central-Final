@@ -87,7 +87,7 @@ const paymentLabel=method=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transf
  */
 export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),canEditCash=()=>can('create'),storage,confirm=async()=>false,
  confirmPassword=null,prepareOperatorLogin=null,onConfigure=null,canConfigure=()=>false,onAppearance=null,canAppearance=()=>false,onChangeOperator=null,readOperatorChoices=null,onOnlineOrders=null,canOnlineOrders=()=>false,onBilling=null,canBilling=()=>false,onCash=null,canCentralCash=()=>false,readSetup=null,createLiveAdapter=null,createCentralLocalAdapter=null,
- readConfiguration=null,generalSetupInvoke=null,storeBrandingSetup=null,storeReceiptSeriesSetup=null,storeLoyaltySetup=null,storePromotionSetup=null,storeCheckoutRules=null,storeCommercialSetup=null,storeSensitiveSetup=null,storeOrderNotices=null,orderNoticeCheckpoint=null,orderPrintCommand=null,configureWorkstation=null,cashVisibilityStore=null,operatorSettingsStore=null,drawerManagement=()=>null,workspacePreferences=null,ticketBrandingStore=null,receiptNumbering=null,budgetSettingsStore=null,customerSettingsStore=null,menuLinksStore=null,returnPolicyStore=null,issueRefundVoucher=null,readTicketOperator=null,readThermalReturn=null,canReturnPolicy=()=>false,signaturePolicyStore=null,canSignatureSettings=()=>false,canAssign=()=>false,canCustomer=()=>false,canStock=()=>false,applyInventory=null,catalogueTaxChange=null,canEditProductTax=()=>false,canCreateProduct=()=>false,canReadCost=()=>false,canEditStockEan=()=>false,saveStockEan=null,autoOpen=false,referencePreview=false}={}) {
+ readConfiguration=null,generalSetupInvoke=null,storeBrandingSetup=null,storeReceiptSeriesSetup=null,storeLoyaltySetup=null,storePromotionSetup=null,storeCheckoutRules=null,storeCommercialSetup=null,storeSensitiveSetup=null,storeOrderNotices=null,orderNoticeCheckpoint=null,orderPrintCommand=null,configureWorkstation=null,cashVisibilityStore=null,operatorSettingsStore=null,drawerManagement=()=>null,workspacePreferences=null,ticketBrandingStore=null,receiptNumbering=null,budgetSettingsStore=null,customerSettingsStore=null,menuLinksStore=null,returnPolicyStore=null,issueRefundVoucher=null,readTicketOperator=null,readThermalReturn=null,canReturnPolicy=()=>false,signaturePolicyStore=null,canSignatureSettings=()=>false,canAssign=()=>false,canCustomer=()=>false,canStock=()=>false,applyInventory=null,catalogueTaxChange=null,canEditProductTax=()=>false,canCreateProduct=()=>false,canReadCost=()=>false,canEditStockProduct=()=>false,saveStockProduct=null,autoOpen=false,referencePreview=false}={}) {
  let centralSettingsDrawerId='',openAccessOnMount=false;
  const syncCentralSettingsDrawer=id=>{centralSettingsDrawerId=id;if(!session&&central()&&id){const scope=allConfigScope(),drawer=context?.drawers?.find(row=>row.id===id)||scope.drawers.find(row=>row.id===id);if(drawer){selectedStore=drawer.storeId;selectedDrawer=drawer.id;const storeName=scope.stores.find(row=>row.id===drawer.storeId)?.name||context?.stores?.find(row=>row.id===drawer.storeId)?.name||'la tienda';notice='Configurando '+storeName+' · '+drawer.name+'.';if(host){const bar=host.querySelector('.tpv-workspace-bar'),first=bar?.firstElementChild;if(first){const tmp=document.createElement('div');tmp.innerHTML=contextBar();if(tmp.firstElementChild)first.replaceWith(tmp.firstElementChild);}const note=host.querySelector('.tpv-workarea > p.note[role="status"]');if(note)note.textContent=notice;}}}};
  let checkoutStyle={...CHECKOUT_DEFAULTS};
@@ -206,11 +206,11 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
  const stockAdapter=()=>stockDestination?.adapter||adapter;
  const catalogueSource=()=>tab==='stock'?stockAdapter():adapter;
  const catalogueSession=()=>tab==='stock'&&stockDestination?stockDestination.session:session;
- const stockIntake=createStockIntake({adapter:stockAdapter,canEdit:canReceiveStock,canEditEan:canEditStockEan,canReadCost,
-  saveEan:saveStockEan?async(product,value,expected)=>{
+ const stockIntake=createStockIntake({adapter:stockAdapter,canEdit:canReceiveStock,canEditProduct:canEditStockProduct,canReadCost,
+  saveProduct:saveStockProduct?async(product,edits,expected)=>{
    const source=stockAdapter(),storeId=(stockDestination?.session||session)?.storeId;
    if(!storeId)throw Error('Selecciona la tienda de la entrada.');
-   await saveStockEan({storeId,productId:product.productId,variantId:product.variantId,value,expected});
+   await saveStockProduct({storeId,productId:product.productId,variantId:product.variantId,edits,expected});
    await source.invalidateCatalogue?.();
   }:null});
  async function addStockProduct(product){
@@ -924,13 +924,16 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   <div><dt>Ventas en efectivo</dt><dd>${money(summary.cashCents)}</dd></div><div><dt>Reintegros en efectivo</dt><dd>${money(summary.refundCashCents||0)}</dd></div><div><dt>Efectivo esperado</dt><dd>${money(summary.expectedCashCents)}</dd></div>${['card','bizum','transfer','cheque','voucher'].filter(method=>summary.payments?.[method]||summary.refunds?.[method]).map(method=>`<div><dt>${esc(paymentLabel(method))} · cobros / reintegros</dt><dd>${money(summary.payments?.[method]||0)} / ${money(summary.refunds?.[method]||0)}</dd></div>`).join('')}</dl>`}</section>
   ${(live()||central())&&canReconcileCash()?`<form data-tpv-form="movement" class="tpv-session-card"><h4>Movimiento de efectivo</h4><label>Tipo<select name="kind"><option value="cash-in">Entrada de efectivo</option><option value="cash-out" ${formValues.movement?.kind==='cash-out'?'selected':''}>Retirada de efectivo</option></select></label><label>Importe · €<input name="amount" inputmode="decimal" required value="${esc(formValues.movement?.amount??'')}"></label><label>Motivo<input name="reason" required maxlength="500" value="${esc(formValues.movement?.reason??'')}"></label><button class="btn secondary" type="submit">Registrar movimiento</button></form>`:''}
   <section class="tpv-session-card">${summary.unresolved?'<p class="note" role="status">Recupera las ventas o devoluciones pendientes en el historial antes de cerrar.</p>':''}<form data-tpv-form="close"><h4>Arqueo y cierre</h4><fieldset class="tpv-cash-fields" ${canReconcileCash()?'':'disabled'}><label>Efectivo contado · €<input name="counted" inputmode="decimal" required value="${esc(formValues.close?.counted??(summary.cashSummaryHidden?'':(summary.expectedCashCents/100).toFixed(2).replace('.',',')))}"></label>${cashCountHtml('counted',cashStyle,formValues.close)}${live()?`<label>Observaciones del arqueo<input name="note" maxlength="500" value="${esc(formValues.close?.note??'')}"></label>`:''}<button class="btn primary" type="submit" ${summary.unresolved||!canReconcileCash()?'disabled':''}>${wording('Cerrar caja de práctica','Cerrar caja')}</button></fieldset>${canReconcileCash()?'':'<p class="small muted">Tu acceso permite consultar esta caja. Los movimientos y el cierre corresponden a una persona autorizada para gestionar efectivo.</p>'}</form></section></div>`:`<p class="note" role="status">No se ha podido cargar el resumen de la caja. Pulsa Actualizar arqueo para reintentar.</p>`}</section>`;}
+ function stockVariantsHtml(){
+  return `<section class="tpv-stock-variants" aria-label="Variantes de ${esc(variantProductName)}"><header class="inline-actions"><strong>${esc(variantProductName)}</strong>${button('back-products','Volver a productos')}</header>${catalogueItemsHtml(true)}</section>`;
+ }
  function stockHtml(){return `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}"><header class="tpv-screen-heading"><span>${workstationIcon('store')}</span><div><h3>Entrada de mercancía</h3></div><div class="inline-actions">${stockStoreSelect()}${button('reference-actions','← Gestión diaria')}${button('sale','Volver al mostrador')}</div></header>
   <div class="tpv-stock-switch" role="group" aria-label="Panel de entrada de mercancía">${[['catalogue','show-products','Productos'],['ticket','show-ticket','Mercancía recibida']].map(([pane,action,label])=>`<button type="button" class="btn secondary" data-tpv-action="${action}" aria-pressed="${mobilePane===pane}">${label}</button>`).join('')}</div>
   <div class="tpv-stock-layout"><section class="tpv-panel tpv-catalogue tpv-stock-catalogue" aria-label="Productos para reponer">
   ${catalogueControlsHtml()}
   <label class="tpv-stock-disabled tpv-check"><input type="checkbox" data-tpv-disabled-stock aria-describedby="tpv-stock-disabled-hint" data-draft-ignore ${includeDisabledStock?'checked':''} ${busy?'disabled':''}> Incluir artículos deshabilitados para reponer</label><span id="tpv-stock-disabled-hint" class="sr-only">Reponer mercancía no activa estos artículos para la venta.</span>
-  ${variantProduct?variantDialogHtml():catalogueItemsHtml(true)}
-  ${!variantProduct?`<div class="tpv-stock-pager inline-actions">${button('catalogue-previous','Anterior','secondary',productPage===0)}<span class="small muted">Página ${productPage+1}</span>${button('catalogue-next','Siguiente','secondary',!products.hasMore)}</div>`:''}
+  ${variantProduct?stockVariantsHtml():catalogueItemsHtml(true)}
+  <div class="tpv-stock-pager inline-actions">${button('catalogue-previous','Anterior','secondary',productPage===0)}<span class="small muted">Página ${productPage+1}</span>${button('catalogue-next','Siguiente','secondary',!products.hasMore)}</div>
   </section>${stockIntake.html()}</div></section>`;}
  function searchSettingsDraft(){const values=formValues.preferences;if(!values)return searchOptions;
   // Preserve an empty selection so validation does not silently re-enable criteria.
@@ -1278,7 +1281,6 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
    event.stopPropagation();const run=generation,owner=identity();try{if(document.fullscreenElement===host)await document.exitFullscreen();if(run!==generation||owner!==identity()||!host||!allowed())return;await onOnlineOrders();}catch(error){if(run===generation&&owner===identity()){failure=error.message||'No se han podido abrir los avisos de pedidos.';render();}}return;
   }
   if(action==='fullscreen'){if(document.fullscreenElement===host)void document.exitFullscreen();else void host.requestFullscreen?.().catch(()=>{failure='No se pudo abrir la pantalla completa. Puedes seguir trabajando en esta ventana.';render();});return;}
-  if(target.dataset.tpvStockEanSave)return work(async()=>{await stockIntake.updateEan(target.dataset.tpvStockEanSave);await reloadProducts();notice='EAN guardado y comprobado en Productos.';});
   if(target.hasAttribute('data-tpv-stock-labels'))return work(()=>stockIntake.prepareLabels());
   if(target.hasAttribute('data-tpv-stock-label-print'))return work(()=>stockIntake.printLabels());
   if(target.hasAttribute('data-tpv-stock-refresh'))return work(()=>stockIntake.load());
@@ -1733,7 +1735,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   // Capture form values before work() redraws and disables controls.
   const fields=new FormData(form),kind=form.dataset.tpvForm,storeId=host.querySelector('[data-tpv-store]')?.value||selectedStore||context?.stores?.[0]?.id,
    drawerId=host.querySelector('[data-tpv-drawer]')?.value||selectedDrawer||context?.drawers?.find(d=>d.storeId===storeId)?.id;
-  if(kind==='stock-batch')return work(async()=>{await stockIntake.save();notice='Entrada guardada. Revisa las unidades antes de registrarlas en la tienda.';});
+  if(kind==='stock-batch')return work(async()=>{const receipt=await stockIntake.save();const result=await stockIntake.run(receipt.id);await reloadProducts();if(result.status==='verified')notice='Entrada de mercancía registrada y verificada.';});
   rememberForm(form);
   if(kind==='ticket')return;
   return work(async()=>{
@@ -2122,7 +2124,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   updateReceiptPreview(event.target);
   if(catalogueTable.input(event.target))return;
   if(event.target.matches('[data-tpv-stock-store]'))return work(()=>changeStockStore(event.target.value));
-  if(stockIntake.input(event.target)){if(!event.target.dataset.tpvStockEan)render();return;}
+  if(stockIntake.input(event.target)){if(!event.target.dataset.tpvStockEdit&&!event.target.hasAttribute('data-tpv-stock-quantity'))render();return;}
   if(event.target.dataset.tpvQuantity&&!payment&&canSell()){
    const target=event.target,line=lines.find(l=>l.productId===target.dataset.tpvQuantity),qty=Number(target.value),
     available=products.find(p=>p.id===line?.productId)?.stock??line?.stock,
