@@ -49,7 +49,13 @@ export function createProductIntakePanel({adapter,canCreate,canRead=canCreate,co
   if(!loaded){await adapter().productProfile();const data={};
    const mapLimit=async(items,limit,fn)=>{const results=new Array(items.length);let next=0;const worker=async()=>{while(next<items.length){const i=next++;results[i]=await fn(items[i],i);}};await Promise.all(Array.from({length:Math.min(limit,items.length)},worker));return results;};
    const resourceNames=['categories','manufacturers','suppliers','tax_rule_groups','product_options','product_option_values','countries','tax_rules'];
-   const loadedResources=await mapLimit(resourceNames,2,resource=>readAll(resource,run));
+   const loadedResources=await mapLimit(resourceNames,2,async resource=>{
+    try{return await readAll(resource,run);}
+    catch(error){
+     if(stockStore()&&['manufacturers','suppliers','product_options','product_option_values','countries','tax_rules'].includes(resource))return [];
+     throw Error('No se pudo cargar '+resource+': '+error.message);
+    }
+   });
    if(run!==revision)return;
    resourceNames.forEach((resource,index)=>{data[resource]=loadedResources[index];});
    const activeGroups=new Set(data.tax_rule_groups.filter(row=>String(row.active)==='1'&&String(row.deleted||'0')==='0').map(row=>String(row.id)));
