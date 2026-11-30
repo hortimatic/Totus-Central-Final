@@ -1,4 +1,5 @@
-import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=010479b08145571f39b2d966b2e318e85a3e5c10';
+import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=7a833067a202b1ebe9a11d109429ce91fbbc0f38';
+import {printTpvMarkup} from './documents.js?v=7a833067a202b1ebe9a11d109429ce91fbbc0f38';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel=status=>({pending:'Preparada',processing:'En curso',verified:'Verificada',uncertain:'Pendiente de recuperar',dispatched:'Consultando resultado',cancelled:'Cancelada'}[status]||status);
 export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>false,canReadCost=()=>false,saveProduct=null}){
@@ -61,7 +62,7 @@ export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>
   <footer class="tpv-stock-total"><span><b>${rows.length}</b> artículos · <b data-tpv-stock-units>${rows.reduce((n,row)=>n+row.quantity,0)}</b> unidades</span><button class="btn primary" type="submit" ${!rows.length||!canEdit()?'disabled':''}>Registrar entrada</button></footer></form>
   ${active?`<section class="tpv-stock-review"><h4>${esc(active.reason)} · ${esc(statusLabel(active.status))}</h4><p>La entrada ya está guardada en Central. Cada línea conserva su resultado aunque cierres el navegador.</p>
   ${active.lines.map(line=>`<div class="tpv-stock-result"><span>${esc(line.label)} · ${line.quantity} ud.</span><strong>${esc(statusLabel(line.status))}</strong>${line.result?`<small>Existencias: ${line.result.before} → ${line.result.after}</small>`:''}</div>`).join('')}
-  <div class="inline-actions">${['pending','processing'].includes(active.status)?`<button type="button" class="btn primary" data-tpv-stock-run="${esc(active.id)}">${active.status==='pending'?'Confirmar y registrar mercancía':'Recuperar y continuar entrada'}</button>`:''}${active.status==='pending'?`<button type="button" class="btn secondary" data-tpv-stock-cancel="${esc(active.id)}">Cancelar entrada sin registrar</button>`:''}</div></section>`:''}
+  <div class="inline-actions">${['pending','processing'].includes(active.status)?`<button type="button" class="btn primary" data-tpv-stock-run="${esc(active.id)}">${active.status==='pending'?'Confirmar y registrar mercancía':'Recuperar y continuar entrada'}</button>`:''}${active.status==='pending'?`<button type="button" class="btn secondary" data-tpv-stock-cancel="${esc(active.id)}">Cancelar entrada sin registrar</button>`:''}<button type="button" class="btn secondary" data-tpv-stock-download="${esc(active.id)}">Descargar albarán (CSV)</button><button type="button" class="btn secondary" data-tpv-stock-print="${esc(active.id)}">Imprimir albarán</button></div></section>`:''}
   ${labelsHtml()}
   <details class="tpv-stock-history" ${pending()?'open':''}><summary>Entradas guardadas · esta caja</summary><button class="btn secondary" type="button" data-tpv-stock-refresh>Actualizar entradas</button>${receipts.map(row=>`<button class="btn secondary" type="button" data-tpv-stock-receipt="${esc(row.id)}">${esc(row.reason)} · ${esc(statusLabel(row.status))}</button>`).join('')||'<p>No hay entradas guardadas en esta sesión.</p>'}</details></section>`;}
  async function load(){labels=null;receipts=await adapter().stockReceipts();if(active)active=receipts.find(row=>row.id===active.id)||active;}
@@ -118,7 +119,28 @@ export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>
   const born=epoch,id=active.id;
   printBarcodeLabels({items:selected},{paper,...labelStyle,receivedQuantities:true},{current:()=>born===epoch&&active?.id===id&&canEdit()});
  }
- return Object.freeze({html,prepareLabels,printLabels,add,reset,hasDraft,pending,load,save,run,
+ function downloadReceipt(id){
+  const item=active?.id===id?active:receipts.find(r=>r.id===id);
+  if(!item)throw Error('Selecciona una entrada de mercancía.');
+  const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const when=item.verifiedAt||item.createdAt||new Date().toISOString();
+  const header=['Albaran','Fecha','Estado','Articulo','Cantidad','Estado_linea','Stock_anterior','Stock_nuevo'].map(csvCell).join(';');
+  const body=(item.lines||[]).map(l=>[item.reason,new Date(when).toLocaleString('es-ES'),statusLabel(item.status),l.label,l.quantity,statusLabel(l.status),l.result?.before??'',l.result?.after??''].map(csvCell).join(';')).join('\r\n');
+  const blob=new Blob(['\ufeff'+header+'\r\n'+body],{type:'text/csv;charset=utf-8'});
+  const slug=String(item.reason||'albaran').toLowerCase().replace(/[^a-z0-9_-]+/gi,'-').replace(/^-|-$/g,'').slice(0,40)||'albaran';
+  const url=URL.createObjectURL(blob),a=globalThis.document.createElement('a');
+  a.href=url;a.download=`entrada-${slug}-${new Date(when).toISOString().slice(0,10)}.csv`;
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }
+ function printReceipt(id,delivery={}){
+  const item=active?.id===id?active:receipts.find(r=>r.id===id);
+  if(!item)throw Error('Selecciona una entrada de mercancía.');
+  const when=new Date(item.verifiedAt||item.createdAt||Date.now()).toLocaleString('es-ES');
+  const totalUnits=(item.lines||[]).reduce((n,l)=>n+(Number(l.quantity)||0),0);
+  const markup=`<article class="tpv-document"><h3>Entrada de mercancía</h3><p><strong>${esc(item.reason)}</strong><br><small>${esc(when)} · ${esc(statusLabel(item.status))}</small></p><table><thead><tr><th>Artículo</th><th>Uds.</th><th>Stock</th></tr></thead><tbody>${(item.lines||[]).map(l=>`<tr><td>${esc(l.label)}<small>${esc(statusLabel(l.status))}</small></td><td>${esc(l.quantity)}</td><td>${l.result?`${esc(l.result.before)}→${esc(l.result.after)}`:'—'}</td></tr>`).join('')}</tbody></table><p><strong>Total: ${esc(item.lines?.length||0)} artículos · ${esc(totalUnits)} unidades</strong></p></article>`;
+  printTpvMarkup(markup,'TotusTPV · Entrada '+item.reason,delivery);
+ }
+ return Object.freeze({html,prepareLabels,printLabels,downloadReceipt,printReceipt,add,reset,hasDraft,pending,load,save,run,
   snapshot:()=>structuredClone({rows,reason,receipts,active}),
   input(target){
    if(target.hasAttribute('data-tpv-stock-label-paper')){if(Object.hasOwn(LABEL_PAPERS,target.value))paper=target.value;return true;}
