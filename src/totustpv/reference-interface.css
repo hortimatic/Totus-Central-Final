@@ -549,7 +549,10 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-stock-heading-actions { display:flex; flex:0 1 auto; flex-wrap:wrap; align-items:center; gap:8px; margin:0; }
 .totus-tpv .tpv-stock-heading-nav { display:flex; gap:8px; }
 .totus-tpv .tpv-stock-heading-actions .btn,
-.totus-tpv .tpv-stock-heading-actions select { min-height:34px; height:34px; padding-block:0; white-space:nowrap; }
+.totus-tpv .tpv-stock-heading-actions select,
+.totus-tpv .tpv-stock-heading-actions .tpv-columns>summary { min-height:34px; height:34px; padding-block:0; white-space:nowrap; box-sizing:border-box; }
+.totus-tpv .tpv-stock-heading-actions .tpv-columns { flex:0 0 auto; align-self:center; margin:0; }
+.totus-tpv .tpv-stock-heading-actions .tpv-columns>summary { display:inline-flex; align-items:center; padding:0 10px; }
 .totus-tpv .tpv-stock-destination { display:inline-flex !important; flex-direction:row !important; align-items:center !important; gap:6px; margin:0 !important; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; }
 .totus-tpv .tpv-stock-destination select { width:auto !important; min-width:118px; height:32px !important; min-height:32px !important; max-height:32px !important; padding:0 24px 0 8px !important; line-height:normal !important; margin:0 !important; box-sizing:border-box; }
 @media (max-width:680px) {
