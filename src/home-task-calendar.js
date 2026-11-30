@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
-import {taskToday,taskDate,taskRange,addTaskDays,TASK_STATES} from './tasks-core.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {esc} from './utils.js?v=553dfef064291dcca4df10ea0f3fe8bc2d4f23ab';
+import {taskToday,taskDate,taskRange,addTaskDays,TASK_STATES} from './tasks-core.js?v=553dfef064291dcca4df10ea0f3fe8bc2d4f23ab';
 
 export function calendarRange(anchor,view){return view==='day'?{from:taskDate(anchor),to:anchor}:taskRange(anchor,view);}
 export function calendarShift(anchor,view,step){
