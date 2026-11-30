@@ -53,7 +53,7 @@ Totus Central 2.0 está construido en **4 capas desacopladas** sin bundler en el
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Hortimatic 8.2.8** | `https://hortimatic.com` | `eservidor148.factoriadigitalcloud.com:2083` (`ambcxxnu`, `153.92.42.148`) | `/home/ambcxxnu/public_html` | `ambcxxnu_preshorti821` (`psmo_`) | `8.1` |
 | **Hortimatic 1.7** | `https://antiguo.hortimatic.com` | `eservidor148` (`ambcxxnu`) | `/home/ambcxxnu/antiguo.hortimatic.com` | `ambcxxnu_produccion` (`psog_`) | `7.3` |
-| **NewOldSmok 8.2.9** | `https://newoldsmok.com` | Web en `eservidor148`; DNS/MX en `eservidor42` | `/home/ambcxxnu/newoldsmok.hortimatic.com` | `ambcxxnu_newoldsmok82` (`nos_source17_ps0d_`) | `8.1` |
+| **NewOldSmok 8.2.9** | `https://newoldsmok.com` | Web en `eservidor148`; DNS/MX en `eservidor42` | `/home/ambcxxnu/newoldsmok.com/public_html` | `ambcxxnu_newoldsmok82` (`nos_source17_ps0d_`) | `8.1` |
 | **NewOldSmok 1.7** | `https://antiguo.newoldsmok.com` | `eservidor42.factoriadigitalcloud.com:2083` (`krgfhqhq`, `153.92.42.42`) | `/home/krgfhqhq/public_html` | `krgfhqhq_newold` (`ps0d_`) | `7.4` |
 
 - **Ajustes críticos en `.htaccess`:** tanto `hortimatic.com` como `newoldsmok.com` (al no tener PHP-FPM activo en cPanel 148) llevan en las dos primeras líneas `CGIPassAuth On` y `SetEnvIf Host "." HTTPS=on` para que PHP reciba la cabecera `Authorization` y detecte HTTPS.
