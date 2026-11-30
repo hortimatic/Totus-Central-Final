@@ -1,6 +1,6 @@
-import {websiteKey} from './website-registry.js?v=f306b38b770057e7820965f63de79617ac7d949a';
+import {websiteKey} from './website-registry.js?v=33c26402eecd46dabc256ee912b9bf38cb8761f3';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
-export const MODULE_PATHS={totustpv:'tpv',mercancia:'mercancia',inicio:'inicio',pricing:'precio',ventas:'ventas',productos:'productos',prestashop:'prestashop',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',cotejos:'cotejos'};
+export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',pricing:'precio',ventas:'ventas',productos:'productos',prestashop:'prestashop',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
 const ADMIN_SECTIONS=new Set(['usuarios','roles','negocio','fiscal','storage','backups','log']);
 export function adminSectionFromUrl(href){const section=new URL(href).searchParams.get('section');return ADMIN_SECTIONS.has(section)?section:null;}
@@ -38,7 +38,7 @@ const byModule={
   documentos:['documents','expenses','invoices','customers','suppliers','categories'],
   administracion,
   pricing:[],
-  ventas:[],totustpv:[],mercancia:[],prestashop,productos:[],cotejos,equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[]
+  ventas:[],totustpv:[],stock:[],prestashop,productos:[],cotejos,equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[]
  };
  const common=['settings','rolePermissions','userPermissions','team','profiles','stores','drawers'];
  export function moduleReads(tasks,module){

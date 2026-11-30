@@ -1,4 +1,4 @@
-import {PARALLEL_SUPABASE_URL,PARALLEL_SUPABASE_KEY} from './parallel-backend.js?v=f306b38b770057e7820965f63de79617ac7d949a';
+import {PARALLEL_SUPABASE_URL,PARALLEL_SUPABASE_KEY} from './parallel-backend.js?v=33c26402eecd46dabc256ee912b9bf38cb8761f3';
 export const SUPABASE_URL=PARALLEL_SUPABASE_URL;
 export const SUPABASE_KEY=PARALLEL_SUPABASE_KEY;
 export const APP_NAME='Totus Central 2.0';
@@ -14,7 +14,7 @@ export const ROUTES=[
  {id:'tareas',label:'Tareas',icon:'✓',group:'Inicio y equipo'},
  {id:'ventas',label:'Ventas',icon:'▦',group:'Comercio'},
  {id:'totustpv',label:'TotusTPV',icon:'▣',group:'Comercio'},
- {id:'mercancia',label:'Entrada de mercancía',icon:'⇣',group:'Comercio'},
+ {id:'stock',label:'Stock',icon:'▤',group:'Comercio'},
  {id:'prestashop',label:'PrestaShop',icon:'▣',group:'Comercio'},
  {id:'productos',label:'Productos',icon:'▧',group:'Comercio'},
  {id:'documentos',label:'Documentos',icon:'▥',group:'Gestión y análisis'},
