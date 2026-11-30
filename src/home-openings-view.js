@@ -1,5 +1,5 @@
 /* Read-only interpretation of the existing canonical drawer closing logic. */
-import {lastDrawerBalance} from './historical-acceptance.js?v=f9daf970c239fc3de2e5224a39e596b108cb5ab3';
+import {lastDrawerBalance} from './historical-acceptance.js?v=18007969ede34df45093ffa4a3b9541a6dcfe9b1';
 const isActive=row=>row?.active!==false;
 const key=x=>String(x??'');
 export function nextOpeningSummary(data,{today,includeInactive=false}={}){
