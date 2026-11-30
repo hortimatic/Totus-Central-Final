@@ -1,4 +1,4 @@
-import {centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=7471a635ed4a1fc5157f4059825daa7c1d1d1d5d';
 import {sha256Text} from './productos-write-contract.js?v=60feac4705bbe261714f69e888dace666a288369';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const clone=value=>structuredClone(value);

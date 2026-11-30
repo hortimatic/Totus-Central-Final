@@ -1,5 +1,5 @@
-import {centralIntakeChanges} from './central-product-edit.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {createCentralProductEditorSession} from './central-product-editor-session.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {centralIntakeChanges} from './central-product-edit.js?v=7471a635ed4a1fc5157f4059825daa7c1d1d1d5d';
+import {createCentralProductEditorSession} from './central-product-editor-session.js?v=7471a635ed4a1fc5157f4059825daa7c1d1d1d5d';
 import {createLocalTpvAdapter} from './totustpv/local-adapter.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createCentralStoreData} from './central-store-data.js?v=8d93ab3b63571c0463ceca76925b51d0a00a1673';
 import {createCentralProductAdapter} from './central-product-adapter.js?v=60feac4705bbe261714f69e888dace666a288369';
@@ -33,7 +33,7 @@ import {createHomeWidgetsUI} from './home-widgets-ui.js?v=60feac4705bbe261714f69
 import {createProductosUI} from './productos-ui.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createAccountUI} from './account-ui.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createMobileNavigation} from './mobile-navigation.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {createTpvWorkspace} from './totustpv/workspace.js?v=82034c57ef1c68c72a778b062ebaba7d122e998b';
+import {createTpvWorkspace} from './totustpv/workspace.js?v=7471a635ed4a1fc5157f4059825daa7c1d1d1d5d';
 import {createInventoryAdjustment} from './totustpv/inventory-adjustment.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createCentralTpvAdapter} from './totustpv/central-adapter.js?v=82034c57ef1c68c72a778b062ebaba7d122e998b';
 import {createTpvConfigurationReader} from './totustpv/configuration-reader.js?v=60feac4705bbe261714f69e888dace666a288369';
