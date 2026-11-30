@@ -661,5 +661,7 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 :is(#content,main) .totus-tpv .tpv-status-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 12px}
 :is(#content,main) .totus-tpv .tpv-note-dismiss{background:none;border:0;color:inherit;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;opacity:.7;flex:none}
 :is(#content,main) .totus-tpv .tpv-note-dismiss:hover{opacity:1}
-:is(#content,main) .totus-tpv .tpv-ticket-lines [data-tpv-product-info]{width:24px;height:24px;min-width:24px;min-height:24px;padding:0;display:inline-grid;place-items:center;border-radius:999px;flex:none}
+:is(#content,main) .totus-tpv .tpv-ticket-lines .tpv-line-info{width:24px;height:24px;min-width:24px;min-height:24px;padding:0;display:inline-grid;place-items:center;border-radius:999px;flex:none}
+:is(#content,main) .totus-tpv.tpv-active .tpv-controls-compact{flex-wrap:wrap}
+:is(#content,main) .totus-tpv.tpv-active .tpv-controls-compact .tpv-inline-search{flex:1 1 180px;min-width:170px}
 :is(#content,main) .totus-tpv.tpv-active .tpv-catalogue-table-wrap,:is(#content,main) .totus-tpv.tpv-active .tpv-table-scroll{width:100%;max-width:100%;overflow-x:auto}
