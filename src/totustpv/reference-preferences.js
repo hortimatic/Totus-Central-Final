@@ -1,16 +1,14 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {receiptOptions} from './receipt-options.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {customerDisplayOptions} from './customer-display.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {searchPreferences} from './search-preferences.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {cataloguePreferences} from './catalogue-preferences.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {receiptOptions} from './receipt-options.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {customerDisplayOptions} from './customer-display.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {searchPreferences} from './search-preferences.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {cataloguePreferences} from './catalogue-preferences.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
 const fields={};
 const bind=(id,group,key,options=null)=>{fields[id]={group,key,options};};
 bind('CFG-01-01','display','beepOnAdd');
-bind('UI-BEEP-VOLUME','display','beepVolume',[[25,'25 % (Bajo)'],[50,'50 % (Medio)'],[75,'75 % (Alto)'],[100,'100 % (Muy alto)'],[150,'150 % (Máximo · música alta)']]);
-bind('UI-BEEP-STYLE','display','beepStyle',[['digital','Digital (pitido TPV)'],['bell','Campana'],['double','Doble toque'],['soft','Suave']]);
 bind('CFG-01-02','display','showTaxBreakdown');
 bind('CFG-09-01','display','layout',[['balanced','Anchura compartida 50/50'],['catalogue','Más espacio para catálogo'],['ticket','Más espacio para ticket']]);
 for(const [id,key] of Object.entries({'04':'ticketNewestFirst','06':'returnToStart','14':'showStock','15':'showReferences'}))bind('CFG-09-'+id,'display',key);
@@ -19,6 +17,24 @@ bind('CFG-09-13','display','priceMode',[['gross','Con IVA'],['net','Sin IVA']]);
 bind('CFG-06-11','display','requireQuantity');
 const receiptFields={'02':'showLogo','04':'dateFormat','05':'title','09':'footer','10':'showCustomer','11':'showCustomerPhone','12':'showCustomerEmail','13':'showAddressComment','14':'showDeliveryAddress','15':'showCustomerCompany','16':'showCustomerExtra','18':'fontSize','19':'fontFamily','20':'showOnlineTickets','21':'showAfterSale','22':'printAfterSale','23':'showOrderReference','24':'showAttributes','25':'showReferences','26':'showLineDiscount','27':'showUnitMeasure','28':'showOriginalPrice','29':'showUnitPrice','30':'showGroupDiscount','31':'showGiftDiscounts','32':'showDiscountedPrices','33':'showPayments','34':'showOperator','35':'showAddress','37':'showWebsite','38':'showLineTax','39':'numberLines','40':'showBarcode','41':'showDiscounts','42':'includeLineDiscountsInTotal','43':'showVouchers','44':'showPaymentReferences'};
 for(const [id,key] of Object.entries(receiptFields))bind('CFG-02-'+id,'receipt',key);
+const alignments=[['left','Izquierda'],['center','Centrado'],['right','Derecha']];
+bind('UI-RECEIPT-TITLE-ALIGN','receipt','titleAlign',alignments);
+bind('UI-RECEIPT-FOOTER-ALIGN','receipt','footerAlign',alignments);
+bind('UI-RECEIPT-TITLE-SIZE','receipt','titleSize',[10,11,12,13,14,15,16,17,18].map(n=>[n,n+' pt']));
+for(const [id,key] of [['UI-RECEIPT-GIFT-TITLE','giftTitle'],['UI-RECEIPT-RETURN-TITLE','returnTitle']]){
+ bind(id,'receipt',key);fields[id].text=80;
+}
+bind('UI-RECEIPT-DATE','receipt','showDate');
+bind('UI-RECEIPT-PHONE','receipt','showPhone');
+const merchantFields=[['NAME','merchantName','Nombre del establecimiento'],['ADDRESS','merchantAddress','Dirección'],['CITY','merchantCity','Localidad'],['REGISTRATION','merchantRegistration','Datos fiscales'],['PHONE-NUMBER','merchantPhone','Teléfono']];
+for(const [id,key] of merchantFields){const field='UI-RECEIPT-MERCHANT-'+id;bind(field,'receipt',key);fields[field].text=120;fields[field].singleLine=true;}
+export const RECEIPT_LAYOUT_FIELDS=[
+ ...merchantFields.map(([id,,label])=>['UI-RECEIPT-MERCHANT-'+id,label]),
+ ['UI-RECEIPT-DATE','Fecha y hora'],['UI-RECEIPT-PHONE','Teléfono del establecimiento'],
+ ['UI-RECEIPT-TITLE-ALIGN','Alineación del título'],['UI-RECEIPT-TITLE-SIZE','Tamaño del título'],
+ ['UI-RECEIPT-FOOTER-ALIGN','Alineación del texto inferior'],['UI-RECEIPT-GIFT-TITLE','Título del ticket regalo'],
+ ['UI-RECEIPT-RETURN-TITLE','Título del ticket de devolución']
+].map(([id,label])=>({id,label}));
 bind('UI-CUSTOMER-EXTRA-FIELD','receipt','customerExtraField',[['taxId','NIF / CIF / identificación fiscal'],['company','Empresa de la dirección'],['comment','Información adicional de la dirección']]);
 bind('UI-CUSTOMER-EXTRA-LABEL','receipt','customerExtraLabel');fields['UI-CUSTOMER-EXTRA-LABEL'].text=40;
 fields['CFG-02-04'].options=[['native','Fecha de la tienda'],['short','Fecha y hora breve'],['long','Fecha y hora completa']];
@@ -50,7 +66,7 @@ export function applyReferencePreferences(current,entries){
   if(field.categories){if(!Array.isArray(raw)||raw.some(id=>typeof id!=='string'||!/^[1-9][0-9]{0,9}$/.test(id)))throw Error('Selecciona categorías válidas.');next.catalogue.excludedCategories=raw.map(Number);continue;}
   if(typeof before==='boolean'){if(!['true','false'].includes(raw))throw Error('Selecciona On u Off.');value=raw==='true';}
   else if(field.options){if(!field.options.some(([key])=>String(key)===raw))throw Error('Selecciona una opción disponible.');value=typeof before==='number'?Number(raw):raw;}
-  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||field.key==='title'&&!raw.trim()||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw))throw Error('Revisa el texto del ticket.');}
+  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||field.singleLine&&/[\x00-\x1f\x7f]/.test(raw)||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw))throw Error('Revisa el texto del ticket.');}
   else if(field.color&&!/^#[0-9a-f]{6}$/i.test(raw))throw Error('Selecciona un color válido.');
   owner[field.key]=value;
  }

@@ -1,8 +1,8 @@
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {saleModifiers} from './sale-modifiers.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {saleNote} from './sale-note.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {offlineCommercial} from './offline-commercial.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
-import {paymentReference} from './payment-reference.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {saleModifiers} from './sale-modifiers.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {saleNote} from './sale-note.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {offlineCommercial} from './offline-commercial.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
+import {paymentReference} from './payment-reference.js?v=d86fbfac7644492022db5e4247b4356f5e3ab00f';
 /** Local delivery journal. A saved entry is NOT a confirmed remote sale.
  * Dispatch claims never expire into a second POST. Reconcile by the same ID.
  * No authentication tokens or shop credentials belong in this store.
@@ -94,13 +94,6 @@ export function createOfflineJournal({scope,indexedDB=globalThis.indexedDB,name=
     need(remoteOperationId===id,'El resultado corresponde a otra operación.');
     if(row.revision!==revision||!['dispatching','uncertain'].includes(row.status)){done({updated:false,record:row});return;}
     const record={...row,status,remoteOperationId,revision:row.revision+1,updatedAt:now()};store.put(record);done({updated:true,record});
-   },fail));
-  },
-  discard(id){
-   need(uuid(id),'Identificador local no válido.');
-   return transaction(true,(store,done,fail)=>getThen(store,id,row=>{
-    if(!row){done({removed:false});return;}
-    store.delete([partition,id]);done({removed:true});
    },fail));
   }
  });
