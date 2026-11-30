@@ -50,6 +50,10 @@ export function createProductIntakePanel({adapter,canCreate,canRead=canCreate,co
    const mapLimit=async(items,limit,fn)=>{const results=new Array(items.length);let next=0;const worker=async()=>{while(next<items.length){const i=next++;results[i]=await fn(items[i],i);}};await Promise.all(Array.from({length:Math.min(limit,items.length)},worker));return results;};
    const resourceNames=['categories','manufacturers','suppliers','tax_rule_groups','product_options','product_option_values','countries','tax_rules'];
    const loadedResources=await mapLimit(resourceNames,2,async resource=>{
+    if(stockStore()&&resource==='categories'){
+     const categories=await source.categories();
+     return categories.filter(row=>Number(row.id)>0).map(row=>({...row,name:row.label||row.name,active:'1'}));
+    }
     try{return await readAll(resource,run);}
     catch(error){
      if(stockStore()&&['manufacturers','suppliers','product_options','product_option_values','countries','tax_rules'].includes(resource))return [];
