@@ -973,7 +973,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
  function scheduleCatalogueRefresh(){clearTimeout(catalogueRefreshTimer);if(!products.building)return;
   const run=generation,query=search,category=categoryId,variant=variantProduct,owner=session?.id,currentTab=tab;
   catalogueRefreshTimer=setTimeout(()=>{if(!host||run!==generation||session?.id!==owner||tab!==currentTab||search!==query||categoryId!==category||variantProduct!==variant||catalogueSort.field!=='price')return;
-   if(busy){scheduleCatalogueRefresh();return;}void work(reloadProducts);},1000);
+   if(busy||tab==='stock'&&host.contains(document.activeElement)&&document.activeElement.matches('.tpv-stock-intake input')){scheduleCatalogueRefresh();return;}void work(reloadProducts);},1000);
  }
  async function reloadProducts(overrides={}){clearTimeout(catalogueRefreshTimer);const query={sessionId:catalogueSession().id,search:variantProduct?'':search,page:productPage,pageSize:cataloguePageSize,productId:variantProduct,categoryId:variantProduct||search.trim()?0:categoryId,variantGroupId:variantProduct?variantGroupId:0,sortField:catalogueSort.field,sortDirection:catalogueSort.direction,searchFields:searchOptions.fields,catalogueFilters:currentCatalogueFilters(),groupVariants:displayOptions.variantGrouping!=='expanded',...inventoryCatalogueQuery(),...overrides};try{products=await catalogueSource().searchProducts(query);}catch(error){if(['stock','inventory'].includes(tab)&&(error?.code==='TPV_CATALOGUE_INVENTORY_UNAVAILABLE'||String(error?.message||'').includes('deshabilitados para reponer'))){includeDisabledStock=false;if(tab==='stock')notice='Esta tienda aún no permite consultar artículos deshabilitados; mostrando el catálogo activo para reponer.';products=await catalogueSource().searchProducts({...query,inventoryOnly:false});}else throw error;}scheduleCatalogueRefresh();}
  async function work(fn){if(busy)return;guard();busy=true;failure='';const run=generation;render();try{await fn();}catch(error){if(run===generation)failure=error.message||'No se pudo completar la operación.';}finally{if(run===generation){busy=false;render();if(onlineSyncRequested&&canSyncAfterReconnect())queueMicrotask(syncAfterReconnect);}}}
@@ -2125,7 +2125,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   updateReceiptPreview(event.target);
   if(catalogueTable.input(event.target))return;
   if(event.target.matches('[data-tpv-stock-store]'))return work(()=>changeStockStore(event.target.value));
-  if(stockIntake.input(event.target)){if(!event.target.dataset.tpvStockEdit&&!event.target.hasAttribute('data-tpv-stock-quantity'))render();return;}
+  if(stockIntake.input(event.target)){if(!event.target.matches('[data-tpv-stock-edit],[data-tpv-stock-quantity],[data-tpv-stock-reason]'))render();return;}
   if(event.target.dataset.tpvQuantity&&!payment&&canSell()){
    const target=event.target,line=lines.find(l=>l.productId===target.dataset.tpvQuantity),qty=Number(target.value),
     available=products.find(p=>p.id===line?.productId)?.stock??line?.stock,

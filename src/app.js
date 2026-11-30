@@ -338,6 +338,7 @@ const intakeProductSync=createCentralProductSyncClient({
 });
 const intakeProductEditor=createCentralProductEditorSession({data:intakeProductData,rpc,actor:()=>state.user?.id,canEdit:()=>can('productos','edit'),current:()=>state.route==='totustpv'});
 async function saveIntakeProduct({storeId,productId,variantId,edits,expected}){
+ await intakeProductData.context();
  const product=await intakeProductData.product(storeId,productId);
  const changes=centralIntakeChanges(product,variantId,edits,expected);
  if(!changes.length)return;
