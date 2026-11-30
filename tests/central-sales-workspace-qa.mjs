@@ -13,7 +13,7 @@ try{
   const sale=(store,id,total,name)=>({id,reference:id.endsWith("11")?"TC-11":"TC-12",store_id:store,created_at:new Date().toISOString(),total_cents:total,paid_cents:total,customer_id:null,
    snapshot:{currency:'EUR',productsNetCents:1000,lines:[{productId:'product',name,reference:'SKU',qty:1,unitCents:total,totalCents:total,netCents:1000,taxBasisPoints:2100}]},payments:[{method:'card',amount_cents:total}],refunds:[{status:'confirmed',total_cents:100}]});
   const records=new Map([[a,[sale(a,'00000000-0000-0000-0000-000000000011',1210,'Artículo online')]], [b,[sale(b,'00000000-0000-0000-0000-000000000012',2420,'Artículo físico')]]]);
-  const connected={...sale(a,'00000000-0000-0000-0000-000000000021',1450,'Artículo TPV conectado'),reference:'TPV-21',source:'connected',mirror_id:records.get(a)[0].id};
+  const connected={...sale(a,'00000000-0000-0000-0000-000000000021',1450,'Artículo TPV conectado'),reference:'TPV-21',source:'connected',refunds:[{status:'confirmed',total_cents:1450,reference:'D-21',confirmed_at:new Date().toISOString()}],mirror_id:records.get(a)[0].id};
   const event={id:'00000000-0000-0000-0000-000000000023',at:new Date().toISOString(),cents:350};
   window.salesNativeQA={calls:[]};
   const rpc=async(name,args)=>{salesNativeQA.calls.push({name,args});if(name==='totus_orders_table_layout')return null;if(name==='totus_central_sales_activity')return {storeId:args.p_store,items:args.p_store===a?[connected]:[],refunds:args.p_store===a?[event]:[],movements:args.p_store===a?[{...event,cents:1500,kind:'out'}]:[]};if(args.p_kind==='context')return {stores:[{id:a,name:'Hortimatic'},{id:b,name:'Tienda física'}]};if(args.p_kind==='sales')return {storeId:args.p_store,items:records.get(args.p_store)};throw Error('Unexpected RPC '+name);};
@@ -24,6 +24,8 @@ try{
  await page.locator('[data-prestashop-action="tab"][data-tab="orders"]').click();
  await page.getByRole('cell',{name:'TPV-21',exact:true}).waitFor();
  assert.equal(await page.getByRole('cell',{name:'TC-11',exact:true}).count(),0);
+ await page.getByRole('button',{name:/Devuelta/}).click();
+ await page.getByRole('region',{name:'Devoluciones de este pedido'}).getByText('Devolución D-21',{exact:true}).waitFor();
  const activity=page.getByRole('region',{name:'Actividad del periodo'});
  assert.match(await activity.innerText(),/Devoluciones confirmadas\s+3,50/);
  assert.match(await activity.innerText(),/Retiradas de caja\s+15,00/);
@@ -32,7 +34,8 @@ try{
  await page.getByRole('cell',{name:'TC-12',exact:true}).waitFor();
  assert.equal(await page.getByRole('cell',{name:'TPV-21',exact:true}).count(),0);
  assert.doesNotMatch(await activity.innerText(),/15,00/);
- await page.getByRole('button',{name:/Ver pedido 00000000-0000-0000-0000-000000000012/}).click();
+ await page.getByRole('button',{name:/Devolución parcial/}).click();
+ await page.getByRole('region',{name:'Devoluciones de este pedido'}).getByText('Devolución 1',{exact:true}).waitFor();
  await page.getByText('Artículo físico',{exact:true}).last().waitFor();
  assert.match(await page.locator('.ps-order-expanded').innerText(),/Devoluciones confirmadas/);
  assert.match(await page.locator('.ps-order-expanded').innerText(),/Tarjeta/);

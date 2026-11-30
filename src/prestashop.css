@@ -222,3 +222,10 @@
  #salesRoot .sales-line-quantity{grid-column:3;grid-row:1;text-align:right}
  #salesRoot .sales-line-amount{grid-column:3;grid-row:2}
 }
+
+#salesRoot .sales-refund-button{display:inline-grid;gap:2px;justify-items:start;text-align:left;line-height:1.15;padding:4px 6px;cursor:pointer}
+#salesRoot .sales-order-refunds>ul{list-style:none;margin:0;padding:0}
+#salesRoot .sales-order-refunds>ul>li{padding:6px 0}
+#salesRoot .sales-order-refunds>ul>li+li{border-top:1px solid var(--line)}
+#salesRoot .sales-order-refunds li>div{display:flex;justify-content:space-between;gap:8px}
+#salesRoot .sales-order-refunds time{color:var(--muted)}
