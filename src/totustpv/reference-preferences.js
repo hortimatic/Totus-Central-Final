@@ -1,15 +1,16 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=57e433931575f61a94c4356a264249649c62e498';
-import {receiptOptions} from './receipt-options.js?v=57e433931575f61a94c4356a264249649c62e498';
-import {customerDisplayOptions} from './customer-display.js?v=57e433931575f61a94c4356a264249649c62e498';
-import {searchPreferences} from './search-preferences.js?v=57e433931575f61a94c4356a264249649c62e498';
-import {cataloguePreferences} from './catalogue-preferences.js?v=57e433931575f61a94c4356a264249649c62e498';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
+import {receiptOptions} from './receipt-options.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
+import {customerDisplayOptions} from './customer-display.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
+import {searchPreferences} from './search-preferences.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
+import {cataloguePreferences} from './catalogue-preferences.js?v=bddd8022aa4f1fb5e2118ecaa96032582b017a16';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
 const fields={};
 const bind=(id,group,key,options=null)=>{fields[id]={group,key,options};};
 bind('CFG-01-01','display','beepOnAdd');
-bind('UI-BEEP-VOLUME','display','beepVolume',[[25,'25 % (Bajo)'],[50,'50 % (Medio)'],[75,'75 % (Alto)'],[100,'100 % (Máximo)']]);
+bind('UI-BEEP-VOLUME','display','beepVolume',[[25,'25 % (Bajo)'],[50,'50 % (Medio)'],[75,'75 % (Alto)'],[100,'100 % (Muy alto)'],[150,'150 % (Máximo · música alta)']]);
+bind('UI-BEEP-STYLE','display','beepStyle',[['digital','Digital (pitido TPV)'],['bell','Campana'],['double','Doble toque'],['soft','Suave']]);
 bind('CFG-01-02','display','showTaxBreakdown');
 bind('CFG-09-01','display','layout',[['balanced','Anchura compartida 50/50'],['catalogue','Más espacio para catálogo'],['ticket','Más espacio para ticket']]);
 for(const [id,key] of Object.entries({'04':'ticketNewestFirst','06':'returnToStart','14':'showStock','15':'showReferences'}))bind('CFG-09-'+id,'display',key);
