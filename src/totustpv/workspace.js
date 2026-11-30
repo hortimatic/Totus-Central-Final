@@ -210,8 +210,9 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   saveProduct:saveStockProduct?async(product,edits,expected)=>{
    const source=stockAdapter(),storeId=(stockDestination?.session||session)?.storeId;
    if(!storeId)throw Error('Selecciona la tienda de la entrada.');
-   await saveStockProduct({storeId,productId:product.productId,variantId:product.variantId,edits,expected});
+   const publication=await saveStockProduct({storeId,productId:product.productId,variantId:product.variantId,edits,expected});
    await source.invalidateCatalogue?.();
+   return publication;
   }:null});
  async function addStockProduct(product){
   const source=stockAdapter();
@@ -1735,7 +1736,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   // Capture form values before work() redraws and disables controls.
   const fields=new FormData(form),kind=form.dataset.tpvForm,storeId=host.querySelector('[data-tpv-store]')?.value||selectedStore||context?.stores?.[0]?.id,
    drawerId=host.querySelector('[data-tpv-drawer]')?.value||selectedDrawer||context?.drawers?.find(d=>d.storeId===storeId)?.id;
-  if(kind==='stock-batch')return work(async()=>{const receipt=await stockIntake.save();const result=await stockIntake.run(receipt.id);await reloadProducts();if(result.status==='verified')notice='Entrada de mercancía registrada y verificada.';});
+  if(kind==='stock-batch')return work(async()=>{const {receipt,publications}=await stockIntake.save();const result=await stockIntake.run(receipt.id);await reloadProducts();if(result.status==='verified'){notice='Entrada de mercancía registrada y verificada.';if(publications.includes('pending'))notice+=' Hay cambios de catálogo pendientes de confirmar en PrestaShop. Consulta Productos → Historial.';else if(publications.length)notice+=' Cambios de catálogo comprobados en PrestaShop.';}});
   rememberForm(form);
   if(kind==='ticket')return;
   return work(async()=>{

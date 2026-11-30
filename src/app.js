@@ -1,3 +1,4 @@
+import {createCentralProductSyncClient} from './central-product-sync-client.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {centralIntakeChanges} from './central-product-edit.js?v=7471a635ed4a1fc5157f4059825daa7c1d1d1d5d';
 import {createCentralProductEditorSession} from './central-product-editor-session.js?v=7471a635ed4a1fc5157f4059825daa7c1d1d1d5d';
 import {createLocalTpvAdapter} from './totustpv/local-adapter.js?v=60feac4705bbe261714f69e888dace666a288369';
@@ -327,6 +328,14 @@ const automationsUI=createAutomationsUI({rpc,confirm:message=>confirmAction(mess
 const localStoreUI=createLocalStoreWorkspace({rpc,actor:()=>state.user?.id,can});
 const directoryUI=createContactDirectoryUI({rpc,centralData:createCentralStoreData({rpc,actor:()=>state.user?.id}),openCentralEditor:args=>localStoreUI.openEditor(args),actor:()=>state.user?.id,can:(kind,action)=>can(kind,action),confirm:(message,options={})=>confirmAction(message,{title:'Cambios sin publicar',acceptLabel:'Descartar y continuar',...options}),notify:message=>toast(message,'ok'),invoke:async body=>{const result=await sb.functions.invoke('totus-connections',{body});if(result.error){let detail;try{detail=await result.error.context?.json?.();}catch{}throw Error(detail?.error||result.error.message);}if(result.data?.error)throw Error(result.data.error);return result.data;}});
 const intakeProductData=createCentralProductAdapter({rpc,actor:()=>state.user?.id,fastCatalogue:true});
+const intakeProductSync=createCentralProductSyncClient({
+ actor:()=>state.user?.id,current:()=>state.route==='totustpv',canEdit:()=>can('productos','edit'),
+ invoke:async body=>{
+  const {data,error}=await sb.functions.invoke('totus-connections',{body});
+  if(error||data?.error)throw Error('No se pudo comprobar el envío a PrestaShop.');
+  return data;
+ }
+});
 const intakeProductEditor=createCentralProductEditorSession({data:intakeProductData,rpc,actor:()=>state.user?.id,canEdit:()=>can('productos','edit'),current:()=>state.route==='totustpv'});
 async function saveIntakeProduct({storeId,productId,variantId,edits,expected}){
  const product=await intakeProductData.product(storeId,productId);
@@ -334,7 +343,14 @@ async function saveIntakeProduct({storeId,productId,variantId,edits,expected}){
  if(!changes.length)return;
  const proposal={resource:variantId?'combinations':'products',record_id:variantId||productId,expected_product_id:productId,changes};
  const review=await intakeProductEditor.invoke(storeId,'prestashop_product_prepare',{...proposal,expectedRevision:product.updated_at});
- await intakeProductEditor.invoke(storeId,'prestashop_product_commit',{...proposal,request_id:crypto.randomUUID(),expected_fingerprint:review.fingerprint,confirmed:true});
+ const saved=await intakeProductEditor.invoke(storeId,'prestashop_product_commit',{...proposal,request_id:crypto.randomUUID(),expected_fingerprint:review.fingerprint,confirmed:true});
+ if(!saved.queued)return 'pending';
+ const sync=await intakeProductSync.run(storeId);
+ if(sync.status!=='idle'||sync.processed===0)return 'pending';
+ try{
+  const status=await rpc('totus_central_product_sync_status',{p_store:storeId,p_product:productId});
+  return status?.storeId===storeId&&status.items?.[0]?.productId===productId&&status.items[0].status==='completed'?'verified':'pending';
+ }catch{return 'pending';}
 }
 const productosUI=createProductosUI({rpc,centralData:createCentralProductAdapter({rpc,actor:()=>state.user?.id,fastCatalogue:true}),openCentralEditor:args=>localStoreUI.openEditor(args),tableLayout:{load:owner=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:null}),save:(layout,owner)=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:layout})},actor:()=>state.user?.id,allowed:()=>can('productos','view'),canEdit:()=>can('productos','edit'),canCreate:()=>can('productos','create'),canDelete:()=>can('productos','delete'),canExport:()=>can('productos','export'),invoke:async body=>{
  const result=await sb.functions.invoke('totus-connections',{body});

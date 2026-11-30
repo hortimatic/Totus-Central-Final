@@ -72,10 +72,11 @@ export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>
   if(edits.some(({row,changes})=>Object.keys(changes).length&&!writable(row)))throw Error('No tienes permiso para editar los artículos.');
   for(const {row,changes} of edits){
    if(!Object.keys(changes).length)continue;
-   await saveProduct(row.product,changes,row.expected);
+   row.publication=await saveProduct(row.product,changes,row.expected);
    Object.assign(row.expected,changes);row.draft={};
   }
-  active=await adapter().createStockReceipt({reason:reason.trim(),lines:rows.map(({productId,name,quantity})=>({productId,name,quantity}))});rows=[];reason='';await load();return active;
+  const publications=rows.map(row=>row.publication).filter(Boolean);
+  active=await adapter().createStockReceipt({reason:reason.trim(),lines:rows.map(({productId,name,quantity})=>({productId,name,quantity}))});rows=[];reason='';await load();return {receipt:active,publications};
  }
  async function run(id){
   if(!canEdit())throw Error('No tienes permiso para registrar mercancía.');
