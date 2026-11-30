@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {esc} from './utils.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {fieldHelp} from './components.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
+import {esc} from './utils.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -8,9 +8,9 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
  let baseline='';
  const formState=()=>{const form=host?.querySelector('[data-api-form]');return form?JSON.stringify([...form.elements].filter(el=>el.name&&el.name!=='api_preset'&&!['button','submit'].includes(el.type)).map(el=>[el.name,el.type==='checkbox'?el.checked:el.name==='api_secret'?!!el.value:String(el.value)])):null;};
  const changed=()=>{const form=host?.querySelector('[data-api-form]');return !!host&&!host.hidden&&formState()!==null&&form?.dataset.touched==='1'&&formState()!==baseline;};
- let host=null,epoch=0,busy=false,dirty=false,editing=null,userDialog=null,storeDialog=null,goLive=null,data={connections:[],actors:[],websites:[],businesses:[]};
+ let host=null,epoch=0,busy=false,dirty=false,editing=null,userDialog=null,storeDialog=null,connectorDialog=null,goLive=null,data={connections:[],actors:[],websites:[],businesses:[]};
  const goLivePanel=()=>{if(!goLive)return '';const on=goLive.enabled,webs=(goLive.webs||[]).filter(w=>w.status==='active').map(w=>esc(w.name)+(w.includeInTotals?' · suma en totales':' · no suma en totales')).join('<br>');return '<section class="note '+(on?'':'warn')+'" data-go-live><h3>Modo producción: '+(on?'ENCENDIDO':'apagado')+'</h3><p class="small">'+(on?'Las webs activas cuentan en los totales y el TPV las acepta como destino.':'Las webs están en modo pruebas: no suman en totales de Inicio y Fiscalidad.')+'</p><p class="small">'+webs+'</p>'+((goLive.problems||[]).length&&!on?'<p class="small danger-text"><b>Antes de activar:</b><br>'+goLive.problems.map(esc).join('<br>')+'</p>':'')+'<div class="inline-actions"><button type="button" class="btn '+(on?'danger':'primary')+'" data-api="go-live-'+(on?'disable':'enable')+'" '+(!on&&!goLive.ready?'disabled data-keep-disabled':'')+'>'+(on?'Apagar modo producción':'Activar modo producción')+'</button></div></section>';};
- const dispose=()=>{epoch++;userDialog?.close();userDialog?.remove();userDialog=null;storeDialog?.close();storeDialog?.remove();storeDialog=null;const key=host?.querySelector('[name=api_secret]');if(key)key.value='';host=null;editing=null;dirty=false;busy=false;};
+ const dispose=()=>{epoch++;userDialog?.close();userDialog?.remove();userDialog=null;storeDialog?.close();storeDialog?.remove();storeDialog=null;connectorDialog?.close();connectorDialog?.remove();connectorDialog=null;const key=host?.querySelector('[name=api_secret]');if(key)key.value='';host=null;editing=null;dirty=false;busy=false;};
  const active=(el,generation,owner)=>host===el&&epoch===generation&&actor()===owner&&allowed()&&el.isConnected;
  const remaining=c=>Math.max(0,c.daily_limit-c.calls_today);
  const showProbeResult=(c,message)=>{
@@ -32,7 +32,7 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
   return {web,key,status,businessId,businessName,drawersCount};
  };
  function paint(){
-  const list=host.querySelector('[data-api-list]');list.innerHTML=goLivePanel()+(data.connections.length?'<div class="api-connection-list">'+data.connections.map(c=>{const ps=c.protocol==='prestashop';const wi=ps?webInfo(c):null;return '<section class="api-connection-card"><div class="section-head"><div><h3>'+esc(c.name)+'</h3><p>'+esc(API_PROTOCOLS.find(p=>p[0]===c.protocol)?.[1]||c.protocol)+'</p></div><span class="pill">'+(c.disconnected_at?'Desconectada · datos conservados':managementApiPreset(c.endpoint)?'Revisar dirección':c.enabled?'Activada':'Desactivada')+'</span></div><dl class="api-connection-facts"><div><dt>Usuario asignado</dt><dd>'+(ps?'No necesario · conexión de tienda':esc(data.actors.find(a=>a.email===c.actor_email)?.name||c.actor_email||'Sin asignar'))+'</dd></div><div><dt>Uso actual'+fieldHelp('Uso actual','Activar habilita la conexión. Usar en Chat elige el proveedor por defecto. Las menciones y conversaciones directas deben dirigirse al usuario técnico de esa conexión.')+'</dt><dd>'+(ps?(wi.key?(wi.status==='active'?'Web activa en Central':'Web '+wi.status):'Pendiente de registrar en Central'):data.active_ai_connection===c.id&&c.enabled?'Atiende las peticiones de Chat':data.reader_connection===c.id&&c.enabled?'Lector de documentos':'Disponible para configurar su uso')+'</dd></div>'+(ps?'<div><dt>Establecimiento y cajas</dt><dd>'+(wi.businessName?esc(wi.businessName)+' · '+wi.drawersCount+' caja(s)':'Sin establecimiento asignado')+'</dd></div>':'')+'<div><dt>Conexión</dt><dd>'+(managementApiPreset(c.endpoint)?'Consola de gestión; configura la API real':(c.auth_kind==='none'||c.configured)?(c.verified_revision===c.revision?'Probada':'Prueba pendiente'):'Falta la clave')+'</dd></div>'+(ps?'':'<div><dt>Lectura de PDF e imágenes'+fieldHelp('Lectura de PDF e imágenes','Cloudflare tiene el adaptador de lectura de documentos de esta versión. Las otras IA usan ese lector solo si lo autorizas en su configuración; la respuesta sigue firmada por su propio usuario.')+'</dt><dd>'+(c.protocol==='cloudflare'?'Lector disponible':c.allow_cloudflare_reader?'Usa el lector autorizado de Cloudflare':'Sin lector de documentos autorizado')+'</dd></div>')+'<div><dt>Modelo / destino</dt><dd>'+esc(c.model||c.endpoint||c.protocol)+'</dd></div><div><dt>Peticiones y límite de hoy · UTC'+fieldHelp('Peticiones y límite','Cuenta las llamadas al proveedor registradas por Totus, incluidas pruebas e intentos fallidos. Un mensaje puede necesitar varias llamadas. El campo de Configurar cambia el tope local a un entero positivo; no amplía la cuota del proveedor.')+'</dt><dd>'+(ps?c.calls_today+' · sin tope diario de Totus':c.calls_today+' / '+c.daily_limit+' · quedan '+remaining(c))+'</dd></div>'+(ps?'':'<div><dt>Tokens observados hoy</dt><dd>'+((c.input_tokens==null&&c.output_tokens==null)?'No facilitados':esc(c.input_tokens??'—')+' entrada · '+esc(c.output_tokens??'—')+' salida')+'</dd></div><div><dt>Cuota restante del proveedor'+fieldHelp('Cuota restante del proveedor','Si el proveedor no ofrece un saldo consultable, Totus no puede inventarlo. Un HTTP 429 puede significar límite de frecuencia, capacidad o cuota; aumentar el límite local no lo resuelve.')+'</dt><dd>No facilitada por esta conexión</dd></div>')+'</dl><div class="api-connection-actions">'+button('Configurar','edit',c)+button('Probar','test',c)+button('Duplicar','duplicate',c)+button(c.disconnected_at?'Reconectar':c.enabled?'Desactivar':'Activar',c.disconnected_at?'reconnect':c.enabled?'disable':'activate',c)+(['cloudflare','openai_compatible','anthropic'].includes(c.protocol)?(c.enabled&&c.verified_revision===c.revision?button('Abrir chat','open_chat',c):'')+button('Usar por defecto','use_ai',c):'')+(c.protocol==='cloudflare'?button('Usar para leer PDF e imágenes','use_reader',c):'')+(ps?((!c.disconnected_at?button('Establecimiento y cajas','bind-store',c)+(c.enabled&&wi.key?button('PrestaShop / Importar','open-prestashop',c,'primary')+button('Configurar TPV','open-tpv',c):''):'')+(!c.disconnected_at?button('Desconectar y conservar datos','disconnect',c):'')+button('Limpiar o eliminar datos…','cleanup-info',c)):button('Eliminar','delete',c,'danger'))+'</div><p class="small" role="status" aria-live="polite" data-api-probe-result hidden></p></section>';}).join('')+'</div>':'<div class="empty"><strong>Sin conexiones en este gestor</strong><span>Crea una conexión y asígnale su usuario y permisos.</span></div>');
+  const list=host.querySelector('[data-api-list]');list.innerHTML=goLivePanel()+(data.connections.length?'<div class="api-connection-list">'+data.connections.map(c=>{const ps=c.protocol==='prestashop';const wi=ps?webInfo(c):null;return '<section class="api-connection-card"><div class="section-head"><div><h3>'+esc(c.name)+'</h3><p>'+esc(API_PROTOCOLS.find(p=>p[0]===c.protocol)?.[1]||c.protocol)+'</p></div><span class="pill">'+(c.disconnected_at?'Desconectada · datos conservados':managementApiPreset(c.endpoint)?'Revisar dirección':c.enabled?'Activada':'Desactivada')+'</span></div><dl class="api-connection-facts"><div><dt>Usuario asignado</dt><dd>'+(ps?'No necesario · conexión de tienda':esc(data.actors.find(a=>a.email===c.actor_email)?.name||c.actor_email||'Sin asignar'))+'</dd></div><div><dt>Uso actual'+fieldHelp('Uso actual','Activar habilita la conexión. Usar en Chat elige el proveedor por defecto. Las menciones y conversaciones directas deben dirigirse al usuario técnico de esa conexión.')+'</dt><dd>'+(ps?(wi.key?(wi.status==='active'?'Web activa en Central':'Web '+wi.status):'Pendiente de registrar en Central'):data.active_ai_connection===c.id&&c.enabled?'Atiende las peticiones de Chat':data.reader_connection===c.id&&c.enabled?'Lector de documentos':'Disponible para configurar su uso')+'</dd></div>'+(ps?'<div><dt>Establecimiento y cajas</dt><dd>'+(wi.businessName?esc(wi.businessName)+' · '+wi.drawersCount+' caja(s)':'Sin establecimiento asignado')+'</dd></div>':'')+'<div><dt>Conexión</dt><dd>'+(managementApiPreset(c.endpoint)?'Consola de gestión; configura la API real':(c.auth_kind==='none'||c.configured)?(c.verified_revision===c.revision?'Probada':'Prueba pendiente'):'Falta la clave')+'</dd></div>'+(ps?'':'<div><dt>Lectura de PDF e imágenes'+fieldHelp('Lectura de PDF e imágenes','Cloudflare tiene el adaptador de lectura de documentos de esta versión. Las otras IA usan ese lector solo si lo autorizas en su configuración; la respuesta sigue firmada por su propio usuario.')+'</dt><dd>'+(c.protocol==='cloudflare'?'Lector disponible':c.allow_cloudflare_reader?'Usa el lector autorizado de Cloudflare':'Sin lector de documentos autorizado')+'</dd></div>')+'<div><dt>Modelo / destino</dt><dd>'+esc(c.model||c.endpoint||c.protocol)+'</dd></div><div><dt>Peticiones y límite de hoy · UTC'+fieldHelp('Peticiones y límite','Cuenta las llamadas al proveedor registradas por Totus, incluidas pruebas e intentos fallidos. Un mensaje puede necesitar varias llamadas. El campo de Configurar cambia el tope local a un entero positivo; no amplía la cuota del proveedor.')+'</dt><dd>'+(ps?c.calls_today+' · sin tope diario de Totus':c.calls_today+' / '+c.daily_limit+' · quedan '+remaining(c))+'</dd></div>'+(ps?'':'<div><dt>Tokens observados hoy</dt><dd>'+((c.input_tokens==null&&c.output_tokens==null)?'No facilitados':esc(c.input_tokens??'—')+' entrada · '+esc(c.output_tokens??'—')+' salida')+'</dd></div><div><dt>Cuota restante del proveedor'+fieldHelp('Cuota restante del proveedor','Si el proveedor no ofrece un saldo consultable, Totus no puede inventarlo. Un HTTP 429 puede significar límite de frecuencia, capacidad o cuota; aumentar el límite local no lo resuelve.')+'</dt><dd>No facilitada por esta conexión</dd></div>')+'</dl><div class="api-connection-actions">'+button('Configurar','edit',c)+button('Probar','test',c)+button('Duplicar','duplicate',c)+button(c.disconnected_at?'Reconectar':c.enabled?'Desactivar':'Activar',c.disconnected_at?'reconnect':c.enabled?'disable':'activate',c)+(['cloudflare','openai_compatible','anthropic'].includes(c.protocol)?(c.enabled&&c.verified_revision===c.revision?button('Abrir chat','open_chat',c):'')+button('Usar por defecto','use_ai',c):'')+(c.protocol==='cloudflare'?button('Usar para leer PDF e imágenes','use_reader',c):'')+(ps?((!c.disconnected_at?button('Establecimiento y cajas','bind-store',c)+(c.enabled&&wi.key?button('Conector PrestaShop','connector-config',c,'primary')+button('PrestaShop / Importar','open-prestashop',c)+button('Configurar TPV','open-tpv',c):''):'')+(!c.disconnected_at?button('Desconectar y conservar datos','disconnect',c):'')+button('Limpiar o eliminar datos…','cleanup-info',c)):button('Eliminar','delete',c,'danger'))+'</div><p class="small" role="status" aria-live="polite" data-api-probe-result hidden></p></section>';}).join('')+'</div>':'<div class="empty"><strong>Sin conexiones en este gestor</strong><span>Crea una conexión y asígnale su usuario y permisos.</span></div>');
   for(const pending of data.pending_users||[]){const item=document.createElement('p');item.className='note';item.append(document.createTextNode('Usuario pendiente: '+pending.name+' · '));const resume=document.createElement('button');resume.type='button';resume.className='btn secondary';resume.dataset.api='resume-user';resume.dataset.id=pending.id;resume.textContent='Completar creación';item.append(resume);list.append(item);}
  }
  function showForm(row=null){
@@ -88,6 +88,99 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
     if(!c)return;
     if(action==='open-prestashop'){const wi=webInfo(c);await onOpenPrestashop(wi.key||('web-'+c.id));return;}
     if(action==='open-tpv'){await onOpenTpv(c.id);return;}
+    if(action==='connector-config'){
+     if(connectorDialog)return;
+     const wi=webInfo(c);
+     if(!wi.businessId)throw Error('Vincula primero esta web a un establecimiento en «Establecimiento y cajas».');
+     const d=document.createElement('dialog');connectorDialog=d;d.className='api-user-dialog';d.style.maxWidth='760px';d.style.width='95vw';
+     d.innerHTML='<div class="stack"><div class="section-head"><div><h3>Conector PrestaShop · '+esc(c.name)+'</h3><p class="small muted">Configura la sincronización bidireccional, avisos en tiempo real y cola de productos entre Central y PrestaShop.</p></div><button type="button" class="btn secondary" data-close-conn>Cerrar</button></div><div data-conn-body><p>Cargando estado del conector…</p></div><p data-conn-status role="status" class="small"></p></div>';
+     element.append(d);d.showModal();
+     const close=()=>{d.close();d.remove();if(connectorDialog===d)connectorDialog=null;};
+     d.querySelector('[data-close-conn]').onclick=close;
+     d.addEventListener('cancel',ev=>{if(busy)ev.preventDefault();else close();});
+     const bodyEl=d.querySelector('[data-conn-body]'),connStatus=d.querySelector('[data-conn-status]');
+     let permsNote='';
+     const renderConnector=async()=>{
+      const [notifRes,cfgRes]=await Promise.all([
+       rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'status'}),
+       rpc('totus_prestashop_connector_config',{p_store:wi.businessId,p_action:'get'})
+      ]);
+      if(!d.isConnected)return;
+      const cfg=cfgRes?.config||{},q=cfgRes?.queue||{},jobs=cfgRes?.pendingJobs||[];
+      const n=notifRes||{},instId=n.installationId||'',shopId=n.shopId||1;
+      bodyEl.innerHTML=
+       '<section class="note"><strong>1. Avisos en tiempo real (PrestaShop → Central)</strong>'+
+       '<p class="small">Estado: <b>'+(n.enabled?'Activado':'Desactivado')+'</b> · Pendientes: <b>'+Number(n.pending||0)+'</b> · Conflictos: <b>'+Number(n.conflicts||0)+'</b> · Fallidos: <b>'+Number(n.failed||0)+'</b></p>'+
+       (n.code?'<div class="inline-actions" style="margin:6px 0"><input type="text" readonly value="'+esc(n.code)+'" data-tcf-code style="flex:1;min-width:240px;font-family:monospace;font-size:12px"><button type="button" class="btn secondary" data-conn-act="copy-code">Copiar código TCF1</button></div><p class="small muted">Pega este código en PrestaShop → Módulos → Totus Central · capacidad nativa → Vincular avisos.</p>':'')+
+       '<div class="inline-actions" style="margin-top:6px">'+
+       '<button type="button" class="btn primary" data-conn-act="notif-enable">'+(n.enabled?'Regenerar código TCF1':'Activar avisos y generar código')+'</button>'+
+       (n.enabled?'<button type="button" class="btn secondary" data-conn-act="notif-disable">Desactivar</button>':'')+
+       ((n.failed||n.conflicts)?'<button type="button" class="btn secondary" data-conn-act="notif-retry">Reintentar fallidos/conflictos</button>':'')+
+       '<button type="button" class="btn secondary" data-conn-act="check-perms">Comprobar permisos Webservice</button>'+
+       '</div>'+(permsNote?'<p class="small" style="margin-top:6px">'+esc(permsNote)+'</p>':'')+'</section>'+
+       '<form class="stack" data-conn-form style="margin-top:10px"><strong>2. Preferencias de sincronización bidireccional</strong>'+
+       '<div class="form-grid">'+
+       '<label>Dirección de sincronización<select name="syncDirection">'+
+       [['bidirectional','Bidireccional (Central ↔ PrestaShop)'],['central_to_web','Solo Central → PrestaShop'],['web_to_central','Solo PrestaShop → Central'],['manual','Manual (bajo demanda)']].map(([v,l])=>option(v,l,cfg.syncDirection||'bidirectional')).join('')+
+       '</select></label>'+
+       '<label>Política ante conflictos<select name="conflictPolicy">'+
+       [['ask','Preguntar / detener antes de sobrescribir (recomendado)'],['prefer_central','Priorizar Totus Central'],['prefer_web','Priorizar PrestaShop']].map(([v,l])=>option(v,l,cfg.conflictPolicy||'ask')).join('')+
+       '</select></label></div>'+
+       '<div class="form-grid">'+
+       '<label class="check-field"><input type="checkbox" name="autoSyncCreate" '+(cfg.autoSyncCreate!==false?'checked':'')+'> Sincronizar altas nuevas (Central → PrestaShop)</label>'+
+       '<label class="check-field"><input type="checkbox" name="autoSyncEdit" '+(cfg.autoSyncEdit!==false?'checked':'')+'> Sincronizar modificaciones (Central → PrestaShop)</label>'+
+       '<label class="check-field"><input type="checkbox" name="autoSyncDelete" '+(cfg.autoSyncDelete!==false?'checked':'')+'> Sincronizar eliminaciones (Central → PrestaShop)</label>'+
+       '<label class="check-field"><input type="checkbox" name="syncStock" '+(cfg.syncStock!==false?'checked':'')+'> Sincronizar cambios de stock</label>'+
+       '<label class="check-field"><input type="checkbox" name="syncPrices" '+(cfg.syncPrices!==false?'checked':'')+'> Sincronizar precios y ofertas</label>'+
+       '</div><div class="inline-actions"><button type="submit" class="btn primary">Guardar preferencias</button></div></form>'+
+       '<section class="note" style="margin-top:10px"><strong>3. Cola de envíos (Central → PrestaShop)</strong>'+
+       '<p class="small">Pendientes: <b>'+Number(q.pending||0)+'</b> · Conflictos: <b>'+Number(q.conflict||0)+'</b> · Inciertos: <b>'+Number(q.uncertain||0)+'</b> · Requieren config: <b>'+Number(q.needsConfiguration||0)+'</b> · Completados: <b>'+Number(q.completed||0)+'</b></p>'+
+       '<div class="inline-actions" style="margin:6px 0"><button type="button" class="btn primary" data-conn-act="sync-now">Procesar cola Central → Web ahora</button></div>'+
+       (jobs.length?'<div class="stack" style="margin-top:6px;max-height:160px;overflow:auto">'+jobs.map(j=>'<div class="inline-actions" style="justify-content:space-between;border-top:1px solid var(--line,#ddd);padding-top:4px"><span class="small"><b>'+esc(j.status)+'</b> · '+esc(j.notice||j.product_id)+'</span><span class="inline-actions">'+(j.status==='needs_configuration'?'<button type="button" class="btn secondary" data-job-act="retry" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Reintentar</button>':'')+(['conflict','needs_configuration'].includes(j.status)?'<button type="button" class="btn secondary" data-job-act="cancel" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Cancelar</button>':'')+'</span></div>').join('')+'</div>':'<p class="small muted">Sin envíos pendientes ni incidencias.</p>')+
+       '</section>';
+      bodyEl.querySelector('[data-conn-form]').onsubmit=ev=>{
+       ev.preventDefault();ev.stopPropagation();
+       const fd=new FormData(ev.currentTarget);
+       const nextCfg={
+        syncDirection:String(fd.get('syncDirection')||'bidirectional'),
+        conflictPolicy:String(fd.get('conflictPolicy')||'ask'),
+        autoSyncCreate:fd.has('autoSyncCreate'),autoSyncEdit:fd.has('autoSyncEdit'),autoSyncDelete:fd.has('autoSyncDelete'),
+        syncStock:fd.has('syncStock'),syncPrices:fd.has('syncPrices')
+       };
+       void run(async()=>{await rpc('totus_prestashop_connector_config',{p_store:wi.businessId,p_action:'save',p_config:nextCfg});connStatus.textContent='Preferencias del conector guardadas.';await renderConnector();});
+      };
+      bodyEl.onclick=ev=>{
+       const actBtn=ev.target.closest('[data-conn-act]'),jobBtn=ev.target.closest('[data-job-act]');
+       if(actBtn){
+        const ca=actBtn.dataset.connAct;
+        if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código TCF1 copiado al portapapeles.';return;}
+        void run(async()=>{
+         if(ca==='notif-enable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'enable',p_installation:instId||undefined,p_shop:shopId||1});connStatus.textContent='Avisos activados y código TCF1 generado.';}
+         if(ca==='notif-disable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'disable'});connStatus.textContent='Avisos desactivados.';}
+         if(ca==='notif-retry'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'retry'});connStatus.textContent='Avisos fallidos reencolados.';}
+         if(ca==='sync-now'){const r=await invoke({action:'central_product_sync',store_id:wi.businessId});connStatus.textContent=r?.item?.notice||(r?.processed?'Sincronización ejecutada.':'No había cambios pendientes en la cola.');}
+         if(ca==='check-perms'){
+          const disc=await invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()});
+          const resList=disc?.resources||[],has=r=>resList.find(x=>x.name===r)?.permissions||{};
+          const okRead=has('products').GET&&has('combinations').GET&&has('stock_availables').GET;
+          const okWrite=has('products').POST&&has('products').PUT&&has('products').DELETE&&has('stock_availables').PUT;
+          permsNote=(okRead?'Lectura catálogo: OK':'Falta lectura de catálogo')+' · '+(okWrite?'Escritura bidireccional (POST/PUT/DELETE): OK':'Faltan permisos POST/PUT/DELETE en PrestaShop (actívalos en el módulo conector)');
+          connStatus.textContent='Permisos comprobados en PrestaShop.';
+         }
+         await renderConnector();
+        });
+       }else if(jobBtn){
+        void run(async()=>{
+         await rpc('totus_central_product_sync_control',{p_store:wi.businessId,p_job:jobBtn.dataset.jobId,p_action:jobBtn.dataset.jobAct,p_expected_updated:jobBtn.dataset.jobUpd});
+         connStatus.textContent='Estado del envío actualizado.';
+         await renderConnector();
+        });
+       }
+      };
+     };
+     await renderConnector();
+     return;
+    }
     if(action==='bind-store'){
      if(storeDialog)return;
      const reg=await rpc('totus_websites',{p_action:'manage'});if(!current())return;
@@ -149,5 +242,5 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
   };
   await run(refresh);
  }
- return {mount,dispose,hasDraft:()=>changed()||!!userDialog||!!storeDialog};
+ return {mount,dispose,hasDraft:()=>changed()||!!userDialog||!!storeDialog||!!connectorDialog};
 }

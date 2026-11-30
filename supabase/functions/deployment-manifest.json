@@ -2,6 +2,25 @@
   "description": "Deployment inputs; public metadata only. Keep each service and its relative shared dependencies together. No credentials or user data.",
   "services": [
     {
+      "name": "totus-catalogue-events",
+      "entrypoint": "supabase/functions/totus-catalogue-events/index.ts",
+      "verify_jwt": false,
+      "files": [
+        "src/api-presets.js",
+        "src/catalogue-event-contract.js",
+        "src/website-import-contract.js",
+        "src/website-localization.js",
+        "supabase/functions/totus-ai/cloudflare.js",
+        "supabase/functions/totus-catalogue-events/delta-reader.js",
+        "supabase/functions/totus-catalogue-events/event-handler.js",
+        "supabase/functions/totus-catalogue-events/index.ts",
+        "supabase/functions/totus-catalogue-events/processor.js",
+        "supabase/functions/totus-catalogue-events/shared-reader.js",
+        "supabase/functions/totus-connections/transport.js",
+        "supabase/functions/totus-web-sync/native-catalogue.js"
+      ]
+    },
+    {
       "name": "team-admin",
       "entrypoint": "supabase/functions/team-admin/index.ts",
       "verify_jwt": true,

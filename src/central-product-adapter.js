@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {createCentralStoreData} from './central-store-data.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {savedWebsiteTranslations} from './website-localization.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {productDisplayId} from './record-identifiers.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
+import {createCentralStoreData} from './central-store-data.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
+import {savedWebsiteTranslations} from './website-localization.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -60,7 +60,7 @@ export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
     }else result=await rpc('totus_local_store_workspace',{p_store:store,p_kind:'products'});
     if(actor()!==owner||result?.storeId!==store||!Array.isArray(result.items))throw Error('La sesión o la tienda cambió durante la consulta.');
     const seen=new Set();for(const p of result.items){if(p.store_id!==store||seen.has(p.id)||!Array.isArray(p.variants)||!Array.isArray(p.catalogue))throw Error('Catálogo de otra tienda o incompleto.');seen.add(p.id);}
-    return result.items;
+    return result.items.filter(product=>product.details?.retiredFromCatalogue!==true&&product.details?.webDeleted!==true);
    })();catalogues.set(store,promise);promise.catch(()=>{if(catalogues.get(store)===promise)catalogues.delete(store);});
   }
   const pending=catalogues.get(store),result=await pending;ensure(store);
@@ -97,7 +97,12 @@ export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
   if(metas.get(store)!==pending)throw Error('Los metadatos cambiaron durante la consulta. Actualiza la selección.');
   return clone(result);
  }
- async function product(store,id){ensure(store);return data.detail({store,kind:'products',id});}
+ async function product(store,id){
+  ensure(store);
+  const item=await data.detail({store,kind:'products',id});
+  if(item.details?.retiredFromCatalogue===true||item.details?.webDeleted===true)throw Error('El producto se ha retirado del catálogo.');
+  return item;
+ }
  async function directory(store,kind){ensure(store);return data.all({store,kind});}
  async function auxiliary(store,resource,{fresh=false}={}){
   ensure(store);if(!auxiliaryKinds.has(resource))throw Error('Recurso auxiliar no válido.');

@@ -8,7 +8,7 @@ async function getPage(url,connection,{request,resolve}){
  if(/text\/html|application\/xhtml/i.test(response.headers.get('content-type')||'')){await response.body?.cancel();throw Error('La web devolvió una página en lugar de los precios.');}
  return safeImportedRecord(await boundedJson(response,6291456));
 }
-async function officialPriceBatch(connection,scope,options){
+export async function officialPriceBatch(connection,scope,options){
  const job=scope.job,context=scope.pricing,targets=scope.targets;
  if(!Array.isArray(targets)||targets.length>25)throw Error('Lote nativo no válido.');if(!targets.length)return null;
  if(!context||!['countryId','groupId','currencyId'].every(k=>Number.isSafeInteger(context[k])&&context[k]>0)||!Number.isSafeInteger(context.stateId)||context.stateId<0||typeof context.postcode!=='string'||!/^[A-Za-z0-9 -]{0,12}$/.test(context.postcode))throw Error('Falta el contexto fiscal importado del cliente de mostrador.');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {centralProductSyncPlan,processCentralProductSync,equalCentralRemoteField} from '../src/central-product-sync-plan.js';
-import {synchronizeCentralProduct} from '../supabase/functions/totus-connections/central-product-sync.js';
+import {reconcileWebProductRemoval,synchronizeCentralProduct} from '../supabase/functions/totus-connections/central-product-sync.js';
 const store=crypto.randomUUID(),product=crypto.randomUUID(),variant=crypto.randomUUID(),actor=crypto.randomUUID();
 const before={id:product,store_id:store,source_website:'web-shop',source_id:12,name:'Before',sku:'REF',details:{metaTitle:'Old SEO'},variants:[],catalogue:[{id:product,price_cents:1210,tax_basis_points:2100,stock:4,active:true,revision:1}]};
 const job={id:crypto.randomUUID(),store_id:store,product_id:product,website_key:'web-shop',external_request:crypto.randomUUID(),lease_id:crypto.randomUUID(),lease_actor:actor,destination:{origin:'https://shop.invalid',connectionId:'connection'},before_snapshot:before,desired_snapshot:structuredClone(before),changes:{resource:'products',recordId:product,changes:[{field:'meta_title',language_id:'1',value:'New SEO'}]}};
@@ -33,3 +33,50 @@ assert.equal((await priceRun('10.000000')).status,'completed');assert.equal(pric
 priceCalls.length=0;assert.equal((await priceRun('11.000000')).status,'conflict');assert.ok(!priceCalls.some(row=>row.action.endsWith('commit')));
 priceCalls.length=0;assert.equal((await priceRun('18.000000')).status,'completed');assert.ok(!priceCalls.some(row=>row.action.endsWith('commit')),'A price already applied is reconciled without a second PUT');
 console.log('Outgoing processor: explicit parent identity, exact language, source ownership, decimal comparison, web conflicts, idempotent recovery, disabled writes and server-only acknowledgement verified.');
+const deletion={...job,desired_snapshot:{id:product,store_id:store,removed:true},changes:{lifecycle:'delete'}};
+assert.deepEqual(centralProductSyncPlan(deletion),{kind:'delete',record_id:'12'});
+assert.throws(()=>centralProductSyncPlan({...deletion,before_snapshot:{...before,source_website:'web-other'}}),/vinculado/);
+assert.throws(()=>centralProductSyncPlan({...deletion,desired_snapshot:{...deletion.desired_snapshot,removed:false}}),/confirmado/);
+const deletionCalls=[];
+const runDeletion=async (result,rows=[{id:"12"}],possibly_more=false,remaining=[])=>{
+ let committed=false;
+ return processCentralProductSync(deletion,{
+ finish:async(status)=>status,
+ invoke:async(action,args)=>{
+  deletionCalls.push({action,args});
+  if(action==='prestashop_read')return {resource:'products',rows:committed?remaining:rows,possibly_more};
+  const identity={kind:'remove_product',resource:'products',record_id:'12'};
+  if(action.endsWith('_prepare'))return {...identity,persisted:false,can_commit:true,fingerprint:'a'.repeat(64)};
+  committed=true;
+  return {...identity,...result};
+ }
+ });
+};
+assert.equal(await runDeletion({persisted:true,verified:true,deleted:true}),'completed');
+assert.equal(deletionCalls.at(-2).args.parent_request_id,deletion.external_request);
+assert.equal(deletionCalls.at(-2).args.record_id,'12');
+assert.equal(await runDeletion({persisted:true,verified:true,deleted:true},[{id:'12'}],false,[{id:'12'}]),'uncertain');
+assert.equal(await runDeletion({persisted:true,verified:false,deleted:true}),'uncertain');
+assert.equal(await runDeletion({persisted:true,verified:true,deleted:true,record_id:'13'}),'uncertain');
+deletionCalls.length=0;
+assert.equal(await runDeletion({},[]),'completed');
+assert.deepEqual(deletionCalls.map(entry=>entry.action),['prestashop_read']);
+assert.equal(await runDeletion({},[],true),'uncertain');
+assert.equal(await runDeletion({},[{id:'13'}]),'uncertain');
+
+const inboundWrites=[];
+const inspectRemoval=async (rows,overrides={})=>reconcileWebProductRemoval({
+ store,websiteKey:'web-shop',remoteId:12,context,
+ admin:{rpc:async(name,args)=>{inboundWrites.push({name,args});return {data:{retired:true}};}},
+ dispatch:async(args,destination)=>{
+  assert.deepEqual(args.product_ids,['12']);
+  assert.equal(destination.connectionId,'connection');
+  return {ok:true,body:{ok:true,resource:'products',store:'web-shop',rows,possibly_more:false,...overrides}};
+ }
+});
+assert.equal((await inspectRemoval([{id:12}])).retired,false);
+await assert.rejects(()=>inspectRemoval([],{store:'web-other'}),/verificar/);
+await assert.rejects(()=>inspectRemoval([],{possibly_more:true}),/ausencia/);
+assert.equal(inboundWrites.length,0);
+assert.equal((await inspectRemoval([])).retired,true);
+assert.deepEqual(inboundWrites,[{name:'totus_central_accept_web_product_absence',args:{p_store:store,p_website:'web-shop',p_connection:'connection',p_remote_id:12}}]);

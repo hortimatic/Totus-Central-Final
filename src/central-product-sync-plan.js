@@ -1,7 +1,33 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
+export async function isWebProductAbsent(remoteId,invoke){
+ const id=String(remoteId);
+ if(!numericId(id))throw Error('Identidad del producto remoto no válida.');
+ const read=await invoke('prestashop_read',{resource:'products',product_ids:[id],page:0,page_size:1,sort:'oldest'});
+ if(read?.resource!=='products'||!Array.isArray(read.rows)||read.rows.length>1||
+    read.rows.some(row=>String(row.id)!==id)||typeof read.possibly_more!=='boolean'||(!read.rows.length&&read.possibly_more))
+  throw Error('La comprobación de ausencia no corresponde a la ficha.');
+ return read.rows.length===0;
+}
+const slugify=text=>String(text||'producto').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,120)||'producto';
+function deriveCentralProductIntent(before,desired){
+ const changes=[];
+ const primaryLang=String(before.details?.primaryLanguageId||before.details?.sourceData?.__i18n?.primaryLanguageId||'1');
+ const push=(field,val,loc=false)=>{changes.push({field,value:String(val),...(loc?{language_id:primaryLang}:{})});};
+ if(String(before.name??'')!==String(desired.name??'')&&String(desired.name??'').trim())push('name',desired.name,true);
+ if(String(before.sku??'')!==String(desired.sku??''))push('reference',desired.sku||'');
+ const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
+ const beforeEan=String(before.details?.ean??beforeBase?.ean??''),desiredEan=String(desired.details?.ean??desiredBase?.ean??'');
+ if(beforeEan!==desiredEan)push('ean13',desiredEan);
+ const beforeActive=Boolean((before.catalogue||[]).some(c=>c.active)),desiredActive=Boolean((desired.catalogue||[]).some(c=>c.active));
+ if(beforeActive!==desiredActive)push('active',desiredActive?'1':'0');
+ if(beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
+  push('price',format(net(desiredBase)));
+ }
+ return changes.length?{resource:'products',recordId:before.id,changes}:null;
+}
 const localized=(value,language)=>{const rows=Array.isArray(value)?value:value?.language;return Array.isArray(rows)?rows.find(row=>String(row.id??row.language_id)===language)?.value:value;};
 const decimalFields=new Set(['price','wholesale_price','weight','width','height','depth','additional_shipping_cost','minimal_quantity','low_stock_threshold','unit_price_ratio','ecotax']);
 const normalizeDecimal=value=>{const text=String(value);if(!/^-?\d+(?:\.\d+)?$/.test(text))return text;const negative=text.startsWith('-'),[whole,fraction='']=text.replace(/^-/,'').split('.');const normalized=whole.replace(/^0+(?=\d)/,'')+(fraction.replace(/0+$/,'')?'.'+fraction.replace(/0+$/,''):'');return normalized==='0'?'0':(negative?'-':'')+normalized;};
@@ -43,10 +69,21 @@ async function alignRemotePrice(job,plan,invoke){
 // Identity and intent come from the saved queue, never from a guessed product
 // reference or a selected browser row. A local copy has no remote identity.
 export function centralProductSyncPlan(job){
- const before=job.before_snapshot,desired=job.desired_snapshot,intent=job.changes;
+ const before=job.before_snapshot,desired=job.desired_snapshot;
+ let intent=job.changes;
+ if(intent&&!Array.isArray(intent)&&intent.lifecycle==='delete'){
+  if(!before||before.id!==job.product_id||before.store_id!==job.store_id||!numericId(before.source_id)||before.source_website!==job.website_key)
+   throw Error('La ficha eliminada no tiene un vínculo válido con esta web.');
+  return {kind:'delete',website:job.website_key,record_id:String(before.source_id)};
+ }
  if(!desired||desired.id!==job.product_id||desired.store_id!==job.store_id)throw Error('La solicitud no pertenece al producto de esta tienda.');
  if(!numericId(desired.source_id)||desired.source_website!==job.website_key)return {kind:'create',product:desired,website:job.website_key};
  if(!before||before.id!==desired.id||before.store_id!==desired.store_id||before.source_id!==desired.source_id||before.source_website!==desired.source_website)throw Error('El vínculo de la web ha cambiado desde el guardado.');
+ if(Array.isArray(intent)&&intent.length===0){
+  const derived=deriveCentralProductIntent(before,desired);
+  if(!derived)return {kind:'noop'};
+  intent=derived;
+ }
  if(!intent||Array.isArray(intent)||!['products','combinations'].includes(intent.resource))throw Error('Esta solicitud necesita reconstruir su revisión de campos antes de enviarse.');
  const {changes,variant}=centralProductChanges(before,intent.resource,intent.recordId,intent.changes);
  const built=centralProductEditPayload(before,intent.resource,intent.recordId,changes);
@@ -64,10 +101,56 @@ export function centralProductSyncPlan(job){
 
 // Uses the established authenticated prepare/commit transport and its durable
 // request journal. Conflicts stay visible; a retry retains external_request.
-export async function processCentralProductSync(job,{invoke,finish}){
+export async function processCentralProductSync(job,{invoke,finish,bindCreated=async()=>{}}){
  let plan;
  try{plan=centralProductSyncPlan(job);}catch(error){return finish('needs_configuration',error.message);}
- if(plan.kind==='create')return finish('needs_configuration','El alta requiere completar el recorrido de creación de producto, imágenes y combinaciones.');
+ if(plan.kind==='noop')return finish('completed','Sin cambios web pendientes.',{verified:true,unchanged:true});
+ if(plan.kind==='create'){
+  const p=plan.product,base=centralDefaultCatalogue(p);
+  if(!base)return finish('needs_configuration','Falta el precio base del producto para crearlo en la web.');
+  try{
+   const profile=await invoke('prestashop_product_create_profile',{});
+   const languages=Array.isArray(profile?.languages)&&profile.languages.length?profile.languages.map(l=>String(l.id||l)):['1'];
+   const categoryId=String(profile?.categories?.find(c=>String(c.id)==='2')?.id||profile?.categories?.[0]?.id||'2');
+   const ref=(String(p.sku||'').trim()||('TC-'+String(p.id).slice(0,8).toUpperCase())).slice(0,64);
+   const name=String(p.name||'Producto sin nombre').trim().slice(0,128);
+   const slug=slugify(name);
+   const active=Boolean((p.catalogue||[]).some(c=>c.active));
+   const createArgs={
+    request_id:job.external_request,
+    reference:ref,
+    price:format(net(base)),
+    category_id:categoryId,
+    translations:languages.map(language_id=>({language_id,name,link_rewrite:slug})),
+    fields:[{field:'active',value:active?'1':'0'},...(base.ean?[{field:'ean13',value:String(base.ean)}]:[])]
+   };
+   const preview=await invoke('prestashop_product_create_prepare',createArgs);
+   if(preview?.can_commit!==true)return finish('needs_configuration','La conexión no tiene permiso para crear productos en PrestaShop.');
+   const result=await invoke('prestashop_product_create_commit',{...createArgs,confirmed:true});
+   if(!numericId(result?.record_id))throw Error('No se recibió el ID del producto creado en la web.');
+   await bindCreated(result.record_id);
+   return finish('completed','Producto creado en la web (#'+result.record_id+') y vinculado con Central.',{verified:true,recordId:String(result.record_id)});
+  }catch(error){return finish('uncertain','No se pudo confirmar el alta en la web: '+String(error?.message||error));}
+ }
+ if(plan.kind==='delete'){
+  const id=plan.record_id;
+  const args={parent_request_id:job.external_request,product_id:id,record_id:id,kind:'remove_product',step_key:'remove-product',fields:{},existing_product:true};
+  const verified=notice=>finish('completed',notice,{verified:true,recordId:id});
+  try{
+   if(await isWebProductAbsent(id,invoke))return verified('La ficha ya no existe en la web.');
+   const review=await invoke('prestashop_product_step_prepare',args);
+   if(review?.kind!=='remove_product'||review.resource!=='products'||String(review.record_id)!==id||review.persisted!==false)
+    throw Error('La revisión de borrado no corresponde a la ficha.');
+   if(review.can_commit!==true)return finish('needs_configuration','La conexión no tiene permiso para eliminar el producto.');
+   if(!/^[a-f0-9]{64}$/.test(review.fingerprint||''))throw Error('La revisión no identifica el estado del producto.');
+   const result=await invoke('prestashop_product_step_commit',{...args,expected_fingerprint:review.fingerprint,confirmed:true});
+   if(result?.kind!=='remove_product'||result.resource!=='products'||String(result.record_id)!==id||
+      result.persisted!==true||result.verified!==true||result.deleted!==true)
+    throw Error('El borrado no se ha comprobado en la web.');
+   if(!await isWebProductAbsent(id,invoke))throw Error('La ficha sigue en el catálogo web.');
+   return verified('Borrado comprobado en la web.');
+  }catch{return finish('uncertain','El borrado en la web está pendiente de comprobación.');}
+ }
  try{await alignRemotePrice(job,plan,invoke);}catch(error){return finish('conflict',error.message);}
  const args={resource:plan.resource,record_id:plan.record_id,...(plan.expected_product_id?{expected_product_id:plan.expected_product_id}:{}),changes:plan.changes};
  try{
