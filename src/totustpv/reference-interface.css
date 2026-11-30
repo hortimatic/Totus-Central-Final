@@ -614,3 +614,8 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-settings-ticket-preview > details { margin-top:8px; }
 .totus-tpv .tpv-settings-ticket-preview > button { margin-top:6px; }
 .totus-tpv .tpv-document :is(.tc-col-resizer,.tc-sort-icon,.tc-sort-indicator) { display:none !important; }
+
+.totus-tpv .tpv-settings-group .tpv-receipt-footer-editor{grid-template-columns:minmax(0,1fr);gap:6px;padding-block:10px}
+.totus-tpv .tpv-receipt-footer-editor>textarea{
+ grid-column:1/-1;min-height:96px;resize:vertical;text-align:left;line-height:1.45;padding:8px 10px
+}
