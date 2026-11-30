@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=6e2737d0b2070d196505ca3cbdfbd45ee354929e';
+import {websiteKey} from './website-registry.js?v=3648bc6ce2b9e374571146fceea0d2918af5f69f';
 // Business fields only. Authentication/password/reset tokens are never returned.
 export const DIRECTORY_KINDS=Object.freeze({
  clientes:{title:'Clientes',module:'facturacion',resource:'customers',resources:['customers','addresses','orders','order_details','products','combinations','currencies','countries','states','groups','languages']},

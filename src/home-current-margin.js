@@ -1,8 +1,8 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=6e2737d0b2070d196505ca3cbdfbd45ee354929e';
-import {approximateOrderGain} from './prestashop-margin.js?v=6e2737d0b2070d196505ca3cbdfbd45ee354929e';
-import {esc,money} from './utils.js?v=6e2737d0b2070d196505ca3cbdfbd45ee354929e';
-import {homeMarginTotal} from './home-order-enrichment.js?v=6e2737d0b2070d196505ca3cbdfbd45ee354929e';
-import {sourceCents} from './prestashop-insights.js?v=6e2737d0b2070d196505ca3cbdfbd45ee354929e';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=3648bc6ce2b9e374571146fceea0d2918af5f69f';
+import {approximateOrderGain} from './prestashop-margin.js?v=3648bc6ce2b9e374571146fceea0d2918af5f69f';
+import {esc,money} from './utils.js?v=3648bc6ce2b9e374571146fceea0d2918af5f69f';
+import {homeMarginTotal} from './home-order-enrichment.js?v=3648bc6ce2b9e374571146fceea0d2918af5f69f';
+import {sourceCents} from './prestashop-insights.js?v=3648bc6ce2b9e374571146fceea0d2918af5f69f';
 const signedCents=value=>{if(!Number.isFinite(value))return null;const cents=sourceCents(Math.abs(value).toFixed(6));return cents===null?null:(value<0?-1:1)*cents;};
 
 export function commercialMarginSummary(data,{from,to}={}){
