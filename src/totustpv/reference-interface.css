@@ -662,6 +662,8 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 :is(#content,main) .totus-tpv .tpv-note-dismiss{background:none;border:0;color:inherit;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;opacity:.7;flex:none}
 :is(#content,main) .totus-tpv .tpv-note-dismiss:hover{opacity:1}
 .totus-stock-module .tpv-inventory .tpv-screen-heading .inline-actions{display:none}
+.totus-stock-module .tpv-stock-disabled input[type="checkbox"]{width:18px!important;height:18px!important;min-height:18px!important;flex:none}
+.totus-stock-module .tpv-inv-remove{width:28px!important;height:28px!important;min-height:28px!important;padding:0!important;flex:none}
 :is(#content,main) .totus-tpv .tpv-ticket-lines button.btn.tpv-line-info{width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;padding:0!important;display:inline-grid!important;place-items:center!important;border-radius:999px!important;flex:none}
 :is(#content,main) .totus-tpv.tpv-active .tpv-catalogue-controls.tpv-controls-compact{display:flex!important;flex-wrap:wrap!important}
 :is(#content,main) .totus-tpv.tpv-active .tpv-catalogue-controls.tpv-controls-compact .tpv-inline-search{flex:1 1 200px!important;min-width:190px!important}
