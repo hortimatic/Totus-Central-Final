@@ -141,7 +141,7 @@ const changeTpvCatalogueTax=createCatalogueTaxChange({storage:localStorage,actor
   if(result.data?.store!==store)throw Error('La respuesta no pertenece a la tienda seleccionada.');return result.data;
  };
 }});
-const totusTpvUI=createTpvWorkspace({referencePreview:new URLSearchParams(location.search).get('practica')==='1',prepareOperatorLogin:options=>createOperatorLogin({createClient:(url,key,options)=>window.supabase.createClient(url,key,options),url:TPV_SUPABASE_URL,key:TPV_SUPABASE_KEY,primaryAuth:sb.auth,currentActor:()=>state.user?.id})(options),confirmPassword:confirmTpvPassword,actor:()=>state.user,can:action=>can('totustpv',action),autoOpen:false,catalogueTaxChange:changeTpvCatalogueTax,canEditProductTax:canTpvTaxChange,
+const totusTpvUI=createTpvWorkspace({referencePreview:new URLSearchParams(location.search).get('practica')==='1',prepareOperatorLogin:options=>createOperatorLogin({createClient:(url,key,options)=>window.supabase.createClient(url,key,options),url:TPV_SUPABASE_URL,key:TPV_SUPABASE_KEY,primaryAuth:sb.auth,currentActor:()=>state.user?.id})(options),confirmPassword:confirmTpvPassword,actor:()=>state.user,can:action=>can('totustpv',action),canRegisterSale:()=>can('ventas','create'),canEditCash:()=>can('cajas','edit'),autoOpen:false,catalogueTaxChange:changeTpvCatalogueTax,canEditProductTax:canTpvTaxChange,
  operatorSettingsStore:async(drawer,settings=null)=>{try{return await rpc('totus_tpv_operator_settings',{p_connection:drawer.connectionId,p_shop:drawer.shopId,p_drawer:drawer.id,p_settings:settings});}catch(error){throw Error(/TPV_OPERATOR_SETTINGS_STALE/.test(error.message)?'La configuración de operadores ha cambiado. Vuelve a consultarla antes de guardar.':/FORBIDDEN/.test(error.message)?'No tienes permiso para configurar los operadores de esta caja.':'No se ha podido consultar o guardar la configuración de operadores. Vuelve a intentarlo.');}},
  readOperatorChoices:drawer=>rpc('totus_tpv_operator_choices',{p_connection:drawer?.connectionId??null,p_shop:drawer?.shopId??null,p_drawer:drawer?.id??null}),
  onChangeOperator:async(target=null)=>{
@@ -370,7 +370,7 @@ function permissionForAction(action,el){
  else if(/\-new$|\-add$|\-duplicate$/.test(a))operation='create';
  else if(/\-save$|\-save-close$|\-save-draft$/.test(a))operation=el?.dataset?.id?'edit':'create';
  else if(/\-toggle$|\-reopen$|\-finalize$|\-convert$|\-convert-save$|\-unlink$|\-reset$|\-remove$|\-verify$/.test(a))operation='edit';
- if(a==='role-new'||a==='role-rename'||a==='role-save'||a==='role-delete'||a==='role-bulk-apply'||a==='role-permissions'||a==='role-permissions-save'||a==='role-permissions-reset'||a==='user-permissions' || a==='user-permissions-save'||a==='user-permissions-reset'||a==='user-save'||a==='user-profile'||a==='user-delete'||a==='user-restore'||a==='user-toggle')return {module:'administracion',operation:'edit',adminOnly:true};
+ if(a==='user-tpv-access'||a==='role-new'||a==='role-rename'||a==='role-save'||a==='role-delete'||a==='role-bulk-apply'||a==='role-permissions'||a==='role-permissions-save'||a==='role-permissions-reset'||a==='user-permissions' || a==='user-permissions-save'||a==='user-permissions-reset'||a==='user-save'||a==='user-profile'||a==='user-delete'||a==='user-restore'||a==='user-toggle')return {module:'administracion',operation:'edit',adminOnly:true};
  if(a.startsWith('user-agent-access'))return {module:'administracion',operation:'edit',adminOnly:true};
  if(a.startsWith('admin-period-'))return {module:'administracion',operation:'edit',adminOnly:true};
  if(a.startsWith('admin-log-cleanup-'))return {module:'administracion',operation:'delete',adminOnly:true};
@@ -2195,8 +2195,18 @@ function userPermissionsModal(email){
   return `<tr><th scope="row"><span class="permission-module-title">${esc(label)}</span><p class="permission-module-description">${esc(PERMISSION_HELP[module])}</p></th>${cells}</tr>`;
  }).join('');
  const head=PERMISSION_ACTIONS.map(([,label])=>`<th scope="col">${esc(label)}</th>`).join('');
- const body=`<div class="stack"><p>Define los permisos de <b>${esc(member.full_name||member.email)}</b> (<b>${esc(member.role)}</b>). Los cambios se aplican también en el servidor. Para restablecer los permisos habituales del rol, utiliza el botón correspondiente.</p><div class="table-scroll"><table class="permissions-table"><thead><tr><th scope="col">Módulo</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><div class="form-actions">${btn('Restablecer rol','user-permissions-reset','secondary',`data-email="${esc(email)}"`)}${btn('Guardar permisos','user-permissions-save','primary',`data-email="${esc(email)}"`)}</div></div>`;
+ const body=`<div class="stack"><p>Define los permisos de <b>${esc(member.full_name||member.email)}</b> (<b>${esc(member.role)}</b>). Los cambios se aplican también en el servidor. Para restablecer los permisos habituales del rol, utiliza el botón correspondiente.</p><fieldset class="stack"><legend>TotusTPV · Permisos de caja</legend><p>Ver Ventas y Cajas permite entrar al TPV. Para vender se requiere Crear en Ventas. Para abrir, registrar movimientos o cerrar se requiere Editar en Cajas. La caja y las acciones concretas se asignan después en TotusTPV.</p><div class="inline-actions"><button type="button" class="btn secondary" data-tpv-permission-preset="sell">Preparar permiso para vender</button><button type="button" class="btn secondary" data-tpv-permission-preset="cash">Preparar permiso de caja</button>${can('configuracion','edit')?btn('Asignar cajas en TotusTPV','user-tpv-access','secondary'):''}</div><p data-tpv-permission-status role="status"></p></fieldset><div class="table-scroll"><table class="permissions-table"><thead><tr><th scope="col">Módulo</th>${head}</tr></thead><tbody>${rows}</tbody></table></div><div class="form-actions">${btn('Restablecer rol','user-permissions-reset','secondary',`data-email="${esc(email)}"`)}${btn('Guardar permisos','user-permissions-save','primary',`data-email="${esc(email)}"`)}</div></div>`;
  modal('Permisos del usuario',body);
+ const panel=document.querySelector('#modalHost');
+ for(const preset of panel.querySelectorAll('[data-tpv-permission-preset]'))preset.addEventListener('click',()=>{
+  const action=preset.dataset.tpvPermissionPreset==='sell'?'ventas_create':'cajas_edit';
+  for(const key of ['ventas_view','cajas_view',action]){
+   const checkbox=panel.querySelector('#perm_'+key);
+   if(checkbox&&!checkbox.checked){checkbox.checked=true;checkbox.dispatchEvent(new Event('change',{bubbles:true}));}
+  }
+  panel.querySelector('[data-tpv-permission-status]').textContent='Permisos marcados. Guarda los cambios antes de asignar la caja.';
+ });
+
 }
 async function saveUserPermissions(email){
  if(!isAdmin())throw new Error('Solo el administrador puede asignar permisos.');
@@ -3164,6 +3174,7 @@ document.addEventListener('click',async e=>{
   if(a==='role-permissions-save'){await saveRolePermissions(el.dataset.role);return}
   if(a==='role-permissions-reset'){await resetRolePermissions(el.dataset.role);return}
   if(a==='user-permissions'){userPermissionsModal(el.dataset.email);return}
+  if(a==='user-tpv-access'){await navigateModule('totustpv',null,()=>totusTpvUI.selectAccessSettings());return}
   if(a==='user-permissions-save'){await saveUserPermissions(el.dataset.email);return}
   if(a==='user-permissions-reset'){await resetUserPermissions(el.dataset.email);return}
   if(a==='user-toggle'){await toggleUser(el.dataset.email,el.dataset.active==='true');return}
