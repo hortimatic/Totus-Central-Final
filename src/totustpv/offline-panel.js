@@ -1,9 +1,9 @@
-import {createOfflineJournal} from './offline-journal.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
-import {createOfflineSync} from './offline-sync.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
+import {createOfflineJournal} from './offline-journal.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
+import {createOfflineSync} from './offline-sync.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
-import {offlineDevice} from './offline-device.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
-export {offlineDevice} from './offline-device.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
+import {offlineDevice} from './offline-device.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
+export {offlineDevice} from './offline-device.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
 export function createOfflinePanel({getScope,getAdapter,isCurrent,storage,getOperatorAcknowledgement=async()=>undefined,getActionApproval=null}){
  let rows=[],journal=null,sync=null,scope=null,version=0;
  const current=()=>scope&&isCurrent()&&JSON.stringify(getScope())===JSON.stringify(scope);
@@ -49,7 +49,15 @@ export function createOfflinePanel({getScope,getAdapter,isCurrent,storage,getOpe
    if(changed.updated)await sync.synchronize(id);
    await refresh();
   },
+  async discard(id){
+   if(!current())throw Error('La caja ha cambiado.');
+   const row=rows.find(r=>r.id===id);
+   if(!row)return false;
+   await journal.discard(id);
+   await refresh();
+   return rows.some(r=>r.ticket.cashSessionId===scope.cashSessionId&&!['synced'].includes(r.status));
+  },
   reset(){version++;scope=null;rows=[];journal=null;sync=null;},
-  html(){return `<section class="card card-pad"><h3>Ventas guardadas en este dispositivo</h3><p>Los tickets pendientes se conservan aquí hasta comprobar su registro en la tienda.</p><button type="button" class="btn primary" data-tpv-action="offline-sync">Sincronizar ahora</button><div class="tpv-history">${rows.map(row=>`<article><div><b>Ticket ${esc(row.id.slice(0,8))}</b><small>${esc({queued:'Pendiente de sincronizar',dispatching:'Comprobando registro',uncertain:'Pendiente de comprobar',synced:'Sincronizado',conflict:'Necesita revisión del cálculo o de los datos'}[row.status])}${row.ticket.cashSessionId!==scope?.cashSessionId?' · Otra sesión de caja':''}</small></div><strong>${money(row.ticket.totalCents)}</strong>${row.status==='conflict'&&row.ticket.cashSessionId===scope?.cashSessionId?`<button type="button" class="btn secondary" data-tpv-action="offline-recheck" data-tpv-offline-id="${esc(row.id)}">Comprobar de nuevo</button>`:''}</article>`).join('')||'<p>No hay ventas guardadas en este dispositivo para esta caja.</p>'}</div></section>`;}
+  html(){return `<section class="card card-pad"><h3>Ventas guardadas en este dispositivo</h3><p>Los tickets pendientes se conservan aquí hasta comprobar su registro en la tienda.</p><button type="button" class="btn primary" data-tpv-action="offline-sync">Sincronizar ahora</button><div class="tpv-history">${rows.map(row=>`<article><div><b>Ticket ${esc(row.id.slice(0,8))}</b><small>${esc({queued:'Pendiente de sincronizar',dispatching:'Comprobando registro',uncertain:'Pendiente de comprobar',synced:'Sincronizado',conflict:'Necesita revisión del cálculo o de los datos'}[row.status])}${row.ticket.cashSessionId!==scope?.cashSessionId?' · Otra sesión de caja':''}</small></div><strong>${money(row.ticket.totalCents)}</strong><div class="inline-actions">${row.status==='conflict'&&row.ticket.cashSessionId===scope?.cashSessionId?`<button type="button" class="btn secondary" data-tpv-action="offline-recheck" data-tpv-offline-id="${esc(row.id)}">Comprobar de nuevo</button>`:''}${row.status!=='synced'?`<button type="button" class="btn secondary" data-tpv-action="offline-discard" data-tpv-offline-id="${esc(row.id)}">Descartar</button>`:''}</div></article>`).join('')||'<p>No hay ventas guardadas en este dispositivo para esta caja.</p>'}</div></section>`;}
  };
 }

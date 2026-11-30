@@ -1,8 +1,8 @@
-import {budgetDraft} from '../budget-contract.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
-import {saleNoteHash} from '../sale-note.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
-import {nativeQuoteFingerprint} from './quote-contract.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
-import {commercialFromNativeQuote} from './commercial-quote-contract.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
-import {createNativeRequestService,nativeStepId} from './native-request-service.js?v=7ef7fe4d39e09324ee30a3aa24f73a1b36574afd';
+import {budgetDraft} from '../budget-contract.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
+import {saleNoteHash} from '../sale-note.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
+import {nativeQuoteFingerprint} from './quote-contract.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
+import {commercialFromNativeQuote} from './commercial-quote-contract.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
+import {createNativeRequestService,nativeStepId} from './native-request-service.js?v=f701ba45b1d19e5321e9b7e9160b0bacbbc80180';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const cleanText=(value,fallback='')=>{
