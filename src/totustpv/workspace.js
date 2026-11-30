@@ -273,8 +273,12 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   const value=draft?{enabled:draft.enabled==='on',autoPrint:draft.autoPrint==='on'}:orderNotices;
   return '<form data-tpv-form="order-notices" class="tpv-settings-card">'+orderNoticeFields(value,{disabled:!canAssign()})+(canAssign()?'<button type="submit" class="btn primary">Guardar avisos e impresión</button>':'')+'</form>';
  }
- const productIntake=createProductIntakePanel({adapter:()=>adapter,canCreate:()=>live()&&!!session&&canSell()&&canCreateProduct()&&!payment&&!returnForm&&receipt?.status!=='uncertain',
-  canRead:()=>live()&&(canReadCost()||canCreateProduct())&&stationPermission('canReconcile'),
+ const canCreateStockProduct=()=>live()&&canReceiveStock()&&canCreateProduct()&&
+  (stockDestination?stockDestination.drawer.canReconcile===true:stationPermission('canReconcile'))&&typeof stockAdapter()?.productProfile==='function';
+ const productIntake=createProductIntakePanel({adapter:()=>tab==='stock'?stockAdapter():adapter,
+  stockStore:()=>tab==='stock'?context.stores.find(store=>store.id===stockStoreId())?.name||'': '',
+  canCreate:()=>!!session&&(tab==='stock'?canCreateStockProduct():live()&&canSell()&&canCreateProduct())&&!payment&&!returnForm&&receipt?.status!=='uncertain',
+  canRead:()=>tab==='stock'?canCreateStockProduct():live()&&(canReadCost()||canCreateProduct())&&stationPermission('canReconcile'),
   confirmDiscard:message=>askCurrent(message,{acceptLabel:'Continuar'}),onProgress:()=>render()});
  const catalogueTable=createCatalogueTable({canReadCost});
  const operatorPicker=createOperatorPicker();
@@ -928,7 +932,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
  function stockVariantsHtml(){
   return `<section class="tpv-stock-variants" aria-label="Variantes de ${esc(variantProductName)}"><header class="inline-actions"><strong>${esc(variantProductName)}</strong>${button('back-products','Volver a productos')}</header>${catalogueItemsHtml(true)}</section>`;
  }
- function stockHtml(){return `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}"><header class="tpv-screen-heading"><span>${workstationIcon('store')}</span><div><h3>Entrada de mercancía</h3></div><div class="inline-actions">${stockStoreSelect()}${button('reference-actions','← Gestión diaria')}${button('sale','Volver al mostrador')}</div></header>
+ function stockHtml(){return `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}"><header class="tpv-screen-heading"><span>${workstationIcon('store')}</span><div><h3>Entrada de mercancía</h3></div><div class="tpv-stock-heading-actions">${stockStoreSelect()}${canCreateStockProduct()?button('new-product','+ Nuevo producto','primary'):''}<div class="tpv-stock-heading-nav">${button('reference-actions','← Gestión diaria')}${button('sale','Volver al mostrador')}</div></div></header>
   <div class="tpv-stock-switch" role="group" aria-label="Panel de entrada de mercancía">${[['catalogue','show-products','Productos'],['ticket','show-ticket','Mercancía recibida']].map(([pane,action,label])=>`<button type="button" class="btn secondary" data-tpv-action="${action}" aria-pressed="${mobilePane===pane}">${label}</button>`).join('')}</div>
   <div class="tpv-stock-layout"><section class="tpv-panel tpv-catalogue tpv-stock-catalogue" aria-label="Productos para reponer">
   ${catalogueControlsHtml()}
@@ -1237,7 +1241,11 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
    await productIntake.open();
   });
   if(Object.keys(target.dataset).some(key=>key.startsWith('tpvProduct')||key==='tpvCategoryId'))return work(async()=>{
-   await productIntake.click(target);if(!productIntake.isOpen()&&session)await reloadProducts();
+   await productIntake.click(target);
+   if(!productIntake.isOpen()&&session){
+    if(tab==='stock')await stockAdapter().invalidateCatalogue?.();
+    await reloadProducts();
+   }
   });
   if(action==='customer-display'){try{customerScreen.open();failure='';}catch(error){failure=error.message;}render();return;}
   if(target.hasAttribute('data-tpv-access-batch-open'))return work(async()=>{

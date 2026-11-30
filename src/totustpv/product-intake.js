@@ -11,8 +11,9 @@ const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR
 const empty=()=>({name:'',reference:'',price:'',cost:'0',categoryId:'',manufacturerId:'0',supplierId:'0',taxRulesGroupId:'0',visibility:'none',quantity:0,minimalQuantity:1,condition:'new',ean13:'',upc:'',mpn:'',weight:'',location:'',supplierReference:'',descriptionShort:'',description:'',metaTitle:'',metaDescription:'',images:[],variants:[]});
 /** UI state belongs to the current workspace generation. The server owns every
  * reviewed workflow; no image or native credential is stored in localStorage. */
-export function createProductIntakePanel({adapter,canCreate,canRead=canCreate,confirmDiscard=async()=>false,onProgress=()=>{}}){
+export function createProductIntakePanel({adapter,canCreate,canRead=canCreate,confirmDiscard=async()=>false,onProgress=()=>{},stockStore=()=>''}){
  let shown=false,loaded=false,dirty=false,attempted=false,draft=empty(),catalogues={},active=null,history=[],revision=0,scroll=0,focusName='',grossText=null;
+ let openedAdapter=null;
  let categoryEditor=false,categoryDraft={name:'',parentId:''},categoryActive=null,categoryAttempted=false,categoryHistory=[];
  const ensure=()=>{if(!canCreate())throw Error('No tienes permiso para crear productos en esta caja.');};
  const reset=()=>{revision++;shown=false;loaded=false;dirty=false;attempted=false;draft=empty();catalogues={};active=null;history=[];scroll=0;focusName='';grossText=null;
@@ -40,7 +41,7 @@ export function createProductIntakePanel({adapter,canCreate,canRead=canCreate,co
   throw Error('El catálogo es demasiado grande para cargarlo completo. Pide al responsable que revise sus datos.');
  }
  async function refresh(){const run=revision,result=await adapter().productIntakes();if(run===revision)history=result;}
- async function open(){if(!canRead())throw Error('No tienes permiso para consultar productos de esta caja.');shown=true;const run=revision;
+ async function open(){if(!canRead())throw Error('No tienes permiso para consultar productos de esta caja.');const source=adapter();if(openedAdapter!==source){reset();openedAdapter=source;}shown=true;const run=revision;
   if(adapter().categoryIntakes){categoryHistory=await adapter().categoryIntakes();if(run!==revision)return;}
   if(!categoryActive&&adapter().recoverCategoryPreparation){const recovered=await adapter().recoverCategoryPreparation();if(run!==revision)return;if(recovered){categoryActive=recovered;categoryEditor=true;}}
   if(!dirty&&!active&&adapter().recoverProductPreparation){const recovered=await adapter().recoverProductPreparation();if(run!==revision)return;if(recovered)active=recovered;}
@@ -69,7 +70,7 @@ export function createProductIntakePanel({adapter,canCreate,canRead=canCreate,co
   await refresh();
  }
  function html(error=''){if(!shown)return '';return `<dialog class="tpv-product-dialog" aria-labelledby="tpv-product-heading">
-  <header class="tpv-product-heading"><div><span class="tpv-product-eyebrow">CATÁLOGO · ESTA TIENDA</span><h3 id="tpv-product-heading" tabindex="-1">${active?'Alta de producto':'Nuevo producto'}</h3><p>${active?'El progreso queda guardado. Puedes consultarlo de nuevo desde esta caja.':'Crea un artículo sin perder el ticket que estás preparando.'}</p></div><button type="button" class="btn secondary" data-tpv-product-action="close" aria-label="Cerrar alta de producto">Cerrar</button></header>
+  <header class="tpv-product-heading"><div><span class="tpv-product-eyebrow">${stockStore()?esc(stockStore()):'CATÁLOGO · ESTA TIENDA'}</span><h3 id="tpv-product-heading" tabindex="-1">${active?'Alta de producto':'Nuevo producto'}</h3><p>${active?'El progreso queda guardado. Puedes consultarlo de nuevo desde esta caja.':stockStore()?'Crea un artículo sin perder la entrada que estás preparando.':'Crea un artículo sin perder el ticket que estás preparando.'}</p></div><button type="button" class="btn secondary" data-tpv-product-action="close" aria-label="Cerrar alta de producto">Cerrar</button></header>
   <div class="tpv-product-content">${error?`<p class="note bad" role="alert">${esc(error)}</p>`:''}${categoryEditor?categoryHtml():active?reviewHtml():!canCreate()?'<p>Consulta las altas guardadas. Para crear o continuar un alta necesitas una caja abierta y permiso de creación de Productos.</p>':!loaded?'<p role="status">Consultando categorías y datos de la tienda…</p>':formHtml()}
   ${categoryHistory.length?`<details class="tpv-product-history"><summary>Categorías guardadas · ${categoryHistory.length}</summary>${categoryHistory.map(row=>`<button type="button" class="btn secondary tpv-product-history-item" data-tpv-category-id="${esc(row.id)}"><strong>${esc(row.name)}</strong><span>${esc(categoryStatus(row.status))}</span></button>`).join('')}</details>`:''}
   <details class="tpv-product-history"><summary>Altas guardadas en esta caja${history.length?' · '+history.length:''}</summary><button type="button" class="btn secondary" data-tpv-product-action="refresh">Actualizar altas</button>

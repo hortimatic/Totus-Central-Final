@@ -544,7 +544,15 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 
 .totus-tpv .tpv-stock-screen { display:flex; flex-direction:column; height:100%; min-height:0; padding:10px; gap:8px; box-sizing:border-box; }
 .totus-tpv .tpv-stock-screen > .tpv-screen-heading { margin:0 !important; padding:0 0 8px !important; flex-wrap:wrap; }
-.totus-tpv .tpv-stock-screen > .tpv-screen-heading > .inline-actions { flex:0 1 auto; margin:0; }
+.totus-tpv .tpv-stock-heading-actions { display:flex; flex:0 1 auto; flex-wrap:wrap; align-items:end; gap:8px; margin:0; }
+.totus-tpv .tpv-stock-heading-nav { display:flex; gap:8px; }
+.totus-tpv .tpv-stock-heading-actions .btn,
+.totus-tpv .tpv-stock-heading-actions select { min-height:34px; height:34px; padding-block:0; white-space:nowrap; }
+@media (max-width:680px) {
+ .totus-tpv .tpv-stock-heading-actions { width:100%; flex-basis:100%; }
+ .totus-tpv .tpv-stock-heading-actions .tpv-stock-destination { flex:1; min-width:0; }
+ .totus-tpv .tpv-stock-heading-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; }
+}
 .totus-tpv .tpv-stock-layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; flex:1; min-height:0; gap:8px; }
 .totus-tpv .tpv-stock-layout > .tpv-panel { min-width:0; margin:0; padding:10px; }
 .totus-tpv .tpv-stock-layout > .tpv-stock-intake { overflow:auto; overscroll-behavior:contain; border-top:1px solid var(--line); }
