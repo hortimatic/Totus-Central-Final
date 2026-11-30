@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {moduleReads} from './module-navigation.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {readProfileDirectory} from './profile-directory.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {documentMimeType} from './file-utils.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {state} from './state.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {timedStartup} from './startup-timing.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {setRolePermissions} from './permissions.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
+import {readAccountDocumentPage} from './account-document-page.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {moduleReads} from './module-navigation.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {readProfileDirectory} from './profile-directory.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {documentMimeType} from './file-utils.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {state} from './state.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {timedStartup} from './startup-timing.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {setRolePermissions} from './permissions.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=60feac4705bbe261714f69e888dace666a288369';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=60feac4705bbe261714f69e888dace666a288369';
 export const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -140,7 +140,8 @@ export async function removeFile(bucket,path){
 const dataOwner=()=>JSON.stringify([state.session?.user?.id||'',state.user?.email||'',state.user?.role||'']);
 let coreReadGeneration=0,auditReadGeneration=0,storageReadGeneration=0,storageSessionGeneration=0;
 // No cached measurement can authorize an upload or be presented as current after a file change.
-const CORE_CACHE_TTL_MS=90000;
+const CORE_CACHE_TTL_MS=180000;
+const REMOVAL_ROUTES=new Set(['administracion','documentos','gastos','facturacion','cotejos','prestashop']);
 const coreTableCache=new Map();
 let coreCacheOwner='',pendingRemovalsCache=null;
 export function invalidateCoreCache(tables=null){
@@ -186,13 +187,15 @@ export async function loadCore({route=null,initialProfile=null,reuseFresh=false}
  // A single sign-in must not occupy dozens of database connections while a
  // maintenance lock is pending. Wait for the bounded in-flight reads to finish
  // and publish state only when every required table has loaded successfully.
- const readCount=tasks.length+1,results=new Array(readCount),missing=[];let next=0,failure=null;
+ const needsRemovals=!route||REMOVAL_ROUTES.has(route);
+ const readCount=tasks.length+(needsRemovals?1:0),results=new Array(tasks.length+1),missing=[];let next=0,failure=null;
  for(let i=0;i<tasks.length;i++){
   const [,table]=tasks[i],cached=reuseFresh?coreTableCache.get(table):null;
   if(cached&&now-cached.at<CORE_CACHE_TTL_MS)results[i]=cached.rows;
   else missing.push(i);
  }
- if(reuseFresh&&pendingRemovalsCache&&now-pendingRemovalsCache.at<CORE_CACHE_TTL_MS)results[tasks.length]=pendingRemovalsCache.rows;
+ if(!needsRemovals)results[tasks.length]=pendingRemovalsCache?.rows||[];
+ else if(reuseFresh&&pendingRemovalsCache&&now-pendingRemovalsCache.at<CORE_CACHE_TTL_MS)results[tasks.length]=pendingRemovalsCache.rows;
  else missing.push(tasks.length);
  if(missing.length){
   const worker=async()=>{
@@ -213,7 +216,7 @@ export async function loadCore({route=null,initialProfile=null,reuseFresh=false}
     catch(error){failure||=error}
    }
   };
-  await Promise.all(Array.from({length:Math.min(8,missing.length)},worker));
+  await Promise.all(Array.from({length:Math.min(4,missing.length)},worker));
  }
  if(!current())return false;
  if(failure)throw failure;

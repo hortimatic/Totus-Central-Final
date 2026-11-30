@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=8aaf111118cd1d6052f13750c62b8b375c6fa8a1';
+import {websiteKey} from './website-registry.js?v=60feac4705bbe261714f69e888dace666a288369';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
 export const MODULE_PATHS={totustpv:'tpv',inicio:'inicio',pricing:'precio',ventas:'ventas',productos:'productos',prestashop:'prestashop',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
@@ -27,20 +27,23 @@ export function moduleNavigationState(href,module,previous={}){
 export function nativeModuleClick(event,element){return element?.tagName==='A'&&(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey);}
 
 const financial=['closings','closingDrawers','expenses','expenseLines','invoices','invoiceLines','documents','taxPayments','fiscalAdjustments','incomeAdjustments','customers','categories','suppliers'];
+const prestashop=['documents','suppliers'],cotejos=['documents','suppliers'];
+const administracion=['roles','categories','backupConfig','backupRuns','recoveryJobs','documents','series','templates'];
 const byModule={
- clientes:['customers'],proveedores:['suppliers','providers','categories','expenses'],marcas:['brands','families'],
- inicio:financial,informes:financial,fiscalidad:financial,
- cajas:['closings','closingDrawers'],
- gastos:['expenses','expenseLines','suppliers','categories','documents','taxPayments'],
- facturacion:['invoices','invoiceLines','customers','series','templates','documents'],
- documentos:['documents','expenses','invoices','customers','suppliers','categories'],
- pricing:[],
- ventas:[],totustpv:[],prestashop:['documents','suppliers'],productos:[],cotejos:['documents','suppliers'],equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[]
-};
-const common=['settings','rolePermissions','userPermissions','team','profiles','stores','drawers'];
-export function moduleReads(tasks,module){
- if(!module||module==='administracion')return tasks;
- if(!Object.hasOwn(byModule,module))throw new Error('Módulo no válido');
- const keys=new Set([...common,...byModule[module]]);
- return tasks.filter(([key])=>keys.has(key));
-}
+  clientes:['customers'],proveedores:['suppliers','providers','categories','expenses'],marcas:['brands','families'],
+  inicio:financial,informes:financial,fiscalidad:financial,
+  cajas:['closings','closingDrawers'],
+  gastos:['expenses','expenseLines','suppliers','categories','documents','taxPayments'],
+  facturacion:['invoices','invoiceLines','customers','series','templates','documents'],
+  documentos:['documents','expenses','invoices','customers','suppliers','categories'],
+  administracion,
+  pricing:[],
+  ventas:[],totustpv:[],prestashop,productos:[],cotejos,equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[]
+ };
+ const common=['settings','rolePermissions','userPermissions','team','profiles','stores','drawers'];
+ export function moduleReads(tasks,module){
+  if(!module)return tasks;
+  if(!Object.hasOwn(byModule,module))throw new Error('Módulo no válido');
+  const keys=new Set([...common,...byModule[module]]);
+  return tasks.filter(([key])=>keys.has(key));
+ }
