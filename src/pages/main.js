@@ -1,38 +1,38 @@
-import {localStoreHost} from '../local-store-workspace.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {WEBSITE_CHOICES} from '../website-registry.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {directoryPageHtml} from '../contact-directory-ui.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {apiManagerHtml} from '../api-manager.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {automationsPage} from '../automations-ui.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {prestashopWorkspacePage} from '../prestashop-ui.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {productosWorkspacePage} from '../productos-ui.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {appearancePage} from '../appearance-ui.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {discountScenarios} from '../pricing-discounts.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {draftVariantRow} from '../pricing-drafts.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {stockPage} from '../stock-ui.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {normalizeReportOrder} from '../report-layout.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {taxExpenseRecord} from '../tax-expense.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {incomeBreakdown} from '../income-breakdown.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {planStorage} from '../storage-planning.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {SUPABASE_URL} from '../config.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {expenseAttachedInvoices} from '../expense-register.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {selectExpenses} from '../expense-selection.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
-import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=6499bdaf0b1226ea2cbd4cb0328ba5acf7c213e1';
+import {localStoreHost} from '../local-store-workspace.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {WEBSITE_CHOICES} from '../website-registry.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {directoryPageHtml} from '../contact-directory-ui.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {apiManagerHtml} from '../api-manager.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {automationsPage} from '../automations-ui.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {prestashopWorkspacePage} from '../prestashop-ui.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {productosWorkspacePage} from '../productos-ui.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {appearancePage} from '../appearance-ui.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {discountScenarios} from '../pricing-discounts.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {draftVariantRow} from '../pricing-drafts.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {stockPage} from '../stock-ui.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {normalizeReportOrder} from '../report-layout.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {taxExpenseRecord} from '../tax-expense.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {incomeBreakdown} from '../income-breakdown.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {planStorage} from '../storage-planning.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {SUPABASE_URL} from '../config.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {expenseAttachedInvoices} from '../expense-register.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {selectExpenses} from '../expense-selection.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
+import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=4dc1f409d956e34fb165c9729989ee8179a2669e';
 
 const stores=()=>state.data.stores.filter(x=>x.active!==false);
 const storeName=id=>state.data.stores.find(x=>x.id===id)?.name||'—';
@@ -991,7 +991,7 @@ export function providerCost(row){
 
 
 function contactBrandsPage(){return '<div class="page contact-brands-page"><section class="card card-pad"><div class="section-head"><div><h2>Marcas</h2><p>Directorio compartido por las familias y los productos.</p></div>'+btn('+ Nueva marca','brand-new','primary')+'</div>'+table([{label:'Marca',html:b=>'<b>'+esc(b.name)+'</b>'},{label:'Contacto',html:b=>esc([b.website,b.email,b.phone].filter(Boolean).join(' · ')||'—')},{label:'Familias',html:b=>String(state.data.families.filter(f=>f.brand_id===b.id).length)},{label:'Acciones',html:b=>'<div class="inline-actions">'+btn('Editar','brand-edit','secondary','data-id="'+b.id+'"')+btn('Eliminar','brand-delete','danger','data-id="'+b.id+'"')+'</div>'}],state.data.brands,{emptyTitle:'Sin marcas'})+'</section></div>';}
-export const renderers={totustpv:()=>'<div class="page totustpv-page"><section id="totusTpvRoot" class="totus-tpv" aria-label="TotusTPV"></section></div>',apis:()=>'<div class="page"><section id="connectionsRoot" aria-label="APIs y conexiones">'+apiManagerHtml()+'</section></div>',automatizaciones:automationsPage,ventas:()=>'<div class="page prestashop-page sales-page"><section id="salesRoot" aria-label="Ventas"><p role="status">Consultando las ventas guardadas en Central…</p></section></div>',prestashop:prestashopWorkspacePage,productos:()=>productosWorkspacePage(),clientes:()=>directoryPageHtml('clientes',''),proveedores:()=>directoryPageHtml('proveedores',''),marcas:()=>directoryPageHtml('marcas',''),configuracion:appearancePage,tareas:()=>'<div class="page tasks-module-page"><section id="tasksRoot" aria-label="Tareas del equipo"><div class="card card-pad" role="status"><h2>Tareas del equipo</h2><p>Cargando el calendario y las tareas disponibles para tu cuenta…</p></div></section></div>',equipo:()=>'<div class="page chat-module-page"><section id="teamChatRoot" aria-label="Chat"><div class="card card-pad" role="status"><h2>Chat</h2><p>Cargando los canales disponibles para tu cuenta…</p></div></section></div>',cotejos:stockPage,inicio:()=>localStoreHost('summary')+inicio(),pricing,cajas,gastos,facturacion,documentos,fiscalidad,informes,administracion};
+export const renderers={totustpv:()=>'<div class="page totustpv-page"><section id="totusTpvRoot" class="totus-tpv" aria-label="TotusTPV"></section></div>',mercancia:()=>'<div class="page totustpv-page"><section id="totusTpvRoot" class="totus-tpv" aria-label="Entrada de mercancía"></section></div>',apis:()=>'<div class="page"><section id="connectionsRoot" aria-label="APIs y conexiones">'+apiManagerHtml()+'</section></div>',automatizaciones:automationsPage,ventas:()=>'<div class="page prestashop-page sales-page"><section id="salesRoot" aria-label="Ventas"><p role="status">Consultando las ventas guardadas en Central…</p></section></div>',prestashop:prestashopWorkspacePage,productos:()=>productosWorkspacePage(),clientes:()=>directoryPageHtml('clientes',''),proveedores:()=>directoryPageHtml('proveedores',''),marcas:()=>directoryPageHtml('marcas',''),configuracion:appearancePage,tareas:()=>'<div class="page tasks-module-page"><section id="tasksRoot" aria-label="Tareas del equipo"><div class="card card-pad" role="status"><h2>Tareas del equipo</h2><p>Cargando el calendario y las tareas disponibles para tu cuenta…</p></div></section></div>',equipo:()=>'<div class="page chat-module-page"><section id="teamChatRoot" aria-label="Chat"><div class="card card-pad" role="status"><h2>Chat</h2><p>Cargando los canales disponibles para tu cuenta…</p></div></section></div>',cotejos:stockPage,inicio:()=>localStoreHost('summary')+inicio(),pricing,cajas,gastos,facturacion,documentos,fiscalidad,informes,administracion};
 
 export function openingDrawerCash(storeId,drawerId,targetDate=isoToday()){
  const drawer=state.data.drawers.find(x=>x.id===drawerId);
