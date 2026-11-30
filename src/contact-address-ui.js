@@ -1,7 +1,7 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=afe2db852cbed6db52a5860e7621b27cfc96ca55';
-import {esc} from './utils.js?v=afe2db852cbed6db52a5860e7621b27cfc96ca55';
-import {DIRECTORY_LABELS as labels,directoryText,directoryDiff} from './contact-directory-core.js?v=afe2db852cbed6db52a5860e7621b27cfc96ca55';
-import {confirmProductDialog} from './productos-dialogs.js?v=afe2db852cbed6db52a5860e7621b27cfc96ca55';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=1b3f17e4c55b85d437d7931cdd6fcc6843e547ad';
+import {esc} from './utils.js?v=1b3f17e4c55b85d437d7931cdd6fcc6843e547ad';
+import {DIRECTORY_LABELS as labels,directoryText,directoryDiff} from './contact-directory-core.js?v=1b3f17e4c55b85d437d7931cdd6fcc6843e547ad';
+import {confirmProductDialog} from './productos-dialogs.js?v=1b3f17e4c55b85d437d7931cdd6fcc6843e547ad';
 
 /** Addresses remain native shop records. Historical order addresses are never overwritten by copying. */
 export async function openContactAddresses({root,trigger,session,kind,record,languageId,can,current,onDirty=()=>{},onSaved=async()=>{}}){
