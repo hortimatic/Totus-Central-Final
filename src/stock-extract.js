@@ -1,6 +1,6 @@
 // Extraction is local to the open browser; originals remain in the cloud.
 // A page marker is never counted as readable document content.
-import {stockPdfTable} from './stock-pdf-table.js?v=c9f5dab59c74d5ee1016702ce4091a10ba2ccb44';
+import {stockPdfTable} from './stock-pdf-table.js?v=1df86e6bfa27724e199d2743b11ff0131807b5a8';
 export async function extractStockText(file,{pdfLibrary,xlsxLibrary}={}){
  const maxChars=250000,maxPages=100,parts=[],pages=[],warnings=[];
  let limited=false,total=0,read=0,format='';
