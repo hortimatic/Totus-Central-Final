@@ -32,15 +32,24 @@ try{
  assert.match(await refund.innerText(),/[-−]3,50/);
  await refund.locator('img').waitFor({state:'attached'});
  assert.match(await refund.locator('img').getAttribute('src'),/^data:image/);
+ const rowCount=await page.locator('.ps-orders-table tbody tr').count();
  await refund.getByRole('button',{name:/Ver devolución/}).click();
+ const refundDialog=page.getByRole('dialog',{name:'Devolución D-21'});
+ await refundDialog.waitFor();
+ assert.equal(await page.locator('.ps-orders-table tbody tr').count(),rowCount);
  const detail=page.getByRole('region',{name:'Detalle de la devolución'});
  await detail.getByText('Producto defectuoso',{exact:true}).waitFor();
  await detail.getByText('Artículo devuelto QA',{exact:true}).waitFor();
  assert.match(await detail.innerText(),/Sin reposición de stock/);
  await detail.locator('img').waitFor({state:'attached'});
  assert.match(await detail.locator('img').getAttribute('src'),/^data:image/);
- await refund.getByRole('button',{name:/Ver devolución/}).click();
+ await page.setViewportSize({width:390,height:820});
+ const box=await refundDialog.boundingBox();
+ assert.ok(box.width<=390&&box.height<=820);
+ await page.keyboard.press('Escape');
  await detail.waitFor({state:'detached'});
+ assert.equal(await refund.getByRole('button',{name:/Ver devolución/}).evaluate(el=>el===document.activeElement),true);
+ await page.setViewportSize({width:1440,height:1000});
  assert.match(await page.getByRole('row').filter({hasText:'D-18'}).innerText(),/Venta TPV-18/);
  await page.getByRole('searchbox',{name:'Buscar',exact:true}).fill('TPV-21');
  await page.getByRole('button',{name:'Aplicar',exact:true}).click();
@@ -58,8 +67,9 @@ try{
  await page.getByRole('button',{name:/Ver pedido 00000000-0000-0000-0000-000000000012/}).click();
  await page.getByRole('region',{name:'Devoluciones de este pedido'}).getByText('Devolución 1',{exact:true}).waitFor();
  await page.getByText('Artículo físico',{exact:true}).last().waitFor();
- assert.match(await page.locator('.ps-order-expanded').innerText(),/Devoluciones confirmadas/);
- assert.match(await page.locator('.ps-order-expanded').innerText(),/Tarjeta/);
+ assert.match(await page.getByRole('dialog',{name:'Pedido TC-12'}).innerText(),/Devoluciones confirmadas/);
+ assert.match(await page.getByRole('dialog',{name:'Pedido TC-12'}).innerText(),/Tarjeta/);
+ await page.getByRole('dialog',{name:'Pedido TC-12'}).getByRole('button',{name:'Cerrar',exact:true}).click();
  assert.ok(!(await page.evaluate(()=>salesNativeQA.calls)).some(c=>/prestashop|connections|sales_context/.test(c.name)));
  await page.locator('[data-prestashop-action="tab"][data-tab="summary"]').click();
  for(const width of [969,1920]){await page.setViewportSize({width,height:900});const heights=await page.locator('.ps-kpis>.ps-kpi').evaluateAll(cards=>cards.map(c=>c.getBoundingClientRect().height));assert.equal(heights.length,4);assert.ok(Math.max(...heights)-Math.min(...heights)<2,JSON.stringify({width,heights}));assert.ok(Math.max(...heights)<190,JSON.stringify({width,heights}));}

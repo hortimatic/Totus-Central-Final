@@ -230,3 +230,11 @@
 #salesRoot .sales-order-refunds>ul>li+li{border-top:1px solid var(--line)}
 #salesRoot .sales-order-refunds li>div{display:flex;justify-content:space-between;gap:8px}
 #salesRoot .sales-order-refunds time{color:var(--muted)}
+
+#salesRoot .sales-detail-dialog{box-sizing:border-box;width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:var(--r,10px);background:var(--panel,#fff);color:var(--ink);overflow:hidden}
+#salesRoot .sales-detail-dialog[open]{display:flex;flex-direction:column}
+#salesRoot .sales-detail-dialog::backdrop{background:#111c32aa}
+#salesRoot .sales-detail-dialog>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#salesRoot .sales-detail-dialog>header h3{margin:0;overflow-wrap:anywhere}
+#salesRoot .sales-detail-body{overflow:auto;overscroll-behavior:contain;min-height:0}
+#salesRoot .sales-detail-dialog .sales-order-detail{position:static;width:100%;margin:0;border-radius:0;overflow-wrap:anywhere}
