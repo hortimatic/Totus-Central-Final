@@ -185,7 +185,10 @@ const messages={
  TPV_ACCESS_ASSIGNMENT_NOT_FOUND:'No se encuentra esa asignación. Actualiza los accesos de caja.',
  TPV_ACCESS_TARGET_INACTIVE:'La persona, la caja o su conexión ya no están disponibles. Actualiza los accesos.',
  TPV_ACCESS_LIST_LIMIT:'Hay demasiadas asignaciones para esta consulta. Pide al responsable que revise su organización antes de continuar.',
- TPV_STOCK_FORBIDDEN:'Necesitas permiso de edición de Productos para registrar entradas de stock.'
+ TPV_STOCK_FORBIDDEN:'Necesitas permiso de edición de Productos para registrar entradas de stock.',
+ TPV_STOCK_RECEIPT_PENDING:'Tienes una entrada de mercancía en curso en esta caja. Termínala o guárdala antes de cerrar.',
+ TPV_UNRESOLVED_SALES:'Quedan ventas o cobros pendientes de confirmar en esta caja. Revísalos antes de cerrar.',
+ TPV_CASH_SESSION_CLOSED:'Esta caja ya está cerrada. Actualiza el puesto para ver su estado actual.'
 };
 /** Snapshot the SAME normal Central session, including its user identity,
  * before each request. Account switching can never lend a new user's JWT to
