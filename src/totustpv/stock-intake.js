@@ -1,8 +1,10 @@
 import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=60feac4705bbe261714f69e888dace666a288369';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel=status=>({pending:'Preparada',processing:'En curso',verified:'Verificada',uncertain:'Pendiente de recuperar',dispatched:'Consultando resultado',cancelled:'Cancelada'}[status]||status);
-export function createStockIntake({adapter,canEdit=()=>false}){
+export function createStockIntake({adapter,canEdit=()=>false,canEditEan=()=>false,canReadCost=()=>false,saveEan=null}){
  let rows=[],reason='',receipts=[],active=null,labels=null,paper='thermal58',epoch=0;
+ const hasProductId=product=>typeof product.productId==='string'&&/^[a-f0-9-]{36}$/i.test(product.productId);
+ const money=cents=>Number.isSafeInteger(cents)?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(cents/100):'—';
  const labelStyle={showName:true,showPrice:true,showReference:false};
  const hasDraft=()=>rows.length>0||reason.trim()!=='';
  const pending=()=>receipts.some(row=>['pending','processing'].includes(row.status));
@@ -12,7 +14,26 @@ export function createStockIntake({adapter,canEdit=()=>false}){
   if(product.chooseVariant)throw Error('Elige la variante del artículo.');
   const row=rows.find(row=>row.productId===product.id);
   if(row&&row.quantity>=10000)throw Error('Una línea admite hasta 10.000 unidades.');
-  if(row)row.quantity++;else{if(rows.length>=200)throw Error('Una entrada admite hasta 200 artículos distintos.');rows.push({productId:product.id,name:product.name,quantity:1});}
+  if(row)row.quantity++;else{if(rows.length>=200)throw Error('Una entrada admite hasta 200 artículos distintos.');rows.push({productId:product.id,name:product.name,quantity:1,product,ean:product.ean13??product.barcode??'',eanDraft:product.ean13??product.barcode??''});}
+ }
+ async function updateEan(id){
+  const row=rows.find(item=>item.productId===id);
+  if(!row||!canEdit()||!canEditEan()||!saveEan||!hasProductId(row.product))throw Error('No tienes permiso para cambiar el EAN.');
+  const value=row.eanDraft.trim();
+  if(!/^\d{0,13}$/.test(value))throw Error('El EAN admite hasta 13 dígitos.');
+  if(value===row.ean)return;
+  const born=epoch;
+  await saveEan(row.product,value,row.ean);
+  if(born!==epoch)throw Error('La entrada ha cambiado.');
+  row.ean=row.eanDraft=value;row.product.ean13=row.product.barcode=value;
+ }
+ function rowHtml(row){
+  const p=row.product,editable=canEdit()&&canEditEan()&&!!saveEan&&hasProductId(p);
+  return `<div class="tpv-stock-row"><div class="tpv-stock-item">${p.imageUrl?`<img src="${esc(p.imageUrl)}" width="46" height="46" alt="${esc(row.name)}" referrerpolicy="no-referrer">`:'<span class="tpv-stock-no-photo">Sin foto</span>'}<div><strong>${esc(row.name)}</strong>${p.reference?`<small>${esc(p.reference)}</small>`:''}</div></div>
+   <label>Unidades recibidas<input data-tpv-stock-quantity="${esc(row.productId)}" type="number" min="1" max="10000" step="1" required value="${row.quantity}"></label>
+   <button class="btn secondary" type="button" data-tpv-stock-remove="${esc(row.productId)}" aria-label="Quitar ${esc(row.name)}">×</button>
+   <div class="tpv-stock-item-data"><div class="tpv-stock-ean"><label>EAN<input data-tpv-stock-ean="${esc(row.productId)}" inputmode="numeric" autocomplete="off" maxlength="13" value="${esc(row.eanDraft)}" ${editable?'':'readonly'}></label>${editable?`<button class="btn secondary" type="button" data-tpv-stock-ean-save="${esc(row.productId)}">Guardar EAN</button>`:''}</div>
+    ${canReadCost()?`<span>Coste sin IVA <strong>${money(p.costCents)}</strong></span>`:''}<span>Venta con IVA <strong>${money(p.priceCents)}</strong></span></div></div>`;
  }
  function labelsHtml(){
   if(!active?.lines.some(line=>line.status==='verified')||typeof adapter().stockReceiptLabels!=='function')return '';
@@ -25,7 +46,7 @@ export function createStockIntake({adapter,canEdit=()=>false}){
  }
  function html(){return `<section class="tpv-panel tpv-stock-intake" aria-labelledby="tpv-stock-intake-title"><header><h4 id="tpv-stock-intake-title">Mercancía recibida</h4></header>
   <form data-tpv-form="stock-batch"><label>Albarán o motivo<input name="reason" data-tpv-stock-reason maxlength="500" required value="${esc(reason)}" placeholder="Ej.: Albarán del proveedor 1582"></label>
-  <div class="tpv-stock-rows">${rows.map(row=>`<div class="tpv-stock-row"><strong>${esc(row.name)}</strong><label>Unidades recibidas<input data-tpv-stock-quantity="${esc(row.productId)}" type="number" min="1" max="10000" step="1" required value="${row.quantity}"></label><button class="btn secondary" type="button" data-tpv-stock-remove="${esc(row.productId)}" aria-label="Quitar ${esc(row.name)}">×</button></div>`).join('')||'<p class="tpv-empty">Elige un producto o escanea su código para añadir unidades.</p>'}</div>
+  <div class="tpv-stock-rows">${rows.map(rowHtml).join('')||'<p class="tpv-empty">Elige un producto o escanea su código para añadir unidades.</p>'}</div>
   <footer class="tpv-stock-total"><span><b>${rows.length}</b> artículos · <b>${rows.reduce((n,row)=>n+row.quantity,0)}</b> unidades</span><button class="btn primary" type="submit" ${!rows.length||!canEdit()?'disabled':''}>Guardar entrada para revisar</button></footer></form>
   ${active?`<section class="tpv-stock-review"><h4>${esc(active.reason)} · ${esc(statusLabel(active.status))}</h4><p>La entrada ya está guardada en Central. Cada línea conserva su resultado aunque cierres el navegador.</p>
   ${active.lines.map(line=>`<div class="tpv-stock-result"><span>${esc(line.label)} · ${line.quantity} ud.</span><strong>${esc(statusLabel(line.status))}</strong>${line.result?`<small>Existencias: ${line.result.before} → ${line.result.after}</small>`:''}</div>`).join('')}
@@ -35,8 +56,9 @@ export function createStockIntake({adapter,canEdit=()=>false}){
  async function load(){labels=null;receipts=await adapter().stockReceipts();if(active)active=receipts.find(row=>row.id===active.id)||active;}
  async function save(){
   if(!canEdit()||!rows.length||!reason.trim())throw Error('Añade artículos e indica el albarán o motivo.');
+  if(rows.some(row=>row.eanDraft.trim()!==row.ean))throw Error('Guarda el EAN editado antes de preparar la entrada.');
   if(rows.some(row=>!Number.isSafeInteger(row.quantity)||row.quantity<1||row.quantity>10000))throw Error('Indica unidades enteras entre 1 y 10.000.');
-  active=await adapter().createStockReceipt({reason:reason.trim(),lines:structuredClone(rows)});rows=[];reason='';await load();
+  active=await adapter().createStockReceipt({reason:reason.trim(),lines:rows.map(({productId,name,quantity})=>({productId,name,quantity}))});rows=[];reason='';await load();
  }
  async function run(id){
   if(!canEdit())throw Error('No tienes permiso para registrar mercancía.');
@@ -77,13 +99,14 @@ export function createStockIntake({adapter,canEdit=()=>false}){
   const born=epoch,id=active.id;
   printBarcodeLabels({items:selected},{paper,...labelStyle,receivedQuantities:true},{current:()=>born===epoch&&active?.id===id&&canEdit()});
  }
- return Object.freeze({html,prepareLabels,printLabels,add,reset,hasDraft,pending,load,save,run,
+ return Object.freeze({html,prepareLabels,printLabels,add,reset,hasDraft,pending,load,save,run,updateEan,
   snapshot:()=>structuredClone({rows,reason,receipts,active}),
   input(target){
    if(target.hasAttribute('data-tpv-stock-label-paper')){if(Object.hasOwn(LABEL_PAPERS,target.value))paper=target.value;return true;}
    if(target.dataset.tpvStockLabelStyle&&Object.hasOwn(labelStyle,target.dataset.tpvStockLabelStyle)){labelStyle[target.dataset.tpvStockLabelStyle]=target.checked;return true;}
    if(target.dataset.tpvStockLabelQuantity){const row=labels?.items.find(row=>row.productId+':'+row.attributeId===target.dataset.tpvStockLabelQuantity);if(row)row.quantity=Number(target.value);return true;}
    if(target.hasAttribute('data-tpv-stock-reason')){reason=target.value;return true;}
+   if(target.dataset.tpvStockEan){const row=rows.find(item=>item.productId===target.dataset.tpvStockEan);if(row)row.eanDraft=target.value;return true;}
    if(target.hasAttribute('data-tpv-stock-quantity')){const row=rows.find(row=>row.productId===target.dataset.tpvStockQuantity);if(row)row.quantity=Number(target.value);return true;}return false;},
   remove(id){rows=rows.filter(row=>row.productId!==id);},
   async select(id){epoch++;labels=null;active=await adapter().getStockReceipt(id);},

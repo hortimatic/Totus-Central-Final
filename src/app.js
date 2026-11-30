@@ -1,3 +1,4 @@
+import {createCentralProductEditorSession} from './central-product-editor-session.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createLocalTpvAdapter} from './totustpv/local-adapter.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createCentralStoreData} from './central-store-data.js?v=8d93ab3b63571c0463ceca76925b51d0a00a1673';
 import {createCentralProductAdapter} from './central-product-adapter.js?v=60feac4705bbe261714f69e888dace666a288369';
@@ -200,7 +201,7 @@ const totusTpvUI=createTpvWorkspace({referencePreview:new URLSearchParams(locati
   if(state.user?.id===owner)setView('cajas',{mode:'list',id:null,section:'tpv',tpvSession:target});});},
  canStock:()=>can('productos','edit')&&can('totustpv','create'),applyInventory:applyTpvInventory,
  canCreateProduct:()=>can('productos','view')&&can('productos','create')&&can('totustpv','create'),
- canReadCost:()=>can('productos','view'),
+ canReadCost:()=>can('productos','view'),canEditStockEan:()=>can('productos','edit'),saveStockEan:args=>saveIntakeEan(args),
  readSetup:()=>totusTpvSetup.read(),
  confirm:(message,options={})=>confirmAction(message,{title:'TotusTPV',acceptLabel:options.acceptLabel||'Salir',acceptTone:options.acceptTone||'danger'}),
  onConfigure:()=>can('apis','view')?navigateModule('apis'):false,canConfigure:()=>can('apis','view')});
@@ -324,6 +325,15 @@ async function loadStockCatalog(storeId,references,valid){
 const automationsUI=createAutomationsUI({rpc,confirm:message=>confirmAction(message,{title:'Cambios sin guardar',acceptLabel:'Descartar cambios'}),onConfigureBell:()=>headerTools.openOnlineSettings(),actor:()=>state.user?.id,can:operation=>can('automatizaciones',operation),canReadStores:()=>can('prestashop','view'),invoke:async body=>{const response=await sb.functions.invoke('totus-connections',{body});if(response.error||response.data?.error)throw Error('No se pudo consultar la tienda. Revisa la conexión en APIs.');return response.data;}});
 const localStoreUI=createLocalStoreWorkspace({rpc,actor:()=>state.user?.id,can});
 const directoryUI=createContactDirectoryUI({rpc,centralData:createCentralStoreData({rpc,actor:()=>state.user?.id}),openCentralEditor:args=>localStoreUI.openEditor(args),actor:()=>state.user?.id,can:(kind,action)=>can(kind,action),confirm:(message,options={})=>confirmAction(message,{title:'Cambios sin publicar',acceptLabel:'Descartar y continuar',...options}),notify:message=>toast(message,'ok'),invoke:async body=>{const result=await sb.functions.invoke('totus-connections',{body});if(result.error){let detail;try{detail=await result.error.context?.json?.();}catch{}throw Error(detail?.error||result.error.message);}if(result.data?.error)throw Error(result.data.error);return result.data;}});
+const intakeProductData=createCentralProductAdapter({rpc,actor:()=>state.user?.id,fastCatalogue:true});
+const intakeProductEditor=createCentralProductEditorSession({data:intakeProductData,rpc,actor:()=>state.user?.id,canEdit:()=>can('productos','edit'),current:()=>state.route==='totustpv'});
+async function saveIntakeEan({storeId,productId,variantId,value,expected}){
+ const proposal={resource:variantId?'combinations':'products',record_id:variantId||productId,expected_product_id:productId,changes:[{field:'ean13',value}]};
+ const review=await intakeProductEditor.invoke(storeId,'prestashop_product_prepare',proposal);
+ if(review.changes[0]?.before===value)return;
+ if(review.changes[0]?.before!==expected)throw Error('El EAN ha cambiado desde que añadiste el artículo. Vuelve a añadirlo para revisar su código.');
+ await intakeProductEditor.invoke(storeId,'prestashop_product_commit',{...proposal,request_id:crypto.randomUUID(),expected_fingerprint:review.fingerprint,confirmed:true});
+}
 const productosUI=createProductosUI({rpc,centralData:createCentralProductAdapter({rpc,actor:()=>state.user?.id,fastCatalogue:true}),openCentralEditor:args=>localStoreUI.openEditor(args),tableLayout:{load:owner=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:null}),save:(layout,owner)=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:layout})},actor:()=>state.user?.id,allowed:()=>can('productos','view'),canEdit:()=>can('productos','edit'),canCreate:()=>can('productos','create'),canDelete:()=>can('productos','delete'),canExport:()=>can('productos','export'),invoke:async body=>{
  const result=await sb.functions.invoke('totus-connections',{body});
  if(result.error){let detail;try{detail=await result.error.context?.json?.();}catch{}throw Error(detail?.error||result.error.message);}

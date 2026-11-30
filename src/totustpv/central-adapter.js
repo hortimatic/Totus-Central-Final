@@ -243,6 +243,7 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    need(result.id===id&&result.status==='open','No se ha confirmado la apertura de caja.');
    session={id,storeId,drawerId,status:'open',openingCents};if(catalogueAdapter)await catalogueAdapter.selectWorkstation({...selected,drawerId});forget('open',id);await warmCatalogue();need(session?.id===id,'La caja ha cambiado.');return clone(session);},
   productInformation:catalogueAdapter?.productInformation,
+  invalidateCatalogue:()=>catalogueAdapter?.invalidateCatalogue?.(),
   workspaceOptions:catalogueAdapter?.workspaceOptions,
   async categories(){if(catalogueAdapter){need(canReadCentralCatalogue(),'No tienes acceso al catálogo de esta tienda.');return catalogueAdapter.categories();}const {data}=await cachedRead('categories');need(Array.isArray(data.categories)&&data.has_more===false,'No se han podido consultar todas las categorías de esta tienda.');
    return data.categories.map(r=>({...r,label:r.parentName?r.parentName+' / '+r.name:r.name})).sort((a,b)=>a.label.localeCompare(b.label,'es',{numeric:true}));},
