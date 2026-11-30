@@ -1,4 +1,4 @@
-import {inRange,isoToday} from './utils.js?v=466ccfe5b31c18ecbbcb8217fa8deb1ebe34fb97';
+import {inRange,isoToday} from './utils.js?v=1587f1da103fad8a656cced7400fb45733bcf606';
 
 export const searchText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
 export const matchesText=(query,...values)=>!searchText(query)||searchText(values.join(' ')).includes(searchText(query));
