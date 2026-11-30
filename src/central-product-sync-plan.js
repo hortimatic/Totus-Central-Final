@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a1d5b0e17087611c7b8e868c8036d602d212dc97';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a1d5b0e17087611c7b8e868c8036d602d212dc97';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a1d5b0e17087611c7b8e868c8036d602d212dc97';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=541a751967d7c732b45a6d6ee9144bca29b171ea';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=541a751967d7c732b45a6d6ee9144bca29b171ea';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=541a751967d7c732b45a6d6ee9144bca29b171ea';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -110,8 +110,9 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
   if(!base)return finish('needs_configuration','Falta el precio base del producto para crearlo en la web.');
   try{
    const profile=await invoke('prestashop_product_create_profile',{});
-   const languages=Array.isArray(profile?.languages)&&profile.languages.length?profile.languages.map(l=>String(l.id||l)):['1'];
-   const categoryId=String(profile?.categories?.find(c=>String(c.id)==='2')?.id||profile?.categories?.[0]?.id||'2');
+   const languages=Array.isArray(profile?.language_ids)&&profile.language_ids.length?profile.language_ids.map(String):(Array.isArray(profile?.languages)&&profile.languages.length?profile.languages.map(l=>String(l.id||l)):['1']);
+   let categoryId='2';
+   try{const cats=await invoke('prestashop_read',{resource:'categories',page:0,page_size:20,sort:'oldest'});const rows=Array.isArray(cats?.rows)?cats.rows:[];const picked=rows.find(c=>String(c.id)==='2')||rows.find(c=>String(c.id)!=='1')||rows[0];if(picked?.id)categoryId=String(picked.id);}catch{}
    const ref=(String(p.sku||'').trim()||('TC-'+String(p.id).slice(0,8).toUpperCase())).slice(0,64);
    const name=String(p.name||'Producto sin nombre').trim().slice(0,128);
    const slug=slugify(name);
