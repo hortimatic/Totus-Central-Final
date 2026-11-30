@@ -26,7 +26,7 @@ import {moduleNavigationState,moduleUrl,requestedModule,nativeModuleClick,adminS
 import {interfaceIcon} from './interface-icons.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {applyStitchLayout} from './stitch-layout.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {enhancePasswordVisibility,hidePasswords,accessDeadline} from './login-controls.js?v=60feac4705bbe261714f69e888dace666a288369';
-import {createPrestashopUI} from './prestashop-ui.js?v=3f7cd62c0f57763c8099adab1325fcb85e2d63bb';
+import {createPrestashopUI} from './prestashop-ui.js?v=e4e43bfdf2f67c3d81274147ca784b3de230261d';
 import {createHomeWidgetsUI} from './home-widgets-ui.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createProductosUI} from './productos-ui.js?v=60feac4705bbe261714f69e888dace666a288369';
 import {createAccountUI} from './account-ui.js?v=60feac4705bbe261714f69e888dace666a288369';
