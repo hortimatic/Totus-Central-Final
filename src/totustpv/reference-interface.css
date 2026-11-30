@@ -682,8 +682,10 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-stock-module .tpv-inventory-head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;margin:0!important;padding-bottom:10px!important;border-bottom:1px solid var(--line,#dbe5ed)}
 .totus-stock-module .tpv-inventory-title{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .totus-stock-module .tpv-inventory-title h3{margin:0;font-size:15px}
-.totus-stock-module .tpv-inventory-top-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;flex:0 0 auto}
-.totus-stock-module .tpv-inventory-top-actions .btn,.totus-stock-module .tpv-inventory-top-actions select{min-height:32px;height:32px;padding:0 9px;font-size:12px;white-space:nowrap}
+.totus-stock-module .tpv-inventory-top-actions{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;flex:0 0 auto}
+:is(#content,main) .totus-tpv.totus-stock-module .tpv-inventory-top-actions :is(.btn,select){min-height:32px!important;height:32px!important;max-height:32px!important;padding:0 8px!important;font-size:12px!important;white-space:nowrap}
+:is(#content,main) .totus-tpv.totus-stock-module .tpv-inventory-top-actions .tpv-stock-destination{font-size:11.5px;gap:5px}
+:is(#content,main) .totus-tpv.totus-stock-module .tpv-inventory-top-actions .tpv-stock-destination select{min-width:96px!important;padding:0 22px 0 8px!important}
 .totus-stock-module .tpv-inv-summary-drop{position:relative}
 .totus-stock-module .tpv-inv-summary-drop>summary{list-style:none;display:inline-flex;align-items:center;cursor:pointer}
 .totus-stock-module .tpv-inv-summary-drop>summary::-webkit-details-marker{display:none}
