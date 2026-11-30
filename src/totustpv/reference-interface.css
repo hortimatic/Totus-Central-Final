@@ -661,6 +661,19 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 :is(#content,main) .totus-tpv .tpv-status-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 12px}
 :is(#content,main) .totus-tpv .tpv-note-dismiss{background:none;border:0;color:inherit;font-size:18px;line-height:1;padding:2px 6px;cursor:pointer;opacity:.7;flex:none}
 :is(#content,main) .totus-tpv .tpv-note-dismiss:hover{opacity:1}
+.totus-stock-module .tpv-stock-screen{height:auto;min-height:calc(100vh - 180px);padding:14px;gap:12px;background:var(--panel,#fff);border:1px solid var(--line,#dbe5ed);border-radius:var(--r,10px)}
+.totus-stock-module .tpv-stock-layout{grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr);gap:14px;align-items:start}
+.totus-stock-module .tpv-stock-layout>.tpv-panel{border:1px solid var(--line,#dbe5ed);border-radius:var(--r,10px);padding:14px;background:var(--panel,#fff)}
+.totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}
+.totus-stock-module .tpv-view-grid .tpv-product>img,.totus-stock-module .tpv-view-grid .tpv-product-placeholder{display:block!important;width:100%!important;height:82px!important;min-height:82px!important;object-fit:contain!important;margin:0 auto}
+.totus-stock-module .tpv-view-compact .tpv-product>:is(img,.tpv-product-placeholder),.totus-stock-module .tpv-view-list .tpv-product>:is(img,.tpv-product-placeholder){display:block!important;width:44px!important;height:44px!important;min-width:44px!important;object-fit:contain!important}
+.totus-stock-module .tpv-cat-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#dbe5ed)}
+@media (max-width:960px){
+ .totus-stock-module .tpv-stock-layout{grid-template-columns:minmax(0,1fr)}
+ .totus-stock-module .tpv-stock-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .totus-stock-module .tpv-stock-switch button[aria-pressed=true]{background:var(--accent);color:#fff}
+ .totus-stock-module .tpv-stock-pane-catalogue .tpv-stock-intake,.totus-stock-module .tpv-stock-pane-ticket .tpv-stock-catalogue{display:none}
+}
 .totus-stock-module .tpv-inventory .tpv-screen-heading .inline-actions{display:none}
 .totus-stock-module .tpv-stock-disabled input[type="checkbox"]{width:18px!important;height:18px!important;min-height:18px!important;flex:none}
 .totus-stock-module button.btn.tpv-inv-remove{width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;padding:0!important;flex:none}
