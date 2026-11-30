@@ -1,4 +1,4 @@
-@import url("./table-view-profiles.css?v=0ba5aaf29c7c0c9cedc424dd00ae9ba75afe0a44");
+@import url("./table-view-profiles.css?v=a1d5b0e17087611c7b8e868c8036d602d212dc97");
 /* Products V4: compact workspace hierarchy from the original Stitch delivery.
    Global appearance controls apply to the outer workspace; inner groups use dividers. */
 #productosRoot .prd-direct-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:var(--r,7px);background:var(--panel,#fff)}
