@@ -1,5 +1,5 @@
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=1587f1da103fad8a656cced7400fb45733bcf606';
-import {roundPriceSubtotal} from './offline-rounding.js?v=1587f1da103fad8a656cced7400fb45733bcf606';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=cd035783ce4d346079055b2d73c3f4aa1bb613b9';
+import {roundPriceSubtotal} from './offline-rounding.js?v=cd035783ce4d346079055b2d73c3f4aa1bb613b9';
 /** Select native quantity previews. This is not a payable quote: cart rules,
  * permissions and fiscal reconciliation must be checked before recording sale. */
 export function offlineBasketPrices({lines,pages,context,now=Date.now()}){

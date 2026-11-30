@@ -684,7 +684,7 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-stock-module .tpv-inventory-kpis-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .totus-stock-module .tpv-inventory-kpis-inline>span{background:var(--bg,#f8fafc);border:1px solid var(--line,#dbe5ed);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted);white-space:nowrap}
 .totus-stock-module .tpv-inventory-kpis-inline b{color:var(--ink,#17212b);font-variant-numeric:tabular-nums}
-.totus-stock-module .tpv-inventory-work{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+.totus-stock-module .tpv-inventory-work{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
 .totus-stock-module .tpv-inventory-main{min-width:0;display:grid;gap:10px}
 .totus-stock-module .tpv-inventory-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .totus-stock-module .tpv-inventory-toolbar .tpv-inline-search{flex:1 1 220px;min-width:180px;display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--line,#dbe5ed);border-radius:var(--r,8px);background:var(--panel,#fff);height:36px;box-sizing:border-box;margin:0}
@@ -693,13 +693,13 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-stock-module .tpv-inventory-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line,#dbe5ed);border-radius:var(--r,8px)}
 .totus-stock-module .tpv-inventory-table{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
 .totus-stock-module .tpv-inventory-table th:last-child,.totus-stock-module .tpv-inventory-table td:last-child{position:static!important;box-shadow:none!important}
-.totus-stock-module .tpv-inventory-table th,.totus-stock-module .tpv-inventory-table td{padding:6px 8px;vertical-align:middle}
+.totus-stock-module .tpv-inventory-table th,.totus-stock-module .tpv-inventory-table td{padding:6px;vertical-align:middle}
 .totus-stock-module .tpv-inventory-table td.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .totus-stock-module .tpv-inv-item{display:flex;align-items:center;gap:8px;min-width:140px}
 .totus-stock-module .tpv-inv-item img,.totus-stock-module .tpv-inv-thumb-empty{width:32px;height:32px;min-width:32px;object-fit:contain;border-radius:6px;background:var(--bg,#f8fafc);display:grid;place-items:center;color:var(--muted)}
 .totus-stock-module .tpv-inv-item strong{display:block;font-size:13px;line-height:1.25}
 .totus-stock-module .tpv-inv-item small{display:block;font-size:11px;color:var(--muted)}
-.totus-stock-module .tpv-inv-cat{display:block;font-size:12px;color:var(--muted);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.totus-stock-module .tpv-inv-cat{display:block;font-size:12px;color:var(--muted);max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .totus-stock-module .tpv-inv-stepper{display:inline-flex;align-items:center;gap:3px}
 .totus-stock-module .tpv-inv-stepper .tpv-inv-step{width:26px!important;height:28px!important;min-width:26px!important;min-height:28px!important;padding:0!important;font-weight:700}
 .totus-stock-module .tpv-inv-stepper input{width:50px;height:28px;min-height:28px;text-align:center;padding:2px 4px;font-variant-numeric:tabular-nums}
