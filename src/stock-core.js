@@ -1,4 +1,4 @@
-import {SUPABASE_URL} from './config.js?v=2161298bbf9b7953aa7eb2810f12c1fdb9b3b09b';
+import {SUPABASE_URL} from './config.js?v=2373a739fb81dc51dd281d61f9c3ac26c5bed6d1';
 // Deterministic comparison only. Product matching is confirmed by a person or ChatGPT.
 export const STOCK_STATES={pending:'Pendiente de cotejo',needs_review:'Falta revisar',differences:'Con diferencias',matched:'Sin diferencias documentales',reviewed:'Revisado'};
 // Human closure is an audited overlay, not a change to documentary status.
