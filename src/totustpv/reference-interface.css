@@ -619,3 +619,9 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .totus-tpv .tpv-receipt-footer-editor>textarea{
  grid-column:1/-1;min-height:96px;resize:vertical;text-align:left;line-height:1.45;padding:8px 10px
 }
+
+.totus-tpv .tpv-reference-option:has(>.tpv-footer-align){grid-template-columns:minmax(0,1fr);gap:6px}
+.totus-tpv .tpv-footer-align{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.totus-tpv .tpv-footer-align>label span{width:100%;min-height:32px;height:auto;padding:5px 2px;font-size:12px}
+.totus-tpv .tpv-settings-group:has(.tpv-footer-align input[value=center]:checked) .tpv-receipt-footer-editor textarea{text-align:center}
+.totus-tpv .tpv-settings-group:has(.tpv-footer-align input[value=right]:checked) .tpv-receipt-footer-editor textarea{text-align:right}
