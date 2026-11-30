@@ -1,7 +1,7 @@
-import {RECEIPT_DEFAULTS} from './receipt-options.js?v=33c26402eecd46dabc256ee912b9bf38cb8761f3';
-import {workstationIcon} from './workstation-visual.js?v=33c26402eecd46dabc256ee912b9bf38cb8761f3';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=33c26402eecd46dabc256ee912b9bf38cb8761f3';
-import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=33c26402eecd46dabc256ee912b9bf38cb8761f3';
+import {RECEIPT_DEFAULTS} from './receipt-options.js?v=c9f5dab59c74d5ee1016702ce4091a10ba2ccb44';
+import {workstationIcon} from './workstation-visual.js?v=c9f5dab59c74d5ee1016702ce4091a10ba2ccb44';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=c9f5dab59c74d5ee1016702ce4091a10ba2ccb44';
+import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=c9f5dab59c74d5ee1016702ce4091a10ba2ccb44';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';
@@ -114,8 +114,8 @@ export function referenceSettingsHtml(section='General',{values={},editable=fals
 
 export function referenceActionsHtml(live,available={}){
  const groups=[['Artículos, existencias y altas','Mercancía, inventario, códigos y altas sin salir del TPV',[
- ['stock','Entrada de mercancía','Registra las unidades recibidas','store',live&&available.stock],
- ['inventory','Inventario','Cuenta, revisa diferencias y ajusta existencias','drawer',available.inventory],
+ ...(available.hideStock?[]:[['stock','Entrada de mercancía','Registra las unidades recibidas','store',live&&available.stock],
+ ['inventory','Inventario','Cuenta, revisa diferencias y ajusta existencias','drawer',available.inventory]]),
  ['new-product','Nuevo producto','Da de alta artículos y sus variantes','store',live&&available.newProduct],
  ...(available.productHistory?[['product-history','Altas de productos','Consulta o retoma altas pendientes','store',true]]:[]),
  ...(available.barcodes?[['barcodes','Códigos de barras','Genera e imprime etiquetas de barras','store',true]]:[]),
