@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=a378483ffb339a3e7dfbd16388971045b3acf29b');
-@import url('./totustpv/central-cash.css?v=a378483ffb339a3e7dfbd16388971045b3acf29b');
+@import url('./totustpv/billing.css?v=7fbb53422175bd7ccd5e9e1678589a2ed1760acf');
+@import url('./totustpv/central-cash.css?v=7fbb53422175bd7ccd5e9e1678589a2ed1760acf');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -880,7 +880,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:
 a.btn{text-decoration:none}
 input[type="color"]{min-height:36px;height:36px;padding:3px;cursor:pointer}
 .modal-head button,.prd-quick-dialog header button,dialog header button{flex-shrink:0}
-.filters .field select,.prd-select-trigger{max-width:100%;min-width:0;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.filters .field select,.prd-select-trigger,.prd-select-control>select,.tpv-catalogue-controls select{max-width:100%;min-width:0;text-overflow:ellipsis;white-space:nowrap!important;overflow:hidden}
 .gestor-period-picker{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 .gestor-period-year{grid-column:auto;max-width:180px}
 .gestor-period-option{grid-template-columns:minmax(0,1fr) auto}
