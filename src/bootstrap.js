@@ -18,8 +18,11 @@ async function loadClient(){
  });
 }
 try{
+ if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  navigator.serviceWorker.register(new URL('../sw.js',import.meta.url).href).catch(()=>{});
+ }
  await loadClient();
- await import('./app.js?v=18007969ede34df45093ffa4a3b9541a6dcfe9b1');
+ await import('./app.js?v=b56b0a49ea17976fda3d4cef44782cf430374b5b');
 }catch{
  const message=document.getElementById('loginMessage');
  if(message){

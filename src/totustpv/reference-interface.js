@@ -1,7 +1,7 @@
-import {RECEIPT_DEFAULTS} from './receipt-options.js?v=18007969ede34df45093ffa4a3b9541a6dcfe9b1';
-import {workstationIcon} from './workstation-visual.js?v=18007969ede34df45093ffa4a3b9541a6dcfe9b1';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=18007969ede34df45093ffa4a3b9541a6dcfe9b1';
-import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=18007969ede34df45093ffa4a3b9541a6dcfe9b1';
+import {RECEIPT_DEFAULTS} from './receipt-options.js?v=b56b0a49ea17976fda3d4cef44782cf430374b5b';
+import {workstationIcon} from './workstation-visual.js?v=b56b0a49ea17976fda3d4cef44782cf430374b5b';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=b56b0a49ea17976fda3d4cef44782cf430374b5b';
+import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=b56b0a49ea17976fda3d4cef44782cf430374b5b';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';
@@ -125,6 +125,7 @@ export function referenceActionsHtml(live,available={}){
  ['drafts','Tickets aparcados','Continúa una venta guardada','cart',live||available.parking],
  ['budgets','Presupuestos','Prepara y convierte propuestas','drawer',live],
  ['history','Pedidos y devoluciones','Consulta ventas, documentos y reintegros','cart',true],
+ ...(available.offlinePending?[['offline-pending','Ventas pendientes sin conexión','Revisa y sincroniza tickets guardados sin red','cart',true]]:[]),
  ['session','Caja y cierre','Movimientos, arqueo y cierre de jornada','drawer',true],
  ...(available.reports?[['reports','Informes de caja','Consulta y exporta cierres e historial','drawer',true]]:[])]]];
  return `<section class="tpv-reference-actions" aria-label="Gestión diaria"><header><small>TOTUSTPV · TU ESTABLECIMIENTO</small><h3>Gestión diaria</h3><p>Todo lo que acompaña a la venta, organizado en un solo lugar.</p></header>${groups.map(([title,description,actions])=>`<section class="tpv-daily-group"><header><h4>${title}</h4><p>${description}</p></header><div class="tpv-action-card-grid">${actions.map(([action,label,description,image,enabled])=>`<button type="button" data-tpv-action="${action}" ${!enabled?'disabled title="Necesita una caja abierta y los permisos correspondientes"':''}><span class="tpv-action-symbol" aria-hidden="true">${workstationIcon(image)}</span><strong>${label}</strong><small>${description}</small></button>`).join('')}</div></section>`).join('')}</section>`;
