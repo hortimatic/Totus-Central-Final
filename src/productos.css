@@ -1,8 +1,8 @@
-@import url("./productos-relations.css?v=45614d9f0e2d4284372d32e34b7f0dfa5a96630f");
-@import url("./productos-professional.css?v=45614d9f0e2d4284372d32e34b7f0dfa5a96630f");
-@import url("./productos-photo-preview.css?v=45614d9f0e2d4284372d32e34b7f0dfa5a96630f");
-@import url("./productos-stitch.css?v=45614d9f0e2d4284372d32e34b7f0dfa5a96630f");
-@import url("./product-categories.css?v=45614d9f0e2d4284372d32e34b7f0dfa5a96630f");
+@import url("./productos-relations.css?v=add8587a5aea92a3f5a38de36d58b7b62f2b3bed");
+@import url("./productos-professional.css?v=add8587a5aea92a3f5a38de36d58b7b62f2b3bed");
+@import url("./productos-photo-preview.css?v=add8587a5aea92a3f5a38de36d58b7b62f2b3bed");
+@import url("./productos-stitch.css?v=add8587a5aea92a3f5a38de36d58b7b62f2b3bed");
+@import url("./product-categories.css?v=add8587a5aea92a3f5a38de36d58b7b62f2b3bed");
 /* Legacy business controls retained until their individual Stitch mapping is verified. */
 .productos-page{min-width:0}
 .prd-shell{display:grid;gap:16px;min-width:0}
