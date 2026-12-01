@@ -1,6 +1,6 @@
-import {quickPriceStudy} from './calculations.js?v=9ae88f71ca83ac55455cbfd9c1d9c6b019aba28f';
-import {esc,money} from './utils.js?v=9ae88f71ca83ac55455cbfd9c1d9c6b019aba28f';
-import {variantStudy} from './pricing-core.js?v=9ae88f71ca83ac55455cbfd9c1d9c6b019aba28f';
+import {quickPriceStudy} from './calculations.js?v=930b30f90669ca04213c99a3cff023599494b56c';
+import {esc,money} from './utils.js?v=930b30f90669ca04213c99a3cff023599494b56c';
+import {variantStudy} from './pricing-core.js?v=930b30f90669ca04213c99a3cff023599494b56c';
 export function profitability(study,target=35){
  if(!study)return 'Sin coste o precio';
  return study.margin<0?'Pérdida':study.marginPct<18?'Crítico':study.marginPct<25?'Ajustado':study.marginPct<target?'Sano':'Muy sano';
