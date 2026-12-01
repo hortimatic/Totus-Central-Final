@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
-import {receiptOptions} from './receipt-options.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
-import {customerDisplayOptions} from './customer-display.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
-import {searchPreferences} from './search-preferences.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
-import {cataloguePreferences} from './catalogue-preferences.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=3701346679329391f5004755b44c5f255639572f';
+import {receiptOptions} from './receipt-options.js?v=3701346679329391f5004755b44c5f255639572f';
+import {customerDisplayOptions} from './customer-display.js?v=3701346679329391f5004755b44c5f255639572f';
+import {searchPreferences} from './search-preferences.js?v=3701346679329391f5004755b44c5f255639572f';
+import {cataloguePreferences} from './catalogue-preferences.js?v=3701346679329391f5004755b44c5f255639572f';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
@@ -66,7 +66,7 @@ export function applyReferencePreferences(current,entries){
   if(field.categories){if(!Array.isArray(raw)||raw.some(id=>typeof id!=='string'||!/^[1-9][0-9]{0,9}$/.test(id)))throw Error('Selecciona categorías válidas.');next.catalogue.excludedCategories=raw.map(Number);continue;}
   if(typeof before==='boolean'){if(!['true','false'].includes(raw))throw Error('Selecciona On u Off.');value=raw==='true';}
   else if(field.options){if(!field.options.some(([key])=>String(key)===raw))throw Error('Selecciona una opción disponible.');value=typeof before==='number'?Number(raw):raw;}
-  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||field.singleLine&&/[\x00-\x1f\x7f]/.test(raw)||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw))throw Error('Revisa el texto del ticket.');}
+  else if(field.text){if(typeof raw!=='string'||raw.length>field.text||field.singleLine&&/[\x00-\x1f\x7f]/.test(raw)||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(raw)||(field.key==='title'&&raw.length>0&&!raw.trim())||(['customerExtraLabel','giftTitle','returnTitle'].includes(field.key)&&!raw.trim()))throw Error('Revisa el texto del ticket.');}
   else if(field.color&&!/^#[0-9a-f]{6}$/i.test(raw))throw Error('Selecciona un color válido.');
   owner[field.key]=value;
  }

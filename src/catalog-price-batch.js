@@ -1,7 +1,7 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
-import {esc} from './utils.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
-import {textValue} from './productos-core.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
-import {showProductDialog} from './productos-dialogs.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=3701346679329391f5004755b44c5f255639572f';
+import {esc} from './utils.js?v=3701346679329391f5004755b44c5f255639572f';
+import {textValue} from './productos-core.js?v=3701346679329391f5004755b44c5f255639572f';
+import {showProductDialog} from './productos-dialogs.js?v=3701346679329391f5004755b44c5f255639572f';
 
 const decimal=(value,places,signed=false)=>{
  const raw=String(value??'').trim().replace(',','.');

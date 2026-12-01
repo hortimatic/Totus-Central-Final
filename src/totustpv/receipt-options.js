@@ -7,7 +7,7 @@ export const RECEIPT_CHECKS=Object.freeze({showLogo:'Logo del establecimiento',s
 export function receiptOptions(value){const out={...RECEIPT_DEFAULTS};
  for(const key of Object.keys(RECEIPT_MERCHANT_FIELDS))if(typeof value?.[key]==='string'&&value[key].length<=120&&!/[\x00-\x1f\x7f]/.test(value[key]))out[key]=value[key].trim();
  for(const key of Object.keys(RECEIPT_CHECKS))if(typeof value?.[key]==='boolean')out[key]=value[key];
- if(typeof value?.title==='string'&&value.title.length<=80&&!/[\x00-\x1f]/.test(value.title))out.title=value.title.trim();
+ if(typeof value?.title==='string'&&value.title.length<=80&&(value.title===''||value.title.trim())&&!/[\x00-\x1f]/.test(value.title))out.title=value.title.trim();
  if(typeof value?.footer==='string'&&value.footer.length<=500&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value.footer))out.footer=value.footer;
  if(['taxId','company','comment'].includes(value?.customerExtraField))out.customerExtraField=value.customerExtraField;
  if(typeof value?.customerExtraLabel==='string'&&value.customerExtraLabel.trim()&&value.customerExtraLabel.length<=40&&!/[\x00-\x1f\x7f]/.test(value.customerExtraLabel))out.customerExtraLabel=value.customerExtraLabel.trim();
