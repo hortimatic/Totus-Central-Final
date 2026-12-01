@@ -1,7 +1,7 @@
-import {nativeCents,nativeMicros} from './native-adapter.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
-import {nativeQuoteFingerprint} from './quote-contract.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
-import {lineName} from '../line-name.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
+import {nativeQuoteFingerprint} from './quote-contract.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
+import {lineName} from '../line-name.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 /** An immutable commercial snapshot, deliberately without a checkout expected
@@ -20,7 +20,7 @@ export async function commercialFromNativeQuote({scope,ownedCart,profile,respons
  const q=response.quote;need((legacy?q?.commercial_only!==true:q?.commercial_only===true)&&response.quote_fingerprint===await nativeQuoteFingerprint(q),'TPV_COMMERCIAL_QUOTE_REQUIRED');
  need(q.cart_id===ownedCart.cartId&&q.shop_id===scope.shopId&&q.currency===scope.currency&&
   [['customer_id','customerId'],['invoice_address_id','invoiceAddressId'],['delivery_address_id','deliveryAddressId'],['currency_id','currencyId'],['language_id','languageId'],['carrier_id','carrierId']].every(([source,target])=>positive(q[source])&&q[source]===ownedCart[target]),'TPV_NATIVE_QUOTE_IDENTITY_MISMATCH');
- need([0,1,2,3,4,5].includes(q.round_mode)&&(legacy?[1,2,3]:[1,2]).includes(q.round_type)&&Array.isArray(q.lines)&&q.lines.length>0&&q.lines.length<=200,'TPV_NATIVE_QUOTE_LINES_INVALID');
+ need([0,1,2,3,4,5].includes(q.round_mode)&&[1,2,3].includes(q.round_type)&&Array.isArray(q.lines)&&q.lines.length>0&&q.lines.length<=200,'TPV_NATIVE_QUOTE_LINES_INVALID');
  const seen=new Set(),lines=q.lines.map(line=>{
   const key=line.product_id+':'+line.attribute_id;need(positive(line.product_id)&&Number.isSafeInteger(line.attribute_id)&&line.attribute_id>=0&&positive(line.quantity)&&line.quantity<=10000&&!seen.has(key),'TPV_NATIVE_QUOTE_LINES_INVALID');seen.add(key);
   const catalogueName=line.catalogue_name!==undefined?line.catalogue_name:(legacy?legacyFallback.catalogueNames?.get?.(key):undefined);
