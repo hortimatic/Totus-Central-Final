@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=390301d591b63604566998f56bc4ab874fb89534';
-import {createCentralStoreData} from './central-store-data.js?v=390301d591b63604566998f56bc4ab874fb89534';
-import {savedWebsiteTranslations} from './website-localization.js?v=390301d591b63604566998f56bc4ab874fb89534';
+import {productDisplayId} from './record-identifiers.js?v=37a2cc9d56147627224750f933b29e5f7c5a4bca';
+import {createCentralStoreData} from './central-store-data.js?v=37a2cc9d56147627224750f933b29e5f7c5a4bca';
+import {savedWebsiteTranslations} from './website-localization.js?v=37a2cc9d56147627224750f933b29e5f7c5a4bca';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -28,17 +28,25 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
  const primary=String(p.details?.primaryLanguageId||raw.__i18n?.primaryLanguageId||'');
  return primary?[primary,...ids.filter(id=>id!==primary)]:ids.length?ids:['1'];
 };
-export function centralProductRecord(p){
+ export function centralProductRecord(p){
  const raw=p.details?.sourceData||{},c=centralDefaultCatalogue(p,raw),ids=languages(p,raw),primary=String(p.details?.primaryLanguageId||raw.__i18n?.primaryLanguageId||raw.name?.[0]?.id||ids[0]);
  const aliases={name:null,meta_title:'metaTitle',meta_description:'metaDescription',meta_keywords:'metaKeywords',link_rewrite:'slug',description:'description',description_short:'descriptionShort',available_now:null,available_later:null,delivery_in_stock:null,delivery_out_stock:null};
  const localized=Object.fromEntries(Object.entries(aliases).map(([field,alias])=>{const original=savedWebsiteTranslations(raw,field);const entries=Array.isArray(original)?original.map(row=>({...row})):ids.map(id=>({id,value:id===primary?raw[field]??'':''}));const value=field==='name'?p.name:alias?p.details?.[alias]:undefined;if(value!==undefined){const index=entries.findIndex(row=>String(row.id??row.language_id)===primary);if(index>=0)entries[index]={...entries[index],value};}return [field,entries];}));
+ const detailTags=Array.isArray(p.details?.tags)?p.details.tags.join(', '):(p.details?.metaKeywords??raw.meta_keywords??'');
+ const detailCategories=Array.isArray(p.details?.categories)?p.details.categories.map(id=>({id:String(id)})):(raw.associations?.categories||[]);
+ const detailRelated=Array.isArray(p.details?.relatedProductIds)?p.details.relatedProductIds.map(id=>({id:String(id)})):(raw.associations?.accessories||[]);
+ const detailCost=p.details?.wholesalePrice??p.details?.suppliers?.[0]?.costNet??raw.wholesale_price??'';
  return {...raw,__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
-  price:c?decimal(netMicros(c)):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??null,
+  price:c?decimal(netMicros(c)):'',wholesale_price:detailCost!==''?String(detailCost):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??null,
   active:p.catalogue.some(entry=>entry.active)?'1':'0',ean13:p.variants.length?String(p.details?.ean??raw.ean13??''):c?.ean||'',id_manufacturer:p.brand_id||'0',id_supplier:p.supplier_id||'0',
-  meta_title:p.details?.metaTitle??raw.meta_title??'',meta_description:p.details?.metaDescription??raw.meta_description??'',
+  id_category_default:p.details?.defaultCategory?String(p.details.defaultCategory):(raw.id_category_default||''),
+  weight:p.details?.weight??raw.weight??'',width:p.details?.width??raw.width??'',height:p.details?.height??raw.height??'',depth:p.details?.depth??raw.depth??'',
+  meta_title:p.details?.metaTitle??raw.meta_title??'',meta_description:p.details?.metaDescription??raw.meta_description??'',meta_keywords:detailTags,
+  short_index_title:p.details?.shortIndexTitle??'',
   link_rewrite:p.details?.slug??raw.link_rewrite??'',description:p.details?.description??raw.description??'',
   description_short:p.details?.descriptionShort??raw.description_short??'',date_add:raw.date_add||p.created_at,date_upd:p.updated_at,
-  __language_ids:ids,__primary_language_id:primary,__language_names:Object.fromEntries((raw.__i18n?.languages||[]).map(row=>[String(row.id),row.name])),__localized:localized,associations:{...(raw.associations||{}),combinations:p.variants.map(v=>({id:v.id}))}};
+  __language_ids:ids,__primary_language_id:primary,__language_names:Object.fromEntries((raw.__i18n?.languages||[]).map(row=>[String(row.id),row.name])),__localized:localized,
+  associations:{...(raw.associations||{}),categories:detailCategories,accessories:detailRelated,combinations:p.variants.map(v=>({id:v.id}))}};
 }
 // The legacy product view and Central's TPV consume the same persistent records.
 // No PrestaShop request is made here; connection status never gates a local read.

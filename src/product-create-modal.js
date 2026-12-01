@@ -1,0 +1,951 @@
+import {esc} from './utils.js?v=37a2cc9d56147627224750f933b29e5f7c5a4bca';
+
+const h = value => esc(String(value ?? ''));
+
+const slugify = text => String(text || '')
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-+|-+$/g, '')
+  .slice(0, 128);
+
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const toNum = v => {
+  const n = Number(String(v ?? '').replace(',', '.').trim());
+  return Number.isFinite(n) ? n : 0;
+};
+
+function ensureModalStyles() {
+  if (document.getElementById('totus-odoo-product-modal-css')) return;
+  const link = document.createElement('link');
+  link.id = 'totus-odoo-product-modal-css';
+  link.rel = 'stylesheet';
+  link.href = new URL('./product-create-modal.css', import.meta.url).href;
+  document.head.append(link);
+}
+
+/**
+ * Abre la Súper Tarjeta emergente estilo Odoo para crear o editar un producto completo.
+ */
+export function openProductCreateModal({
+  stores = [],
+  defaultStore = '',
+  initialProduct = null,
+  rpc,
+  catalogLookup = null,
+  onSaved = async () => {},
+  onPublish = null,
+  trigger = null
+} = {}) {
+  ensureModalStyles();
+
+  const existing = document.getElementById('totusOdooProductModal');
+  if (existing) existing.remove();
+
+  const availableStores = (stores || []).filter(s => s && s.key);
+  const firstStore = availableStores.find(s => s.key === defaultStore)?.key || availableStores[0]?.key || '';
+
+  const initDetails = initialProduct?.details || {};
+  const initName = initialProduct?.name || '';
+  const initRef = initialProduct?.sku || initialProduct?.reference || '';
+  const initGross = initialProduct?.current_pvp != null
+    ? round2(initialProduct.current_pvp)
+    : (initialProduct?.__grossCents != null ? round2(initialProduct.__grossCents / 100) : 0);
+  const initTaxPct = initialProduct?.__taxBasisPoints != null ? initialProduct.__taxBasisPoints / 100 : 21;
+  const initNet = initGross > 0 ? round2(initGross / (1 + initTaxPct / 100)) : 0;
+  const initCost = toNum(initDetails.wholesalePrice ?? initDetails.suppliers?.[0]?.costNet ?? initialProduct?.wholesale_price ?? 0);
+
+  const state = {
+    tab: 'general',
+    busy: false,
+    status: '',
+    statusKind: '',
+    selectedStores: new Set(firstStore ? [firstStore] : []),
+    activeStoreTab: firstStore,
+    metaByStore: new Map(),
+    relatedCatalogByStore: new Map(),
+    relatedQuery: '',
+    productIdByStore: initialProduct?.id && firstStore ? { [firstStore]: initialProduct.id } : {},
+
+    // Campos comunes / base
+    name: initName,
+    reference: initRef,
+    ean: initDetails.ean || '',
+    mpn: initDetails.mpn || '',
+    upc: initDetails.upc || '',
+    isbn: initDetails.isbn || '',
+    productType: (initialProduct?.variants?.length || 0) > 0 ? 'variants' : 'simple',
+    active: initialProduct ? Boolean(initialProduct.catalogue?.some(c => c.active)) : false,
+    availableForOrder: initDetails.availableForOrder !== false,
+    showPrice: initDetails.showPrice !== false,
+    onlineOnly: Boolean(initDetails.onlineOnly),
+    visibility: initDetails.visibility || 'both',
+    condition: initDetails.condition || 'new',
+
+    // Precios
+    taxPct: initTaxPct,
+    priceNet: initNet,
+    priceGross: initGross,
+    costNet: initCost,
+    onSale: Boolean(initDetails.onSale),
+    ecotax: toNum(initDetails.ecotax),
+
+    // Organización por tienda (por defecto usa la tienda activa)
+    brandId: initialProduct?.brand_id || '',
+    supplierId: initialProduct?.supplier_id || '',
+    taxGroupId: initDetails.taxGroupId || '',
+    defaultCategory: String(initDetails.defaultCategory || ''),
+    categories: Array.isArray(initDetails.categories) ? initDetails.categories.map(String) : [],
+
+    // Textos y SEO
+    descriptionShort: initDetails.descriptionShort || '',
+    description: initDetails.description || '',
+    metaTitle: initDetails.metaTitle || '',
+    metaDescription: initDetails.metaDescription || '',
+    slug: initDetails.slug || (initName ? slugify(initName) : ''),
+    shortIndexTitle: initDetails.shortIndexTitle || '',
+    tags: Array.isArray(initDetails.tags) ? [...initDetails.tags] : [],
+    tagDraft: '',
+    relatedProductIds: Array.isArray(initDetails.relatedProductIds) ? initDetails.relatedProductIds.map(String) : [],
+
+    // Override por tienda adicional (anti-duplicado Google cuando hay 2+ webs)
+    perStoreOverrides: {},
+
+    // Variaciones
+    variants: Array.isArray(initialProduct?.variants)
+      ? initialProduct.variants.map((v, idx) => ({
+          id: v.id || null,
+          isDefault: idx === 0,
+          attributesText: v.name || Object.entries(v.attributes || {}).map(([k, val]) => `${k}: ${val}`).join('; '),
+          reference: v.sku || '',
+          ean: '',
+          costNet: toNum(v.cost_net),
+          impactNet: 0,
+          weight: toNum(initDetails.weight || 0),
+          stock: 0,
+          imageIndex: ''
+        }))
+      : [],
+
+    // Galería
+    images: Array.isArray(initDetails.images)
+      ? initDetails.images.map((img, i) => ({
+          url: typeof img === 'string' ? img : (img.url || img.src || ''),
+          name: img.name || `imagen-${i + 1}.png`,
+          legend: img.legend || img.alt || '',
+          isCover: i === 0
+        }))
+      : [],
+    imageUrlDraft: '',
+
+    // Proveedores múltiples
+    suppliers: Array.isArray(initDetails.suppliers) && initDetails.suppliers.length
+      ? initDetails.suppliers.map(s => ({
+          supplierId: s.supplierId || initialProduct?.supplier_id || '',
+          reference: s.reference || '',
+          costNet: toNum(s.costNet),
+          currency: s.currency || 'EUR'
+        }))
+      : [{ supplierId: initialProduct?.supplier_id || '', reference: '', costNet: initCost, currency: 'EUR' }],
+
+    // Transporte y stock
+    weight: toNum(initDetails.weight),
+    width: toNum(initDetails.width),
+    height: toNum(initDetails.height),
+    depth: toNum(initDetails.depth),
+    additionalShippingCost: toNum(initDetails.additionalShippingCost),
+    deliveryInStock: initDetails.deliveryInStock || '',
+    deliveryOutStock: initDetails.deliveryOutStock || '',
+    stock: toNum(initDetails.stock),
+    minimalQuantity: Math.max(1, Number(initDetails.minimalQuantity) || 1),
+    outOfStock: String(initDetails.outOfStock ?? '2'),
+    location: initDetails.location || '',
+    notes: initialProduct?.notes || ''
+  };
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'totusOdooProductModal';
+  dialog.className = 'totus-odoo-modal';
+
+  const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [] };
+
+  async function loadStoreMeta(storeId) {
+    if (!storeId || state.metaByStore.has(storeId) || typeof rpc !== 'function') return;
+    try {
+      const meta = await rpc('totus_central_product_workspace_meta', { p_store: storeId });
+      state.metaByStore.set(storeId, {
+        brands: Array.isArray(meta?.brands) ? meta.brands : [],
+        suppliers: Array.isArray(meta?.suppliers) ? meta.suppliers : [],
+        categories: Array.isArray(meta?.categories) ? meta.categories : [],
+        taxGroups: Array.isArray(meta?.taxGroups) ? meta.taxGroups : []
+      });
+      if (!state.taxGroupId && meta?.taxGroups?.length) {
+        const es21 = meta.taxGroups.find(t => /21/.test(String(t.name || '')));
+        if (es21) state.taxGroupId = String(es21.id);
+      }
+      render();
+    } catch (err) {
+      state.status = 'No se pudieron cargar los catálogos de la tienda: ' + (err?.message || 'error');
+      state.statusKind = 'error';
+      render();
+    }
+  }
+
+  async function loadRelatedCatalog(storeId) {
+    if (!storeId || state.relatedCatalogByStore.has(storeId) || typeof catalogLookup !== 'function') return;
+    try {
+      const items = await catalogLookup(storeId);
+      state.relatedCatalogByStore.set(storeId, Array.isArray(items) ? items : []);
+      render();
+    } catch { /* ignore */ }
+  }
+
+  function parseAttributes(text) {
+    const out = {};
+    for (const part of String(text || '').split(/[;|,]/)) {
+      const idx = part.indexOf(':');
+      if (idx > 0) {
+        const k = part.slice(0, idx).trim();
+        const v = part.slice(idx + 1).trim();
+        if (k && v) out[k] = v;
+      } else if (part.trim()) {
+        out['Acabado'] = part.trim();
+      }
+    }
+    return Object.keys(out).length ? out : { Variante: 'Estándar' };
+  }
+
+  function storeValues(storeId) {
+    if (storeId === state.activeStoreTab || state.selectedStores.size <= 1) {
+      return {
+        name: state.name,
+        descriptionShort: state.descriptionShort,
+        description: state.description,
+        metaTitle: state.metaTitle,
+        metaDescription: state.metaDescription,
+        slug: state.slug,
+        shortIndexTitle: state.shortIndexTitle,
+        tags: state.tags
+      };
+    }
+    const ov = state.perStoreOverrides[storeId] || {};
+    return {
+      name: ov.name ?? state.name,
+      descriptionShort: ov.descriptionShort ?? state.descriptionShort,
+      description: ov.description ?? state.description,
+      metaTitle: ov.metaTitle ?? state.metaTitle,
+      metaDescription: ov.metaDescription ?? state.metaDescription,
+      slug: ov.slug ?? state.slug,
+      shortIndexTitle: ov.shortIndexTitle ?? state.shortIndexTitle,
+      tags: Array.isArray(ov.tags) ? ov.tags : state.tags
+    };
+  }
+
+  function counterHtml(len, max, rec = null) {
+    const cls = len > max ? 'over' : (rec && len > rec ? 'warn' : '');
+    return `<span class="odoo-counter ${cls}">${len} / ${max}${rec ? ` (rec. ${rec})` : ''}</span>`;
+  }
+
+  function renderTabs() {
+    const tabs = [
+      ['general', 'Información General'],
+      ['variants', `Atributos y Variaciones (${state.variants.length})`],
+      ['seo', 'Descripciones & SEO'],
+      ['gallery', `Galería & Fotos (${state.images.length})`],
+      ['suppliers', `Compra & Proveedores (${state.suppliers.length})`],
+      ['shipping', 'Transporte & Stock'],
+      ['stores', `Tiendas de destino (${state.selectedStores.size})`]
+    ];
+    return `<nav class="odoo-tabs" role="tablist">${tabs.map(([id, label]) =>
+      `<button type="button" class="odoo-tab-btn" role="tab" aria-selected="${state.tab === id}" data-odoo-tab="${id}">${h(label)}</button>`
+    ).join('')}</nav>`;
+  }
+
+  function renderGeneralTab() {
+    const meta = currentStoreMeta();
+    const marginEur = round2(state.priceNet - state.costNet);
+    const marginPct = state.priceNet > 0 ? round2((marginEur / state.priceNet) * 100) : 0;
+
+    return `<div class="odoo-grid-2">
+      <div class="odoo-col">
+        <div class="odoo-field">
+          <span>Tipo de producto</span>
+          <select data-odoo-field="productType">
+            <option value="simple" ${state.productType === 'simple' ? 'selected' : ''}>Producto simple</option>
+            <option value="variants" ${state.productType === 'variants' ? 'selected' : ''}>Producto con variaciones</option>
+          </select>
+        </div>
+        <div class="odoo-field">
+          <span>Fabricante / Marca</span>
+          <select data-odoo-field="brandId">
+            <option value="">Sin marca asignada</option>
+            ${meta.brands.map(b => `<option value="${h(b.id)}" ${String(b.id) === String(state.brandId) ? 'selected' : ''}>${h(b.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="odoo-field">
+          <span>Categoría principal</span>
+          <select data-odoo-field="defaultCategory">
+            <option value="">Seleccionar categoría</option>
+            ${meta.categories.map(c => `<option value="${h(c.id)}" ${String(c.id) === String(state.defaultCategory) ? 'selected' : ''}>${h(c.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="odoo-field">
+          <span>Referencia interna (SKU)</span>
+          <input data-odoo-field="reference" value="${h(state.reference)}" placeholder="Común entre webs (ej. K-XROS-6)">
+        </div>
+        <div class="odoo-field">
+          <span>Código de barras (EAN-13)</span>
+          <div>
+            <input data-odoo-field="ean" value="${h(state.ean)}" maxlength="13" placeholder="${state.productType === 'variants' ? 'Vacío en principal si hay variaciones' : 'Opcional (13 dígitos)'}">
+            <p class="odoo-inline-note">Si aún no tienes el producto físico o tiene variaciones distintas, déjalo vacío.</p>
+          </div>
+        </div>
+        <div class="odoo-field">
+          <span>MPN / UPC / ISBN</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+            <input data-odoo-field="mpn" value="${h(state.mpn)}" placeholder="MPN">
+            <input data-odoo-field="upc" value="${h(state.upc)}" placeholder="UPC">
+            <input data-odoo-field="isbn" value="${h(state.isbn)}" placeholder="ISBN">
+          </div>
+        </div>
+        <div class="odoo-field">
+          <span>Estado / Visibilidad</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <select data-odoo-field="condition">
+              <option value="new" ${state.condition === 'new' ? 'selected' : ''}>Nuevo</option>
+              <option value="used" ${state.condition === 'used' ? 'selected' : ''}>Usado</option>
+              <option value="refurbished" ${state.condition === 'refurbished' ? 'selected' : ''}>Reacondicionado</option>
+            </select>
+            <select data-odoo-field="visibility">
+              <option value="both" ${state.visibility === 'both' ? 'selected' : ''}>Catálogo y búsqueda</option>
+              <option value="catalog" ${state.visibility === 'catalog' ? 'selected' : ''}>Solo catálogo</option>
+              <option value="search" ${state.visibility === 'search' ? 'selected' : ''}>Solo búsqueda</option>
+              <option value="none" ${state.visibility === 'none' ? 'selected' : ''}>Oculto</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="odoo-col">
+        <div class="odoo-field">
+          <span>Precio venta (sin IVA)</span>
+          <div>
+            <input type="number" step="0.01" min="0" data-odoo-price="net" value="${h(state.priceNet)}">
+            <p class="odoo-inline-note">(= ${h(state.priceGross.toFixed(2))} € impuestos incluidos)</p>
+          </div>
+        </div>
+        <div class="odoo-field">
+          <span>Impuestos (IVA)</span>
+          <select data-odoo-field="taxPct">
+            <option value="21" ${Number(state.taxPct) === 21 ? 'selected' : ''}>IVA 21 % (General)</option>
+            <option value="10" ${Number(state.taxPct) === 10 ? 'selected' : ''}>IVA 10 % (Reducido)</option>
+            <option value="4" ${Number(state.taxPct) === 4 ? 'selected' : ''}>IVA 4 % (Superreducido)</option>
+            <option value="0" ${Number(state.taxPct) === 0 ? 'selected' : ''}>Exento (0 %)</option>
+          </select>
+        </div>
+        <div class="odoo-field">
+          <span>PVP Final (IVA incl.)</span>
+          <input type="number" step="0.01" min="0" data-odoo-price="gross" value="${h(state.priceGross)}">
+        </div>
+        <div class="odoo-field">
+          <span>Coste neto proveedor (€)</span>
+          <input type="number" step="0.01" min="0" data-odoo-field="costNet" value="${h(state.costNet)}">
+        </div>
+        <div class="odoo-field">
+          <span>Margen estimado</span>
+          <div>
+            <strong>${h(marginEur.toFixed(2))} €</strong> · <strong>${h(marginPct.toFixed(1))} %</strong>
+            <label style="margin-left:12px;font-weight:500"><input type="checkbox" data-odoo-check="onSale" ${state.onSale ? 'checked' : ''}> Indicador ¡En oferta!</label>
+          </div>
+        </div>
+        <div class="odoo-field stack">
+          <span>Resumen corto (Teaser) ${counterHtml(state.descriptionShort.length, 800)}</span>
+          <textarea rows="4" data-odoo-field="descriptionShort" placeholder="Párrafo breve + lista con <strong>palabras clave</strong> y enlace interno a la web...">${h(state.descriptionShort)}</textarea>
+        </div>
+      </div>
+    </div>
+    <div class="odoo-field stack" style="margin-top:14px">
+      <span>Notas internas</span>
+      <textarea rows="2" data-odoo-field="notes" placeholder="Notas internas de compra, almacén o revisión...">${h(state.notes)}</textarea>
+    </div>`;
+  }
+
+  function renderVariantsTab() {
+    return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
+      <p class="odoo-inline-note" style="margin:0">Cuando hay variaciones, el EAN se introduce en cada variación (o se deja vacío hasta recibir la mercancía). Cada variación puede llevar su propia imagen.</p>
+      <button type="button" class="odoo-btn primary" data-odoo-action="add-variant">+ Añadir variación</button>
+    </div>
+    ${state.variants.length === 0
+      ? '<p class="odoo-inline-note">No hay variaciones añadidas. Pulsa «+ Añadir variación» para convertir este producto en producto con combinaciones.</p>'
+      : `<table class="odoo-table">
+          <thead>
+            <tr>
+              <th>Pred.</th>
+              <th>Atributos (ej. Color: Negro)</th>
+              <th>Referencia</th>
+              <th>EAN-13 (opcional)</th>
+              <th>Coste (€)</th>
+              <th>Impacto sin IVA (€)</th>
+              <th>Peso (kg)</th>
+              <th>Stock</th>
+              <th>Foto</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.variants.map((v, i) => `<tr>
+              <td style="text-align:center"><input type="radio" name="odooDefaultVar" data-odoo-var-default="${i}" ${v.isDefault ? 'checked' : ''}></td>
+              <td><input data-odoo-var="${i}" data-key="attributesText" value="${h(v.attributesText)}" placeholder="Color: Negro"></td>
+              <td><input data-odoo-var="${i}" data-key="reference" value="${h(v.reference)}" placeholder="${h((state.reference || 'REF') + '-V' + (i + 1))}"></td>
+              <td><input data-odoo-var="${i}" data-key="ean" maxlength="13" value="${h(v.ean)}" placeholder="Opcional"></td>
+              <td><input type="number" step="0.01" data-odoo-var="${i}" data-key="costNet" value="${h(v.costNet)}"></td>
+              <td><input type="number" step="0.01" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}"></td>
+              <td><input type="number" step="0.001" data-odoo-var="${i}" data-key="weight" value="${h(v.weight)}"></td>
+              <td><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}"></td>
+              <td>
+                <select data-odoo-var="${i}" data-key="imageIndex">
+                  <option value="">Galería general</option>
+                  ${state.images.map((img, idx) => `<option value="${idx}" ${String(v.imageIndex) === String(idx) ? 'selected' : ''}>Foto #${idx + 1}</option>`).join('')}
+                </select>
+              </td>
+              <td><button type="button" class="odoo-btn" data-odoo-remove-var="${i}">✕</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`}`;
+  }
+
+  function renderSeoTab() {
+    const relatedList = state.relatedCatalogByStore.get(state.activeStoreTab) || [];
+    const q = state.relatedQuery.trim().toLowerCase();
+    const filteredRelated = q
+      ? relatedList.filter(p => `${p.name} ${p.sku} ${p.source_id}`.toLowerCase().includes(q)).slice(0, 12)
+      : relatedList.slice(0, 8);
+
+    return `<div class="odoo-col">
+      <div class="odoo-field stack">
+        <span>Descripción detallada (HTML) ${counterHtml(state.description.length, 21844)}</span>
+        <textarea rows="8" data-odoo-field="description" placeholder="HTML completo con <h2>, <h3>, <strong> en palabras clave, enlaces internos a la web e imágenes propias...">${h(state.description)}</textarea>
+      </div>
+      <div class="odoo-grid-2">
+        <div class="odoo-col">
+          <div class="odoo-field stack">
+            <span>Meta-título ${counterHtml(state.metaTitle.length, 128, 60)}</span>
+            <input data-odoo-field="metaTitle" maxlength="128" value="${h(state.metaTitle)}">
+          </div>
+          <div class="odoo-field stack">
+            <span>URL amigable (slug) ${counterHtml(state.slug.length, 128)}</span>
+            <div style="display:flex;gap:6px">
+              <input data-odoo-field="slug" maxlength="128" value="${h(state.slug)}">
+              <button type="button" class="odoo-btn" data-odoo-action="gen-slug">Generar</button>
+            </div>
+          </div>
+          <div class="odoo-field stack">
+            <span>Módulo SEO · Frase corta (máx. 4 palabras en orden del nombre)</span>
+            <input data-odoo-field="shortIndexTitle" value="${h(state.shortIndexTitle)}" placeholder="Ej. Vaporesso XROS 6 1800mAh">
+          </div>
+        </div>
+        <div class="odoo-col">
+          <div class="odoo-field stack">
+            <span>Meta descripción ${counterHtml(state.metaDescription.length, 512, 160)}</span>
+            <textarea rows="3" data-odoo-field="metaDescription" maxlength="512">${h(state.metaDescription)}</textarea>
+          </div>
+          <div class="odoo-field stack">
+            <span>Etiquetas (palabras sueltas del nombre, máx. 32 car./etiqueta)</span>
+            <div style="display:flex;gap:6px">
+              <input data-odoo-field="tagDraft" maxlength="32" value="${h(state.tagDraft)}" placeholder="Escribe una etiqueta y pulsa Añadir">
+              <button type="button" class="odoo-btn" data-odoo-action="add-tag">Añadir</button>
+            </div>
+            <div class="odoo-chips">
+              ${state.tags.map((t, idx) => `<span class="odoo-chip">${h(t)} <button type="button" data-odoo-remove-tag="${idx}">×</button></span>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="odoo-field stack" style="margin-top:8px">
+        <span>Productos relacionados (mín. 5, máx. 10) — ${state.relatedProductIds.length} seleccionados</span>
+        <input data-odoo-field="relatedQuery" value="${h(state.relatedQuery)}" placeholder="Buscar por nombre, referencia o ID en el catálogo de esta tienda...">
+        <div class="odoo-chips">
+          ${state.relatedProductIds.map((rid, idx) => {
+            const match = relatedList.find(p => String(p.source_id || p.id) === String(rid));
+            return `<span class="odoo-chip">#${h(rid)}${match ? ' · ' + h(match.name) : ''} <button type="button" data-odoo-remove-rel="${idx}">×</button></span>`;
+          }).join('')}
+        </div>
+        ${filteredRelated.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+          ${filteredRelated.map(p => {
+            const pid = String(p.source_id || p.id);
+            const added = state.relatedProductIds.includes(pid);
+            return `<button type="button" class="odoo-btn" data-odoo-add-rel="${h(pid)}" ${added || state.relatedProductIds.length >= 10 ? 'disabled' : ''}>+ ${h(p.name)} (#${h(pid)})</button>`;
+          }).join('')}
+        </div>` : '<p class="odoo-inline-note">Pulsa «Buscar» o escribe para elegir productos reales de la tienda.</p>'}
+      </div>
+    </div>`;
+  }
+
+  function renderGalleryTab() {
+    return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+      <label class="odoo-btn primary" style="cursor:pointer">
+        + Subir PNG sin fondo
+        <input type="file" accept="image/*" multiple data-odoo-upload="gallery" hidden>
+      </label>
+      <input style="flex:1;min-width:240px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px" data-odoo-field="imageUrlDraft" value="${h(state.imageUrlDraft)}" placeholder="O pega URL limpia de imagen (sin -large_default)">
+      <button type="button" class="odoo-btn" data-odoo-action="add-image-url">Añadir URL</button>
+    </div>
+    <p class="odoo-inline-note">Sin variaciones: mínimo 2 y máximo 5 imágenes. Con variaciones: 1 imagen por variación. Leyenda obligatoria de máximo 128 caracteres.</p>
+    <div class="odoo-gallery-grid">
+      ${state.images.map((img, i) => `<div class="odoo-gallery-card">
+        <img src="${h(img.url)}" alt="${h(img.legend || img.name)}">
+        <label style="font-size:11px;display:flex;align-items:center;gap:6px">
+          <input type="radio" name="odooCoverImg" data-odoo-cover="${i}" ${img.isCover ? 'checked' : ''}> Imagen de portada
+        </label>
+        <div class="odoo-field stack">
+          <span>Leyenda ${counterHtml((img.legend || '').length, 128)}</span>
+          <input maxlength="128" data-odoo-img-legend="${i}" value="${h(img.legend || '')}" placeholder="Descripción breve de la imagen">
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:6px">
+          <button type="button" class="odoo-btn" data-odoo-img-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="odoo-btn" data-odoo-img-move="${i}" data-dir="1" ${i === state.images.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="odoo-btn" data-odoo-img-del="${i}">Eliminar</button>
+        </div>
+      </div>`).join('')}
+    </div>`;
+  }
+
+  function renderSuppliersTab() {
+    const meta = currentStoreMeta();
+    return `<div class="odoo-field" style="max-width:520px;margin-bottom:14px">
+      <span>Proveedor principal</span>
+      <select data-odoo-field="supplierId">
+        <option value="">Sin proveedor asignado</option>
+        ${meta.suppliers.map(s => `<option value="${h(s.id)}" ${String(s.id) === String(state.supplierId) ? 'selected' : ''}>${h(s.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <strong>Proveedores asociados y precios de coste (pestaña Opciones en PrestaShop)</strong>
+      <button type="button" class="odoo-btn primary" data-odoo-action="add-supplier">+ Añadir proveedor</button>
+    </div>
+    <table class="odoo-table">
+      <thead>
+        <tr>
+          <th>Proveedor</th>
+          <th>Ref. proveedor</th>
+          <th>Precio de compra (imp. excl. €)</th>
+          <th>Moneda</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${state.suppliers.map((row, i) => `<tr>
+          <td>
+            <select data-odoo-sup="${i}" data-key="supplierId">
+              <option value="">Seleccionar proveedor</option>
+              ${meta.suppliers.map(s => `<option value="${h(s.id)}" ${String(s.id) === String(row.supplierId) ? 'selected' : ''}>${h(s.name)}</option>`).join('')}
+            </select>
+          </td>
+          <td><input data-odoo-sup="${i}" data-key="reference" value="${h(row.reference)}" placeholder="Ref. en proveedor"></td>
+          <td><input type="number" step="0.01" min="0" data-odoo-sup="${i}" data-key="costNet" value="${h(row.costNet)}"></td>
+          <td><input data-odoo-sup="${i}" data-key="currency" value="${h(row.currency)}" readonly></td>
+          <td><button type="button" class="odoo-btn" data-odoo-remove-sup="${i}">✕</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+  }
+
+  function renderShippingTab() {
+    return `<div class="odoo-grid-2">
+      <div class="odoo-col">
+        <div class="odoo-field"><span>Peso (kg)</span><input type="number" step="0.001" min="0" data-odoo-field="weight" value="${h(state.weight)}"></div>
+        <div class="odoo-field"><span>Anchura (cm)</span><input type="number" step="0.1" min="0" data-odoo-field="width" value="${h(state.width)}"></div>
+        <div class="odoo-field"><span>Altura (cm)</span><input type="number" step="0.1" min="0" data-odoo-field="height" value="${h(state.height)}"></div>
+        <div class="odoo-field"><span>Profundidad (cm)</span><input type="number" step="0.1" min="0" data-odoo-field="depth" value="${h(state.depth)}"></div>
+        <div class="odoo-field"><span>Gastos envío adic. (€)</span><input type="number" step="0.01" min="0" data-odoo-field="additionalShippingCost" value="${h(state.additionalShippingCost)}"></div>
+      </div>
+      <div class="odoo-col">
+        <div class="odoo-field"><span>Stock inicial</span><input type="number" step="1" data-odoo-field="stock" value="${h(state.stock)}"></div>
+        <div class="odoo-field"><span>Cantidad mínima</span><input type="number" step="1" min="1" data-odoo-field="minimalQuantity" value="${h(state.minimalQuantity)}"></div>
+        <div class="odoo-field">
+          <span>Sin existencias</span>
+          <select data-odoo-field="outOfStock">
+            <option value="2" ${state.outOfStock === '2' ? 'selected' : ''}>Preferencia de la tienda</option>
+            <option value="0" ${state.outOfStock === '0' ? 'selected' : ''}>Denegar pedidos</option>
+            <option value="1" ${state.outOfStock === '1' ? 'selected' : ''}>Permitir pedidos</option>
+          </select>
+        </div>
+        <div class="odoo-field"><span>Ubicación almacén</span><input data-odoo-field="location" value="${h(state.location)}" placeholder="Ej. Estantería A-3"></div>
+        <div class="odoo-field"><span>Plazo en stock</span><input data-odoo-field="deliveryInStock" value="${h(state.deliveryInStock)}" placeholder="Ej. 24-48 h"></div>
+      </div>
+    </div>`;
+  }
+
+  function renderStoresTab() {
+    const selectedList = [...state.selectedStores];
+    return `<p class="odoo-inline-note" style="margin-bottom:10px">Selecciona en qué tienda(s) o web(s) crear este producto. Si marcas varias webs, la <b>Referencia</b> y variaciones coinciden, pero debes diferenciar los textos y SEO por tienda para evitar penalizaciones de Google.</p>
+    <div class="odoo-store-cards">
+      ${availableStores.map(s => {
+        const checked = state.selectedStores.has(s.key);
+        return `<label class="odoo-store-card ${checked ? 'selected' : ''}">
+          <input type="checkbox" data-odoo-store-toggle="${h(s.key)}" ${checked ? 'checked' : ''}>
+          <div>
+            <strong>${h(s.label || s.name || s.key)}</strong>
+            <div class="odoo-inline-note">${h(s.origin || 'Tienda local')}</div>
+          </div>
+        </label>`;
+      }).join('')}
+    </div>
+    ${selectedList.length > 1 ? selectedList.filter(k => k !== state.activeStoreTab).map(storeId => {
+      const storeLabel = availableStores.find(s => s.key === storeId)?.label || storeId;
+      const ov = storeValues(storeId);
+      return `<fieldset style="border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-top:10px">
+        <legend style="font-weight:700;font-size:12px;padding:0 6px">Textos y SEO independientes para ${h(storeLabel)}</legend>
+        <div class="odoo-grid-2">
+          <div class="odoo-field stack"><span>Nombre único (${h(storeLabel)})</span><input data-odoo-ov="${h(storeId)}" data-key="name" value="${h(ov.name)}"></div>
+          <div class="odoo-field stack"><span>URL amigable (${h(storeLabel)})</span><input data-odoo-ov="${h(storeId)}" data-key="slug" value="${h(ov.slug)}"></div>
+          <div class="odoo-field stack"><span>Meta-título (${h(storeLabel)})</span><input data-odoo-ov="${h(storeId)}" data-key="metaTitle" value="${h(ov.metaTitle)}"></div>
+          <div class="odoo-field stack"><span>Meta descripción (${h(storeLabel)})</span><input data-odoo-ov="${h(storeId)}" data-key="metaDescription" value="${h(ov.metaDescription)}"></div>
+        </div>
+        <div class="odoo-field stack" style="margin-top:8px"><span>Resumen corto (${h(storeLabel)})</span><textarea rows="2" data-odoo-ov="${h(storeId)}" data-key="descriptionShort">${h(ov.descriptionShort)}</textarea></div>
+        <div class="odoo-field stack" style="margin-top:8px"><span>Descripción HTML (${h(storeLabel)})</span><textarea rows="4" data-odoo-ov="${h(storeId)}" data-key="description">${h(ov.description)}</textarea></div>
+      </fieldset>`;
+    }).join('') : ''}`;
+  }
+
+  function render() {
+    const coverImg = state.images.find(i => i.isCover) || state.images[0] || null;
+    const bodyByTab = {
+      general: renderGeneralTab,
+      variants: renderVariantsTab,
+      seo: renderSeoTab,
+      gallery: renderGalleryTab,
+      suppliers: renderSuppliersTab,
+      shipping: renderShippingTab,
+      stores: renderStoresTab
+    }[state.tab]();
+
+    dialog.innerHTML = `
+      <header class="odoo-topbar">
+        <div class="odoo-breadcrumb">
+          <span>Productos / ${state.name ? h(state.name) : 'Nuevo'}</span>
+          <span class="odoo-badge ${initialProduct?.source_id ? 'published' : ''}">${initialProduct?.source_id ? 'Publicado #' + h(initialProduct.source_id) : 'Borrador'}</span>
+        </div>
+        <div class="odoo-actions">
+          <button type="button" class="odoo-btn primary" data-odoo-action="save-central" ${state.busy ? 'disabled' : ''}>Guardar en Central</button>
+          <button type="button" class="odoo-btn accent" data-odoo-action="save-publish" ${state.busy ? 'disabled' : ''}>Crear y publicar en PrestaShop</button>
+          <button type="button" class="odoo-btn" data-odoo-action="close" ${state.busy ? 'disabled' : ''}>Cerrar</button>
+        </div>
+      </header>
+
+      <div class="odoo-scroll">
+        <section class="odoo-header">
+          <div>
+            <span class="odoo-title-label">Nombre del producto</span>
+            <input class="odoo-title-input" data-odoo-field="name" value="${h(state.name)}" placeholder="Ej. Vaporesso XROS 6 1800mAh Kit Pod">
+            <div class="odoo-quick-flags">
+              <label><input type="checkbox" data-odoo-check="active" ${state.active ? 'checked' : ''}> Activo / En línea</label>
+              <label><input type="checkbox" data-odoo-check="availableForOrder" ${state.availableForOrder ? 'checked' : ''}> Puede ser comprado</label>
+              <label><input type="checkbox" data-odoo-check="showPrice" ${state.showPrice ? 'checked' : ''}> Mostrar precio</label>
+              <label><input type="checkbox" data-odoo-check="onlineOnly" ${state.onlineOnly ? 'checked' : ''}> Solo venta online</label>
+            </div>
+          </div>
+          <label class="odoo-cover-box" title="Subir imagen principal sin fondo">
+            ${coverImg ? `<img src="${h(coverImg.url)}" alt="Portada">` : '<span>📷 +<br>Portada</span>'}
+            <input type="file" accept="image/*" data-odoo-upload="cover" hidden>
+          </label>
+        </section>
+
+        ${renderTabs()}
+        <section>${bodyByTab}</section>
+      </div>
+
+      <footer class="odoo-status-bar ${h(state.statusKind)}">
+        <span>${h(state.status || 'Completa los datos y guarda en Totus Central FINAL o publica directamente en PrestaShop.')}</span>
+        <span>Tiendas: ${h([...state.selectedStores].map(k => availableStores.find(s => s.key === k)?.label || k).join(', ') || 'Ninguna')}</span>
+      </footer>
+    `;
+  }
+
+  async function saveToCentral() {
+    if (!state.name.trim() || !state.reference.trim()) {
+      throw Error('Indica al menos el Nombre del producto y la Referencia interna (SKU).');
+    }
+    if (!state.selectedStores.size) {
+      throw Error('Selecciona al menos una tienda de destino.');
+    }
+    const results = [];
+    for (const storeId of state.selectedStores) {
+      const sv = storeValues(storeId);
+      const priceCents = Math.max(0, Math.round(toNum(state.priceGross) * 100));
+      const taxBasisPoints = Math.round(toNum(state.taxPct) * 100);
+      const payload = {
+        name: sv.name.trim(),
+        reference: state.reference.trim(),
+        priceCents,
+        taxBasisPoints,
+        stock: Math.round(toNum(state.stock)),
+        unit: 'unit',
+        ean: state.variants.length ? '' : state.ean.trim(),
+        brandId: state.brandId || '',
+        supplierId: state.supplierId || '',
+        active: state.active,
+        notes: state.notes,
+        wholesalePrice: toNum(state.costNet),
+        weight: toNum(state.weight),
+        width: toNum(state.width),
+        height: toNum(state.height),
+        depth: toNum(state.depth),
+        additionalShippingCost: toNum(state.additionalShippingCost),
+        deliveryInStock: state.deliveryInStock,
+        deliveryOutStock: state.deliveryOutStock,
+        minimalQuantity: state.minimalQuantity,
+        outOfStock: state.outOfStock,
+        location: state.location,
+        visibility: state.visibility,
+        condition: state.condition,
+        availableForOrder: state.availableForOrder,
+        showPrice: state.showPrice,
+        onlineOnly: state.onlineOnly,
+        onSale: state.onSale,
+        descriptionShort: sv.descriptionShort,
+        description: sv.description,
+        metaTitle: sv.metaTitle,
+        metaDescription: sv.metaDescription,
+        slug: sv.slug || slugify(sv.name),
+        shortIndexTitle: sv.shortIndexTitle,
+        tags: sv.tags,
+        defaultCategory: state.defaultCategory,
+        categories: state.categories.length ? state.categories : (state.defaultCategory ? [state.defaultCategory] : []),
+        relatedProductIds: state.relatedProductIds,
+        images: state.images,
+        suppliers: state.suppliers,
+        variants: state.variants.map((v, idx) => ({
+          ...(v.id ? { id: v.id } : {}),
+          reference: (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(),
+          attributes: parseAttributes(v.attributesText),
+          priceCents: Math.max(0, Math.round((toNum(state.priceNet) + toNum(v.impactNet)) * (1 + toNum(state.taxPct) / 100) * 100)),
+          costNet: String(toNum(v.costNet)),
+          stock: Math.round(toNum(v.stock)),
+          ean: (v.ean || '').trim(),
+          active: state.active
+        }))
+      };
+      const existingId = state.productIdByStore[storeId] || null;
+      const res = await rpc('totus_local_store_workspace', {
+        p_store: storeId,
+        p_kind: 'products',
+        p_action: 'save',
+        p_id: existingId,
+        p_request: crypto.randomUUID(),
+        p_data: payload
+      });
+      if (res?.id) state.productIdByStore[storeId] = res.id;
+      results.push({ storeId, id: res?.id || existingId, res });
+    }
+    return results;
+  }
+
+  dialog.addEventListener('click', async e => {
+    const tabBtn = e.target.closest('[data-odoo-tab]');
+    if (tabBtn) {
+      state.tab = tabBtn.dataset.odooTab;
+      render();
+      return;
+    }
+    const actionBtn = e.target.closest('[data-odoo-action]');
+    if (actionBtn) {
+      const action = actionBtn.dataset.odooAction;
+      if (action === 'close') {
+        dialog.close();
+        dialog.remove();
+        trigger?.focus?.();
+        return;
+      }
+      if (action === 'add-variant') {
+        state.productType = 'variants';
+        state.variants.push({
+          id: null,
+          isDefault: state.variants.length === 0,
+          attributesText: '',
+          reference: `${state.reference || 'VAR'}-V${state.variants.length + 1}`,
+          ean: '',
+          costNet: state.costNet,
+          impactNet: 0,
+          weight: state.weight,
+          stock: 0,
+          imageIndex: ''
+        });
+        render();
+        return;
+      }
+      if (action === 'gen-slug') {
+        state.slug = slugify(state.name);
+        render();
+        return;
+      }
+      if (action === 'add-tag') {
+        const t = state.tagDraft.trim().slice(0, 32);
+        if (t && !state.tags.includes(t)) state.tags.push(t);
+        state.tagDraft = '';
+        render();
+        return;
+      }
+      if (action === 'add-image-url') {
+        const u = state.imageUrlDraft.trim();
+        if (u) {
+          state.images.push({ url: u, name: 'imagen.png', legend: state.name.slice(0, 128), isCover: state.images.length === 0 });
+          state.imageUrlDraft = '';
+        }
+        render();
+        return;
+      }
+      if (action === 'add-supplier') {
+        state.suppliers.push({ supplierId: '', reference: '', costNet: state.costNet, currency: 'EUR' });
+        render();
+        return;
+      }
+      if (action === 'save-central' || action === 'save-publish') {
+        state.busy = true;
+        state.status = action === 'save-publish' ? 'Guardando en Central y preparando publicación en PrestaShop...' : 'Guardando borrador en Totus Central FINAL...';
+        state.statusKind = '';
+        render();
+        try {
+          const saved = await saveToCentral();
+          await onSaved(saved);
+          if (action === 'save-publish' && typeof onPublish === 'function') {
+            await onPublish(saved, state);
+          }
+          state.status = 'Guardado correctamente en Totus Central FINAL (' + saved.map(r => r.id).join(', ') + ').';
+          state.statusKind = 'ok';
+        } catch (err) {
+          state.status = err?.message || 'No se pudo guardar el producto.';
+          state.statusKind = 'error';
+        } finally {
+          state.busy = false;
+          render();
+        }
+        return;
+      }
+    }
+
+    const delVar = e.target.closest('[data-odoo-remove-var]');
+    if (delVar) { state.variants.splice(Number(delVar.dataset.odooRemoveVar), 1); render(); return; }
+    const delTag = e.target.closest('[data-odoo-remove-tag]');
+    if (delTag) { state.tags.splice(Number(delTag.dataset.odooRemoveTag), 1); render(); return; }
+    const addRel = e.target.closest('[data-odoo-add-rel]');
+    if (addRel) {
+      const rid = addRel.dataset.odooAddRel;
+      if (!state.relatedProductIds.includes(rid) && state.relatedProductIds.length < 10) state.relatedProductIds.push(rid);
+      render();
+      return;
+    }
+    const delRel = e.target.closest('[data-odoo-remove-rel]');
+    if (delRel) { state.relatedProductIds.splice(Number(delRel.dataset.odooRemoveRel), 1); render(); return; }
+    const delImg = e.target.closest('[data-odoo-img-del]');
+    if (delImg) { state.images.splice(Number(delImg.dataset.odooImgDel), 1); render(); return; }
+    const moveImg = e.target.closest('[data-odoo-img-move]');
+    if (moveImg) {
+      const idx = Number(moveImg.dataset.odooImgMove), dir = Number(moveImg.dataset.dir), to = idx + dir;
+      if (to >= 0 && to < state.images.length) {
+        const [item] = state.images.splice(idx, 1);
+        state.images.splice(to, 0, item);
+      }
+      render();
+      return;
+    }
+    const delSup = e.target.closest('[data-odoo-remove-sup]');
+    if (delSup) { state.suppliers.splice(Number(delSup.dataset.odooRemoveSup), 1); render(); }
+  });
+
+  dialog.addEventListener('input', e => {
+    const t = e.target;
+    if (t.dataset.odooPrice === 'net') {
+      state.priceNet = toNum(t.value);
+      state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
+      const grossInput = dialog.querySelector('[data-odoo-price="gross"]');
+      if (grossInput) grossInput.value = state.priceGross;
+      return;
+    }
+    if (t.dataset.odooPrice === 'gross') {
+      state.priceGross = toNum(t.value);
+      state.priceNet = round2(state.priceGross / (1 + toNum(state.taxPct) / 100));
+      const netInput = dialog.querySelector('[data-odoo-price="net"]');
+      if (netInput) netInput.value = state.priceNet;
+      return;
+    }
+    if (t.dataset.odooField) {
+      state[t.dataset.odooField] = t.value;
+      if (t.dataset.odooField === 'taxPct') {
+        state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
+        render();
+      }
+      return;
+    }
+    if (t.dataset.odooVar !== undefined) {
+      state.variants[Number(t.dataset.odooVar)][t.dataset.key] = t.value;
+      return;
+    }
+    if (t.dataset.odooImgLegend !== undefined) {
+      state.images[Number(t.dataset.odooImgLegend)].legend = t.value;
+      return;
+    }
+    if (t.dataset.odooSup !== undefined) {
+      state.suppliers[Number(t.dataset.odooSup)][t.dataset.key] = t.value;
+      return;
+    }
+    if (t.dataset.odooOv) {
+      state.perStoreOverrides[t.dataset.odooOv] ??= {};
+      state.perStoreOverrides[t.dataset.odooOv][t.dataset.key] = t.value;
+    }
+  });
+
+  dialog.addEventListener('change', async e => {
+    const t = e.target;
+    if (t.dataset.odooCheck) { state[t.dataset.odooCheck] = t.checked; return; }
+    if (t.dataset.odooVarDefault !== undefined) {
+      const idx = Number(t.dataset.odooVarDefault);
+      state.variants.forEach((v, i) => { v.isDefault = i === idx; });
+      return;
+    }
+    if (t.dataset.odooCover !== undefined) {
+      const idx = Number(t.dataset.odooCover);
+      state.images.forEach((img, i) => { img.isCover = i === idx; });
+      return;
+    }
+    if (t.dataset.odooStoreToggle) {
+      const sid = t.dataset.odooStoreToggle;
+      if (t.checked) {
+        state.selectedStores.add(sid);
+        await loadStoreMeta(sid);
+      } else if (state.selectedStores.size > 1) {
+        state.selectedStores.delete(sid);
+      }
+      render();
+      return;
+    }
+    if (t.dataset.odooUpload && t.files?.length) {
+      for (const file of t.files) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const isCover = t.dataset.odooUpload === 'cover' || state.images.length === 0;
+          if (isCover) state.images.forEach(img => { img.isCover = false; });
+          state.images.unshift({
+            url: String(reader.result || ''),
+            name: file.name,
+            legend: state.name.slice(0, 128),
+            isCover
+          });
+          render();
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  });
+
+  document.body.append(dialog);
+  render();
+  dialog.showModal();
+  if (firstStore) {
+    void loadStoreMeta(firstStore);
+    void loadRelatedCatalog(firstStore);
+  }
+  return dialog;
+}
