@@ -2,10 +2,10 @@
  * Reuses Central's URL/secret/response protections. No POSTPV endpoints, cookies,
  * arbitrary URL forwarding, PUT state recovery, SQL or automatic write retries.
  */
-import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
-import {assertQaTarget} from './qa-policy.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
-import {catalogueSearchFields} from '../search-preferences.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
-import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=96080c7ef4035d9685d8fa55fb2a39b0bab3ebf7';
+import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
+import {assertQaTarget} from './qa-policy.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
+import {catalogueSearchFields} from '../search-preferences.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
+import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const cents = value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000_000;
 const requireValue = (condition, code) => { if (!condition) throw new Error(code); };
@@ -109,16 +109,10 @@ export function createTpvNativeTransport(connection, scope, {
     let response;
     try{response=await request(target.href,makeInit());}
     catch(error){
-      if(method==='GET'&&error?.constructor===TypeError){
-        await new Promise(done=>setTimeout(done,80));
-        try{response=await request(target.href,makeInit());}
-        catch(retryError){
-          if(retryError?.constructor===TypeError||retryError?.name==='TimeoutError')throw new Error('TPV_CONNECTION_UNAVAILABLE');
-          throw retryError;
-        }
-      }else if(error?.constructor===TypeError||error?.name==='TimeoutError'){
+      if(error?.constructor===TypeError||error?.name==='TimeoutError'){
         throw new Error('TPV_CONNECTION_UNAVAILABLE');
-      }else throw error;
+      }
+      throw error;
     }
     if(!response.ok) {
       // Only the connector's fixed machine code crosses this boundary. Native
