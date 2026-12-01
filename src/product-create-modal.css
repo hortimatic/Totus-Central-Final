@@ -21,6 +21,18 @@ dialog.totus-odoo-modal::backdrop {
   backdrop-filter: blur(2px);
 }
 
+.totus-odoo-inline-card {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
 .odoo-topbar {
   display: flex;
   flex-wrap: wrap;

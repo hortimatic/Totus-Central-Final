@@ -1,4 +1,4 @@
-import {esc} from './utils.js?v=37a2cc9d56147627224750f933b29e5f7c5a4bca';
+import {esc} from './utils.js?v=86aa7ee0b78b46881390cfae306e77552993edb5';
 
 const h = value => esc(String(value ?? ''));
 
@@ -26,9 +26,9 @@ function ensureModalStyles() {
 }
 
 /**
- * Abre la Súper Tarjeta emergente estilo Odoo para crear o editar un producto completo.
+ * Monta la Súper Tarjeta estilo Odoo en un contenedor (modal o vista inline de #tab-ficha).
  */
-export function openProductCreateModal({
+function mountOdooCard(container, {
   stores = [],
   defaultStore = '',
   initialProduct = null,
@@ -36,12 +36,11 @@ export function openProductCreateModal({
   catalogLookup = null,
   onSaved = async () => {},
   onPublish = null,
-  trigger = null
+  onClose = null,
+  onBack = null,
+  isModal = true
 } = {}) {
   ensureModalStyles();
-
-  const existing = document.getElementById('totusOdooProductModal');
-  if (existing) existing.remove();
 
   const availableStores = (stores || []).filter(s => s && s.key);
   const firstStore = availableStores.find(s => s.key === defaultStore)?.key || availableStores[0]?.key || '';
@@ -164,9 +163,7 @@ export function openProductCreateModal({
     notes: initialProduct?.notes || ''
   };
 
-  const dialog = document.createElement('dialog');
-  dialog.id = 'totusOdooProductModal';
-  dialog.className = 'totus-odoo-modal';
+  const dialog = container;
 
   const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [] };
 
@@ -629,9 +626,10 @@ export function openProductCreateModal({
           <span class="odoo-badge ${initialProduct?.source_id ? 'published' : ''}">${initialProduct?.source_id ? 'Publicado #' + h(initialProduct.source_id) : 'Borrador'}</span>
         </div>
         <div class="odoo-actions">
+          ${onBack ? '<button type="button" class="odoo-btn" data-odoo-action="back">← Volver al catálogo</button>' : ''}
           <button type="button" class="odoo-btn primary" data-odoo-action="save-central" ${state.busy ? 'disabled' : ''}>Guardar en Central</button>
           <button type="button" class="odoo-btn accent" data-odoo-action="save-publish" ${state.busy ? 'disabled' : ''}>Crear y publicar en PrestaShop</button>
-          <button type="button" class="odoo-btn" data-odoo-action="close" ${state.busy ? 'disabled' : ''}>Cerrar</button>
+          ${isModal ? `<button type="button" class="odoo-btn" data-odoo-action="close" ${state.busy ? 'disabled' : ''}>Cerrar</button>` : ''}
         </div>
       </header>
 
@@ -754,9 +752,11 @@ export function openProductCreateModal({
     if (actionBtn) {
       const action = actionBtn.dataset.odooAction;
       if (action === 'close') {
-        dialog.close();
-        dialog.remove();
-        trigger?.focus?.();
+        onClose?.();
+        return;
+      }
+      if (action === 'back') {
+        onBack?.();
         return;
       }
       if (action === 'add-variant') {
@@ -940,12 +940,45 @@ export function openProductCreateModal({
     }
   });
 
-  document.body.append(dialog);
   render();
-  dialog.showModal();
   if (firstStore) {
     void loadStoreMeta(firstStore);
     void loadRelatedCatalog(firstStore);
   }
   return dialog;
+}
+
+/**
+ * Abre la Súper Tarjeta emergente estilo Odoo como modal.
+ */
+export function openProductCreateModal(options = {}) {
+  const existing = document.getElementById('totusOdooProductModal');
+  if (existing) existing.remove();
+  const dialog = document.createElement('dialog');
+  dialog.id = 'totusOdooProductModal';
+  dialog.className = 'totus-odoo-modal';
+  mountOdooCard(dialog, {
+    ...options,
+    isModal: true,
+    onClose: () => {
+      dialog.close();
+      dialog.remove();
+      options.trigger?.focus?.();
+    }
+  });
+  document.body.append(dialog);
+  dialog.showModal();
+  return dialog;
+}
+
+/**
+ * Monta la Súper Tarjeta estilo Odoo dentro de #tab-ficha (sustituyendo las 10 pestañas antiguas).
+ */
+export function mountProductOdooInline(host, options = {}) {
+  if (!host) return null;
+  host.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'totus-odoo-inline-card';
+  host.append(card);
+  return mountOdooCard(card, { ...options, isModal: false });
 }
