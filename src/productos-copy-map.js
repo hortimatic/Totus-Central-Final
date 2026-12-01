@@ -1,4 +1,4 @@
-import {associationIds,textValue} from './productos-core.js?v=3701346679329391f5004755b44c5f255639572f';
+import {associationIds,textValue} from './productos-core.js?v=7029a095b010602e666eda933e95e65994dbcb63';
 const fold=v=>textValue(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('es');
 const id=v=>String(v??'');
 export function mapCopyRelations(product,source,destination){

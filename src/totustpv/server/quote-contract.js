@@ -3,9 +3,9 @@
  * never a browser-provided quote/profile/stock snapshot. A SHA-256 fingerprint
  * detects changed content; it is not authentication or a replacement for TLS/ACL.
  */
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=3701346679329391f5004755b44c5f255639572f';
-import {lineName} from '../line-name.js?v=3701346679329391f5004755b44c5f255639572f';
-import {nativeCents,nativeMicros} from './native-adapter.js?v=3701346679329391f5004755b44c5f255639572f';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=7029a095b010602e666eda933e95e65994dbcb63';
+import {lineName} from '../line-name.js?v=7029a095b010602e666eda933e95e65994dbcb63';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=7029a095b010602e666eda933e95e65994dbcb63';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const validUint=value=>Number.isSafeInteger(value)&&value>=0;
@@ -76,7 +76,7 @@ export async function expectedFromNativeQuote({scope,ownedCart,profile,response,
   for(const line of lines){const amount=byKey.get(`${line.productId}:${line.attributeId}`);line.lineTaxInclCents=amount.grossCents;line.lineTaxExclCents=amount.netCents;}
  }
  const expectedTotal=productsTaxInclCents+shippingCents-discountCents;
- const roundLineTolerance=lines.length>1&&Math.abs(expectedTotal-totalCents)<=Math.max(1,lines.length);
+ const roundLineTolerance=(lines.length>1||profile.allowRoundingTolerance===true)&&Math.abs(expectedTotal-totalCents)<=Math.max(1,lines.length);
  need(totalCents>0&&totalCents===quote.total_cents&&totalTaxExclCents<=totalCents&&
   productsTaxExclCents<=productsTaxInclCents&&lines.reduce((sum,line)=>sum+line.lineTaxInclCents,0)===productsTaxInclCents&&
   (expectedTotal===totalCents||roundLineTolerance),'TPV_NATIVE_QUOTE_TOTAL_INVALID');

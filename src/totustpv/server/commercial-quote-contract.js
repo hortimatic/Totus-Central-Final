@@ -1,7 +1,7 @@
-import {nativeCents,nativeMicros} from './native-adapter.js?v=3701346679329391f5004755b44c5f255639572f';
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=3701346679329391f5004755b44c5f255639572f';
-import {nativeQuoteFingerprint} from './quote-contract.js?v=3701346679329391f5004755b44c5f255639572f';
-import {lineName} from '../line-name.js?v=3701346679329391f5004755b44c5f255639572f';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=7029a095b010602e666eda933e95e65994dbcb63';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=7029a095b010602e666eda933e95e65994dbcb63';
+import {nativeQuoteFingerprint} from './quote-contract.js?v=7029a095b010602e666eda933e95e65994dbcb63';
+import {lineName} from '../line-name.js?v=7029a095b010602e666eda933e95e65994dbcb63';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 /** An immutable commercial snapshot, deliberately without a checkout expected
@@ -20,7 +20,7 @@ export async function commercialFromNativeQuote({scope,ownedCart,profile,respons
  const q=response.quote;need((legacy?q?.commercial_only!==true:q?.commercial_only===true)&&response.quote_fingerprint===await nativeQuoteFingerprint(q),'TPV_COMMERCIAL_QUOTE_REQUIRED');
  need(q.cart_id===ownedCart.cartId&&q.shop_id===scope.shopId&&q.currency===scope.currency&&
   [['customer_id','customerId'],['invoice_address_id','invoiceAddressId'],['delivery_address_id','deliveryAddressId'],['currency_id','currencyId'],['language_id','languageId'],['carrier_id','carrierId']].every(([source,target])=>positive(q[source])&&q[source]===ownedCart[target]),'TPV_NATIVE_QUOTE_IDENTITY_MISMATCH');
- need([0,1,2,3,4,5].includes(q.round_mode)&&(legacy?[1,2,3]:[1,2]).includes(q.round_type)&&Array.isArray(q.lines)&&q.lines.length>0&&q.lines.length<=200,'TPV_NATIVE_QUOTE_LINES_INVALID');
+ need([0,1,2,3,4,5].includes(q.round_mode)&&[1,2,3].includes(q.round_type)&&Array.isArray(q.lines)&&q.lines.length>0&&q.lines.length<=200,'TPV_NATIVE_QUOTE_LINES_INVALID');
  const seen=new Set(),lines=q.lines.map(line=>{
   const key=line.product_id+':'+line.attribute_id;need(positive(line.product_id)&&Number.isSafeInteger(line.attribute_id)&&line.attribute_id>=0&&positive(line.quantity)&&line.quantity<=10000&&!seen.has(key),'TPV_NATIVE_QUOTE_LINES_INVALID');seen.add(key);
   const catalogueName=line.catalogue_name!==undefined?line.catalogue_name:(legacy?legacyFallback.catalogueNames?.get?.(key):undefined);
@@ -38,7 +38,7 @@ export async function commercialFromNativeQuote({scope,ownedCart,profile,respons
   for(const line of lines){const amount=byKey.get(`${line.productId}:${line.attributeId}`);line.lineTaxInclCents=amount.grossCents;line.lineTaxExclCents=amount.netCents;delete line.lineTaxInclMicros;delete line.lineTaxExclMicros;}
  }
  const expectedTotal=productsTaxInclCents+shippingCents-discountCents;
- const roundLineTolerance=lines.length>1&&Math.abs(expectedTotal-totalCents)<=Math.max(1,lines.length);
+ const roundLineTolerance=(lines.length>1||profile.allowRoundingTolerance===true)&&Math.abs(expectedTotal-totalCents)<=Math.max(1,lines.length);
  need(totalCents===q.total_cents&&totalTaxExclCents<=totalCents&&productsTaxExclCents<=productsTaxInclCents&&lines.reduce((sum,line)=>sum+line.lineTaxInclCents,0)===productsTaxInclCents&&(expectedTotal===totalCents||roundLineTolerance),'TPV_NATIVE_QUOTE_TOTAL_INVALID');
  const parties=q.document_parties!==undefined?q.document_parties:(legacy?legacyFallback.documentParties:undefined);
  let document={};if(parties!==undefined){
