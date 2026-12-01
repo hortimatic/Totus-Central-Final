@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=9ea928b9f7edf37d24e3c1ec4235a59aa5ea14ab';
-import {WEBSITE_CHOICES} from './website-registry.js?v=9ea928b9f7edf37d24e3c1ec4235a59aa5ea14ab';
-import {normalizeProductImage} from './productos-image-editor.js?v=9ea928b9f7edf37d24e3c1ec4235a59aa5ea14ab';
+import {esc} from './utils.js?v=7741248fa4720b2539f29779c4f60cb58680276d';
+import {WEBSITE_CHOICES} from './website-registry.js?v=7741248fa4720b2539f29779c4f60cb58680276d';
+import {normalizeProductImage} from './productos-image-editor.js?v=7741248fa4720b2539f29779c4f60cb58680276d';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -855,9 +855,6 @@ function mountOdooCard(container, {
       const existingId = state.productIdByStore[storeId] || null;
       if (existingId && state.expectedRevisionByStore[storeId]) {
         payload.expectedRevision = state.expectedRevisionByStore[storeId];
-      }
-      if (existingId && state.catalogueRevisionsByStore[storeId]) {
-        payload.catalogueRevisions = state.catalogueRevisionsByStore[storeId];
       }
       const res = await rpc('totus_central_product_save', {
         p_store: storeId,
