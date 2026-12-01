@@ -24,27 +24,35 @@ export function createStockReceiptService({ rpc, nativeRequests, scope }) {
     list: () => journal('list', null),
     get: id => journal('get', id),
     cancel: id => journal('cancel', id),
-    async advance(id) {
-      const receipt = await journal('start', id);
+    async advance(id, { maxBatch = 10, budgetMs = 18000, now = () => Date.now() } = {}) {
+      const startedAt = now();
+      let receipt = await journal('start', id);
       if (receipt.status !== 'processing') return receipt;
-      const line = receipt.lines.find(row => row.status === 'pending')
-        || receipt.lines.find(row => row.status !== 'verified');
-      if (!line) return receipt;
-      if (line.status === 'pending') {
-        await nativeRequests.execute({
-          operationId: line.operationId,
-          command: 'stock.receive',
-          payload: {
-            product_id: line.productId,
-            attribute_id: line.attributeId,
-            quantity: line.quantity,
-            reason: receipt.reason
-          }
-        });
-      } else {
-        await nativeRequests.recover(line.operationId);
+      let processed = 0;
+      while (receipt.status === 'processing' && processed < maxBatch && (processed === 0 || (now() - startedAt) < budgetMs)) {
+        const pendingLine = receipt.lines.find(row => row.status === 'pending');
+        const line = pendingLine || receipt.lines.find(row => row.status !== 'verified');
+        if (!line) break;
+        if (line.status === 'pending') {
+          await nativeRequests.execute({
+            operationId: line.operationId,
+            command: 'stock.receive',
+            payload: {
+              product_id: line.productId,
+              attribute_id: line.attributeId,
+              quantity: line.quantity,
+              reason: receipt.reason
+            }
+          });
+          processed++;
+          receipt = await journal('get', id);
+        } else {
+          await nativeRequests.recover(line.operationId);
+          receipt = await journal('get', id);
+          break;
+        }
       }
-      return journal('get', id);
+      return receipt;
     }
   });
 }
