@@ -1,4 +1,4 @@
-import {archiveHash,validateArchivePath} from './recovery-core.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {archiveHash,validateArchivePath} from './recovery-core.js?v=73fd9a5d5bb7a4dc3124447fcf2a2a1405ddc977';
 export const SET_FORMAT='totus-backup-set';
 export const SET_VERSION=4;
 export const SET_COMPONENT_BYTES=32*1024*1024;
@@ -17,7 +17,7 @@ export function validateBackupSet(path,index){
   if(!['datos','documentos','codigo'].includes(p.kind)||!Number.isInteger(p.number)||p.path!==componentPath(path,p.kind,p.number)||seen.has(p.path)||!Number.isSafeInteger(p.size)||p.size<1||p.size>SET_COMPONENT_BYTES||!HASH.test(p.sha256||''))throw new Error('Componente de copia fuera de inventario.');
   seen.add(p.path);size+=p.size;
  }
- if(index.parts.filter(p=>p.kind==='datos').length!==1||index.parts.filter(p=>p.kind==='codigo').length!==1||index.size!==size)throw new Error('Faltan datos o código en el juego de copias.');
+ if(index.parts.filter(p=>p.kind==='datos').length<1||index.parts.filter(p=>p.kind==='codigo').length!==1||index.size!==size)throw new Error('Faltan datos o código en el juego de copias.');
  return index;
 }
 export function backupSetProof(index){
@@ -47,7 +47,7 @@ export async function openBackupSet(path,index,read,hash=archiveHash,expectedHas
     const length=entry._data?.uncompressedSize;
     if(!Number.isSafeInteger(length)||length<0)throw new Error('Componente ZIP sin tamaño válido.');
     expanded+=length;if(expanded>40*1024*1024)throw new Error('Un componente ZIP supera el límite de seguridad.');
-    if(p.kind==='datos'&&!['database.json','manifest.json','LEEME.txt'].includes(entry.name)||p.kind==='documentos'&&!entry.name.startsWith('storage/'))throw new Error('Contenido inesperado en un componente.');
+    if(p.kind==='datos'&&!['database.json','manifest.json','LEEME.txt'].includes(entry.name)&&!/^database-part-\d{4}\.json$/.test(entry.name)||p.kind==='documentos'&&!entry.name.startsWith('storage/'))throw new Error('Contenido inesperado en un componente.');
    }
    cached=zip;cachedPath=p.path;return zip;
   }

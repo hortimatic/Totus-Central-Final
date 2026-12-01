@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=0a680625c433158c16b71c4961f71f18775f994c';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=0a680625c433158c16b71c4961f71f18775f994c';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=73fd9a5d5bb7a4dc3124447fcf2a2a1405ddc977';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=73fd9a5d5bb7a4dc3124447fcf2a2a1405ddc977';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=73fd9a5d5bb7a4dc3124447fcf2a2a1405ddc977';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -123,7 +123,7 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
     price:format(net(base)),
     category_id:categoryId,
     translations:languages.map(language_id=>({language_id,name,link_rewrite:slug})),
-    fields:[{field:'active',value:active?'1':'0'},...(base.ean?[{field:'ean13',value:String(base.ean)}]:[])]
+    fields:[...(base.ean?[{field:'ean13',value:String(base.ean)}]:[])]
    };
    const preview=await invoke('prestashop_product_create_prepare',createArgs);
    if(preview?.can_commit!==true)return finish('needs_configuration','La conexión no tiene permiso para crear productos en PrestaShop.');
