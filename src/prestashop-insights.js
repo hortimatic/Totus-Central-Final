@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=dd352b18227f5263fd9f006fb43439747f72eb7e';
+import {websiteKey} from './website-registry.js?v=4bc44e488a33968f2b8115b5e9884ce27e8ed4d3';
 // Money from the source remains separate from catalogue-quality diagnostics.
 export function sourceCents(value){
  if(typeof value!=='string'||!/^\d{1,10}(?:\.\d{1,6})?$/.test(value))return null;

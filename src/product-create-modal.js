@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=dd352b18227f5263fd9f006fb43439747f72eb7e';
-import {WEBSITE_CHOICES} from './website-registry.js?v=dd352b18227f5263fd9f006fb43439747f72eb7e';
-import {normalizeProductImage} from './productos-image-editor.js?v=dd352b18227f5263fd9f006fb43439747f72eb7e';
+import {esc} from './utils.js?v=4bc44e488a33968f2b8115b5e9884ce27e8ed4d3';
+import {WEBSITE_CHOICES} from './website-registry.js?v=4bc44e488a33968f2b8115b5e9884ce27e8ed4d3';
+import {normalizeProductImage} from './productos-image-editor.js?v=4bc44e488a33968f2b8115b5e9884ce27e8ed4d3';
 
 const h = value => esc(String(value ?? ''));
 
@@ -760,7 +760,24 @@ function mountOdooCard(container, {
     }
     const results = [];
     for (const storeId of state.selectedStores) {
+      await loadStoreMeta(storeId);
       const sv = storeValues(storeId);
+      const storeMeta = state.metaByStore.get(storeId) || { brands: [], suppliers: [], categories: [] };
+      const activeMeta = currentStoreMeta();
+      let resolvedBrandId = state.brandId || '';
+      if (storeId !== state.activeStoreTab && resolvedBrandId) {
+        const activeBrandName = activeMeta.brands.find(b => String(b.id) === String(resolvedBrandId))?.name;
+        resolvedBrandId = activeBrandName
+          ? (storeMeta.brands.find(b => String(b.name).trim().toLowerCase() === String(activeBrandName).trim().toLowerCase())?.id || '')
+          : '';
+      }
+      let resolvedSupplierId = state.supplierId || '';
+      if (storeId !== state.activeStoreTab && resolvedSupplierId) {
+        const activeSupName = activeMeta.suppliers.find(s => String(s.id) === String(resolvedSupplierId))?.name;
+        resolvedSupplierId = activeSupName
+          ? (storeMeta.suppliers.find(s => String(s.name).trim().toLowerCase() === String(activeSupName).trim().toLowerCase())?.id || '')
+          : '';
+      }
       const priceCents = Math.max(0, Math.round(toNum(state.priceGross) * 100));
       const taxBasisPoints = Math.round(toNum(state.taxPct) * 100);
       const payload = {
@@ -771,8 +788,8 @@ function mountOdooCard(container, {
         stock: Math.round(toNum(state.stock)),
         unit: 'unit',
         ean: state.variants.length ? '' : state.ean.trim(),
-        brandId: state.brandId || '',
-        supplierId: state.supplierId || '',
+        brandId: resolvedBrandId,
+        supplierId: resolvedSupplierId,
         active: state.active,
         notes: state.notes,
         wholesalePrice: toNum(state.costNet),
@@ -844,6 +861,8 @@ function mountOdooCard(container, {
         p_changes: []
       });
       if (res?.id) state.productIdByStore[storeId] = res.id;
+      delete state.expectedRevisionByStore[storeId];
+      delete state.catalogueRevisionsByStore[storeId];
       results.push({ storeId, id: res?.id || existingId, res });
     }
     return results;
