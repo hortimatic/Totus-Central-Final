@@ -1,8 +1,9 @@
 /* Súper Tarjeta de Creación / Edición de Producto · Estilo Odoo */
 dialog.totus-odoo-modal {
-  width: min(1180px, 96vw);
+  width: min(1180px, 95vw);
   max-width: 1180px;
-  max-height: 92vh;
+  height: min(820px, 90vh);
+  max-height: 90vh;
   margin: auto;
   padding: 0;
   border: 1px solid #cbd5e1;
@@ -23,6 +24,7 @@ dialog.totus-odoo-modal::backdrop {
 
 .totus-odoo-inline-card {
   width: 100%;
+  min-height: 700px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   background: #ffffff;

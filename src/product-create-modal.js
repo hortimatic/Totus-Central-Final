@@ -1,6 +1,12 @@
-import {esc} from './utils.js?v=86aa7ee0b78b46881390cfae306e77552993edb5';
+import {esc} from './utils.js?v=8d9c7ca814ff45de0373476fef337b4747f58e19';
+import {normalizeProductImage} from './productos-image-editor.js?v=8d9c7ca814ff45de0373476fef337b4747f58e19';
 
 const h = value => esc(String(value ?? ''));
+
+const stripPrestashopWatermark = url => String(url || '').trim().replace(
+  /-(?:large_default|home_default|thickbox_default|medium_default|small_default|cart_default)(?=\/|$)/gi,
+  ''
+);
 
 const slugify = text => String(text || '')
   .toLowerCase()
@@ -128,14 +134,33 @@ function mountOdooCard(container, {
       : [],
 
     // Galería
-    images: Array.isArray(initDetails.images)
-      ? initDetails.images.map((img, i) => ({
+    removeBackground: true,
+    images: (() => {
+      if (Array.isArray(initDetails.images) && initDetails.images.length) {
+        return initDetails.images.map((img, i) => ({
           url: typeof img === 'string' ? img : (img.url || img.src || ''),
           name: img.name || `imagen-${i + 1}.png`,
           legend: img.legend || img.alt || '',
           isCover: i === 0
-        }))
-      : [],
+        }));
+      }
+      const rawImgs = initDetails.sourceData?.associations?.images;
+      const origin = availableStores.find(s => s.key === firstStore)?.origin || '';
+      if (Array.isArray(rawImgs) && rawImgs.length && origin) {
+        const coverId = String(initDetails.sourceData?.id_default_image || rawImgs[0]?.id || '');
+        return rawImgs.map((img, i) => {
+          const iid = String(img?.id || img || '');
+          return {
+            id: iid,
+            url: `${origin}/${iid}-home_default/product.jpg`,
+            name: `prestashop-${iid}.jpg`,
+            legend: initName.slice(0, 128),
+            isCover: iid === coverId || (i === 0 && !coverId)
+          };
+        });
+      }
+      return [];
+    })(),
     imageUrlDraft: '',
 
     // Proveedores múltiples
@@ -154,12 +179,20 @@ function mountOdooCard(container, {
     height: toNum(initDetails.height),
     depth: toNum(initDetails.depth),
     additionalShippingCost: toNum(initDetails.additionalShippingCost),
+    additionalDeliveryTimes: String(initDetails.additionalDeliveryTimes ?? '1'),
     deliveryInStock: initDetails.deliveryInStock || '',
     deliveryOutStock: initDetails.deliveryOutStock || '',
     stock: toNum(initDetails.stock),
     minimalQuantity: Math.max(1, Number(initDetails.minimalQuantity) || 1),
+    lowStockThreshold: String(initDetails.lowStockThreshold ?? ''),
+    lowStockAlert: Boolean(initDetails.lowStockAlert),
     outOfStock: String(initDetails.outOfStock ?? '2'),
+    availableNow: initDetails.availableNow || '',
+    availableLater: initDetails.availableLater || '',
+    availableDate: initDetails.availableDate || '',
     location: initDetails.location || '',
+    redirectType: initDetails.redirectType || '404',
+    redirectTargetId: String(initDetails.redirectTargetId || '0'),
     notes: initialProduct?.notes || ''
   };
 
@@ -481,15 +514,22 @@ function mountOdooCard(container, {
   }
 
   function renderGalleryTab() {
-    return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+    const ruleHint = state.variants.length
+      ? `Con variaciones: 1 imagen por variación (${state.images.length} / ${state.variants.length}).`
+      : `Sin variaciones: mínimo 2 y máximo 5 imágenes (${state.images.length} / 2–5).`;
+    return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
       <label class="odoo-btn primary" style="cursor:pointer">
-        + Subir PNG sin fondo
+        + Subir imagen(es)
         <input type="file" accept="image/*" multiple data-odoo-upload="gallery" hidden>
       </label>
-      <input style="flex:1;min-width:240px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px" data-odoo-field="imageUrlDraft" value="${h(state.imageUrlDraft)}" placeholder="O pega URL limpia de imagen (sin -large_default)">
+      <label style="font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" data-odoo-check="removeBackground" ${state.removeBackground ? 'checked' : ''}> Quitar fondo uniforme (PNG transparente)
+      </label>
+      <input style="flex:1;min-width:220px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:12px" data-odoo-field="imageUrlDraft" value="${h(state.imageUrlDraft)}" placeholder="O pega URL limpia (se quita -large_default automáticamente)">
       <button type="button" class="odoo-btn" data-odoo-action="add-image-url">Añadir URL</button>
+      <button type="button" class="odoo-btn" data-odoo-action="insert-gallery-html" ${!state.images.length ? 'disabled' : ''}>Insertar galería en descripción</button>
     </div>
-    <p class="odoo-inline-note">Sin variaciones: mínimo 2 y máximo 5 imágenes. Con variaciones: 1 imagen por variación. Leyenda obligatoria de máximo 128 caracteres.</p>
+    <p class="odoo-inline-note"><strong>${h(ruleHint)}</strong> Leyenda obligatoria de máximo 128 caracteres (sin &lt; &gt; = { }).</p>
     <div class="odoo-gallery-grid">
       ${state.images.map((img, i) => `<div class="odoo-gallery-card">
         <img src="${h(img.url)}" alt="${h(img.legend || img.name)}">
@@ -498,12 +538,16 @@ function mountOdooCard(container, {
         </label>
         <div class="odoo-field stack">
           <span>Leyenda ${counterHtml((img.legend || '').length, 128)}</span>
-          <input maxlength="128" data-odoo-img-legend="${i}" value="${h(img.legend || '')}" placeholder="Descripción breve de la imagen">
+          <input maxlength="128" data-odoo-img-legend="${i}" value="${h(img.legend || '')}" placeholder="Descripción SEO de la imagen">
         </div>
-        <div style="display:flex;justify-content:space-between;gap:6px">
-          <button type="button" class="odoo-btn" data-odoo-img-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
-          <button type="button" class="odoo-btn" data-odoo-img-move="${i}" data-dir="1" ${i === state.images.length - 1 ? 'disabled' : ''}>↓</button>
-          <button type="button" class="odoo-btn" data-odoo-img-del="${i}">Eliminar</button>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px">
+          <label class="odoo-btn" style="cursor:pointer;padding:4px 8px">
+            Sustituir
+            <input type="file" accept="image/*" data-odoo-replace-img="${i}" hidden>
+          </label>
+          <button type="button" class="odoo-btn" style="padding:4px 8px" data-odoo-img-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="odoo-btn" style="padding:4px 8px" data-odoo-img-move="${i}" data-dir="1" ${i === state.images.length - 1 ? 'disabled' : ''}>↓</button>
+          <button type="button" class="odoo-btn" style="padding:4px 8px" data-odoo-img-del="${i}">Eliminar</button>
         </div>
       </div>`).join('')}
     </div>`;
@@ -557,6 +601,16 @@ function mountOdooCard(container, {
         <div class="odoo-field"><span>Altura (cm)</span><input type="number" step="0.1" min="0" data-odoo-field="height" value="${h(state.height)}"></div>
         <div class="odoo-field"><span>Profundidad (cm)</span><input type="number" step="0.1" min="0" data-odoo-field="depth" value="${h(state.depth)}"></div>
         <div class="odoo-field"><span>Gastos envío adic. (€)</span><input type="number" step="0.01" min="0" data-odoo-field="additionalShippingCost" value="${h(state.additionalShippingCost)}"></div>
+        <div class="odoo-field">
+          <span>Tipo plazo entrega</span>
+          <select data-odoo-field="additionalDeliveryTimes">
+            <option value="0" ${state.additionalDeliveryTimes === '0' ? 'selected' : ''}>Ninguno</option>
+            <option value="1" ${state.additionalDeliveryTimes === '1' ? 'selected' : ''}>Plazo predeterminado de tienda</option>
+            <option value="2" ${state.additionalDeliveryTimes === '2' ? 'selected' : ''}>Plazo específico del producto</option>
+          </select>
+        </div>
+        <div class="odoo-field"><span>Plazo con stock</span><input data-odoo-field="deliveryInStock" value="${h(state.deliveryInStock)}" placeholder="Ej. Entrega 24-48 h"></div>
+        <div class="odoo-field"><span>Plazo sin stock</span><input data-odoo-field="deliveryOutStock" value="${h(state.deliveryOutStock)}" placeholder="Ej. Entrega 5-7 días"></div>
       </div>
       <div class="odoo-col">
         <div class="odoo-field"><span>Stock inicial</span><input type="number" step="1" data-odoo-field="stock" value="${h(state.stock)}"></div>
@@ -569,8 +623,12 @@ function mountOdooCard(container, {
             <option value="1" ${state.outOfStock === '1' ? 'selected' : ''}>Permitir pedidos</option>
           </select>
         </div>
+        <div class="odoo-field"><span>Umbral stock bajo</span><input type="number" step="1" min="0" data-odoo-field="lowStockThreshold" value="${h(state.lowStockThreshold)}" placeholder="Opcional"></div>
+        <div class="odoo-field"><span>Alerta stock bajo</span><label style="font-weight:500"><input type="checkbox" data-odoo-check="lowStockAlert" ${state.lowStockAlert ? 'checked' : ''}> Avisar por email</label></div>
+        <div class="odoo-field"><span>Etiqueta en stock</span><input data-odoo-field="availableNow" value="${h(state.availableNow)}" placeholder="En stock"></div>
+        <div class="odoo-field"><span>Etiqueta agotado</span><input data-odoo-field="availableLater" value="${h(state.availableLater)}" placeholder="Bajo pedido"></div>
+        <div class="odoo-field"><span>Fecha disponibilidad</span><input type="date" data-odoo-field="availableDate" value="${h(state.availableDate)}"></div>
         <div class="odoo-field"><span>Ubicación almacén</span><input data-odoo-field="location" value="${h(state.location)}" placeholder="Ej. Estantería A-3"></div>
-        <div class="odoo-field"><span>Plazo en stock</span><input data-odoo-field="deliveryInStock" value="${h(state.deliveryInStock)}" placeholder="Ej. 24-48 h"></div>
       </div>
     </div>`;
   }
@@ -692,11 +750,19 @@ function mountOdooCard(container, {
         height: toNum(state.height),
         depth: toNum(state.depth),
         additionalShippingCost: toNum(state.additionalShippingCost),
+        additionalDeliveryTimes: state.additionalDeliveryTimes,
         deliveryInStock: state.deliveryInStock,
         deliveryOutStock: state.deliveryOutStock,
         minimalQuantity: state.minimalQuantity,
+        lowStockThreshold: state.lowStockThreshold,
+        lowStockAlert: state.lowStockAlert,
         outOfStock: state.outOfStock,
+        availableNow: state.availableNow,
+        availableLater: state.availableLater,
+        availableDate: state.availableDate,
         location: state.location,
+        redirectType: state.redirectType,
+        redirectTargetId: state.redirectTargetId,
         visibility: state.visibility,
         condition: state.condition,
         availableForOrder: state.availableForOrder,
@@ -789,11 +855,21 @@ function mountOdooCard(container, {
         return;
       }
       if (action === 'add-image-url') {
-        const u = state.imageUrlDraft.trim();
+        const u = stripPrestashopWatermark(state.imageUrlDraft);
         if (u) {
           state.images.push({ url: u, name: 'imagen.png', legend: state.name.slice(0, 128), isCover: state.images.length === 0 });
           state.imageUrlDraft = '';
         }
+        render();
+        return;
+      }
+      if (action === 'insert-gallery-html') {
+        const galleryTags = state.images.map(img =>
+          `<p><img src="${h(img.url)}" alt="${h(img.legend || state.name)}" style="max-width:100%;height:auto;" /></p>`
+        ).join('\n');
+        state.description = (state.description ? state.description + '\n' : '') + galleryTags;
+        state.status = 'Galería insertada en la Descripción HTML.';
+        state.statusKind = 'ok';
         render();
         return;
       }
@@ -921,22 +997,43 @@ function mountOdooCard(container, {
       render();
       return;
     }
+    if (t.dataset.odooReplaceImg !== undefined && t.files?.[0]) {
+      const idx = Number(t.dataset.odooReplaceImg);
+      const file = t.files[0];
+      try {
+        const processed = await normalizeProductImage(file, { removeBackground: state.removeBackground });
+        state.images[idx] = {
+          ...state.images[idx],
+          url: `data:image/png;base64,${processed.base64}`,
+          base64: processed.base64,
+          name: processed.name
+        };
+      } catch (err) {
+        state.status = err?.message || 'No se pudo procesar la imagen.';
+        state.statusKind = 'error';
+      }
+      render();
+      return;
+    }
     if (t.dataset.odooUpload && t.files?.length) {
       for (const file of t.files) {
-        const reader = new FileReader();
-        reader.onload = () => {
+        try {
+          const processed = await normalizeProductImage(file, { removeBackground: state.removeBackground });
           const isCover = t.dataset.odooUpload === 'cover' || state.images.length === 0;
           if (isCover) state.images.forEach(img => { img.isCover = false; });
           state.images.unshift({
-            url: String(reader.result || ''),
-            name: file.name,
+            url: `data:image/png;base64,${processed.base64}`,
+            base64: processed.base64,
+            name: processed.name,
             legend: state.name.slice(0, 128),
             isCover
           });
-          render();
-        };
-        reader.readAsDataURL(file);
+        } catch (err) {
+          state.status = err?.message || 'No se pudo procesar la imagen.';
+          state.statusKind = 'error';
+        }
       }
+      render();
     }
   });
 
