@@ -14,7 +14,7 @@ export function createStockReceiptService({rpc,nativeRequests,scope}){
   async advance(id){
    const receipt=await journal('start',id);
    if(receipt.status!=='processing')return receipt;
-   const line=receipt.lines.find(row=>row.status==='pending')||receipt.lines.find(row=>row.status!=='verified');if(!line)return receipt;
+   const line=receipt.lines.find(row=>row.status!=='verified');if(!line)return receipt;
    if(line.status==='pending')await nativeRequests.execute({operationId:line.operationId,command:'stock.receive',
     payload:{product_id:line.productId,attribute_id:line.attributeId,quantity:line.quantity,reason:receipt.reason}});
    else await nativeRequests.recover(line.operationId);

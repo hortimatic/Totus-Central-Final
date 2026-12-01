@@ -170,7 +170,7 @@ export function verifyRemoteSale(expected, observed) {
       line.lineTaxInclCents:line.qty * line.unitTaxInclCents));
     const discountCents = cents(expected.discountCents ?? 0);
     const expectedTotal = merchandiseCents + expected.shippingCents - discountCents;
-    const roundLineTolerance = (expected.lines.length > 1 || expected.allowRoundingTolerance === true) && Math.abs(expectedTotal - expected.totalCents) <= Math.max(1, expected.lines.length);
+    const roundLineTolerance = expected.lines.length > 1 && Math.abs(expectedTotal - expected.totalCents) <= Math.max(1, expected.lines.length);
     requireValue(discountCents <= merchandiseCents && (expectedTotal === expected.totalCents || roundLineTolerance) && (observed.discountCents ?? 0) === discountCents, 'TPV_ORDER_EXPECTED_TOTAL_INVALID');
     requireValue(Array.isArray(observed.payments) && observed.payments.length > 0, 'TPV_PAYMENT_RECORD_MISSING');
     unique(observed.payments, row => row.id);

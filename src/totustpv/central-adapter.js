@@ -1,29 +1,29 @@
-import {centralPromotionIntent} from './promotions.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {cashSummaryPresentation} from './cash-visibility.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {originalRefundPayments} from './refund-payments.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {offlineBasketCommercial} from './offline-basket-commercial.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {offlineBasketPrices} from './offline-basket-prices.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {createOfflineSourceStore} from './offline-source-store.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {centralPromotionIntent} from './promotions.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {cashSummaryPresentation} from './cash-visibility.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {originalRefundPayments} from './refund-payments.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {offlineBasketCommercial} from './offline-basket-commercial.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {offlineBasketPrices} from './offline-basket-prices.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {createOfflineSourceStore} from './offline-source-store.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
 /** Browser adapter: only normal authenticated Central calls. No shop URL,
  * credentials, native commands or privileged client can enter this module.
  * Request IDs survive response loss; financial commands are never auto-retried.
  */
-import {lineName} from './line-name.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {budgetDraft} from './budget-contract.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {saleNote} from './sale-note.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {taxSummary} from './tax-summary.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {parkingExpiry} from './parking-options.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {quotePaymentMethods} from './payment-options.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
-import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {lineName} from './line-name.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {budgetDraft} from './budget-contract.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {saleNote} from './sale-note.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {taxSummary} from './tax-summary.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {parkingExpiry} from './parking-options.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {quotePaymentMethods} from './payment-options.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 const clone=value=>structuredClone(value);
 const ordered=value=>Array.isArray(value)?value.map(ordered):value&&typeof value==='object'?
@@ -281,16 +281,12 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    const origin=scopeKey(),id=await operation('prepare',intent);let record;need(origin===scopeKey(),'La caja ha cambiado durante la preparación del ticket.');
    if(globalThis.navigator?.onLine===false)return localQuote(id,intent);
    try{record=await call('prepare',intent,id);}catch(error){
-    const code=error?.code||error?.message;
-    if(['TPV_NATIVE_QUOTE_EXPIRED','TPV_QUOTE_EXPIRED'].includes(code)){
+    if(['TPV_NATIVE_QUOTE_EXPIRED','TPV_QUOTE_EXPIRED'].includes(error?.code||error?.message)){
      await releaseDraft();
      forget('prepare',id);
      throw new Error('El cálculo ha caducado. Pulsa de nuevo Calcular y cobrar para obtener uno actualizado.');
     }
-    if(['TPV_LINES_INVALID','TPV_LINE_ADJUSTMENT_INVALID','TPV_LINE_NAME_INVALID','TPV_LINE_NAME_FORBIDDEN','TPV_NATIVE_LINE_NAME_UNAVAILABLE','TPV_SALE_NOTE_REQUIRED','TPV_SALE_NOTE_INVALID','TPV_NATIVE_SALE_NOTE_UNAVAILABLE','TPV_PRICE_CHANGE_FORBIDDEN','TPV_NATIVE_PRICE_CHANGE_UNAVAILABLE','TPV_QUOTE_STOCK_UNAVAILABLE','TPV_NATIVE_STOCK_POLICY_UNAVAILABLE','TPV_DRAFT_REQUEST_INVALID','TPV_DRAFT_NOT_FOUND','TPV_DRAFT_STALE','TPV_DRAFT_EXPIRED','TPV_DRAFT_IN_USE'].includes(code)){
-     forget('prepare',id);
-    }
-    if(code==='TPV_CONNECTION_UNAVAILABLE')return localQuote(id,intent);
+    if(error?.code==='TPV_CONNECTION_UNAVAILABLE')return localQuote(id,intent);
     throw error;
    }
    need(record.id===id&&record.status==='ready'&&Number.isSafeInteger(record.expected?.totalCents),'No se ha confirmado el cálculo nativo.');
