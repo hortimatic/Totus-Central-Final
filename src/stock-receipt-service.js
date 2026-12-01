@@ -4,7 +4,7 @@
  */
 export function createStockReceiptService({ rpc, nativeRequests, scope }) {
   const journal = async (action, id, data = {}) => {
-    const response = await rpc('totus_tpv_stock_receipts', {
+    const response = await rpc('totus_stock_receipts', {
       p_action: action,
       p_id: id,
       p_scope: scope,

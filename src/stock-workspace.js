@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=aa4b0dacb3f7d4d582202accb9f4ede1d3ff68a5';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=aa4b0dacb3f7d4d582202accb9f4ede1d3ff68a5';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=0cc23f72454a14488edb8e38f19ab803fc704183';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=0cc23f72454a14488edb8e38f19ab803fc704183';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -116,7 +116,13 @@ export function createStockWorkspace({
       inventoryOnly: queryArgs.inventoryOnly ?? (tab === 'inventory')
     });
     const items = Array.isArray(res?.items) ? res.items.map(mapCatalogueItem) : [];
-    const total = Number.isSafeInteger(res?.total) ? res.total : items.length;
+    const total = Number.isSafeInteger(res?.product_count)
+      ? res.product_count
+      : Number.isSafeInteger(res?.total_count)
+        ? res.total_count
+        : Number.isSafeInteger(res?.total)
+          ? res.total
+          : items.length;
     return { items, total };
   }
 
@@ -146,13 +152,15 @@ export function createStockWorkspace({
     categoryId = 0;
     page = 0;
     variantProduct = 0;
+    categories = [];
     products = [];
+    totalProducts = 0;
     intake.reset();
-    await loadCategories();
     if (tab === 'inventory') {
       const s = storeObj();
       inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
     }
+    await loadCategories();
     await reloadCatalogue();
     if (tab === 'stock') await intake.load();
   }
