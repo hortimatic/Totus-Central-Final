@@ -9,8 +9,9 @@ const statusLabel = s => ({
 }[s] || s);
 
 function printStockDocument(markup, title) {
-  const win = globalThis.open?.('', '_blank', 'noopener,noreferrer,width=780,height=900');
+  const win = globalThis.open?.('', '_blank', 'width=780,height=900');
   if (!win) throw Error('Permite las ventanas emergentes para imprimir el albarán.');
+  win.opener = null;
   win.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin:16px 0}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}small{display:block;color:#666}</style></head><body>${markup}</body></html>`);
   win.document.close();
   win.focus();

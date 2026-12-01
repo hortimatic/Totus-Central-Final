@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=597928ace12d5d72c7ca2ea1e2eb6aeaa05a5784';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=597928ace12d5d72c7ca2ea1e2eb6aeaa05a5784';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -37,7 +37,7 @@ export function createStockWorkspace({
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '';
-  let catalogueView = 'grid', includeDisabled = false, mobilePane = 'catalogue', infoProduct = null;
+  let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null;
   let searchTimer = null, searchRevision = 0, scanning = false;
   const scanQueue = [];
 
@@ -65,10 +65,24 @@ export function createStockWorkspace({
     return json;
   }
 
+  const normalizeReceiptPayload = payload => ({
+    reason: payload?.reason || '',
+    lines: (Array.isArray(payload?.lines) ? payload.lines : []).map(row => {
+      if (Number.isSafeInteger(row.productId) && typeof row.label === 'string') return row;
+      const [rawProduct, rawAttr = 0] = String(row.productId ?? '').split(':');
+      return {
+        productId: Number(rawProduct),
+        attributeId: Number.isSafeInteger(row.attributeId) ? row.attributeId : Number(rawAttr || 0),
+        quantity: Number(row.quantity),
+        label: String(row.label ?? row.name ?? '')
+      };
+    })
+  });
+
   const stockAdapter = () => ({
     stockReceipts: () => selectedStoreId ? callStock({ action: 'stock-receipts', storeId: selectedStoreId }) : Promise.resolve([]),
     getStockReceipt: id => callStock({ action: 'stock-receipt-get', storeId: selectedStoreId, operationId: id }),
-    createStockReceipt: payload => callStock({ action: 'stock-receipt-create', storeId: selectedStoreId, operationId: crypto.randomUUID(), payload }),
+    createStockReceipt: payload => callStock({ action: 'stock-receipt-create', storeId: selectedStoreId, operationId: crypto.randomUUID(), payload: normalizeReceiptPayload(payload) }),
     advanceStockReceipt: id => callStock({ action: 'stock-receipt-step', storeId: selectedStoreId, operationId: id }),
     cancelStockReceipt: id => callStock({ action: 'stock-receipt-cancel', storeId: selectedStoreId, operationId: id })
   });
@@ -149,7 +163,7 @@ export function createStockWorkspace({
     const res = await callStock({ action: 'categories', storeId: selectedStoreId });
     categories = (Array.isArray(res?.categories) ? res.categories : []).map(c => ({
       id: Number(c.id),
-      parentId: Number(c.id_parent || c.parent_id || 0),
+      parentId: Number(c.parentId ?? c.id_parent ?? c.parent_id ?? 0),
       name: Array.isArray(c.name) ? (c.name[0]?.value || '') : (c.name || ''),
       label: Array.isArray(c.name) ? (c.name[0]?.value || '') : (c.name || '')
     }));
@@ -182,9 +196,10 @@ export function createStockWorkspace({
     products = [];
     totalProducts = 0;
     intake.reset();
+    inventory.reset();
     if (tab === 'inventory') {
       const s = storeObj();
-      inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
+      if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
     }
     await loadCategories();
     await reloadCatalogue();
@@ -577,6 +592,10 @@ export function createStockWorkspace({
           selectedStoreId = stores[0]?.id || '';
         }
         if (selectedStoreId) {
+          if (tab === 'inventory') {
+            const s = storeObj();
+            if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
+          }
           await loadCategories();
           await reloadCatalogue();
           if (tab === 'stock') await intake.load();
