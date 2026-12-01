@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=0cc23f72454a14488edb8e38f19ab803fc704183';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=0cc23f72454a14488edb8e38f19ab803fc704183';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=f9632b3a0444e56a7d12c751ed872c4835800046';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=f9632b3a0444e56a7d12c751ed872c4835800046';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -272,7 +272,7 @@ export function createStockWorkspace({
             variantProduct = 0;
             await reloadCatalogue();
           } else if (items.length) {
-            search = code;
+            search = scanQueue.length ? '' : code;
             products = items;
             notice = 'Selecciona el artículo y su variante entre las coincidencias.';
           } else {
@@ -298,6 +298,7 @@ export function createStockWorkspace({
     const value = event.target.value.trim();
     if (!value) return;
     scanQueue.push(value);
+    search = '';
     event.target.value = '';
     if (!busy && !scanning) await drainScans();
   }
@@ -345,6 +346,8 @@ export function createStockWorkspace({
       if (next === tab) return;
       return work(async () => {
         tab = next;
+        notice = '';
+        failure = '';
         page = 0;
         variantProduct = 0;
         if (tab === 'inventory') {
