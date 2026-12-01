@@ -1,4 +1,4 @@
-import {DEFAULT_SAVED_BACKUPS} from './backup-retention.js?v=0fc457678ff02050f216dc7e4d90f8286e86ba47';
+import {DEFAULT_SAVED_BACKUPS} from './backup-retention.js?v=1695a17a86a163b3052b4189e4b2f8410c1e5c3d';
 const DAY_MONTH=30.4375;
 const nonnegative=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 export function planStorage({usage,reference,runs=[],protectedPaths=[],keep=DEFAULT_SAVED_BACKUPS,archiveLimit=120*1048576,horizonDays=3650,activeOriginalBytes}={}){
