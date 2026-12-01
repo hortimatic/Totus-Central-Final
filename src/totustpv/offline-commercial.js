@@ -19,7 +19,9 @@ export function offlineCommercial(value){
   const id=`${line.productId}:${line.attributeId}`;need(!seen.has(id));seen.add(id);
   need(line.unitTaxExclMicros<=line.unitTaxInclMicros&&line.lineTaxExclCents<=line.lineTaxInclCents);gross+=line.lineTaxInclCents;
  }
- need(Number.isSafeInteger(gross)&&gross+value.shippingCents-value.discountCents===value.totalCents);
+ const expectedTotal=gross+value.shippingCents-value.discountCents;
+ const roundLineTolerance=value.lines.length>1&&Math.abs(expectedTotal-value.totalCents)<=Math.max(1,value.lines.length);
+ need(Number.isSafeInteger(gross)&&(expectedTotal===value.totalCents||roundLineTolerance));
  return structuredClone(value);
 }
 export function commercialFromExpected(expected){

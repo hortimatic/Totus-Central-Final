@@ -3,9 +3,9 @@
  * never a browser-provided quote/profile/stock snapshot. A SHA-256 fingerprint
  * detects changed content; it is not authentication or a replacement for TLS/ACL.
  */
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=2a4ad6c645c288158bab0b62b1d31a55894e6870';
-import {lineName} from '../line-name.js?v=2a4ad6c645c288158bab0b62b1d31a55894e6870';
-import {nativeCents,nativeMicros} from './native-adapter.js?v=2a4ad6c645c288158bab0b62b1d31a55894e6870';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {lineName} from '../line-name.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const validUint=value=>Number.isSafeInteger(value)&&value>=0;
@@ -25,7 +25,7 @@ export async function expectedFromNativeQuote({scope,ownedCart,profile,response,
  need(Number.isFinite(now)&&ownedCart?.id&&positive(ownedCart.cartId)&&ownedCart.actorId===scope?.actorId&&
   ['connectionId','connectionRevision','storeId','shopId','drawerId','sessionId','currency','environment'].every(key=>
    ownedCart[key]===scope[key]),'TPV_CART_OWNERSHIP_REQUIRED');
- need(profile?.verified===true&&profile.nativeVersion==='8.2.8'&&
+ need(profile?.verified===true&&/^8\.\d+\.\d+$/.test(String(profile.nativeVersion||''))&&
   ['connectionId','connectionRevision','shopId','currency','environment'].every(key=>profile[key]===scope[key])&&
   positive(profile.quoteLifetimeMs)&&profile.quoteLifetimeMs<=120000&&(profile.allowOutOfStock===undefined||typeof profile.allowOutOfStock==='boolean')&&(profile.allowInactive===undefined||typeof profile.allowInactive==='boolean')&&
   typeof profile.paymentModule==='string'&&/^[a-z][a-z0-9_]{1,63}$/.test(profile.paymentModule),
@@ -75,9 +75,11 @@ export async function expectedFromNativeQuote({scope,ownedCart,profile,response,
   const byKey=new Map(balanced.map(line=>[line.key,line]));
   for(const line of lines){const amount=byKey.get(`${line.productId}:${line.attributeId}`);line.lineTaxInclCents=amount.grossCents;line.lineTaxExclCents=amount.netCents;}
  }
+ const expectedTotal=productsTaxInclCents+shippingCents-discountCents;
+ const roundLineTolerance=lines.length>1&&Math.abs(expectedTotal-totalCents)<=Math.max(1,lines.length);
  need(totalCents>0&&totalCents===quote.total_cents&&totalTaxExclCents<=totalCents&&
   productsTaxExclCents<=productsTaxInclCents&&lines.reduce((sum,line)=>sum+line.lineTaxInclCents,0)===productsTaxInclCents&&
-  productsTaxInclCents+shippingCents-discountCents===totalCents,'TPV_NATIVE_QUOTE_TOTAL_INVALID');
+  (expectedTotal===totalCents||roundLineTolerance),'TPV_NATIVE_QUOTE_TOTAL_INVALID');
  need(Array.isArray(profile.paidStateIds)&&profile.paidStateIds.length>0&&profile.paidStateIds.every(positive),
   'TPV_STATE_MAPPING_REQUIRED');
  return {expected:{storeId:scope.storeId,shopId:scope.shopId,cartId:ownedCart.cartId,currency:scope.currency,

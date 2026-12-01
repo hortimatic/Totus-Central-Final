@@ -1,7 +1,7 @@
-import {nativeCents,nativeMicros} from './native-adapter.js?v=2a4ad6c645c288158bab0b62b1d31a55894e6870';
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=2a4ad6c645c288158bab0b62b1d31a55894e6870';
-import {nativeQuoteFingerprint} from './quote-contract.js?v=2a4ad6c645c288158bab0b62b1d31a55894e6870';
-import {lineName} from '../line-name.js?v=2a4ad6c645c288158bab0b62b1d31a55894e6870';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {nativeQuoteFingerprint} from './quote-contract.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {lineName} from '../line-name.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 /** An immutable commercial snapshot, deliberately without a checkout expected
@@ -37,7 +37,9 @@ export async function commercialFromNativeQuote({scope,ownedCart,profile,respons
   const byKey=new Map(balanced.map(line=>[line.key,line]));
   for(const line of lines){const amount=byKey.get(`${line.productId}:${line.attributeId}`);line.lineTaxInclCents=amount.grossCents;line.lineTaxExclCents=amount.netCents;delete line.lineTaxInclMicros;delete line.lineTaxExclMicros;}
  }
- need(totalCents===q.total_cents&&totalTaxExclCents<=totalCents&&productsTaxExclCents<=productsTaxInclCents&&lines.reduce((sum,line)=>sum+line.lineTaxInclCents,0)===productsTaxInclCents&&productsTaxInclCents+shippingCents-discountCents===totalCents,'TPV_NATIVE_QUOTE_TOTAL_INVALID');
+ const expectedTotal=productsTaxInclCents+shippingCents-discountCents;
+ const roundLineTolerance=lines.length>1&&Math.abs(expectedTotal-totalCents)<=Math.max(1,lines.length);
+ need(totalCents===q.total_cents&&totalTaxExclCents<=totalCents&&productsTaxExclCents<=productsTaxInclCents&&lines.reduce((sum,line)=>sum+line.lineTaxInclCents,0)===productsTaxInclCents&&(expectedTotal===totalCents||roundLineTolerance),'TPV_NATIVE_QUOTE_TOTAL_INVALID');
  const parties=q.document_parties!==undefined?q.document_parties:(legacy?legacyFallback.documentParties:undefined);
  let document={};if(parties!==undefined){
   need(parties&&typeof parties==='object'&&!Array.isArray(parties)&&Object.keys(parties).length===3&&['merchant','customer','delivery'].every(key=>Object.hasOwn(parties,key)),'TPV_BUDGET_DOCUMENT_INVALID');
