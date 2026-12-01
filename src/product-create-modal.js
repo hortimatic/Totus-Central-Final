@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=7741248fa4720b2539f29779c4f60cb58680276d';
-import {WEBSITE_CHOICES} from './website-registry.js?v=7741248fa4720b2539f29779c4f60cb58680276d';
-import {normalizeProductImage} from './productos-image-editor.js?v=7741248fa4720b2539f29779c4f60cb58680276d';
+import {esc} from './utils.js?v=619963dada7ba07a8fc6e467abc3ddaec660222a';
+import {WEBSITE_CHOICES} from './website-registry.js?v=619963dada7ba07a8fc6e467abc3ddaec660222a';
+import {normalizeProductImage} from './productos-image-editor.js?v=619963dada7ba07a8fc6e467abc3ddaec660222a';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
