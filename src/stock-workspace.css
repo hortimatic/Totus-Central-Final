@@ -11,6 +11,7 @@
 .stock-workarea .tpv-catalogue-controls.tpv-controls-compact > label:not(.tpv-inline-search) select { height: 34px; min-height: 34px; font-size: 12px; width: 100%; }
 .stock-workarea .tpv-catalogue-controls .tpv-catalogue-options { flex: 0 0 auto; }
 .stock-workarea .tpv-catalogue-controls .tpv-catalogue-options > summary { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; display: grid; place-items: center; cursor: pointer; list-style: none; border: 1px solid #d0ddeb; border-radius: 6px; background: #fff; }
+.stock-workarea .tpv-catalogue-controls .tpv-catalogue-options > summary::-webkit-details-marker { display: none; }
 @media (max-width: 560px) {
   .stock-workarea .tpv-catalogue-controls.tpv-controls-compact { flex-wrap: wrap; }
   .stock-workarea .tpv-catalogue-controls .tpv-inline-search { flex: 1 0 100%; }

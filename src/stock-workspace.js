@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=add8587a5aea92a3f5a38de36d58b7b62f2b3bed';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=add8587a5aea92a3f5a38de36d58b7b62f2b3bed';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=0fc457678ff02050f216dc7e4d90f8286e86ba47';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=0fc457678ff02050f216dc7e4d90f8286e86ba47';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -128,7 +128,7 @@ export function createStockWorkspace({
       pageSize: queryArgs.pageSize ?? pageSize,
       inventoryOnly: queryArgs.inventoryOnly ?? (tab === 'inventory')
     });
-    const imageOrigin = res?.image_origin || '';
+    const imageOrigin = res?.image_origin || storeObj()?.origin || '';
     const items = Array.isArray(res?.items) ? res.items.map(it => mapCatalogueItem(it, imageOrigin)) : [];
     const total = Number.isSafeInteger(res?.product_count)
       ? res.product_count
