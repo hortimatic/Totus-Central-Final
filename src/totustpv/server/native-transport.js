@@ -2,10 +2,10 @@
  * Reuses Central's URL/secret/response protections. No POSTPV endpoints, cookies,
  * arbitrary URL forwarding, PUT state recovery, SQL or automatic write retries.
  */
-import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
-import {assertQaTarget} from './qa-policy.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
-import {catalogueSearchFields} from '../search-preferences.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
-import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=d43537bc274a7d6d73c6d739b712e6cd3fe60f6f';
+import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
+import {assertQaTarget} from './qa-policy.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
+import {catalogueSearchFields} from '../search-preferences.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
+import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=0c6711ccd960e4b22c0bd99a7cb645ac8b78b81e';
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const cents = value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000_000;
 const requireValue = (condition, code) => { if (!condition) throw new Error(code); };
@@ -104,8 +104,16 @@ export function createTpvNativeTransport(connection, scope, {
       url.searchParams.set(key,value);
     }
     const target=await safeEndpoint(url.href,resolve);
-    const response=await request(target.href,{method,headers:{...headers,...(body?{'Content-Type':nativeCommand?'application/json':'application/xml'}:{})},
+    const makeInit=()=>({method,headers:{...headers,...(body?{'Content-Type':nativeCommand?'application/json':'application/xml'}:{})},
       ...(body?{body}:{}),redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)});
+    let response;
+    try{response=await request(target.href,makeInit());}
+    catch(error){
+      if(error?.constructor===TypeError||error?.name==='TimeoutError'){
+        throw new Error('TPV_CONNECTION_UNAVAILABLE');
+      }
+      throw error;
+    }
     if(!response.ok) {
       // Only the connector's fixed machine code crosses this boundary. Native
       // errors may contain private data; never relay their arbitrary text.
