@@ -1,4 +1,4 @@
-export const MAX_SAVED_BACKUPS=10;
+export const MAX_SAVED_BACKUPS=20;
 export const DEFAULT_SAVED_BACKUPS=5;
 export function backupRetentionCount(value=DEFAULT_SAVED_BACKUPS){
  const count=Number(value);

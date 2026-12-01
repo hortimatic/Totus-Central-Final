@@ -1,5 +1,6 @@
-import {esc} from './utils.js?v=8d9c7ca814ff45de0373476fef337b4747f58e19';
-import {normalizeProductImage} from './productos-image-editor.js?v=8d9c7ca814ff45de0373476fef337b4747f58e19';
+import {esc} from './utils.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
+import {WEBSITE_CHOICES} from './website-registry.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
+import {normalizeProductImage} from './productos-image-editor.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
 
 const h = value => esc(String(value ?? ''));
 
@@ -136,28 +137,39 @@ function mountOdooCard(container, {
     // Galería
     removeBackground: true,
     images: (() => {
-      if (Array.isArray(initDetails.images) && initDetails.images.length) {
-        return initDetails.images.map((img, i) => ({
-          url: typeof img === 'string' ? img : (img.url || img.src || ''),
-          name: img.name || `imagen-${i + 1}.png`,
-          legend: img.legend || img.alt || '',
+      const siteObj = WEBSITE_CHOICES.find(s =>
+        s.key === firstStore || s.business_id === firstStore || s.key === initialProduct?.source_website
+      ) || availableStores.find(s =>
+        s.key === firstStore || s.business_id === firstStore || s.key === initialProduct?.source_website
+      );
+      const origin = siteObj?.origin || '';
+      const coverId = String(initDetails.sourceData?.id_default_image || '');
+      const fromDetails = Array.isArray(initDetails.images) ? initDetails.images : [];
+      const fromAssoc = Array.isArray(initDetails.sourceData?.associations?.images) ? initDetails.sourceData.associations.images : [];
+      const rawList = fromDetails.length ? fromDetails : fromAssoc;
+      const mapped = rawList.map((img, i) => {
+        if (typeof img === 'string') {
+          return { url: img, name: `imagen-${i + 1}.png`, legend: initName.slice(0, 128), isCover: i === 0 };
+        }
+        const directUrl = img.url || img.src || '';
+        const iid = String(img.id || '');
+        const resolvedUrl = directUrl || (/^[1-9]\d{0,14}$/.test(iid) && origin ? `${origin}/${iid}-home_default/product.jpg` : '');
+        return {
+          id: iid || undefined,
+          url: resolvedUrl,
+          name: img.name || (iid ? `prestashop-${iid}.jpg` : `imagen-${i + 1}.png`),
+          legend: img.legend || img.alt || initName.slice(0, 128),
+          isCover: coverId ? iid === coverId : (img.isCover ?? i === 0)
+        };
+      }).filter(item => item.url);
+      if (mapped.length) return mapped;
+      if (Array.isArray(initDetails.imageUrls) && initDetails.imageUrls.length) {
+        return initDetails.imageUrls.map((u, i) => ({
+          url: String(u),
+          name: `imagen-${i + 1}.png`,
+          legend: initName.slice(0, 128),
           isCover: i === 0
         }));
-      }
-      const rawImgs = initDetails.sourceData?.associations?.images;
-      const origin = availableStores.find(s => s.key === firstStore)?.origin || '';
-      if (Array.isArray(rawImgs) && rawImgs.length && origin) {
-        const coverId = String(initDetails.sourceData?.id_default_image || rawImgs[0]?.id || '');
-        return rawImgs.map((img, i) => {
-          const iid = String(img?.id || img || '');
-          return {
-            id: iid,
-            url: `${origin}/${iid}-home_default/product.jpg`,
-            name: `prestashop-${iid}.jpg`,
-            legend: initName.slice(0, 128),
-            isCover: iid === coverId || (i === 0 && !coverId)
-          };
-        });
       }
       return [];
     })(),
