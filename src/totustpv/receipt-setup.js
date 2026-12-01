@@ -1,12 +1,12 @@
-import {createPromotionPanel} from './promotions.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {createLoyaltyPanel} from './loyalty.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {createTicketBranding} from './ticket-branding.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {createGeneralSetup} from './general-setup.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {receiptOptions,RECEIPT_DEFAULTS} from './receipt-options.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {REFERENCE_PREFERENCE_FIELDS} from './reference-preferences.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {receiptSetupFieldsHtml} from './reference-interface.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {receiptPaperPreview} from './documents.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
-import {receiptSeries,receiptSeriesFromForm,receiptSeriesHtml,receiptSeriesError} from './receipt-series.js?v=6ffa468dafa3af228b29066ab926398e3881487b';
+import {createPromotionPanel} from './promotions.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {createLoyaltyPanel} from './loyalty.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {createTicketBranding} from './ticket-branding.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {createGeneralSetup} from './general-setup.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {receiptOptions,RECEIPT_DEFAULTS} from './receipt-options.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {REFERENCE_PREFERENCE_FIELDS} from './reference-preferences.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {receiptSetupFieldsHtml} from './reference-interface.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {receiptPaperPreview} from './documents.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
+import {receiptSeries,receiptSeriesFromForm,receiptSeriesHtml,receiptSeriesError} from './receipt-series.js?v=1d8c3845b36c02f7c4e85c63bc2d51ab2c7367c4';
 export function receiptSetupSettings(value){const normalized=receiptOptions(value);if(!value||typeof value!=='object'||Object.keys(value).some(k=>!Object.hasOwn(RECEIPT_DEFAULTS,k))||Object.keys(value).some(k=>value[k]!==normalized[k]))throw Error('Revisa las opciones del ticket.');return normalized;}
 export function receiptSetupFromForm(form,current=RECEIPT_DEFAULTS){const next={...current};for(const [id,value] of new FormData(form)){const binding=REFERENCE_PREFERENCE_FIELDS[id];if(binding?.group!=='receipt')throw Error('Campo del ticket no reconocido.');const key=binding.key;next[key]=typeof RECEIPT_DEFAULTS[key]==='boolean'?value==='true':typeof RECEIPT_DEFAULTS[key]==='number'?Number(value):value;}return receiptOptions(next);}
 export function createReceiptSetup(options){
