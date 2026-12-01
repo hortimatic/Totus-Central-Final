@@ -1,8 +1,9 @@
-import {esc} from './utils.js?v=4bc44e488a33968f2b8115b5e9884ce27e8ed4d3';
-import {WEBSITE_CHOICES} from './website-registry.js?v=4bc44e488a33968f2b8115b5e9884ce27e8ed4d3';
-import {normalizeProductImage} from './productos-image-editor.js?v=4bc44e488a33968f2b8115b5e9884ce27e8ed4d3';
+import {esc} from './utils.js?v=9ea928b9f7edf37d24e3c1ec4235a59aa5ea14ab';
+import {WEBSITE_CHOICES} from './website-registry.js?v=9ea928b9f7edf37d24e3c1ec4235a59aa5ea14ab';
+import {normalizeProductImage} from './productos-image-editor.js?v=9ea928b9f7edf37d24e3c1ec4235a59aa5ea14ab';
 
 const h = value => esc(String(value ?? ''));
+const pendingImagesByProduct = new Map();
 
 const stripPrestashopWatermark = url => String(url || '').trim().replace(
   /-(?:large_default|home_default|thickbox_default|medium_default|small_default|cart_default)(?=\/|$)/gi,
@@ -156,6 +157,11 @@ function mountOdooCard(container, {
     // Galería
     removeBackground: true,
     images: (() => {
+      const pendingKey = initialProduct?.id ? `${firstStore}|${initialProduct.id}` : '';
+      const pendingImgs = pendingKey ? pendingImagesByProduct.get(pendingKey) : null;
+      if (Array.isArray(pendingImgs) && pendingImgs.length) {
+        return pendingImgs.map(x => ({ ...x }));
+      }
       const siteObj = WEBSITE_CHOICES.find(s =>
         s.key === firstStore || s.business_id === firstStore || s.key === initialProduct?.source_website
       ) || availableStores.find(s =>
@@ -861,9 +867,15 @@ function mountOdooCard(container, {
         p_changes: []
       });
       if (res?.id) state.productIdByStore[storeId] = res.id;
+      const savedId = res?.id || existingId;
+      if (savedId) {
+        const withBase64 = state.images.filter(img => img.base64);
+        if (withBase64.length) pendingImagesByProduct.set(`${storeId}|${savedId}`, withBase64.map(x => ({ ...x })));
+        else pendingImagesByProduct.delete(`${storeId}|${savedId}`);
+      }
       delete state.expectedRevisionByStore[storeId];
       delete state.catalogueRevisionsByStore[storeId];
-      results.push({ storeId, id: res?.id || existingId, res });
+      results.push({ storeId, id: savedId, res });
     }
     return results;
   }
@@ -946,10 +958,11 @@ function mountOdooCard(container, {
         render();
         try {
           const saved = await saveToCentral();
-          await onSaved(saved);
           if (action === 'save-publish' && typeof onPublish === 'function') {
             await onPublish(saved, state);
+            for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
           }
+          await onSaved(saved);
           const queuedTotal = saved.reduce((acc, r) => acc + (Number(r.res?.queued) || 0), 0);
           state.status = queuedTotal > 0
             ? `Guardado y encolado para sincronizar con PrestaShop (${queuedTotal} envío/s).`
