@@ -1,4 +1,4 @@
-import {ROUTES} from './config.js?v=7029a095b010602e666eda933e95e65994dbcb63';
+import {ROUTES} from './config.js?v=9ae88f71ca83ac55455cbfd9c1d9c6b019aba28f';
 export const NAV_GROUPS=[['general','Inicio y equipo'],['operations','Comercio'],['contacts','Contactos'],['analysis','Gestión y análisis'],['system','Sistema']];
 export function orderedRoutes(order='',routes=ROUTES){
  const requested=[...new Set(String(order).split(','))],rank=new Map(requested.map((id,i)=>[id,i]));
