@@ -1,4 +1,4 @@
-import {modal,btn,confirmAction,toast} from './components.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
+import {modal,btn,confirmAction,toast} from './components.js?v=0a680625c433158c16b71c4961f71f18775f994c';
 
 export function cleanupRange(from,to,today){
  const valid=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;

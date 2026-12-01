@@ -1,9 +1,9 @@
-import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook} from './account-profile.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
-import {mountAccountNotebook} from './account-notebook-ui.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
-import {taskToday,TASK_STATES} from './tasks-core.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
-import {esc,fmtDate} from './utils.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
-import {modal,closeModal,btn} from './components.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
-import {prepareChatBackground} from './chat-preferences.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
+import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook} from './account-profile.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {mountAccountNotebook} from './account-notebook-ui.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {taskToday,TASK_STATES} from './tasks-core.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {esc,fmtDate} from './utils.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {modal,closeModal,btn} from './components.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {prepareChatBackground} from './chat-preferences.js?v=0a680625c433158c16b71c4961f71f18775f994c';
 
 export function accountValues(input={}){
  const photo=typeof input.photo==='string'&&input.photo.length<=350000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(input.photo)?input.photo:'';

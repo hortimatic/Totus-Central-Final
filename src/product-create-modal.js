@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
-import {WEBSITE_CHOICES} from './website-registry.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
-import {normalizeProductImage} from './productos-image-editor.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
+import {esc} from './utils.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {WEBSITE_CHOICES} from './website-registry.js?v=0a680625c433158c16b71c4961f71f18775f994c';
+import {normalizeProductImage} from './productos-image-editor.js?v=0a680625c433158c16b71c4961f71f18775f994c';
 
 const h = value => esc(String(value ?? ''));
 
@@ -810,7 +810,13 @@ function mountOdooCard(container, {
         defaultCategory: state.defaultCategory,
         categories: state.categories.length ? state.categories : (state.defaultCategory ? [state.defaultCategory] : []),
         relatedProductIds: state.relatedProductIds,
-        images: state.images,
+        images: state.images.map(img => ({
+          ...(img.id ? { id: img.id } : {}),
+          url: img.url && !img.url.startsWith('data:') ? img.url : '',
+          name: img.name || 'imagen.png',
+          legend: (img.legend || '').slice(0, 128),
+          isCover: Boolean(img.isCover)
+        })),
         suppliers: state.suppliers,
         variants: state.variants.map((v, idx) => ({
           ...(v.id ? { id: v.id } : {}),
