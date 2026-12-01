@@ -1,5 +1,5 @@
-import {ticketLogoData} from './ticket-branding.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {printTpvMarkup} from './documents.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
+import {ticketLogoData} from './ticket-branding.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {printTpvMarkup} from './documents.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';

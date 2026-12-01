@@ -1,15 +1,15 @@
-import {code128Modules} from './code128.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {barcodeSvg} from './barcode-labels.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {promotionReceiptHtml} from './promotions.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {loyaltyReceiptHtml} from './loyalty.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {ticketLogoData} from './ticket-branding.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {taxSummaryHtml} from './tax-summary.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {receiptNumber} from './receipt-series.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
-import {documentPaymentReferences} from './payment-reference.js?v=08e42204f2dbc2b5f21210b51567c43d1cc34507';
+import {code128Modules} from './code128.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {barcodeSvg} from './barcode-labels.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {promotionReceiptHtml} from './promotions.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {loyaltyReceiptHtml} from './loyalty.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {ticketLogoData} from './ticket-branding.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {taxSummaryHtml} from './tax-summary.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {receiptNumber} from './receipt-series.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
+import {documentPaymentReferences} from './payment-reference.js?v=4cb45f8643dab83a91f4b24003e0eef7cf37e0cd';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = value => new Intl.NumberFormat('es-ES', {style:'currency', currency:'EUR'}).format(value / 100);
