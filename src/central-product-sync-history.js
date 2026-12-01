@@ -1,4 +1,4 @@
-import {esc} from './utils.js?v=619963dada7ba07a8fc6e467abc3ddaec660222a';
+import {esc} from './utils.js?v=202c77f5ed13d37c078c6497c01be4938820d869';
 const h=value=>esc(String(value??''));
 const labels={pending:'Pendiente',running:'Comprobando',conflict:'Conflicto: revisar',needs_configuration:'Requiere revisión',uncertain:'Resultado por comprobar',completed:'Comprobado en la web',cancelled:'Envío retirado'};
 export function createCentralProductSyncHistory({rpc,current,actor,canEdit}){
