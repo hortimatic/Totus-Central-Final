@@ -1,6 +1,6 @@
-import {modal,closeModal,btn,formField} from './components.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
-import {esc} from './utils.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
-import {invokeTeam} from './api.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
+import {modal,closeModal,btn,formField} from './components.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
+import {esc} from './utils.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
+import {invokeTeam} from './api.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
 export async function openAgentAccess(member){
  if(!member?.active||member.deleted_at||member.purged_at)throw Error('Activa primero la cuenta de la IA.');
  const status=await invokeTeam({action:'agent_access_status',email:member.email});

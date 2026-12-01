@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
-import {WEBSITE_CHOICES} from './website-registry.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
-import {normalizeProductImage} from './productos-image-editor.js?v=cc47f113aa57fcafc8ef8bd47ed4aff2dde11725';
+import {esc} from './utils.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
+import {WEBSITE_CHOICES} from './website-registry.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
+import {normalizeProductImage} from './productos-image-editor.js?v=391cf1e7c45bb0336e5722db41d32d6c02b06a1d';
 
 const h = value => esc(String(value ?? ''));
 
@@ -21,6 +21,20 @@ const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
 const toNum = v => {
   const n = Number(String(v ?? '').replace(',', '.').trim());
   return Number.isFinite(n) ? n : 0;
+};
+
+const locStr = v => {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'string' || typeof v === 'number') return String(v);
+  if (Array.isArray(v)) {
+    const es = v.find(x => String(x?.id ?? x?.language_id ?? '') === '2') || v[0];
+    return locStr(es?.value ?? es ?? '');
+  }
+  if (typeof v === 'object') {
+    if (Array.isArray(v.language)) return locStr(v.language);
+    if ('value' in v) return locStr(v.value);
+  }
+  return '';
 };
 
 function ensureModalStyles() {
@@ -53,14 +67,15 @@ function mountOdooCard(container, {
   const firstStore = availableStores.find(s => s.key === defaultStore)?.key || availableStores[0]?.key || '';
 
   const initDetails = initialProduct?.details || {};
-  const initName = initialProduct?.name || '';
+  const initRaw = initDetails.sourceData || {};
+  const initName = locStr(initialProduct?.name || initRaw.name || '');
   const initRef = initialProduct?.sku || initialProduct?.reference || '';
   const initGross = initialProduct?.current_pvp != null
     ? round2(initialProduct.current_pvp)
     : (initialProduct?.__grossCents != null ? round2(initialProduct.__grossCents / 100) : 0);
   const initTaxPct = initialProduct?.__taxBasisPoints != null ? initialProduct.__taxBasisPoints / 100 : 21;
   const initNet = initGross > 0 ? round2(initGross / (1 + initTaxPct / 100)) : 0;
-  const initCost = toNum(initDetails.wholesalePrice ?? initDetails.suppliers?.[0]?.costNet ?? initialProduct?.wholesale_price ?? 0);
+  const initCost = toNum(initDetails.wholesalePrice ?? initDetails.suppliers?.[0]?.costNet ?? initialProduct?.wholesale_price ?? initRaw.wholesale_price ?? 0);
 
   const state = {
     tab: 'general',
@@ -73,6 +88,10 @@ function mountOdooCard(container, {
     relatedCatalogByStore: new Map(),
     relatedQuery: '',
     productIdByStore: initialProduct?.id && firstStore ? { [firstStore]: initialProduct.id } : {},
+    expectedRevisionByStore: initialProduct?.updated_at && firstStore ? { [firstStore]: initialProduct.updated_at } : {},
+    catalogueRevisionsByStore: Array.isArray(initialProduct?.catalogue) && firstStore
+      ? { [firstStore]: Object.fromEntries(initialProduct.catalogue.map(c => [String(c.id), c.revision])) }
+      : {},
 
     // Campos comunes / base
     name: initName,
@@ -105,11 +124,11 @@ function mountOdooCard(container, {
     categories: Array.isArray(initDetails.categories) ? initDetails.categories.map(String) : [],
 
     // Textos y SEO
-    descriptionShort: initDetails.descriptionShort || '',
-    description: initDetails.description || '',
-    metaTitle: initDetails.metaTitle || '',
-    metaDescription: initDetails.metaDescription || '',
-    slug: initDetails.slug || (initName ? slugify(initName) : ''),
+    descriptionShort: locStr(initDetails.descriptionShort ?? initRaw.description_short),
+    description: locStr(initDetails.description ?? initRaw.description),
+    metaTitle: locStr(initDetails.metaTitle ?? initRaw.meta_title),
+    metaDescription: locStr(initDetails.metaDescription ?? initRaw.meta_description),
+    slug: locStr(initDetails.slug ?? initRaw.link_rewrite) || (initName ? slugify(initName) : ''),
     shortIndexTitle: initDetails.shortIndexTitle || '',
     tags: Array.isArray(initDetails.tags) ? [...initDetails.tags] : [],
     tagDraft: '',
@@ -805,13 +824,18 @@ function mountOdooCard(container, {
         }))
       };
       const existingId = state.productIdByStore[storeId] || null;
-      const res = await rpc('totus_local_store_workspace', {
+      if (existingId && state.expectedRevisionByStore[storeId]) {
+        payload.expectedRevision = state.expectedRevisionByStore[storeId];
+      }
+      if (existingId && state.catalogueRevisionsByStore[storeId]) {
+        payload.catalogueRevisions = state.catalogueRevisionsByStore[storeId];
+      }
+      const res = await rpc('totus_central_product_save', {
         p_store: storeId,
-        p_kind: 'products',
-        p_action: 'save',
         p_id: existingId,
         p_request: crypto.randomUUID(),
-        p_data: payload
+        p_data: payload,
+        p_changes: []
       });
       if (res?.id) state.productIdByStore[storeId] = res.id;
       results.push({ storeId, id: res?.id || existingId, res });
@@ -892,16 +916,19 @@ function mountOdooCard(container, {
       }
       if (action === 'save-central' || action === 'save-publish') {
         state.busy = true;
-        state.status = action === 'save-publish' ? 'Guardando en Central y preparando publicación en PrestaShop...' : 'Guardando borrador en Totus Central FINAL...';
+        state.status = 'Guardando en Central y sincronizando con PrestaShop...';
         state.statusKind = '';
         render();
         try {
           const saved = await saveToCentral();
           await onSaved(saved);
-          if (action === 'save-publish' && typeof onPublish === 'function') {
+          if (typeof onPublish === 'function') {
             await onPublish(saved, state);
           }
-          state.status = 'Guardado correctamente en Totus Central FINAL (' + saved.map(r => r.id).join(', ') + ').';
+          const queuedTotal = saved.reduce((acc, r) => acc + (Number(r.res?.queued) || 0), 0);
+          state.status = queuedTotal > 0
+            ? `Guardado y encolado para sincronizar con PrestaShop (${queuedTotal} envío/s).`
+            : 'Guardado correctamente en Totus Central FINAL.';
           state.statusKind = 'ok';
         } catch (err) {
           state.status = err?.message || 'No se pudo guardar el producto.';
