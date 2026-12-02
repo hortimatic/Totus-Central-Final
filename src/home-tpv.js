@@ -1,9 +1,9 @@
-import {saleDisplayReference} from './record-identifiers.js?v=ae3ff7773736a0ac694e8954524fe1b004180ecc';
-import {esc,money} from './utils.js?v=ae3ff7773736a0ac694e8954524fe1b004180ecc';
-import {expenseCostAmount} from './calculations.js?v=ae3ff7773736a0ac694e8954524fe1b004180ecc';
-import {activityChartHtml} from './dashboard-activity.js?v=ae3ff7773736a0ac694e8954524fe1b004180ecc';
-import {homeDateRange} from './home-period.js?v=ae3ff7773736a0ac694e8954524fe1b004180ecc';
-import {fieldHelp} from './components.js?v=ae3ff7773736a0ac694e8954524fe1b004180ecc';
+import {saleDisplayReference} from './record-identifiers.js?v=8d1d2644c52c566c6dac93277742102a39246089';
+import {esc,money} from './utils.js?v=8d1d2644c52c566c6dac93277742102a39246089';
+import {expenseCostAmount} from './calculations.js?v=8d1d2644c52c566c6dac93277742102a39246089';
+import {activityChartHtml} from './dashboard-activity.js?v=8d1d2644c52c566c6dac93277742102a39246089';
+import {homeDateRange} from './home-period.js?v=8d1d2644c52c566c6dac93277742102a39246089';
+import {fieldHelp} from './components.js?v=8d1d2644c52c566c6dac93277742102a39246089';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map();
@@ -35,8 +35,22 @@ export function nativeHomeRead(reads,shop,range,sales=[],media=new Map()){
   const lineMargin=(Array.isArray(o.lines)&&o.lines.length&&o.lines.every(l=>l.costNet!=null&&Number.isFinite(Number(l.costNet))&&Number.isFinite(Number(l.netCents))))?o.lines.reduce((s,l)=>s+(Number(l.netCents)/100-Number(l.costNet)*Number(l.qty||0)),0):null;
   return {id:o.id,reference:o.reference||String(o.id).slice(0,8),display_number:o.display_number??(String(o.reference||'').replace(/^Pedido\s*#/i,'')||String(o.id).slice(0,8)),date_add:madrid(o.date),valid:'1',id_currency:'EUR',currency_code:'EUR',total_paid_tax_incl:(Number(o.total||0)/100).toFixed(2),payment:o.payment||'TotusTPV',customer_name:o.customer_name||'',employee_name:o.employee_name||'',margin_value:lineMargin,current_state:'Confirmada'};
  }));
- const seenIds=new Set(rows.map(r=>String(r.id)));
- for(const extra of summaryOrders)if(!seenIds.has(String(extra.id))){rows.push(extra);chartRows.push(extra);seenIds.add(String(extra.id));}
+ const seenIds=new Set();
+ const registerSeen=row=>{
+  seenIds.add(String(row.id));
+  if(row.display_number!=null&&row.display_number!=='')seenIds.add('num:'+String(row.display_number));
+  if(row.reference)seenIds.add('ref:'+String(row.reference).trim().toLowerCase());
+  if(row.date_add&&row.total_paid_tax_incl!=null)seenIds.add('time:'+String(row.date_add).slice(0,19)+'|'+String(row.total_paid_tax_incl));
+ };
+ const isSeen=row=>{
+  if(seenIds.has(String(row.id)))return true;
+  if(row.display_number!=null&&row.display_number!==''&&seenIds.has('num:'+String(row.display_number)))return true;
+  if(row.reference&&seenIds.has('ref:'+String(row.reference).trim().toLowerCase()))return true;
+  if(row.date_add&&row.total_paid_tax_incl!=null&&seenIds.has('time:'+String(row.date_add).slice(0,19)+'|'+String(row.total_paid_tax_incl)))return true;
+  return false;
+ };
+ for(const r of rows)registerSeen(r);
+ for(const extra of summaryOrders)if(!isSeen(extra)){rows.push(extra);chartRows.push(extra);registerSeen(extra);}
  const total=(native.salesCents-native.refundCents)/100;
  const topMap=new Map();for(const p of native.top){const k=String(p.id||p.reference||p.name);const prev=topMap.get(k);if(prev)prev.qty+=Number(p.quantity||0);else topMap.set(k,{name:p.name,qty:Number(p.quantity||0),reference:p.reference||'',productId:p.id,attributeId:'0',image:media.get(String(p.id))||''});}
  const topSorted=[...topMap.values()].sort((a,b)=>b.qty-a.qty);
