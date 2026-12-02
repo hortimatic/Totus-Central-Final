@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=0994299988afd416b2b459994c4d2556ec07ce89';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=0994299988afd416b2b459994c4d2556ec07ce89';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=0994299988afd416b2b459994c4d2556ec07ce89';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);

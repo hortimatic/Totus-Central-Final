@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=0994299988afd416b2b459994c4d2556ec07ce89';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=0994299988afd416b2b459994c4d2556ec07ce89';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -528,7 +528,7 @@ export function createStockWorkspace({
       while (scanQueue.length && run === generation) {
         const code = scanQueue.shift();
         await work(async () => {
-          const { items } = await searchProducts({ search: code, categoryId: 0, productId: 0, page: 0 });
+          const { items } = await searchProducts({ search: code, categoryId: 0, productId: 0, page: 0, inventoryOnly: true });
           const q = code.toLocaleLowerCase('es');
           const matchesCode = it => [it.reference, it.barcode, it.ean13, it.upc].some(v => v && String(v).toLocaleLowerCase('es') === q);
           const exact = items.filter(it => !it.chooseVariant && matchesCode(it));
@@ -632,11 +632,12 @@ export function createStockWorkspace({
       search = t.value;
       const rev = ++searchRevision;
       clearTimeout(searchTimer);
+      const delay = /^\d{5,14}$/.test(search.trim()) ? 550 : 180;
       searchTimer = setTimeout(() => {
         if (rev !== searchRevision) return;
         page = 0;
         void work(() => reloadCatalogue());
-      }, 180);
+      }, delay);
       return;
     }
     if (intake.input(t)) return;
