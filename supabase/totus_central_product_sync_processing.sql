@@ -40,6 +40,9 @@ begin
  if not found or chosen.status<>'running' or chosen.lease_id is distinct from p_lease or chosen.lease_actor is distinct from p_actor or chosen.lease_until<clock_timestamp() then raise exception 'El turno de sincronización ya no está activo.';end if;
  if p_status='completed' and p_result->>'verified' is distinct from 'true' then raise exception 'Falta la relectura de la web.';end if;
  update private.totus_central_product_sync_queue set status=p_status,notice=p_notice,result=p_result,lease_id=null,lease_actor=null,lease_until=null,updated_at=clock_timestamp() where id=p_job;
+ if p_status='completed' then
+  update private.totus_web_product_projection set target_hash=md5(private.totus_web_product_target(chosen.product_id)::text),conflict=false,updated_at=clock_timestamp() where website_key=chosen.website_key and product_id=chosen.product_id;
+ end if;
  return jsonb_build_object('id',p_job,'storeId',chosen.store_id,'productId',chosen.product_id,'status',p_status,'notice',p_notice);
 end $$;
 revoke all on function public.totus_central_product_sync_finish(uuid,uuid,uuid,text,text,jsonb) from public,anon,authenticated;
