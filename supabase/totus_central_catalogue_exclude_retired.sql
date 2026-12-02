@@ -67,6 +67,16 @@ begin
     'display_number', p.display_number,
     'created_at', p.created_at,
     'updated_at', p.updated_at,
+    'image_url', (
+      select btrim(image.value->>'url')
+      from jsonb_array_elements(
+        case when jsonb_typeof(p.details->'images') = 'array'
+             then p.details->'images' else '[]'::jsonb end
+      ) with ordinality as image(value, position)
+      where btrim(image.value->>'url') ~* '^https?://'
+      order by coalesce(image.value->'isCover' = 'true'::jsonb, false) desc, image.position
+      limit 1
+    ),
     'details', coalesce(ld.light_details, '{}'::jsonb),
     'variants', coalesce(va.variants, '[]'::jsonb),
     'catalogue', coalesce(ca.catalogue, '[]'::jsonb)
