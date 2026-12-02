@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=7edba42a6f4613d1fb9cbdfc883a223126b18142';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=7edba42a6f4613d1fb9cbdfc883a223126b18142';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=d358006939be376f84e538f571697b8ce11cae27';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d358006939be376f84e538f571697b8ce11cae27';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -27,8 +27,10 @@ export function createStockWorkspace({
   canEdit = () => false,
   canReadCost = () => false,
   canCreateProduct = () => false,
+  canDeleteProduct = () => false,
   onNewProduct = null,
   saveStockProduct = null,
+  deleteStockProduct = null,
   applyInventory = null,
   confirmAction = async msg => globalThis.confirm?.(msg) ?? false,
   request = fetch,
@@ -37,8 +39,8 @@ export function createStockWorkspace({
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
-  let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null;
-  let searchTimer = null, searchRevision = 0, scanning = false;
+  let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
+  let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null;
   const scanQueue = [];
   const productImageMap = new Map();
   const categoriesCache = new Map();
@@ -247,6 +249,7 @@ export function createStockWorkspace({
     variantItems = [];
     variantLoading = false;
     infoProduct = null;
+    gunMatches = [];
     productImageMap.clear();
     variantsCache.clear();
     categories = [];
@@ -428,7 +431,7 @@ export function createStockWorkspace({
     if (!stores.length) {
       body = `<section class="tpv-activation" aria-busy="${busy}"><header class="tpv-entry-heading"><div><span class="tpv-entry-eyebrow">GESTIÓN DE STOCK</span><h3>${busy ? 'Cargando Stock…' : 'Stock'}</h3></div></header>${busy ? '<p class="tpv-entry-loading" role="status">Consultando tiendas y catálogo…</p>' : '<p class="note" role="status">No hay tiendas conectadas disponibles.</p>'}</section>`;
     } else if (tab === 'inventory') {
-      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(), categories, categoryId, pagerHtml: pagerHtml() });
+      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(), categories, categoryId, pagerHtml: pagerHtml(), canDelete: canDeleteProduct() && !!deleteStockProduct, gunMatches });
     } else {
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
@@ -478,7 +481,12 @@ export function createStockWorkspace({
     if (tab === 'inventory' && inventory.getMode() === 'scanner' && !variantProduct && !infoProduct && !host.querySelector('.tpv-inv-summary-dialog')?.open) {
       const activeEl = document.activeElement;
       if (!activeEl || !host.contains(activeEl) || activeEl.matches('[data-stock-scan-gun]') || activeEl.matches('[data-stock-inventory-mode]')) {
-        host.querySelector('[data-stock-scan-gun]')?.focus();
+        const gun = host.querySelector('[data-stock-scan-gun]');
+        if (gun) {
+          gun.focus();
+          const len = gun.value.length;
+          if (typeof gun.setSelectionRange === 'function') gun.setSelectionRange(len, len);
+        }
       }
     }
   }
@@ -528,14 +536,20 @@ export function createStockWorkspace({
             }
             const prevSearch = search;
             search = '';
+            gunMatches = [];
             page = 0;
             variantProduct = 0;
             if (prevSearch || !products.length) await reloadCatalogue();
           } else if (items.length === 1 && items[0].chooseVariant) {
+            gunMatches = [];
             openVariantsModal(items[0]);
           } else if (items.length) {
             search = scanQueue.length ? '' : code;
-            products = items;
+            if (tab === 'inventory' && inventory.getMode() === 'scanner') {
+              gunMatches = items;
+            } else {
+              products = items;
+            }
             notice = 'Selecciona el artículo y su variante entre las coincidencias.';
           } else {
             search = '';
@@ -569,6 +583,27 @@ export function createStockWorkspace({
 
   function onInput(event) {
     const t = event.target;
+    if (t.matches('[data-stock-scan-gun]')) {
+      search = t.value;
+      const rev = ++searchRevision;
+      clearTimeout(searchTimer);
+      const q = search.trim();
+      if (q.length < 2) {
+        if (gunMatches.length) { gunMatches = []; render(); }
+        return;
+      }
+      searchTimer = setTimeout(async () => {
+        if (rev !== searchRevision) return;
+        try {
+          const res = await searchProducts({ search: q, categoryId: 0, productId: 0, page: 0, pageSize: 10 });
+          if (rev === searchRevision) {
+            gunMatches = res.items;
+            render();
+          }
+        } catch {}
+      }, 180);
+      return;
+    }
     if (t.matches('[data-stock-search]')) {
       search = t.value;
       const rev = ++searchRevision;
@@ -683,6 +718,7 @@ export function createStockWorkspace({
         variantProduct = 0;
         variantProductName = '';
         variantItems = [];
+        gunMatches = [];
         infoProduct = null;
         if (tab === 'inventory') {
           const s = storeObj();
@@ -751,6 +787,41 @@ export function createStockWorkspace({
     }
     if (btn.hasAttribute('data-stock-inventory-summary')) { inventory.setSummaryOpen(true); render(); return; }
     if (btn.hasAttribute('data-stock-inventory-summary-close')) { inventory.setSummaryOpen(false); render(); return; }
+    if (btn.dataset.stockGunPick) {
+      const m = gunMatches.find(r => r.id === btn.dataset.stockGunPick);
+      if (!m) return;
+      if (m.chooseVariant) { openVariantsModal(m); return; }
+      if (!Number.isSafeInteger(m.stock)) { notice = 'Este artículo no tiene existencias verificadas todavía.'; render(); return; }
+      const prev = inventory.snapshot().find(r => r.id === m.id);
+      inventory.count(m, String((prev?.count || 0) + 1));
+      inventory.setLastScanned(m.id);
+      search = '';
+      gunMatches = [];
+      notice = `Añadido: ${m.name} (${(prev?.count || 0) + 1} uds.)`;
+      render();
+      return;
+    }
+    if (btn.dataset.stockDeleteProduct && deleteStockProduct) {
+      const p = products.find(r => r.id === btn.dataset.stockDeleteProduct) || variantItems.find(r => r.id === btn.dataset.stockDeleteProduct) || gunMatches.find(r => r.id === btn.dataset.stockDeleteProduct);
+      if (!p) return;
+      const storeName = storeObj()?.name || 'la tienda';
+      if (!await confirmAction(`¿Eliminar «${p.name}» de Totus Central y de ${storeName}? Esta acción es permanente y no se puede deshacer.`, { acceptLabel: 'Eliminar producto', acceptTone: 'danger' })) return;
+      return work(async () => {
+        await deleteStockProduct({
+          storeId: selectedStoreId,
+          connectionId: storeObj()?.connectionId,
+          productId: p.productId,
+          nativeProductId: p.nativeProductId,
+          name: p.name
+        });
+        inventory.remove(p.id);
+        products = products.filter(r => r.nativeProductId !== p.nativeProductId);
+        gunMatches = gunMatches.filter(r => r.nativeProductId !== p.nativeProductId);
+        totalProducts = Math.max(0, totalProducts - 1);
+        variantsCache.delete(`${selectedStoreId}:${p.nativeProductId}`);
+        notice = `Producto «${p.name}» eliminado de Totus Central y de ${storeName}.`;
+      });
+    }
     if (btn.dataset.stockInventoryRemove) { inventory.remove(btn.dataset.stockInventoryRemove); render(); return; }
     if (btn.dataset.stockInventoryVariants) {
       const p = products.find(r => r.id === btn.dataset.stockInventoryVariants);
@@ -817,6 +888,34 @@ export function createStockWorkspace({
     });
   }
 
+  function hideZoom() {
+    if (zoomEl) zoomEl.hidden = true;
+  }
+
+  function onPointerOver(event) {
+    const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img');
+    if (!img || !img.src || typeof document === 'undefined' || !document.body) return;
+    if (!zoomEl) {
+      zoomEl = document.createElement('div');
+      zoomEl.className = 'tpv-img-zoom-pop';
+      zoomEl.innerHTML = '<img alt="" referrerpolicy="no-referrer">';
+      document.body.append(zoomEl);
+    }
+    const preview = zoomEl.querySelector('img');
+    if (preview) preview.src = img.src;
+    const rect = img.getBoundingClientRect();
+    const size = 180;
+    const left = Math.min(window.innerWidth - size - 16, rect.right + 12);
+    const top = Math.max(12, Math.min(window.innerHeight - size - 12, rect.top - 40));
+    zoomEl.style.left = `${Math.max(12, left)}px`;
+    zoomEl.style.top = `${top}px`;
+    zoomEl.hidden = false;
+  }
+
+  function onPointerOut(event) {
+    if (event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img')) hideZoom();
+  }
+
   function sizeWorkspace() {
     if (!host || typeof window === 'undefined' || typeof host.getBoundingClientRect !== 'function') return;
     host.style.setProperty('--tpv-height', Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px');
@@ -838,6 +937,8 @@ export function createStockWorkspace({
       host.addEventListener('input', onInput);
       host.addEventListener('keydown', onKeydown);
       host.addEventListener('submit', onSubmit);
+      host.addEventListener('pointerover', onPointerOver);
+      host.addEventListener('pointerout', onPointerOut);
       void work(async () => {
         const ctx = await callStock({ action: 'context' });
         stores = Array.isArray(ctx?.stores) ? ctx.stores : [];
@@ -860,6 +961,8 @@ export function createStockWorkspace({
     dispose() {
       generation++;
       clearTimeout(searchTimer);
+      hideZoom();
+      if (zoomEl) { zoomEl.remove(); zoomEl = null; }
       infoProduct = null;
       categoriesCache.clear();
       variantsCache.clear();
@@ -872,6 +975,8 @@ export function createStockWorkspace({
         host.removeEventListener('input', onInput);
         host.removeEventListener('keydown', onKeydown);
         host.removeEventListener('submit', onSubmit);
+        host.removeEventListener('pointerover', onPointerOver);
+        host.removeEventListener('pointerout', onPointerOut);
         host.innerHTML = '';
         host = null;
       }
