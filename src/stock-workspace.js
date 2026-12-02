@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=46fe2470d866a16819b2c43c3060228f543c567d';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=46fe2470d866a16819b2c43c3060228f543c567d';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=5463b95af88a6e377d4a8ae6c82dc0a3dca093a7';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=5463b95af88a6e377d4a8ae6c82dc0a3dca093a7';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -36,12 +36,13 @@ export function createStockWorkspace({
 } = {}) {
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
-  let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [];
+  let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
   let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null;
   let searchTimer = null, searchRevision = 0, scanning = false;
   const scanQueue = [];
   const productImageMap = new Map();
   const categoriesCache = new Map();
+  const variantsCache = new Map();
 
   const identity = () => actor()?.id || actor() || '';
   const storeObj = () => stores.find(s => s.id === selectedStoreId) || stores[0] || null;
@@ -189,15 +190,47 @@ export function createStockWorkspace({
   }
 
   function applyLocalStockUpdates(updates = []) {
-    if (!updates.length || !products.length) return;
+    if (!updates.length) return;
     const byId = new Map(updates.map(u => [String(u.id), u.stock]));
-    products = products.map(p => (byId.has(p.id) ? { ...p, stock: byId.get(p.id) } : p));
+    if (products.length) {
+      products = products.map(p => (byId.has(p.id) ? { ...p, stock: byId.get(p.id) } : p));
+    }
+    for (const [key, list] of variantsCache.entries()) {
+      if (Array.isArray(list)) {
+        variantsCache.set(key, list.map(v => (byId.has(v.id) ? { ...v, stock: byId.get(v.id) } : v)));
+      }
+    }
+    if (variantItems.length) {
+      variantItems = variantItems.map(v => (byId.has(v.id) ? { ...v, stock: byId.get(v.id) } : v));
+    }
+  }
+
+  function prefetchVisibleVariants(list = []) {
+    const storeId = selectedStoreId;
+    if (!storeId) return;
+    const targets = list.filter(p => p.chooseVariant && !variantsCache.has(`${storeId}:${p.nativeProductId}`)).slice(0, 6);
+    if (!targets.length) return;
+    const run = generation;
+    void (async () => {
+      for (let i = 0; i < targets.length; i += 2) {
+        if (run !== generation || selectedStoreId !== storeId) return;
+        await Promise.all(targets.slice(i, i + 2).map(async p => {
+          const key = `${storeId}:${p.nativeProductId}`;
+          if (variantsCache.has(key)) return;
+          try {
+            const res = await searchProducts({ productId: p.nativeProductId, page: 0, pageSize: 50 });
+            if (run === generation && selectedStoreId === storeId) variantsCache.set(key, res.items);
+          } catch {}
+        }));
+      }
+    })();
   }
 
   async function reloadCatalogue() {
     const res = await searchProducts();
     products = res.items;
     totalProducts = res.total;
+    prefetchVisibleVariants(products);
   }
 
   async function selectStore(nextId) {
@@ -212,8 +245,10 @@ export function createStockWorkspace({
     variantProduct = 0;
     variantProductName = '';
     variantItems = [];
+    variantLoading = false;
     infoProduct = null;
     productImageMap.clear();
+    variantsCache.clear();
     categories = [];
     products = [];
     totalProducts = 0;
@@ -261,11 +296,37 @@ export function createStockWorkspace({
     return `<article class="tpv-catalogue-card"><button type="button" class="tpv-product" data-stock-pick="${esc(p.id)}" ${!canEdit() ? 'disabled' : ''} title="${esc(p.name)}"><small class="tpv-card-units">${stockBadge}</small>${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" decoding="async" width="88" height="88" referrerpolicy="no-referrer">` : `<div class="tpv-product-placeholder">${productIcon}</div>`}<span><strong>${esc(p.name)}</strong>${p.reference ? `<small class="tpv-card-reference">${esc(p.reference)}</small>` : ''}</span><b>${money(p.priceCents)}</b></button><button type="button" class="tpv-product-info-button" data-stock-info="${esc(p.id)}" aria-label="Información del artículo" title="Información de ${esc(p.name)}">i</button></article>`;
   }
 
-  async function openVariantsModal(p) {
+  function openVariantsModal(p) {
+    const storeId = selectedStoreId;
+    const cacheKey = `${storeId}:${p.nativeProductId}`;
     variantProduct = p.nativeProductId;
     variantProductName = p.name;
-    const res = await searchProducts({ productId: p.nativeProductId, page: 0, pageSize: 50 });
-    variantItems = res.items;
+    if (variantsCache.has(cacheKey)) {
+      variantItems = variantsCache.get(cacheKey);
+      variantLoading = false;
+      render();
+      return;
+    }
+    variantItems = [];
+    variantLoading = true;
+    render();
+    const run = generation;
+    void searchProducts({ productId: p.nativeProductId, page: 0, pageSize: 50 })
+      .then(res => {
+        if (run !== generation || selectedStoreId !== storeId) return;
+        variantsCache.set(cacheKey, res.items);
+        if (variantProduct === p.nativeProductId) {
+          variantItems = res.items;
+          variantLoading = false;
+          render();
+        }
+      })
+      .catch(err => {
+        if (run !== generation || variantProduct !== p.nativeProductId) return;
+        variantLoading = false;
+        failure = err?.message || 'Error al cargar variantes.';
+        render();
+      });
   }
 
   function variantsDialogHtml() {
@@ -321,7 +382,7 @@ export function createStockWorkspace({
                     </div>
                   </td>
                 </tr>`;
-              }).join('') || '<tr><td colspan="4" class="muted">No se han encontrado variantes.</td></tr>'}
+              }).join('') || (variantLoading ? '<tr><td colspan="4" class="muted">Cargando variantes…</td></tr>' : '<tr><td colspan="4" class="muted">No se han encontrado variantes.</td></tr>')}
             </tbody>
           </table>
         </div>
@@ -593,7 +654,8 @@ export function createStockWorkspace({
       const p = products.find(r => r.id === btn.dataset.stockPick);
       if (!p) return;
       if (p.chooseVariant) {
-        return work(() => openVariantsModal(p));
+        openVariantsModal(p);
+        return;
       }
       intake.add(p);
       notice = 'Unidad añadida a la entrada de mercancía.';
@@ -640,7 +702,7 @@ export function createStockWorkspace({
     if (btn.dataset.stockInventoryRemove) { inventory.remove(btn.dataset.stockInventoryRemove); render(); return; }
     if (btn.dataset.stockInventoryVariants) {
       const p = products.find(r => r.id === btn.dataset.stockInventoryVariants);
-      if (p?.chooseVariant) return work(() => openVariantsModal(p));
+      if (p?.chooseVariant) openVariantsModal(p);
       return;
     }
     if (btn.dataset.stockAction === 'inventory-save') { inventory.save(); notice = 'Recuento guardado en este equipo; las existencias no se han modificado.'; render(); return; }
@@ -748,6 +810,7 @@ export function createStockWorkspace({
       clearTimeout(searchTimer);
       infoProduct = null;
       categoriesCache.clear();
+      variantsCache.clear();
       if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
         window.removeEventListener('resize', sizeWorkspace);
       }
