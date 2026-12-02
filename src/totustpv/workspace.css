@@ -339,5 +339,6 @@
 .tpv-stock-line-placeholder{width:36px;height:36px;display:grid;place-items:center;border-radius:6px;border:1px solid var(--line,#e2e8f0);background:var(--bg,#f8fafc);color:var(--muted,#64748b);flex-shrink:0}
 .tpv-stock-receipt-actions{padding:12px 20px 18px}
 .tpv-stock-variants-dialog{width:min(760px,calc(100vw - 24px))}
+.tpv-inv-summary-dialog{width:min(780px,calc(100vw - 24px))}
 .tpv-stock-variants-dialog .tpv-stock-line-item img{width:44px;height:44px}
 .tpv-stock-variant-actions{display:inline-flex;align-items:center;gap:6px}

@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=5463b95af88a6e377d4a8ae6c82dc0a3dca093a7';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=5463b95af88a6e377d4a8ae6c82dc0a3dca093a7';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=748e7a00c972c13314dd8bc92bc57e62f2ef9ef3';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=748e7a00c972c13314dd8bc92bc57e62f2ef9ef3';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -376,7 +376,7 @@ export function createStockWorkspace({
                   <td class="tpv-stock-history-action">
                     <div class="tpv-stock-variant-actions">
                       ${tab === 'inventory'
-                        ? `<button type="button" class="btn primary" data-stock-inv-step="1" data-stock-inv-id="${esc(v.id)}">${invItem ? `Contado: ${esc(invItem.count)} (+1)` : '+ Contar'}</button>`
+                        ? `<div class="tpv-inv-stepper"><button type="button" class="btn secondary tpv-inv-step" data-stock-inv-step="-1" data-stock-inv-id="${esc(v.id)}" aria-label="Restar 1" ${!canEdit() ? 'disabled' : ''}>−</button><input type="number" min="0" max="100000000" step="1" data-stock-inventory-count="${esc(v.id)}" aria-label="Unidades contadas de ${esc(v.name)}" value="${invItem ? esc(invItem.count) : ''}" placeholder="${Number.isSafeInteger(v.stock) ? esc(v.stock) : '0'}" ${!canEdit() ? 'disabled' : ''}><button type="button" class="btn secondary tpv-inv-step" data-stock-inv-step="1" data-stock-inv-id="${esc(v.id)}" aria-label="Sumar 1" ${!canEdit() ? 'disabled' : ''}>+</button></div><span data-stock-inventory-difference="${esc(v.id)}">${invItem ? `<span class="badge ${(invItem.count - invItem.expected) === 0 ? 'ok' : 'warn'}">${(invItem.count - invItem.expected) > 0 ? '+' : ''}${invItem.count - invItem.expected}</span>` : '<span class="badge">Sin contar</span>'}</span>`
                         : `<button type="button" class="btn primary" data-stock-pick-variant="${esc(v.id)}" ${!canEdit() ? 'disabled' : ''}>${draftQty ? `Añadido (${draftQty}) +1` : '+ Añadir'}</button>`}
                       <button type="button" class="btn secondary" data-stock-info-variant="${esc(v.id)}" aria-label="Información de ${esc(v.name)}" title="Información">i</button>
                     </div>
@@ -469,6 +469,11 @@ export function createStockWorkspace({
       receiptDialog.showModal();
       receiptDialog.addEventListener('cancel', event => { event.preventDefault(); intake.close(); render(); });
     }
+    const summaryDialog = host.querySelector('.tpv-inv-summary-dialog');
+    if (summaryDialog && !summaryDialog.open && typeof summaryDialog.showModal === 'function') {
+      summaryDialog.showModal();
+      summaryDialog.addEventListener('cancel', event => { event.preventDefault(); inventory.setSummaryOpen(false); render(); });
+    }
     if (focusState) host.querySelector('[data-stock-search]')?.focus();
   }
 
@@ -514,10 +519,11 @@ export function createStockWorkspace({
                 notice = 'Unidad añadida al recuento de inventario.';
               }
             }
+            const prevSearch = search;
             search = '';
             page = 0;
             variantProduct = 0;
-            await reloadCatalogue();
+            if (prevSearch || !products.length) await reloadCatalogue();
           } else if (items.length) {
             search = scanQueue.length ? '' : code;
             products = items;
@@ -565,15 +571,40 @@ export function createStockWorkspace({
     }
     if (intake.input(t)) return;
     if (t.matches('[data-stock-inventory-count]')) {
-      const p = products.find(r => r.id === t.dataset.stockInventoryCount);
+      const id = t.dataset.stockInventoryCount;
+      const p = products.find(r => r.id === id) || variantItems.find(r => r.id === id);
       if (p) {
         try {
-          inventory.count(p, t.value);
+          if (String(t.value).trim() === '') {
+            inventory.remove(p.id);
+          } else {
+            inventory.count(p, t.value);
+          }
           failure = '';
         } catch (err) {
           failure = err.message;
+          render();
+          return;
         }
-        render();
+        const snap = inventory.snapshot();
+        const row = snap.find(r => r.id === id);
+        const escAttr = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(id) : String(id).replace(/"/g, '\\"');
+        for (const diffCell of host.querySelectorAll(`[data-stock-inventory-difference="${escAttr}"]`)) {
+          if (!row) {
+            diffCell.innerHTML = '<span class="badge">Sin contar</span>';
+          } else {
+            const d = row.count - row.expected;
+            diffCell.innerHTML = `<span class="badge ${d === 0 ? 'ok' : 'warn'}">${d > 0 ? '+' : ''}${d}</span>`;
+          }
+        }
+        const countedEl = host.querySelector('[data-inv-kpi="counted"]');
+        const diffEl = host.querySelector('[data-inv-kpi="diff"]');
+        const unitsEl = host.querySelector('[data-inv-kpi="units"]');
+        const summaryBtn = host.querySelector('[data-stock-inventory-summary]');
+        if (countedEl) countedEl.textContent = String(snap.length);
+        if (diffEl) diffEl.textContent = String(snap.filter(r => r.count !== r.expected).length);
+        if (unitsEl) unitsEl.textContent = String(snap.reduce((n, r) => n + r.count, 0));
+        if (summaryBtn) summaryBtn.textContent = `Resumen (${snap.length})`;
       }
     }
   }
@@ -592,6 +623,7 @@ export function createStockWorkspace({
       return work(() => reloadCatalogue());
     }
     if (t.matches('[data-stock-inventory-filter]')) { inventory.setFilter(t.value); render(); }
+    if (t.matches('[data-stock-inventory-count]')) { render(); }
   }
 
   async function onClick(event) {
@@ -699,6 +731,8 @@ export function createStockWorkspace({
       render();
       return;
     }
+    if (btn.hasAttribute('data-stock-inventory-summary')) { inventory.setSummaryOpen(true); render(); return; }
+    if (btn.hasAttribute('data-stock-inventory-summary-close')) { inventory.setSummaryOpen(false); render(); return; }
     if (btn.dataset.stockInventoryRemove) { inventory.remove(btn.dataset.stockInventoryRemove); render(); return; }
     if (btn.dataset.stockInventoryVariants) {
       const p = products.find(r => r.id === btn.dataset.stockInventoryVariants);
