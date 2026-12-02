@@ -1,9 +1,9 @@
-import {saleDisplayReference} from './record-identifiers.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
-import {esc,money} from './utils.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
-import {expenseCostAmount} from './calculations.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
-import {activityChartHtml} from './dashboard-activity.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
-import {homeDateRange} from './home-period.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
-import {fieldHelp} from './components.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {saleDisplayReference} from './record-identifiers.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
+import {esc,money} from './utils.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
+import {expenseCostAmount} from './calculations.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
+import {activityChartHtml} from './dashboard-activity.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
+import {homeDateRange} from './home-period.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
+import {fieldHelp} from './components.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map();
