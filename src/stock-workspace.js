@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d358006939be376f84e538f571697b8ce11cae27';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d358006939be376f84e538f571697b8ce11cae27';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=fdb828ca7d8f77211a339460265dbad5a218ed3f';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=fdb828ca7d8f77211a339460265dbad5a218ed3f';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -268,15 +268,18 @@ export function createStockWorkspace({
     ]);
   }
 
-  function storeSelectHtml() {
-    return `<label class="tpv-stock-destination">Tienda de destino<select data-stock-store>${stores.map(s =>
+  function storeSelectHtml(compact = false) {
+    return `<label class="tpv-stock-destination">${compact ? '' : 'Tienda de destino'}<select data-stock-store aria-label="Tienda de destino" title="Tienda de destino">${stores.map(s =>
       `<option value="${esc(s.id)}" ${s.id === selectedStoreId ? 'selected' : ''}>${esc(s.name)}</option>`
     ).join('')}</select></label>`;
   }
 
-  function pagerHtml() {
+  function pagerHtml(compact = false) {
     const size = Number(pageSize) || 50;
     const totalPages = Math.max(1, Math.ceil(totalProducts / size));
+    if (compact) {
+      return `<div class="tpv-cat-pager tpv-cat-pager-compact"><select data-stock-page-size aria-label="Productos por página" title="Productos por página">${[['10', '10'], ['20', '20'], ['50', '50']].map(([v, l]) => `<option value="${v}" ${String(pageSize) === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="small muted">${products.length}/${totalProducts}</span><button type="button" class="btn secondary" data-stock-page="prev" aria-label="Anterior" title="Anterior" ${page <= 0 ? 'disabled' : ''}>‹</button><select data-stock-page-pick aria-label="Ir a página" title="Página">${Array.from({ length: totalPages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i + 1}</option>`).join('')}</select><button type="button" class="btn secondary" data-stock-page="next" aria-label="Siguiente" title="Siguiente" ${(page + 1) >= totalPages ? 'disabled' : ''}>›</button></div>`;
+    }
     return `<div class="tpv-cat-pager"><label class="tpv-cat-size">Mostrar<select data-stock-page-size aria-label="Productos por página">${[['10', '10'], ['20', '20'], ['50', '50']].map(([v, l]) => `<option value="${v}" ${String(pageSize) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><span class="small muted">${products.length} de ${totalProducts} prod.</span><div class="tpv-cat-pager-nav"><button type="button" class="btn secondary" data-stock-page="prev" ${page <= 0 ? 'disabled' : ''}>Anterior</button><label class="tpv-cat-page-pick">Pág.<select data-stock-page-pick aria-label="Ir a página">${Array.from({ length: totalPages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label><button type="button" class="btn secondary" data-stock-page="next" ${(page + 1) >= totalPages ? 'disabled' : ''}>Siguiente</button></div></div>`;
   }
 
@@ -431,7 +434,7 @@ export function createStockWorkspace({
     if (!stores.length) {
       body = `<section class="tpv-activation" aria-busy="${busy}"><header class="tpv-entry-heading"><div><span class="tpv-entry-eyebrow">GESTIÓN DE STOCK</span><h3>${busy ? 'Cargando Stock…' : 'Stock'}</h3></div></header>${busy ? '<p class="tpv-entry-loading" role="status">Consultando tiendas y catálogo…</p>' : '<p class="note" role="status">No hay tiendas conectadas disponibles.</p>'}</section>`;
     } else if (tab === 'inventory') {
-      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(), categories, categoryId, pagerHtml: pagerHtml(), canDelete: canDeleteProduct() && !!deleteStockProduct, gunMatches });
+      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, gunMatches });
     } else {
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
@@ -457,6 +460,14 @@ export function createStockWorkspace({
 
     host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${status}<div data-stock-body data-tpv-body>${body}</div></div>${variantsDialogHtml()}${infoDialogHtml()}`;
     sizeWorkspace();
+    if (tab === 'inventory' && typeof requestAnimationFrame === 'function') {
+      const dockTools = () => {
+        const bar = host?.querySelector('.tpv-inventory-toolbar');
+        const tools = host?.querySelector('.tpv-inventory-main > .tc-table-tools');
+        if (bar && tools && tools.parentElement !== bar) bar.append(tools);
+      };
+      requestAnimationFrame(() => { dockTools(); requestAnimationFrame(dockTools); });
+    }
     const variantsDialog = host.querySelector('.tpv-stock-variants-dialog');
     if (variantsDialog && !variantsDialog.open && typeof variantsDialog.showModal === 'function') {
       variantsDialog.showModal();
