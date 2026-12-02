@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
-import {esc} from './utils.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
+import {fieldHelp} from './components.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {esc} from './utils.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -109,7 +109,7 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
        rpc('totus_prestashop_connector_config',{p_store:wi.businessId,p_action:'get'})
       ]);
       if(!d.isConnected)return;
-      const cfg=cfgRes?.config||{},q=cfgRes?.queue||{},jobs=cfgRes?.pendingJobs||[];
+      const cfg=cfgRes?.config||{},q=cfgRes?.queue||{},jobs=cfgRes?.pendingJobs||[],dq=cfgRes?.directoryQueue||{},dirJobs=cfgRes?.pendingDirectoryJobs||[];
       const n=notifRes||{},instId=n.installationId||'',shopId=n.shopId||1;
       bodyEl.innerHTML=
        '<section class="note"><strong>1. Avisos en tiempo real (PrestaShop → Central)</strong>'+
@@ -137,9 +137,11 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
        '<label class="check-field"><input type="checkbox" name="syncPrices" '+(cfg.syncPrices!==false?'checked':'')+'> Sincronizar precios y ofertas</label>'+
        '</div><div class="inline-actions"><button type="submit" class="btn primary">Guardar preferencias</button></div></form>'+
        '<section class="note" style="margin-top:10px"><strong>3. Cola de envíos (Central → PrestaShop)</strong>'+
-       '<p class="small">Pendientes: <b>'+Number(q.pending||0)+'</b> · Conflictos: <b>'+Number(q.conflict||0)+'</b> · Inciertos: <b>'+Number(q.uncertain||0)+'</b> · Requieren config: <b>'+Number(q.needsConfiguration||0)+'</b> · Completados: <b>'+Number(q.completed||0)+'</b></p>'+
-       '<div class="inline-actions" style="margin:6px 0"><button type="button" class="btn primary" data-conn-act="sync-now">Procesar cola Central → Web ahora</button></div>'+
-       (jobs.length?'<div class="stack" style="margin-top:6px;max-height:160px;overflow:auto">'+jobs.map(j=>'<div class="inline-actions" style="justify-content:space-between;border-top:1px solid var(--line,#ddd);padding-top:4px"><span class="small"><b>'+esc(j.status)+'</b> · '+esc(j.notice||j.product_id)+'</span><span class="inline-actions">'+(j.status==='needs_configuration'?'<button type="button" class="btn secondary" data-job-act="retry" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Reintentar</button>':'')+(['conflict','needs_configuration'].includes(j.status)?'<button type="button" class="btn secondary" data-job-act="cancel" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Cancelar</button>':'')+'</span></div>').join('')+'</div>':'<p class="small muted">Sin envíos pendientes ni incidencias.</p>')+
+       '<p class="small">Productos — Pendientes: <b>'+Number(q.pending||0)+'</b> · Conflictos: <b>'+Number(q.conflict||0)+'</b> · Inciertos: <b>'+Number(q.uncertain||0)+'</b> · Requieren config: <b>'+Number(q.needsConfiguration||0)+'</b> · Completados: <b>'+Number(q.completed||0)+'</b></p>'+
+       '<p class="small">Marcas, proveedores y clientes — Pendientes: <b>'+Number(dq.pending||0)+'</b> · Inciertos: <b>'+Number(dq.uncertain||0)+'</b> · Requieren config: <b>'+Number(dq.needsConfiguration||0)+'</b> · Completados: <b>'+Number(dq.completed||0)+'</b></p>'+
+       '<div class="inline-actions" style="margin:6px 0"><button type="button" class="btn primary" data-conn-act="sync-now">Procesar colas Central → Web ahora</button></div>'+
+       (jobs.length?'<div class="stack" style="margin-top:6px;max-height:160px;overflow:auto">'+jobs.map(j=>'<div class="inline-actions" style="justify-content:space-between;border-top:1px solid var(--line,#ddd);padding-top:4px"><span class="small"><b>'+esc(j.status)+'</b> · '+esc(j.notice||j.product_id)+'</span><span class="inline-actions">'+(j.status==='needs_configuration'?'<button type="button" class="btn secondary" data-job-act="retry" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Reintentar</button>':'')+(j.status==='uncertain'?'<button type="button" class="btn secondary" data-job-act="reconcile" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Reencolar</button>':'')+(j.status==='conflict'?'<button type="button" class="btn secondary" data-job-act="force_central" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Priorizar Central</button>':'')+(['conflict','needs_configuration'].includes(j.status)?'<button type="button" class="btn secondary" data-job-act="cancel" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Cancelar</button>':'')+'</span></div>').join('')+'</div>':'<p class="small muted">Sin envíos pendientes ni incidencias de productos.</p>')+
+       (dirJobs.length?'<div class="stack" style="margin-top:8px;max-height:140px;overflow:auto"><strong class="small">Directorio pendiente/incidencias:</strong>'+dirJobs.map(dj=>'<div class="inline-actions" style="justify-content:space-between;border-top:1px solid var(--line,#ddd);padding-top:4px"><span class="small"><b>'+esc(dj.kind)+' ('+esc(dj.operation)+') · '+esc(dj.status)+'</b> · '+esc(dj.notice||dj.record_id)+'</span><span class="inline-actions">'+(dj.status!=='running'?'<button type="button" class="btn secondary" data-dir-act="retry" data-dir-id="'+esc(dj.id)+'" data-dir-upd="'+esc(dj.updated_at)+'">Reintentar</button><button type="button" class="btn secondary" data-dir-act="cancel" data-dir-id="'+esc(dj.id)+'" data-dir-upd="'+esc(dj.updated_at)+'">Cancelar</button>':'')+'</span></div>').join('')+'</div>':'')+
        '</section>';
       bodyEl.querySelector('[data-conn-form]').onsubmit=ev=>{
        ev.preventDefault();ev.stopPropagation();
@@ -153,7 +155,7 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
        void run(async()=>{await rpc('totus_prestashop_connector_config',{p_store:wi.businessId,p_action:'save',p_config:nextCfg});connStatus.textContent='Preferencias del conector guardadas.';await renderConnector();});
       };
       bodyEl.onclick=ev=>{
-       const actBtn=ev.target.closest('[data-conn-act]'),jobBtn=ev.target.closest('[data-job-act]');
+       const actBtn=ev.target.closest('[data-conn-act]'),jobBtn=ev.target.closest('[data-job-act]'),dirBtn=ev.target.closest('[data-dir-act]');
        if(actBtn){
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código TCF1 copiado al portapapeles.';return;}
@@ -161,13 +163,14 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
          if(ca==='notif-enable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'enable',p_installation:instId||undefined,p_shop:shopId||1});connStatus.textContent='Avisos activados y código TCF1 generado.';}
          if(ca==='notif-disable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'disable'});connStatus.textContent='Avisos desactivados.';}
          if(ca==='notif-retry'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'retry'});connStatus.textContent='Avisos fallidos reencolados.';}
-         if(ca==='sync-now'){const r=await invoke({action:'central_product_sync',store_id:wi.businessId});connStatus.textContent=r?.item?.notice||(r?.processed?'Sincronización ejecutada.':'No había cambios pendientes en la cola.');}
+         if(ca==='sync-now'){const r=await invoke({action:'central_directory_sync',store_id:wi.businessId});const total=Number(r?.productsProcessed||0)+Number(r?.directoryProcessed||0);connStatus.textContent=total?('Sincronizados '+r.productsProcessed+' productos y '+r.directoryProcessed+' fichas de directorio.'):'No había cambios pendientes en las colas.';}
          if(ca==='check-perms'){
           const disc=await invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()});
           const resList=disc?.resources||[],has=r=>resList.find(x=>x.name===r)?.permissions||{};
-          const okRead=has('products').GET&&has('combinations').GET&&has('stock_availables').GET;
-          const okWrite=has('products').POST&&has('products').PUT&&has('products').DELETE&&has('stock_availables').PUT;
-          permsNote=(okRead?'Lectura catálogo: OK':'Falta lectura de catálogo')+' · '+(okWrite?'Escritura bidireccional (POST/PUT/DELETE): OK':'Faltan permisos POST/PUT/DELETE en PrestaShop (actívalos en el módulo conector)');
+          const okRead=has('products').GET&&has('combinations').GET&&has('stock_availables').GET&&has('orders').GET&&has('customers').GET;
+          const okWrite=has('products').POST&&has('products').PUT&&has('products').DELETE&&has('stock_availables').PUT&&has('manufacturers').POST&&has('suppliers').POST;
+          const okOutbox=Boolean(has('totus_tpv_outbox').POST||has('totus_tpv_outbox').GET);
+          permsNote=(okRead?'Lectura total: OK':'Falta lectura (catálogo/pedidos/clientes)')+' · '+(okWrite?'Escritura bidireccional: OK':'Faltan permisos POST/PUT/DELETE en catálogo/directorio')+' · '+(okOutbox?'Outbox nativo v0.2.15+: OK':'Módulo anterior a v0.2.15 (actualiza el ZIP en PrestaShop)');
           connStatus.textContent='Permisos comprobados en PrestaShop.';
          }
          await renderConnector();
@@ -176,6 +179,12 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
         void run(async()=>{
          await rpc('totus_central_product_sync_control',{p_store:wi.businessId,p_job:jobBtn.dataset.jobId,p_action:jobBtn.dataset.jobAct,p_expected_updated:jobBtn.dataset.jobUpd});
          connStatus.textContent='Estado del envío actualizado.';
+         await renderConnector();
+        });
+       }else if(dirBtn){
+        void run(async()=>{
+         await rpc('totus_central_directory_sync_control',{p_store:wi.businessId,p_job:dirBtn.dataset.dirId,p_action:dirBtn.dataset.dirAct,p_expected_updated:dirBtn.dataset.dirUpd});
+         connStatus.textContent='Estado del envío de directorio actualizado.';
          await renderConnector();
         });
        }

@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -12,28 +12,95 @@ export async function isWebProductAbsent(remoteId,invoke){
  return read.rows.length===0;
 }
 const slugify=text=>String(text||'producto').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,120)||'producto';
-function deriveCentralProductIntent(before,desired){
- const changes=[];
+async function deriveSubRequestId(baseUuid,tag){
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(baseUuid)+'|'+String(tag))));
+ digest[6]=(digest[6]&0x0f)|0x40;
+ digest[8]=(digest[8]&0x3f)|0x80;
+ const hex=Array.from(digest.slice(0,16),b=>b.toString(16).padStart(2,'0')).join('');
+ return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20,32)}`;
+}
+function normalizeDerivedDesired(before,desired){
+ const copy=structuredClone(desired);
+ copy.details=copy.details||{};
+ const beforeRaw=before?.details?.sourceData||{};
+ const raw={...structuredClone(beforeRaw),...structuredClone(copy.details.sourceData||{})};
+ const primaryLang=String(copy.details?.primaryLanguageId||raw.__i18n?.primaryLanguageId||before?.details?.primaryLanguageId||'1');
+ const desiredBase=centralDefaultCatalogue(copy);
+ raw.reference=String(copy.sku??'');
+ const desiredEan=copy.variants?.length?String(copy.details?.ean??desiredBase?.ean??''):String(desiredBase?.ean??copy.details?.ean??'');
+ raw.ean13=desiredEan;
+ copy.details.ean=desiredEan;
+ raw.active=Boolean((copy.catalogue||[]).some(c=>c.active))?'1':'0';
+ const syncLoc=(field,val)=>{
+  if(val===undefined)return;
+  const text=String(val??'');
+  if(Array.isArray(raw[field])){
+   const idx=raw[field].findIndex(row=>String(row.id??row.language_id)===primaryLang);
+   if(idx>=0)raw[field][idx]={...raw[field][idx],value:text};
+   else raw[field].push({id:primaryLang,value:text});
+  }else if(raw[field]?.language&&Array.isArray(raw[field].language)){
+   const idx=raw[field].language.findIndex(row=>String(row.id??row.language_id)===primaryLang);
+   if(idx>=0)raw[field].language[idx]={...raw[field].language[idx],value:text};
+   else raw[field].language.push({id:primaryLang,value:text});
+  }else{
+   raw[field]=[{id:primaryLang,value:text}];
+  }
+ };
+ if(String(copy.name??'').trim())syncLoc('name',copy.name);
+ const dDet=copy.details;
+ if(dDet.description!==undefined)syncLoc('description',dDet.description);
+ if(dDet.descriptionShort!==undefined)syncLoc('description_short',dDet.descriptionShort);
+ if(dDet.metaTitle!==undefined)syncLoc('meta_title',dDet.metaTitle);
+ if(dDet.metaDescription!==undefined)syncLoc('meta_description',dDet.metaDescription);
+ if(dDet.metaKeywords!==undefined)syncLoc('meta_keywords',dDet.metaKeywords);
+ if(dDet.slug!==undefined&&String(dDet.slug||'').trim())syncLoc('link_rewrite',dDet.slug);
+ if(dDet.availableNow!==undefined)syncLoc('available_now',dDet.availableNow);
+ if(dDet.availableLater!==undefined)syncLoc('available_later',dDet.availableLater);
+ if(dDet.deliveryInStock!==undefined)syncLoc('delivery_in_stock',dDet.deliveryInStock);
+ if(dDet.deliveryOutStock!==undefined)syncLoc('delivery_out_stock',dDet.deliveryOutStock);
+ for(const [key,field] of [['wholesalePrice','wholesale_price'],['weight','weight'],['width','width'],['height','height'],['depth','depth'],['minimalQuantity','minimal_quantity'],['visibility','visibility'],['condition','condition'],['upc','upc'],['isbn','isbn'],['mpn','mpn'],['ecotax','ecotax'],['unitPriceRatio','unit_price_ratio'],['unity','unity'],['additionalShippingCost','additional_shipping_cost'],['availableDate','available_date'],['additionalDeliveryTimes','additional_delivery_times'],['redirectType','redirect_type'],['idTypeRedirected','id_type_redirected'],['lowStockThreshold','low_stock_threshold']]){
+  if(dDet[key]!==undefined&&dDet[key]!==null&&dDet[key]!=='')raw[field]=String(dDet[key]);
+ }
+ for(const [key,field] of [['availableForOrder','available_for_order'],['showPrice','show_price'],['onlineOnly','online_only'],['onSale','on_sale'],['showCondition','show_condition'],['lowStockAlert','low_stock_alert']]){
+  if(dDet[key]!==undefined)raw[field]=dDet[key]?'1':'0';
+ }
+ copy.details.sourceData=raw;
+ return copy;
+}
+function deriveCentralProductIntent(before,desired,config={}){
+ const changes=[],seen=new Set(),syncPrices=config?.syncPrices!==false;
+ const beforeRec=centralProductRecord(before);
  const primaryLang=String(before.details?.primaryLanguageId||before.details?.sourceData?.__i18n?.primaryLanguageId||'1');
- const push=(field,val,loc=false)=>{changes.push({field,value:String(val),...(loc?{language_id:primaryLang}:{})});};
+ const push=(field,val,loc=false)=>{
+  const key=field+'|'+(loc?primaryLang:'');
+  if(seen.has(key))return;
+  const prev=loc?localized(beforeRec.__localized?.[field]??beforeRec[field],primaryLang):beforeRec[field];
+  if(prev===undefined||prev===null)return;
+  seen.add(key);
+  changes.push({field,value:String(val),...(loc?{language_id:primaryLang}:{})});
+ };
  if(String(before.name??'')!==String(desired.name??'')&&String(desired.name??'').trim())push('name',desired.name,true);
  if(String(before.sku??'')!==String(desired.sku??''))push('reference',desired.sku||'');
  const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
- const beforeEan=String(before.details?.ean??beforeBase?.ean??''),desiredEan=String(desired.details?.ean??desiredBase?.ean??'');
+ const beforeEan=String(before.variants?.length?(before.details?.ean??beforeBase?.ean??''):(beforeBase?.ean??before.details?.ean??''));
+ const desiredEan=String(desired.variants?.length?(desired.details?.ean??desiredBase?.ean??''):(desiredBase?.ean??desired.details?.ean??''));
  if(beforeEan!==desiredEan)push('ean13',desiredEan);
  const beforeActive=Boolean((before.catalogue||[]).some(c=>c.active)),desiredActive=Boolean((desired.catalogue||[]).some(c=>c.active));
  if(beforeActive!==desiredActive)push('active',desiredActive?'1':'0');
- if(beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
+ if(syncPrices&&beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
   push('price',format(net(desiredBase)));
  }
  const bDet=before.details||{},dDet=desired.details||{};
- for(const [key,field] of [['description','description'],['descriptionShort','description_short'],['metaTitle','meta_title'],['metaDescription','meta_description']]){
-  if(dDet[key]!==undefined&&String(bDet[key]??'')!==String(dDet[key]??''))push(field,String(dDet[key]??''),true);
+ for(const [key,field] of [['description','description'],['descriptionShort','description_short'],['metaTitle','meta_title'],['metaDescription','meta_description'],['metaKeywords','meta_keywords'],['slug','link_rewrite'],['availableNow','available_now'],['availableLater','available_later'],['deliveryInStock','delivery_in_stock'],['deliveryOutStock','delivery_out_stock']]){
+  if(dDet[key]!==undefined&&String(bDet[key]??'')!==String(dDet[key]??'')){
+   if(field==='link_rewrite'&&!String(dDet[key]||'').trim())continue;
+   push(field,String(dDet[key]??''),true);
+  }
  }
- for(const [key,field] of [['wholesalePrice','wholesale_price'],['weight','weight'],['width','width'],['height','height'],['depth','depth'],['minimalQuantity','minimal_quantity'],['visibility','visibility'],['condition','condition']]){
-  if(dDet[key]!==undefined&&dDet[key]!==''&&String(bDet[key]??'')!==String(dDet[key]??''))push(field,String(dDet[key]));
+ for(const [key,field] of [['wholesalePrice','wholesale_price'],['weight','weight'],['width','width'],['height','height'],['depth','depth'],['minimalQuantity','minimal_quantity'],['visibility','visibility'],['condition','condition'],['upc','upc'],['isbn','isbn'],['mpn','mpn'],['ecotax','ecotax'],['unitPriceRatio','unit_price_ratio'],['unity','unity'],['additionalShippingCost','additional_shipping_cost'],['availableDate','available_date'],['additionalDeliveryTimes','additional_delivery_times'],['redirectType','redirect_type'],['idTypeRedirected','id_type_redirected'],['lowStockThreshold','low_stock_threshold']]){
+  if(dDet[key]!==undefined&&dDet[key]!==null&&dDet[key]!==''&&String(bDet[key]??'')!==String(dDet[key]??''))push(field,String(dDet[key]));
  }
- for(const [key,field] of [['availableForOrder','available_for_order'],['showPrice','show_price'],['onlineOnly','online_only'],['onSale','on_sale']]){
+ for(const [key,field] of [['availableForOrder','available_for_order'],['showPrice','show_price'],['onlineOnly','online_only'],['onSale','on_sale'],['showCondition','show_condition'],['lowStockAlert','low_stock_alert']]){
   if(dDet[key]!==undefined&&Boolean(bDet[key])!==Boolean(dDet[key]))push(field,dDet[key]?'1':'0');
  }
  return changes.length?{resource:'products',recordId:before.id,changes}:null;
@@ -89,15 +156,17 @@ export function centralProductSyncPlan(job){
  if(!desired||desired.id!==job.product_id||desired.store_id!==job.store_id)throw Error('La solicitud no pertenece al producto de esta tienda.');
  if(!numericId(desired.source_id)||desired.source_website!==job.website_key)return {kind:'create',product:desired,website:job.website_key};
  if(!before||before.id!==desired.id||before.store_id!==desired.store_id||before.source_id!==desired.source_id||before.source_website!==desired.source_website)throw Error('El vínculo de la web ha cambiado desde el guardado.');
+ let validationDesired=desired;
  if(Array.isArray(intent)&&intent.length===0){
-  const derived=deriveCentralProductIntent(before,desired);
+  const derived=deriveCentralProductIntent(before,desired,job.connector_config);
   if(!derived)return {kind:'noop'};
   intent=derived;
+  validationDesired=normalizeDerivedDesired(before,desired);
  }
  if(!intent||Array.isArray(intent)||!['products','combinations'].includes(intent.resource))throw Error('Esta solicitud necesita reconstruir su revisión de campos antes de enviarse.');
  const {changes,variant}=centralProductChanges(before,intent.resource,intent.recordId,intent.changes);
  const built=centralProductEditPayload(before,intent.resource,intent.recordId,changes);
- verifyCentralProductEdit(desired,built.payload,intent.resource,intent.recordId,changes);
+ verifyCentralProductEdit(validationDesired,built.payload,intent.resource,intent.recordId,changes);
  const target=intent.resource==='products'?before:variant;
  if(!numericId(target.source_id)||target.source_website!==job.website_key)throw Error('El registro no tiene un vínculo inequívoco con esta web.');
  const record=intent.resource==='products'?centralProductRecord(before):centralCombinationRecord(before,variant,{...(job.source_combinations?.[variant.id]||{}),...(before.details?.copyVariantMetadata?.[variant.id]||{})});
@@ -109,30 +178,213 @@ export function centralProductSyncPlan(job){
  return {kind:'update',website:job.website_key,resource:intent.resource,record_id:String(target.source_id),...(intent.resource==='combinations'?{expected_product_id:String(before.source_id)}:{}),changes,expected};
 }
 
+const foldName=v=>String(v||'').normalize('NFKC').trim().toLocaleLowerCase('es');
+const readTransName=(row,primary)=>{const v=row?.name;if(typeof v==='string')return v;const list=Array.isArray(v)?v:v?.language;return Array.isArray(list)?(list.find(x=>String(x.id)===String(primary))?.value||list[0]?.value||''):'';};
+async function readAllPrestashopPages(invoke,resource){
+ const rows=[];
+ for(let page=0;page<20;page++){
+  const res=await invoke('prestashop_read',{resource,page,page_size:100,sort:'oldest'});
+  const batch=Array.isArray(res?.rows)?res.rows:[];
+  rows.push(...batch);
+  if(batch.length<100||!res?.possibly_more)break;
+ }
+ return rows;
+}
+async function resolveOrCreateOptionValues(invoke,parentRequestId,remoteId,languages,variant,existingProduct){
+ const entries=Object.entries(variant?.attributes||{});
+ const pairs=entries.length?entries:[['Variante',String(variant?.name||'Estándar')]];
+ const primary=languages[0]||'1';
+ const options=await readAllPrestashopPages(invoke,'product_options');
+ const optionValues=await readAllPrestashopPages(invoke,'product_option_values');
+ const valueIds=[];
+ for(let i=0;i<pairs.length;i++){
+  const [groupRaw,valRaw]=pairs[i];
+  const groupName=String(groupRaw||'Atributo').trim().slice(0,120),valName=String(valRaw||'Valor').trim().slice(0,120);
+  if(!groupName||!valName)continue;
+  let group=options.find(g=>foldName(readTransName(g,primary))===foldName(groupName));
+  if(!group){
+   const stepArgs={parent_request_id:parentRequestId,product_id:remoteId,kind:'attribute_group',step_key:'ag-'+slugify(groupName).slice(0,40),fields:{group_type:'select',name:languages.map(l=>({language_id:l,value:groupName})),public_name:languages.map(l=>({language_id:l,value:groupName.slice(0,64)}))},...(existingProduct?{existing_product:true}:{})};
+   const prep=await invoke('prestashop_product_step_prepare',stepArgs);
+   if(prep?.fingerprint){
+    const res=await invoke('prestashop_product_step_commit',{...stepArgs,expected_fingerprint:prep.fingerprint,confirmed:true});
+    if(numericId(res?.record_id)){group={id:String(res.record_id),name:groupName};options.push(group);}
+   }
+  }
+  if(!group?.id)throw Error('No se pudo resolver el grupo de atributo '+groupName+'.');
+  let optVal=optionValues.find(v=>String(v.id_attribute_group)===String(group.id)&&foldName(readTransName(v,primary))===foldName(valName));
+  if(!optVal){
+   const valArgs={parent_request_id:parentRequestId,product_id:remoteId,kind:'attribute_value',step_key:'av-'+String(group.id)+'-'+slugify(valName).slice(0,32),fields:{id_attribute_group:String(group.id),color:'',name:languages.map(l=>({language_id:l,value:valName}))},...(existingProduct?{existing_product:true}:{})};
+   const prep=await invoke('prestashop_product_step_prepare',valArgs);
+   if(prep?.fingerprint){
+    const res=await invoke('prestashop_product_step_commit',{...valArgs,expected_fingerprint:prep.fingerprint,confirmed:true});
+    if(numericId(res?.record_id)){optVal={id:String(res.record_id),id_attribute_group:String(group.id),name:valName};optionValues.push(optVal);}
+   }
+  }
+  if(!optVal?.id)throw Error('No se pudo resolver el valor de atributo '+valName+'.');
+  valueIds.push(String(optVal.id));
+ }
+ return valueIds;
+}
+async function applyStockChanges(invoke,parentRequestId,remoteId,items,d,existingProduct=true){
+ if(!items.length)return 0;
+ const stockRows=await invoke('prestashop_read',{resource:'stock_availables',product_ids:[remoteId],page:0,page_size:100});
+ const rows=Array.isArray(stockRows?.rows)?stockRows.rows:[];
+ let updated=0;
+ for(const item of items){
+  const match=rows.find(r=>String(r.id_product_attribute)===String(item.attributeId));
+  if(!match?.id)continue;
+  const qty=Math.max(0,Math.round(Number(item.quantity)));
+  if(Number(match.quantity)===qty)continue;
+  const stArgs={parent_request_id:parentRequestId,product_id:remoteId,record_id:String(match.id),kind:'stock',step_key:'stock-'+String(item.attributeId),fields:{id_product_attribute:String(item.attributeId),quantity:String(qty),out_of_stock:String(d.outOfStock??match.out_of_stock??'2'),depends_on_stock:'0',...(d.location!==undefined?{location:String(d.location||'')}:{})},...(existingProduct?{existing_product:true}:{})};
+  const sp=await invoke('prestashop_product_step_prepare',stArgs);
+  if(sp?.can_commit&&sp?.fingerprint){
+   await invoke('prestashop_product_step_commit',{...stArgs,expected_fingerprint:sp.fingerprint,confirmed:true});
+   updated++;
+  }
+ }
+ return updated;
+}
+async function applyExistingProductExtensions(invoke,job,before,desired,remoteId,{bindCreatedVariant}){
+ const cfg=job.connector_config||{},syncStock=cfg.syncStock!==false,syncPrices=cfg.syncPrices!==false,conflictPolicy=cfg.conflictPolicy||'ask';
+ const rel=job.resolved_relations||{},d=desired.details||{},bDet=before.details||{};
+ let applied=0;
+ const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
+ // 1. Existing combinations edits (SKU, EAN, cost, price)
+ for(const v of (desired.variants||[])){
+  if(!numericId(v.source_id)||v.source_website!==job.website_key)continue;
+  const bv=(before.variants||[]).find(x=>x.id===v.id);
+  if(!bv)continue;
+  const bCat=(before.catalogue||[]).find(c=>c.variant_id===v.id);
+  const dCat=(desired.catalogue||[]).find(c=>c.variant_id===v.id);
+  const cChanges=[];
+  if(String(bv.sku??'')!==String(v.sku??'')&&String(v.sku??'').trim())cChanges.push({field:'reference',value:String(v.sku)});
+  if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))cChanges.push({field:'ean13',value:String(dCat.ean||'')});
+  if(v.cost_net!=null&&String(bv.cost_net??'')!==String(v.cost_net??''))cChanges.push({field:'wholesale_price',value:Number(v.cost_net).toFixed(6)});
+  if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points)){
+   const impact=net(dCat)-net(desiredBase);
+   cChanges.push({field:'price',value:format(impact)});
+  }
+  if(!cChanges.length)continue;
+  const combReq=await deriveSubRequestId(job.external_request,'comb-'+v.source_id);
+  const args={resource:'combinations',record_id:String(v.source_id),expected_product_id:remoteId,changes:cChanges};
+  const preview=await invoke('prestashop_product_prepare',args);
+  if(preview?.persisted!==false||!Array.isArray(preview.changes))throw Error('No se pudo preparar la combinación #'+v.source_id+'.');
+  if(conflictPolicy==='ask'){
+   const bRec=centralCombinationRecord(before,bv,{...(job.source_combinations?.[bv.id]||{}),...(bDet?.copyVariantMetadata?.[bv.id]||{})});
+   for(const ch of cChanges){
+    const act=preview.changes.find(x=>x.field===ch.field);
+    if(act&&bRec[ch.field]!==undefined&&!equalCentralRemoteField(ch.field,act.before,bRec[ch.field])&&!equalCentralRemoteField(ch.field,act.before,ch.value)){
+     return {conflict:'La web cambió '+ch.field+' de la combinación #'+(v.sku||v.source_id)+'.'};
+    }
+   }
+  }
+  if(preview.changes.some(r=>r.changed!==false)){
+   if(preview.can_commit!==true)throw Error('La conexión no permite editar combinaciones.');
+   await invoke('prestashop_product_commit',{...args,request_id:combReq,expected_fingerprint:preview.fingerprint,confirmed:true,recover_unchanged:true});
+   applied++;
+  }
+ }
+ // 2. New variants created in Central
+ const newVariants=(desired.variants||[]).filter(v=>!numericId(v.source_id)&&v.active!==false);
+ if(newVariants.length){
+  const profile=await invoke('prestashop_product_create_profile',{});
+  const languages=Array.isArray(profile?.language_ids)&&profile.language_ids.length?profile.language_ids.map(String):(Array.isArray(profile?.languages)&&profile.languages.length?profile.languages.map(l=>String(l.id||l)):['1']);
+  const createdStockPairs=[];
+  for(const v of newVariants){
+   const dCat=(desired.catalogue||[]).find(c=>c.variant_id===v.id);
+   const optionValueIds=await resolveOrCreateOptionValues(invoke,job.external_request,remoteId,languages,v,true);
+   if(!optionValueIds.length)continue;
+   const ref=(String(v.sku||'').trim()||(String(desired.sku||'TC').trim().slice(0,48)+'-'+v.id.slice(0,6).toUpperCase())).slice(0,64);
+   const impact=dCat&&desiredBase?format(net(dCat)-net(desiredBase)):'0.000000';
+   const varArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'variation',step_key:'var-'+v.id.slice(0,12),fields:{reference:ref,ean13:String(dCat?.ean||''),price:impact,...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:'1',default_on:'0'},associations:{product_option_values:optionValueIds}};
+   const vp=await invoke('prestashop_product_step_prepare',varArgs);
+   if(vp?.can_commit&&vp?.fingerprint){
+    const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
+    if(numericId(vr?.record_id)){
+     await bindCreatedVariant(v.id,vr.record_id);
+     if(syncStock&&dCat)createdStockPairs.push({attributeId:String(vr.record_id),quantity:dCat.stock});
+     applied++;
+    }
+   }
+  }
+  if(createdStockPairs.length)applied+=await applyStockChanges(invoke,job.external_request,remoteId,createdStockPairs,d,true);
+ }
+ // 3. Relations (brand, supplier, tax_rules_group, default category, categories)
+ const finishFields={},finishAssocs={};
+ if(before.brand_id!==desired.brand_id&&rel.brand_id!==undefined)finishFields.id_manufacturer=String(rel.brand_id);
+ if(before.supplier_id!==desired.supplier_id&&rel.supplier_id!==undefined)finishFields.id_supplier=String(rel.supplier_id);
+ if(bDet.taxRulesGroupId!==d.taxRulesGroupId&&rel.tax_rules_group_id!==undefined)finishFields.id_tax_rules_group=String(rel.tax_rules_group_id);
+ if(String(bDet.defaultCategory||'')!==String(d.defaultCategory||'')&&numericId(d.defaultCategory))finishFields.id_category_default=String(d.defaultCategory);
+ if(JSON.stringify(bDet.categories||[])!==JSON.stringify(d.categories||[])&&Array.isArray(d.categories)&&d.categories.length){
+  const cats=d.categories.map(String).filter(numericId);
+  if(cats.length){
+   const mainCat=finishFields.id_category_default||(numericId(d.defaultCategory)?String(d.defaultCategory):null);
+   finishAssocs.categories=mainCat&&!cats.includes(mainCat)?[mainCat,...cats]:cats;
+  }
+ }
+ if(Object.keys(finishFields).length||Object.keys(finishAssocs).length){
+  const finArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'finish',step_key:'finish-rel',fields:finishFields,...(Object.keys(finishAssocs).length?{associations:finishAssocs}:{})};
+  const fp=await invoke('prestashop_product_step_prepare',finArgs);
+  if(fp?.can_commit&&fp?.fingerprint){
+   await invoke('prestashop_product_step_commit',{...finArgs,expected_fingerprint:fp.fingerprint,confirmed:true});
+   applied++;
+  }
+ }
+ // 4. Stock changes on simple product or existing combinations
+ if(syncStock){
+  const stockPairs=[];
+  for(const dCat of (desired.catalogue||[])){
+   const bCat=(before.catalogue||[]).find(c=>c.variant_id===dCat.variant_id);
+   if(bCat&&Number(bCat.stock)===Number(dCat.stock))continue;
+   if(!dCat.variant_id){
+    stockPairs.push({attributeId:'0',quantity:dCat.stock});
+   }else{
+    const v=(desired.variants||[]).find(x=>x.id===dCat.variant_id);
+    if(v&&numericId(v.source_id))stockPairs.push({attributeId:String(v.source_id),quantity:dCat.stock});
+   }
+  }
+  if(stockPairs.length)applied+=await applyStockChanges(invoke,job.external_request,remoteId,stockPairs,d,true);
+ }
+ return {applied};
+}
+
 // Uses the established authenticated prepare/commit transport and its durable
 // request journal. Conflicts stay visible; a retry retains external_request.
-export async function processCentralProductSync(job,{invoke,finish,bindCreated=async()=>{}}){
+export async function processCentralProductSync(job,{invoke,finish,bindCreated=async()=>{},bindCreatedVariant=async()=>{}}){
  let plan;
  try{plan=centralProductSyncPlan(job);}catch(error){return finish('needs_configuration',error.message);}
- if(plan.kind==='noop')return finish('completed','Sin cambios web pendientes.',{verified:true,unchanged:true});
+ const cfg=job.connector_config||{},syncStock=cfg.syncStock!==false,rel=job.resolved_relations||{};
+ if(plan.kind==='noop'){
+  if(Array.isArray(job.changes)){
+   try{
+    const ext=await applyExistingProductExtensions(invoke,job,job.before_snapshot,job.desired_snapshot,String(job.desired_snapshot.source_id),{bindCreatedVariant});
+    if(ext.conflict)return finish('conflict',ext.conflict);
+    if(ext.applied>0)return finish('completed','Cambios guardados y comprobados en la web.',{verified:true,recordId:String(job.desired_snapshot.source_id),extensions:ext.applied});
+   }catch(error){return finish('uncertain','No se ha podido confirmar el envío: '+String(error?.message||error));}
+  }
+  return finish('completed','Sin cambios web pendientes.',{verified:true,unchanged:true});
+ }
  if(plan.kind==='create'){
   const p=plan.product,base=centralDefaultCatalogue(p);
   if(!base)return finish('needs_configuration','Falta el precio base del producto para crearlo en la web.');
   try{
    const profile=await invoke('prestashop_product_create_profile',{});
    const languages=Array.isArray(profile?.language_ids)&&profile.language_ids.length?profile.language_ids.map(String):(Array.isArray(profile?.languages)&&profile.languages.length?profile.languages.map(l=>String(l.id||l)):['1']);
-   let categoryId='2';
-   try{const cats=await invoke('prestashop_read',{resource:'categories',page:0,page_size:20,sort:'oldest'});const rows=Array.isArray(cats?.rows)?cats.rows:[];const picked=rows.find(c=>String(c.id)==='2')||rows.find(c=>String(c.id)!=='1')||rows[0];if(picked?.id)categoryId=String(picked.id);}catch{}
+   const d=p.details||{};
+   let categoryId=numericId(d.defaultCategory)?String(d.defaultCategory):'2';
+   if(categoryId==='2'){
+    try{const cats=await invoke('prestashop_read',{resource:'categories',page:0,page_size:20,sort:'oldest'});const rows=Array.isArray(cats?.rows)?cats.rows:[];const picked=rows.find(c=>String(c.id)==='2')||rows.find(c=>String(c.id)!=='1')||rows[0];if(picked?.id)categoryId=String(picked.id);}catch{}
+   }
    const ref=(String(p.sku||'').trim()||('TC-'+String(p.id).slice(0,8).toUpperCase())).slice(0,64);
    const name=String(p.name||'Producto sin nombre').trim().slice(0,128);
-   const slug=slugify(p.details?.slug||name);
+   const slug=slugify(d.slug||name);
    const active=Boolean((p.catalogue||[]).some(c=>c.active));
-   const d=p.details||{};
    const extraFields=[];
    const addF=(field,val)=>{if(val!==undefined&&val!==null&&String(val)!=='')extraFields.push({field,value:String(val)});};
    addF('ean13',base.ean||d.ean||'');
+   for(const [k,f] of [['upc','upc'],['isbn','isbn'],['mpn','mpn'],['unity','unity']]){if(d[k])addF(f,String(d[k]));}
    if(Number(d.wholesalePrice)>0)addF('wholesale_price',Number(d.wholesalePrice).toFixed(6));
-   for(const [k,f] of [['weight','weight'],['width','width'],['height','height'],['depth','depth']]){if(Number(d[k])>0)addF(f,String(d[k]));}
+   for(const [k,f] of [['weight','weight'],['width','width'],['height','height'],['depth','depth'],['ecotax','ecotax'],['unitPriceRatio','unit_price_ratio'],['additionalShippingCost','additional_shipping_cost']]){if(Number(d[k])>0)addF(f,String(d[k]));}
    addF('minimal_quantity',String(Math.max(1,Number(d.minimalQuantity)||1)));
    if(['both','catalog','search','none'].includes(d.visibility))addF('visibility',d.visibility);
    if(['new','used','refurbished'].includes(d.condition))addF('condition',d.condition);
@@ -154,7 +406,8 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
      ...(d.descriptionShort?{description_short:String(d.descriptionShort)}:{}) ,
      ...(d.description?{description:String(d.description)}:{}) ,
      ...(d.metaTitle?{meta_title:String(d.metaTitle).slice(0,255)}:{}) ,
-     ...(d.metaDescription?{meta_description:String(d.metaDescription).slice(0,512)}:{})
+     ...(d.metaDescription?{meta_description:String(d.metaDescription).slice(0,512)}:{}) ,
+     ...(d.metaKeywords?{meta_keywords:String(d.metaKeywords).slice(0,255)}:{})
     })),
     fields:extraFields
    };
@@ -164,18 +417,37 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    if(!numericId(result?.record_id))throw Error('No se recibió el ID del producto creado en la web.');
    const remoteId=String(result.record_id);
    await bindCreated(remoteId);
-   try{
-    const stockRows=await invoke('prestashop_read',{resource:'stock_availables',product_ids:[remoteId],page:0,page_size:20});
-    const baseStock=(stockRows?.rows||[]).find(r=>String(r.id_product_attribute)==='0');
-    if(baseStock?.id){
-     const stBase={parent_request_id:job.external_request,product_id:remoteId,record_id:String(baseStock.id),kind:'stock',step_key:'stock-0',fields:{id_product_attribute:'0',quantity:String(Math.max(0,Math.round(Number(base.stock??d.stock??0)))),out_of_stock:String(d.outOfStock??'2'),depends_on_stock:'0',location:String(d.location||'')}};
-     const sp=await invoke('prestashop_product_step_prepare',stBase);
-     if(sp?.fingerprint)await invoke('prestashop_product_step_commit',{...stBase,expected_fingerprint:sp.fingerprint,confirmed:true});
+   const stockPairs=[];
+   const variants=(p.variants||[]).filter(v=>v.active!==false);
+   if(variants.length){
+    for(let i=0;i<variants.length;i++){
+     const v=variants[i],vCat=(p.catalogue||[]).find(c=>c.variant_id===v.id);
+     try{
+      const optionValueIds=await resolveOrCreateOptionValues(invoke,job.external_request,remoteId,languages,v,false);
+      if(!optionValueIds.length)continue;
+      const vRef=(String(v.sku||'').trim()||(ref.slice(0,48)+'-'+(i+1))).slice(0,64);
+      const impact=vCat?format(net(vCat)-net(base)):'0.000000';
+      const varArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'variation',step_key:'var-'+i,fields:{reference:vRef,ean13:String(vCat?.ean||''),price:impact,...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:'1',default_on:i===0?'1':'0'},associations:{product_option_values:optionValueIds}};
+      const vp=await invoke('prestashop_product_step_prepare',varArgs);
+      if(vp?.fingerprint){
+       const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
+       if(numericId(vr?.record_id)){
+        await bindCreatedVariant(v.id,vr.record_id);
+        if(syncStock&&vCat)stockPairs.push({attributeId:String(vr.record_id),quantity:vCat.stock});
+       }
+      }
+     }catch{}
     }
-   }catch{}
-   if(active){
+   }else if(syncStock){
+    stockPairs.push({attributeId:'0',quantity:base.stock??d.stock??0});
+   }
+   try{if(stockPairs.length)await applyStockChanges(invoke,job.external_request,remoteId,stockPairs,d,false);}catch{}
+   const finishFields={active:active?'1':'0',available_for_order:d.availableForOrder!==false?'1':'0',visibility:String(d.visibility||'both'),...(numericId(rel.brand_id)?{id_manufacturer:String(rel.brand_id)}:{}),...(numericId(rel.supplier_id)?{id_supplier:String(rel.supplier_id)}:{}),...(numericId(rel.tax_rules_group_id)?{id_tax_rules_group:String(rel.tax_rules_group_id)}:{}),id_category_default:categoryId};
+   const extraCats=Array.isArray(d.categories)?d.categories.map(String).filter(numericId):[];
+   const allCats=[...new Set([categoryId,...extraCats])];
+   if(active||Object.keys(rel).length||allCats.length>1){
     try{
-     const finBase={parent_request_id:job.external_request,product_id:remoteId,kind:'finish',step_key:'finish-1',fields:{active:'1',available_for_order:d.availableForOrder!==false?'1':'0',visibility:String(d.visibility||'both')}};
+     const finBase={parent_request_id:job.external_request,product_id:remoteId,kind:'finish',step_key:'finish-1',fields:finishFields,associations:{categories:allCats}};
      const fp=await invoke('prestashop_product_step_prepare',finBase);
      if(fp?.fingerprint)await invoke('prestashop_product_step_commit',{...finBase,expected_fingerprint:fp.fingerprint,confirmed:true});
     }catch{}
@@ -209,12 +481,21 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
   if(preview?.persisted!==false||preview.resource!==plan.resource||String(preview.record_id)!==plan.record_id||!Array.isArray(preview.changes)||preview.changes.length!==plan.expected.length)throw Error('La revisión de la web no corresponde a la solicitud guardada.');
   for(const expected of plan.expected){const actual=preview.changes.find(row=>row.field===expected.field&&String(row.language_id||'')===String(expected.language_id||''));
    if(!actual)throw Error('La revisión de la web está incompleta.');
-   if(!equalCentralRemoteField(expected.field,actual.before,expected.before)&&!equalCentralRemoteField(expected.field,actual.before,expected.value))return finish('conflict','La web cambió '+expected.field+' desde la última copia. Revisa ambas versiones.');
+   if(cfg.conflictPolicy!=='prefer_central'&&!equalCentralRemoteField(expected.field,actual.before,expected.before)&&!equalCentralRemoteField(expected.field,actual.before,expected.value))return finish('conflict','La web cambió '+expected.field+' desde la última copia. Revisa ambas versiones.');
   }
-  if(preview.changes.every(row=>row.changed===false))return finish('completed','La web ya contiene exactamente los cambios guardados.',{verified:true,unchanged:true});
-  if(preview.can_commit!==true)return finish('needs_configuration','La conexión permite consultar, pero aún no permite guardar productos.');
-  const result=await invoke('prestashop_product_commit',{...args,request_id:job.external_request,expected_fingerprint:preview.fingerprint,confirmed:true,recover_unchanged:true});
-  if(result?.resource!==plan.resource||String(result.record_id)!==plan.record_id||!(result.persisted===true&&result.verified===true||result.unchanged===true))throw Error('El envío no tiene una relectura confirmada.');
+  const parentChanged=preview.changes.some(row=>row.changed!==false);
+  if(parentChanged){
+   if(preview.can_commit!==true)return finish('needs_configuration','La conexión permite consultar, pero aún no permite guardar productos.');
+   const result=await invoke('prestashop_product_commit',{...args,request_id:job.external_request,expected_fingerprint:preview.fingerprint,confirmed:true,recover_unchanged:true});
+   if(result?.resource!==plan.resource||String(result.record_id)!==plan.record_id||!(result.persisted===true&&result.verified===true||result.unchanged===true))throw Error('El envío no tiene una relectura confirmada.');
+  }
+  if(Array.isArray(job.changes)){
+   const ext=await applyExistingProductExtensions(invoke,job,job.before_snapshot,job.desired_snapshot,String(job.desired_snapshot.source_id),{bindCreatedVariant});
+   if(ext.conflict)return finish('conflict',ext.conflict);
+   if(!parentChanged&&ext.applied===0)return finish('completed','La web ya contiene exactamente los cambios guardados.',{verified:true,unchanged:true});
+  }else if(!parentChanged){
+   return finish('completed','La web ya contiene exactamente los cambios guardados.',{verified:true,unchanged:true});
+  }
   return finish('completed','Cambios guardados y comprobados en la web.',{verified:true,recordId:plan.record_id});
  }catch{return finish('uncertain','No se ha podido confirmar el envío. Se conserva la misma solicitud para comprobarla sin duplicarla.');}
 }

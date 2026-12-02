@@ -1,7 +1,7 @@
-import {lineOptions,lineOptionsFromForm} from './line-options.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
-import {parkingOptions,parkingOptionsFromForm} from './parking-options.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
-import {stockPolicy,stockPolicyFromForm} from './stock-policy.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
-import {cashOptions,cashOptionsFromForm} from './cash-counting.js?v=ba32613635c8b4bfde3e023d8133ec803da3b6dc';
+import {lineOptions,lineOptionsFromForm} from './line-options.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {parkingOptions,parkingOptionsFromForm} from './parking-options.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {stockPolicy,stockPolicyFromForm} from './stock-policy.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
+import {cashOptions,cashOptionsFromForm} from './cash-counting.js?v=ec39ecb02fba4e5a57cff6ab1250ff497311ada1';
 const readers={lineOptions:lineOptionsFromForm,parking:parkingOptionsFromForm,stockPolicy:stockPolicyFromForm,cash:cashOptionsFromForm};
 const normalizers={lineOptions,parking:parkingOptions,stockPolicy,cash:cashOptions};
 export function referencePolicyPayload(fields,{canSell=false,canEdit=false}={}){
