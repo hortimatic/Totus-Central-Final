@@ -1,4 +1,4 @@
-import {workstationIcon} from './workstation-visual.js?v=42a89ef467345b8006f9ae3b08a08850d4e62cd4';
+import {workstationIcon} from './workstation-visual.js?v=af6936040615b68dec695dea46318b929b7657b0';
 
 const esc = value =>
   String(value ?? '').replace(/[&<>"']/g, char => ({

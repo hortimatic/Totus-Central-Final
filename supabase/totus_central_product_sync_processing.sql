@@ -23,7 +23,7 @@ begin
  join private.totus_websites w on w.key=q.website_key and w.business_id=q.store_id and w.status='active'
  where q.store_id=p_store and (q.status in('pending','uncertain') or q.status='running' and q.lease_until<clock_timestamp())
  and not exists(select 1 from private.totus_central_product_sync_queue earlier where earlier.website_key=q.website_key and earlier.product_id=q.product_id and earlier.status not in('completed','cancelled') and (earlier.created_at,earlier.id)<(q.created_at,q.id))
- order by q.created_at,q.id for update of q skip locked limit 1;
+ order by (q.status='pending') desc,q.created_at,q.id for update of q skip locked limit 1;
  if not found then return jsonb_build_object('storeId',p_store,'job',null);end if;
  update private.totus_central_product_sync_queue set status='running',lease_id=token,lease_actor=actor,lease_until=clock_timestamp()+interval '5 minutes',updated_at=clock_timestamp() where id=chosen.id returning * into chosen;
  return jsonb_build_object('storeId',p_store,'job',to_jsonb(chosen)||jsonb_build_object('source_combinations',coalesce(chosen.before_snapshot->'source_combinations','{}')));

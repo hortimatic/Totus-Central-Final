@@ -26,7 +26,10 @@ async function callPrestashop(connection, resource, method = 'GET', params = {},
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
   }
   const target = await safeEndpoint(url.href);
-  const headers = { ...connectionHeaders(connection), ...(body ? { 'Content-Type': 'application/json' } : {}) };
+  const cleanConnection = typeof connection.secret === 'string'
+    ? { ...connection, secret: connection.secret.trim() }
+    : connection;
+  const headers = { ...connectionHeaders(cleanConnection), ...(body ? { 'Content-Type': 'application/json' } : {}) };
   const res = await fetch(target.href, {
     method,
     headers,
@@ -41,6 +44,26 @@ async function callPrestashop(connection, resource, method = 'GET', params = {},
     throw Error('STOCK_STORE_UNAVAILABLE');
   }
   return boundedJson(res, 4194304);
+}
+
+function normalizeReceiptPayload(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  const lines = Array.isArray(payload.lines)
+    ? payload.lines.map(row => {
+        if (!row || typeof row !== 'object') return row;
+        if (Number.isSafeInteger(row.productId) && typeof row.label === 'string') return row;
+        const [rawProduct, rawAttr = 0] = String(row.productId ?? '').split(':');
+        const productId = Number(rawProduct);
+        const attributeId = Number.isSafeInteger(row.attributeId) ? row.attributeId : Number(rawAttr || 0);
+        return {
+          productId,
+          attributeId,
+          quantity: Number(row.quantity),
+          label: String(row.label ?? row.name ?? '')
+        };
+      })
+    : payload.lines;
+  return { reason: payload.reason, lines };
 }
 
 export async function handleStockRequest(req, { factory = createClient, env = Deno.env } = {}) {
@@ -101,32 +124,296 @@ export async function handleStockRequest(req, { factory = createClient, env = De
 
     const psContext = check(await scoped.rpc('totus_prestashop_context', {}));
     const connMeta = (Array.isArray(psContext?.connections) ? psContext.connections : []).find(c => c.id === store.connectionId);
-    need(connMeta && Number.isFinite(Number(connMeta.revision)), 'STOCK_CONNECTION_INVALID');
+    need(
+      connMeta
+        && connMeta.enabled === true
+        && connMeta.real_data_authorized === true
+        && Number.isFinite(Number(connMeta.revision))
+        && Number(connMeta.verified_revision) === Number(connMeta.revision),
+      'STOCK_CONNECTION_INVALID'
+    );
     const connection = check(await admin.rpc('totus_api_server', { p_id: store.connectionId, p_revision: Number(connMeta.revision) }));
     need(connection?.protocol === 'prestashop', 'STOCK_CONNECTION_INVALID');
-    const profile = await callPrestashop(connection, 'totus_tpv_profile', 'GET', { id_shop: store.shopId });
-    need(profile?.verified === true && uuidRe.test(String(profile.installation_id || '')), 'STOCK_PROFILE_INVALID');
+
+    let profile = null;
+    if (['categories', 'catalogue', 'stock-receipt-step'].includes(action)) {
+      profile = await callPrestashop(connection, 'totus_tpv_profile', 'GET', { id_shop: store.shopId });
+      need(profile?.verified === true && uuidRe.test(String(profile.installation_id || '')), 'STOCK_PROFILE_INVALID');
+    }
 
     if (action === 'categories') {
       const catData = await callPrestashop(connection, 'totus_tpv_catalogue', 'GET', {
         id_shop: store.shopId,
         categories_only: '1'
       });
-      return jsonResponse({ categories: catData?.categories || catData?.items || [] });
+      const categories = catData?.categories || catData?.items || [];
+      console.info('stock categories:', { storeId: store.id, count: categories.length });
+      return jsonResponse({ categories });
     }
 
     if (action === 'catalogue') {
       const page = Math.max(0, Number(body.page) || 0);
       const pageSize = Math.min(50, Math.max(1, Number(body.pageSize) || 20));
+      const catId = Number(body.categoryId) || 0;
+      const prodId = Number(body.productId) || 0;
+      const invOnly = body.inventoryOnly === true;
+      const rawSearch = body.search ? String(body.search).trim().slice(0, 120) : '';
+
+      // En PrestaShop, la categoría raíz de tienda ("Inicio", id_parent <= 1 / is_root_category = 1)
+      // abarca todo el árbol nested-set (nleft..nright). Cuando se elige en el selector,
+      // debe mostrar solo los productos asociados directamente a esa categoría.
+      if (catId > 0 && prodId === 0) {
+        const catRes = await callPrestashop(connection, `categories/${catId}`, 'GET', { id_shop: store.shopId });
+        const cat = catRes?.category;
+        const isRootStoreCategory = Boolean(
+          cat && (
+            cat.is_root_category === '1'
+            || cat.is_root_category === 1
+            || cat.is_root_category === true
+            || Number(cat.id_parent) <= 1
+          )
+        );
+        if (isRootStoreCategory) {
+          const rawAssoc = cat?.associations?.products;
+          const assocProducts = Array.isArray(rawAssoc)
+            ? rawAssoc
+            : Array.isArray(rawAssoc?.product)
+              ? rawAssoc.product
+              : rawAssoc?.product && typeof rawAssoc.product === 'object'
+                ? [rawAssoc.product]
+                : [];
+          const directIds = [...new Set(assocProducts.map(p => Number(p?.id)).filter(n => Number.isSafeInteger(n) && n > 0))];
+          const langId = String(profile?.language_id || '');
+          const pickText = val => {
+            if (typeof val === 'string') return val;
+            if (Array.isArray(val)) {
+              const found = val.find(entry => String(entry?.id ?? '') === langId) || val[0];
+              return String(found?.value ?? '');
+            }
+            return '';
+          };
+          const extractProductsList = res => {
+            const raw = res?.products;
+            if (Array.isArray(raw)) return raw;
+            if (Array.isArray(raw?.product)) return raw.product;
+            if (raw?.product && typeof raw.product === 'object') return [raw.product];
+            return [];
+          };
+          const psProducts = [];
+          if (directIds.length) {
+            for (let i = 0; i < directIds.length; i += 50) {
+              const chunk = directIds.slice(i, i + 50);
+              const pRes = await callPrestashop(connection, 'products', 'GET', {
+                id_shop: store.shopId,
+                'filter[id]': `[${chunk.join('|')}]`,
+                display: '[id,name,reference,ean13,upc,isbn,active,available_for_order,cache_default_attribute,wholesale_price,id_category_default,id_default_image]',
+                limit: `0,${chunk.length + 5}`
+              });
+              psProducts.push(...extractProductsList(pRes));
+            }
+          } else {
+            const pRes = await callPrestashop(connection, 'products', 'GET', {
+              id_shop: store.shopId,
+              'filter[id_category_default]': `[${catId}]`,
+              display: '[id,name,reference,ean13,upc,isbn,active,available_for_order,cache_default_attribute,wholesale_price,id_category_default,id_default_image]',
+              limit: '0,500'
+            });
+            psProducts.push(...extractProductsList(pRes));
+          }
+          if (!psProducts.length) {
+            console.info('stock root category empty:', { storeId: store.id, catId, directCount: directIds.length });
+            return jsonResponse({ items: [], page, page_size: pageSize, has_more: false, total_count: 0, product_count: 0, image_origin: store.origin });
+          }
+          const needle = rawSearch.toLocaleLowerCase('es');
+          const normalized = psProducts
+            .map(p => {
+              const id = Number(p.id);
+              const name = pickText(p.name).trim() || `Producto #${id}`;
+              const reference = String(p.reference ?? '');
+              const ean = String(p.ean13 ?? '');
+              const upc = String(p.upc ?? '');
+              const isbn = String(p.isbn ?? '');
+              const enabled = ['1', 1, true].includes(p.active) && ['1', 1, true].includes(p.available_for_order);
+              const defaultImg = Number(p.id_default_image) || 0;
+              const image_path = defaultImg > 0
+                ? `/img/p/${String(defaultImg).split('').join('/')}/${defaultImg}.jpg`
+                : null;
+              const costFloat = Number(p.wholesale_price);
+              return {
+                id,
+                name,
+                reference,
+                ean,
+                upc,
+                isbn,
+                enabled,
+                defaultAttr: Number(p.cache_default_attribute) || 0,
+                category_id: Number(p.id_category_default) || catId,
+                cost_base_cents: Number.isFinite(costFloat) && costFloat >= 0 ? Math.round(costFloat * 100) : 0,
+                image_path
+              };
+            })
+            .filter(p => Number.isSafeInteger(p.id) && p.id > 0 && (invOnly || p.enabled))
+            .filter(p => !needle || [p.name, p.reference, p.ean, p.upc, p.isbn].some(v => v && v.toLocaleLowerCase('es').includes(needle)))
+            .sort((a, b) => a.name.localeCompare(b.name, 'es') || (a.id - b.id));
+
+          const total = normalized.length;
+          const slice = normalized.slice(page * pageSize, (page + 1) * pageSize);
+          if (!slice.length) {
+            return jsonResponse({ items: [], page, page_size: pageSize, has_more: false, total_count: total, product_count: total, image_origin: store.origin });
+          }
+
+          const sliceIds = slice.map(p => p.id);
+          const [stockRes, { data: centralProducts }] = await Promise.all([
+            callPrestashop(connection, 'stock_availables', 'GET', {
+              id_shop: store.shopId,
+              'filter[id_product]': `[${sliceIds.join('|')}]`,
+              'filter[id_shop]': `[${store.shopId}]`,
+              display: '[id_product,id_product_attribute,quantity]',
+              limit: '0,1000'
+            }).catch(() => ({ stock_availables: [] })),
+            admin.from('products').select('id, source_id').eq('store_id', store.id).in('source_id', sliceIds)
+          ]);
+
+          const rawStock = stockRes?.stock_availables;
+          const stockRows = Array.isArray(rawStock)
+            ? rawStock
+            : Array.isArray(rawStock?.stock_available)
+              ? rawStock.stock_available
+              : rawStock?.stock_available && typeof rawStock.stock_available === 'object'
+                ? [rawStock.stock_available]
+                : [];
+          const baseStockByProd = new Map();
+          const varStockSumByProd = new Map();
+          const varCountByProd = new Map();
+          for (const s of stockRows) {
+            const pid = Number(s.id_product);
+            const aid = Number(s.id_product_attribute) || 0;
+            const qty = Number(s.quantity) || 0;
+            if (aid === 0) {
+              baseStockByProd.set(pid, qty);
+            } else {
+              varCountByProd.set(pid, (varCountByProd.get(pid) || 0) + 1);
+              varStockSumByProd.set(pid, (varStockSumByProd.get(pid) || 0) + qty);
+            }
+          }
+
+          const prodMap = new Map((centralProducts || []).map(p => [Number(p.source_id), p.id]));
+          const centralIds = [...prodMap.values()];
+          const priceByProd = new Map();
+          if (centralIds.length) {
+            const { data: catPrices } = await admin.rpc('totus_stock_catalogue', {
+              p_store_id: store.id,
+              p_search: '',
+              p_category_id: catId,
+              p_product_id: 0,
+              p_page: 0,
+              p_page_size: 50,
+              p_include_disabled: true
+            });
+            for (const row of catPrices?.items || []) {
+              if (Number.isSafeInteger(row?.preview_cents)) {
+                priceByProd.set(Number(row.product_id), row.preview_cents);
+              }
+            }
+          }
+
+          const items = await Promise.all(slice.map(async p => {
+            const vCount = varCountByProd.get(p.id) || 0;
+            const choose_variant = vCount > 0 || p.defaultAttr > 0;
+            const stock = baseStockByProd.has(p.id)
+              ? baseStockByProd.get(p.id)
+              : (varStockSumByProd.get(p.id) ?? 0);
+            let preview_cents = priceByProd.get(p.id) ?? null;
+            if (!Number.isSafeInteger(preview_cents)) {
+              try {
+                const single = await callPrestashop(connection, 'totus_tpv_catalogue', 'GET', {
+                  id_shop: store.shopId,
+                  product_id: p.id,
+                  page: 0,
+                  page_size: 1,
+                  inventory_only: invOnly ? '1' : '0'
+                });
+                const first = single?.items?.[0];
+                if (Number.isSafeInteger(first?.preview_cents)) preview_cents = first.preview_cents;
+              } catch {}
+            }
+            return {
+              id: `${p.id}:0`,
+              product_id: p.id,
+              attribute_id: 0,
+              central_product_id: prodMap.get(p.id) || null,
+              central_variant_id: null,
+              name: p.name,
+              enabled_for_sale: p.enabled,
+              active: p.enabled,
+              reference: p.reference,
+              ean: p.ean,
+              upc: p.upc,
+              isbn: p.isbn,
+              choose_variant,
+              variant_count: vCount,
+              stock,
+              cost_base_cents: p.cost_base_cents,
+              preview_cents,
+              category_id: p.category_id,
+              image_path: p.image_path
+            };
+          }));
+
+          console.info('stock root category:', { storeId: store.id, catId, invOnly, directCount: directIds.length, fetched: psProducts.length, total, returned: items.length });
+          return jsonResponse({
+            items,
+            page,
+            page_size: pageSize,
+            has_more: (page + 1) * pageSize < total,
+            total_count: total,
+            product_count: total,
+            image_origin: store.origin
+          });
+        }
+      }
+
       const res = await callPrestashop(connection, 'totus_tpv_catalogue', 'GET', {
         id_shop: store.shopId,
         page,
         page_size: pageSize,
-        ...(body.search ? { search: String(body.search).slice(0, 120) } : {}),
-        ...(body.categoryId ? { category_id: Number(body.categoryId) } : {}),
-        ...(body.productId ? { product_id: Number(body.productId) } : {}),
-        inventory_only: body.inventoryOnly === true ? '1' : '0'
+        ...(rawSearch ? { search: rawSearch } : {}),
+        ...(catId ? { category_id: catId } : {}),
+        ...(prodId ? { product_id: prodId } : {}),
+        inventory_only: invOnly ? '1' : '0'
       });
+      console.info('stock catalogue:', { storeId: store.id, categoryId: Number(body.categoryId) || 0, inventoryOnly: body.inventoryOnly === true, count: res?.items?.length ?? 0, total: res?.total_count ?? res?.product_count ?? null });
+      if (Array.isArray(res?.items) && res.items.length) {
+        const productIds = [...new Set(res.items.map(i => Number(i.product_id)).filter(n => Number.isSafeInteger(n) && n > 0))];
+        if (productIds.length) {
+          const { data: centralProducts } = await admin
+            .from('products')
+            .select('id, source_id')
+            .eq('store_id', store.id)
+            .in('source_id', productIds);
+          const prodMap = new Map((centralProducts || []).map(p => [Number(p.source_id), p.id]));
+          const attrIds = [...new Set(res.items.map(i => Number(i.attribute_id)).filter(n => Number.isSafeInteger(n) && n > 0))];
+          const varMap = new Map();
+          if (attrIds.length && prodMap.size) {
+            const { data: centralVariants } = await admin
+              .from('product_variants')
+              .select('id, product_id, source_id')
+              .in('product_id', [...prodMap.values()])
+              .in('source_id', attrIds);
+            for (const v of centralVariants || []) {
+              varMap.set(`${v.product_id}:${Number(v.source_id)}`, v.id);
+            }
+          }
+          res.items = res.items.map(item => {
+            const central_product_id = prodMap.get(Number(item.product_id)) || null;
+            const central_variant_id = central_product_id && Number(item.attribute_id) > 0
+              ? (varMap.get(`${central_product_id}:${Number(item.attribute_id)}`) || null)
+              : null;
+            return { ...item, central_product_id, central_variant_id };
+          });
+        }
+      }
       return jsonResponse(res);
     }
 
@@ -138,7 +425,7 @@ export async function handleStockRequest(req, { factory = createClient, env = De
       storeId: store.id,
       shopId: store.shopId,
       environment: 'qa',
-      currency: profile.currency || 'EUR'
+      currency: profile?.currency || 'EUR'
     };
 
     const nativeRequests = {
@@ -149,7 +436,7 @@ export async function handleStockRequest(req, { factory = createClient, env = De
         if (claim.error) throw Error(claim.error.message);
         if (claim.data?.won === true) {
           try {
-            await callPrestashop(connection, 'totus_tpv_stock', 'POST', {}, JSON.stringify({
+            await callPrestashop(connection, 'totus_tpv_stock', 'POST', { id_shop: store.shopId }, JSON.stringify({
               protocol: 1,
               operation_id: operationId,
               installation_id: profile.installation_id,
@@ -165,6 +452,7 @@ export async function handleStockRequest(req, { factory = createClient, env = De
       async recover(operationId, hintPayload = null) {
         try {
           const read = await callPrestashop(connection, 'totus_tpv_operations', 'GET', {
+            id_shop: store.shopId,
             operation_id: operationId,
             actor_id: user.id
           });
@@ -206,7 +494,7 @@ export async function handleStockRequest(req, { factory = createClient, env = De
     const out = action === 'stock-receipts'
       ? await receipts.list()
       : action === 'stock-receipt-create'
-        ? await receipts.create(opId, body.payload)
+        ? await receipts.create(opId, normalizeReceiptPayload(body.payload))
         : action === 'stock-receipt-step'
           ? await receipts.advance(opId)
           : action === 'stock-receipt-cancel'

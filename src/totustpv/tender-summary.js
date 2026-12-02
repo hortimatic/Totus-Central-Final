@@ -1,4 +1,4 @@
-import {cashTenderPreview} from './model.js?v=42a89ef467345b8006f9ae3b08a08850d4e62cd4';
+import {cashTenderPreview} from './model.js?v=af6936040615b68dec695dea46318b929b7657b0';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 /** Presentation of the verified total and existing tender calculation; no allocation writes. */

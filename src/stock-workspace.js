@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=42a89ef467345b8006f9ae3b08a08850d4e62cd4';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=42a89ef467345b8006f9ae3b08a08850d4e62cd4';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=af6936040615b68dec695dea46318b929b7657b0';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=af6936040615b68dec695dea46318b929b7657b0';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -569,8 +569,12 @@ export function createStockWorkspace({
     if (!form.matches('[data-stock-form="batch"]')) return;
     event.preventDefault();
     return work(async () => {
-      await intake.save();
-      notice = 'Entrada guardada. Pulsa Confirmar y registrar mercancía para aplicarla en la tienda.';
+      const saved = await intake.save();
+      try { await reloadCatalogue(); } catch {}
+      const pendingSync = Array.isArray(saved?.publications) && saved.publications.includes('pending');
+      notice = pendingSync
+        ? 'Entrada guardada. Los cambios de producto quedan pendientes de confirmar en la tienda. Pulsa Confirmar y registrar mercancía para aplicar el stock.'
+        : 'Entrada guardada. Pulsa Confirmar y registrar mercancía para aplicarla en la tienda.';
     });
   }
 
