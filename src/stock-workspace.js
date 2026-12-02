@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d41f0b0ddf09c03c94a5a0267c14d5561f329616';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d41f0b0ddf09c03c94a5a0267c14d5561f329616';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=7edba42a6f4613d1fb9cbdfc883a223126b18142';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=7edba42a6f4613d1fb9cbdfc883a223126b18142';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -475,6 +475,12 @@ export function createStockWorkspace({
       summaryDialog.addEventListener('cancel', event => { event.preventDefault(); inventory.setSummaryOpen(false); render(); });
     }
     if (focusState) host.querySelector('[data-stock-search]')?.focus();
+    if (tab === 'inventory' && inventory.getMode() === 'scanner' && !variantProduct && !infoProduct && !host.querySelector('.tpv-inv-summary-dialog')?.open) {
+      const activeEl = document.activeElement;
+      if (!activeEl || !host.contains(activeEl) || activeEl.matches('[data-stock-scan-gun]') || activeEl.matches('[data-stock-inventory-mode]')) {
+        host.querySelector('[data-stock-scan-gun]')?.focus();
+      }
+    }
   }
 
   async function work(fn) {
@@ -516,7 +522,8 @@ export function createStockWorkspace({
               } else {
                 const prev = inventory.snapshot().find(r => r.id === picked.id);
                 inventory.count(picked, String((prev?.count || 0) + 1));
-                notice = 'Unidad añadida al recuento de inventario.';
+                inventory.setLastScanned(picked.id);
+                notice = `Escaneado: ${picked.name} (${(prev?.count || 0) + 1} uds.)`;
               }
             }
             const prevSearch = search;
@@ -524,6 +531,8 @@ export function createStockWorkspace({
             page = 0;
             variantProduct = 0;
             if (prevSearch || !products.length) await reloadCatalogue();
+          } else if (items.length === 1 && items[0].chooseVariant) {
+            openVariantsModal(items[0]);
           } else if (items.length) {
             search = scanQueue.length ? '' : code;
             products = items;
@@ -544,14 +553,16 @@ export function createStockWorkspace({
   }
 
   async function onKeydown(event) {
-    if (event.key !== 'Enter' || !event.target.matches('[data-stock-search]')) return;
+    const isSearch = event.target.matches('[data-stock-search]');
+    const isGun = event.target.matches('[data-stock-scan-gun]');
+    if (event.key !== 'Enter' || (!isSearch && !isGun)) return;
     event.preventDefault();
     clearTimeout(searchTimer);
     searchRevision++;
     const value = event.target.value.trim();
     if (!value) return;
     scanQueue.push(value);
-    search = '';
+    if (isSearch) search = '';
     event.target.value = '';
     if (!busy && !scanning) await drainScans();
   }
@@ -572,7 +583,8 @@ export function createStockWorkspace({
     if (intake.input(t)) return;
     if (t.matches('[data-stock-inventory-count]')) {
       const id = t.dataset.stockInventoryCount;
-      const p = products.find(r => r.id === id) || variantItems.find(r => r.id === id);
+      const snapRow = inventory.snapshot().find(r => r.id === id);
+      const p = products.find(r => r.id === id) || variantItems.find(r => r.id === id) || (snapRow ? { id: snapRow.id, name: snapRow.name, reference: snapRow.reference, imageUrl: snapRow.imageUrl, stock: snapRow.expected, chooseVariant: false } : null);
       if (p) {
         try {
           if (String(t.value).trim() === '') {
@@ -627,6 +639,7 @@ export function createStockWorkspace({
       return work(() => reloadCatalogue());
     }
     if (t.matches('[data-stock-inventory-filter]')) { inventory.setFilter(t.value); render(); }
+    if (t.matches('[data-stock-inventory-mode]')) { inventory.setMode(t.value); render(); }
     if (t.matches('[data-stock-inventory-count]')) { render(); }
   }
 
@@ -727,7 +740,8 @@ export function createStockWorkspace({
     if (btn.dataset.stockRemove) { intake.remove(btn.dataset.stockRemove); render(); return; }
 
     if (btn.dataset.stockInvStep) {
-      const p = products.find(r => r.id === btn.dataset.stockInvId) || variantItems.find(r => r.id === btn.dataset.stockInvId);
+      const snapRow = inventory.snapshot().find(r => r.id === btn.dataset.stockInvId);
+      const p = products.find(r => r.id === btn.dataset.stockInvId) || variantItems.find(r => r.id === btn.dataset.stockInvId) || (snapRow ? { id: snapRow.id, name: snapRow.name, reference: snapRow.reference, imageUrl: snapRow.imageUrl, stock: snapRow.expected, chooseVariant: false } : null);
       if (!p) return;
       const prev = inventory.snapshot().find(r => r.id === p.id);
       const nextVal = Math.max(0, (prev ? prev.count : (Number.isSafeInteger(p.stock) ? p.stock : 0)) + Number(btn.dataset.stockInvStep));

@@ -3,7 +3,7 @@ const valid = n => Number.isSafeInteger(n) && n >= 0 && n <= 100000000;
 const productIcon = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l9-3 9 3v12l-9 3-9-3ZM3 6l9 4 9-4M12 10v11"/></svg>';
 
 export function createStockInventoryPanel({ storage, actor = () => '', can = () => false, canApply = () => false }) {
-  let key = '', rows = [], storeName = '', saved = false, inventoryId = '', applied = false, owner = '', stateFilter = 'all', summaryOpen = false;
+  let key = '', rows = [], storeName = '', saved = false, inventoryId = '', applied = false, owner = '', stateFilter = 'all', summaryOpen = false, mode = 'list', lastScannedId = '';
 
   function open(scope) {
     const next = 'totus:stock:inventory:v1:' + encodeURIComponent(actor()) + ':' + encodeURIComponent(scope.storeId) + ':' + encodeURIComponent(scope.connectionId || 'local') + ':' + (scope.shopId || 0);
@@ -51,6 +51,14 @@ export function createStockInventoryPanel({ storage, actor = () => '', can = () 
 
   function setFilter(next) {
     stateFilter = ['all', 'pending', 'counted', 'diff'].includes(next) ? next : 'all';
+  }
+
+  function setMode(next) {
+    mode = ['list', 'scanner', 'category'].includes(next) ? next : 'list';
+  }
+
+  function setLastScanned(id) {
+    lastScannedId = String(id || '');
   }
 
   function html(products, search = '', { storeSelectHtml = '', categories = [], categoryId = 0, pagerHtml = '' } = {}) {
@@ -129,15 +137,33 @@ export function createStockInventoryPanel({ storage, actor = () => '', can = () 
       </dialog>`;
     };
 
-    return `<section class="card card-pad tpv-inventory tpv-inventory-standalone"><header class="tpv-screen-heading tpv-inventory-head"><div class="tpv-inventory-title"><span aria-hidden="true">▦</span><h3>Inventario</h3></div><div class="tpv-inventory-kpis-inline"><span><b data-inv-kpi="counted">${rows.length}</b> cont.</span><span><b data-inv-kpi="diff">${diffCount}</b> dif.</span><span><b data-inv-kpi="units">${totalUnits}</b> uds.</span></div><div class="tpv-inventory-top-actions"><button type="button" class="btn secondary" data-stock-inventory-summary>Resumen (${rows.length})</button>${canApply() ? `<button class="btn primary" type="button" data-stock-action="inventory-apply" title="Comprobar y aplicar ajustes" ${!rows.length || applied ? 'disabled' : ''}>Aplicar</button>` : ''}<button class="btn secondary" type="button" data-stock-action="inventory-save" ${!rows.length || !can() ? 'disabled' : ''}>Guardar</button><button class="btn secondary" type="button" data-stock-action="inventory-export" ${!rows.length ? 'disabled' : ''}>CSV</button><button class="btn secondary" type="button" data-stock-action="inventory-discard" ${!rows.length || applied || !can() ? 'disabled' : ''}>Descartar</button>${applied ? '<button class="btn secondary" type="button" data-stock-action="inventory-new">Nuevo</button>' : ''}</div></header>
-      <div class="tpv-inventory-main"><div class="tpv-inventory-toolbar"><label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar por nombre, referencia o EAN" aria-label="Buscar producto"></label>${storeSelectHtml}<label class="tpv-inventory-cat-pick" aria-label="Categoría"><select data-stock-category aria-label="Categoría"><option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${Number(c.id) === Number(categoryId) ? 'selected' : ''}>${esc(c.label || c.name)}</option>`).join('')}</select></label><label class="tpv-inventory-state-pick" aria-label="Estado del recuento"><select data-stock-inventory-filter aria-label="Estado del recuento">${[['all', 'Todos'], ['pending', 'Sin contar'], ['counted', 'Contados'], ['diff', 'Con diferencias']].map(([k, l]) => `<option value="${k}" ${stateFilter === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>${pagerHtml}${filterNote}
-      <div class="table-wrap tpv-inventory-table-wrap" data-tc-columns-managed><table class="data-table tpv-inventory-table"><thead><tr><th>Artículo</th><th>Categoría</th><th>Existencias</th><th>Contado</th><th>Diferencia</th></tr></thead><tbody>${visible.map(p => {
+    const modeSelectHtml = `<label class="tpv-inventory-mode-pick" aria-label="Sistema de inventario"><select data-stock-inventory-mode aria-label="Sistema de inventario">${[['list', 'Modo: Lista completa'], ['scanner', 'Modo: Pistola (escaneo)'], ['category', 'Modo: Por categoría']].map(([k, l]) => `<option value="${k}" ${mode === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+
+    const lastRow = lastScannedId ? rows.find(r => r.id === lastScannedId) : null;
+    const scannerBarHtml = mode === 'scanner' ? `<div class="tpv-inv-scanner-bar">
+      <label class="tpv-inline-search tpv-inv-gun-input"><span aria-hidden="true">⌖</span><input type="search" data-stock-scan-gun placeholder="Escanea con la pistola (EAN / Ref.) — suma +1 automático" aria-label="Escanear con pistola" autocomplete="off" ${can() && !applied ? '' : 'disabled'}></label>
+      ${lastRow ? `<div class="tpv-inv-last-scan">${lastRow.imageUrl ? `<img src="${esc(lastRow.imageUrl)}" alt="" referrerpolicy="no-referrer">` : `<span class="tpv-inv-thumb-empty" aria-hidden="true">${productIcon}</span>`}<div><strong>${esc(lastRow.name)}</strong><small>Contado: <b>${lastRow.count}</b> · Esperado: ${lastRow.expected}</small></div>${diffBadge(lastRow)}</div>` : '<span class="small muted">Escanea un producto para empezar el recuento rápido.</span>'}
+    </div>` : '';
+
+    const scannerRowsHtml = () => {
+      const ordered = [...rows].reverse();
+      return `<div class="table-wrap tpv-inventory-table-wrap" data-tc-columns-managed><table class="data-table tpv-inventory-table"><thead><tr><th>Artículo escaneado</th><th>Esperado</th><th>Contado</th><th>Diferencia</th><th></th></tr></thead><tbody>${ordered.map(r => {
+        const d = r.count - r.expected;
+        const rowCls = d !== 0 ? 'is-counted is-diff' : 'is-counted';
+        return `<tr class="${rowCls}" data-inv-row="${esc(r.id)}"><td><div class="tpv-inv-item">${r.imageUrl ? `<img src="${esc(r.imageUrl)}" alt="" referrerpolicy="no-referrer">` : `<span class="tpv-inv-thumb-empty" aria-hidden="true">${productIcon}</span>`}<div><strong>${esc(r.name)}</strong>${r.reference ? `<small>${esc(r.reference)}</small>` : ''}</div></div></td><td class="num">${esc(r.expected)}</td><td><div class="tpv-inv-stepper"><button type="button" class="btn secondary tpv-inv-step" data-stock-inv-step="-1" data-stock-inv-id="${esc(r.id)}" aria-label="Restar 1" ${can() && !applied ? '' : 'disabled'}>−</button><input type="number" min="0" max="100000000" step="1" data-stock-inventory-count="${esc(r.id)}" aria-label="Unidades contadas de ${esc(r.name)}" value="${esc(r.count)}" placeholder="—" ${can() && !applied ? '' : 'disabled'}><button type="button" class="btn secondary tpv-inv-step" data-stock-inv-step="1" data-stock-inv-id="${esc(r.id)}" aria-label="Sumar 1" ${can() && !applied ? '' : 'disabled'}>+</button></div></td><td data-stock-inventory-difference="${esc(r.id)}">${diffBadge(r)}</td><td class="tpv-stock-history-action"><button type="button" class="btn secondary" data-stock-inventory-remove="${esc(r.id)}" aria-label="Quitar ${esc(r.name)}" ${can() && !applied ? '' : 'disabled'}>×</button></td></tr>`;
+      }).join('') || '<tr><td colspan="5">Todavía no has escaneado ningún artículo.</td></tr>'}</tbody></table></div>`;
+    };
+
+    const tableRowsHtml = () => `<div class="table-wrap tpv-inventory-table-wrap" data-tc-columns-managed><table class="data-table tpv-inventory-table"><thead><tr><th>Artículo</th><th>Categoría</th><th>Existencias</th><th>Contado</th><th>Diferencia</th></tr></thead><tbody>${visible.map(p => {
       const r = rows.find(x => x.id === p.id);
       const ean = p.ean13 || p.barcode || '';
       const meta = [p.reference, ean && ean !== p.reference ? ean : ''].filter(Boolean).join(' · ');
       const rowCls = r ? (r.count !== r.expected ? 'is-counted is-diff' : 'is-counted') : '';
       return `<tr class="${rowCls}" data-inv-row="${esc(p.id)}"><td><div class="tpv-inv-item">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" referrerpolicy="no-referrer">` : `<span class="tpv-inv-thumb-empty" aria-hidden="true">${productIcon}</span>`}<div><strong>${esc(p.name)}</strong>${meta ? `<small>${esc(meta)}</small>` : ''}</div></div></td><td><span class="tpv-inv-cat">${esc(categoryName(p.categoryId))}</span></td><td class="num">${Number.isSafeInteger(p.stock) ? p.stock : '—'}</td><td>${p.chooseVariant ? `<button type="button" class="btn secondary tpv-inv-variant-btn" data-stock-inventory-variants="${esc(p.id)}">Elegir variante</button>` : `<div class="tpv-inv-stepper"><button type="button" class="btn secondary tpv-inv-step" data-stock-inv-step="-1" data-stock-inv-id="${esc(p.id)}" aria-label="Restar 1" ${can() && !applied ? '' : 'disabled'}>−</button><input type="number" min="0" max="100000000" step="1" data-stock-inventory-count="${esc(p.id)}" aria-label="Unidades contadas de ${esc(p.name)}" value="${r ? r.count : ''}" placeholder="—" ${can() && !applied ? '' : 'disabled'}><button type="button" class="btn secondary tpv-inv-step" data-stock-inv-step="1" data-stock-inv-id="${esc(p.id)}" aria-label="Sumar 1" ${can() && !applied ? '' : 'disabled'}>+</button></div>`}</td><td data-stock-inventory-difference="${esc(p.id)}">${diffBadge(r)}</td></tr>`;
-    }).join('') || '<tr><td colspan="5">No hay artículos con estos filtros.</td></tr>'}</tbody></table></div></div>${summaryDialogHtml()}</section>`;
+    }).join('') || '<tr><td colspan="5">No hay artículos con estos filtros.</td></tr>'}</tbody></table></div>`;
+
+    return `<section class="card card-pad tpv-inventory tpv-inventory-standalone"><header class="tpv-screen-heading tpv-inventory-head"><div class="tpv-inventory-title"><span aria-hidden="true">▦</span><h3>Inventario</h3></div><div class="tpv-inventory-kpis-inline"><span><b data-inv-kpi="counted">${rows.length}</b> cont.</span><span><b data-inv-kpi="diff">${diffCount}</b> dif.</span><span><b data-inv-kpi="units">${totalUnits}</b> uds.</span></div><div class="tpv-inventory-top-actions"><button type="button" class="btn secondary" data-stock-inventory-summary>Resumen (${rows.length})</button>${canApply() ? `<button class="btn primary" type="button" data-stock-action="inventory-apply" title="Comprobar y aplicar ajustes" ${!rows.length || applied ? 'disabled' : ''}>Aplicar</button>` : ''}<button class="btn secondary" type="button" data-stock-action="inventory-save" ${!rows.length || !can() ? 'disabled' : ''}>Guardar</button><button class="btn secondary" type="button" data-stock-action="inventory-export" ${!rows.length ? 'disabled' : ''}>CSV</button><button class="btn secondary" type="button" data-stock-action="inventory-discard" ${!rows.length || applied || !can() ? 'disabled' : ''}>Descartar</button>${applied ? '<button class="btn secondary" type="button" data-stock-action="inventory-new">Nuevo</button>' : ''}</div></header>
+      <div class="tpv-inventory-main"><div class="tpv-inventory-toolbar">${modeSelectHtml}${mode !== 'scanner' ? `<label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar por nombre, referencia o EAN" aria-label="Buscar producto"></label>` : ''}${storeSelectHtml}${mode !== 'scanner' ? `<label class="tpv-inventory-cat-pick" aria-label="Categoría"><select data-stock-category aria-label="Categoría"><option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${Number(c.id) === Number(categoryId) ? 'selected' : ''}>${esc(c.label || c.name)}</option>`).join('')}</select></label><label class="tpv-inventory-state-pick" aria-label="Estado del recuento"><select data-stock-inventory-filter aria-label="Estado del recuento">${[['all', 'Todos'], ['pending', 'Sin contar'], ['counted', 'Contados'], ['diff', 'Con diferencias']].map(([k, l]) => `<option value="${k}" ${stateFilter === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>` : ''}</div>${scannerBarHtml}${mode !== 'scanner' ? pagerHtml : ''}${mode !== 'scanner' ? filterNote : ''}${mode === 'scanner' ? scannerRowsHtml() : tableRowsHtml()}</div>${summaryDialogHtml()}</section>`;
   }
 
   function csv() {
@@ -146,7 +172,8 @@ export function createStockInventoryPanel({ storage, actor = () => '', can = () 
   }
 
   return {
-    open, html, count, save, csv, setFilter,
+    open, html, count, save, csv, setFilter, setMode, setLastScanned,
+    getMode: () => mode,
     setSummaryOpen(next) { summaryOpen = !!next; },
     inventoryId: () => inventoryId,
     remove(id) { if (!can() || applied || owner !== actor()) return; rows = rows.filter(r => r.id !== id); saved = false; },
