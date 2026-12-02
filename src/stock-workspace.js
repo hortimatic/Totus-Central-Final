@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=b2ea5af28e0abb8bc19e4e71f15ec41c4203facc';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=b2ea5af28e0abb8bc19e4e71f15ec41c4203facc';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=1eda37e941f15fe996cafccea3c7809845538f0d';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=1eda37e941f15fe996cafccea3c7809845538f0d';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -1001,7 +1001,7 @@ export function createStockWorkspace({
   }
 
   function onPointerOver(event) {
-    const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img');
+    const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img, .tpv-catalogue-card img');
     if (!img || !img.src || typeof document === 'undefined' || !document.body) return;
     if (!zoomEl) {
       zoomEl = document.createElement('div');
@@ -1021,7 +1021,7 @@ export function createStockWorkspace({
   }
 
   function onPointerOut(event) {
-    if (event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img')) hideZoom();
+    if (event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img, .tpv-catalogue-card img')) hideZoom();
   }
 
   function sizeWorkspace() {

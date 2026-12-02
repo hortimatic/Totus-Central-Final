@@ -1,4 +1,4 @@
-import {esc,fmtDate,inRange} from './utils.js?v=b2ea5af28e0abb8bc19e4e71f15ec41c4203facc';
+import {esc,fmtDate,inRange} from './utils.js?v=1eda37e941f15fe996cafccea3c7809845538f0d';
 
 // Column order and tax split transcribed from the accountant's original report.
 // The accountant owns Nºfra.rec. and Rt; never invent those references.
