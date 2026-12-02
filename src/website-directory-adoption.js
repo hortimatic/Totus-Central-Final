@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=15450468677d53eb152ee551287d3a181116f7fb';
-import {fieldHelp} from './components.js?v=15450468677d53eb152ee551287d3a181116f7fb';
+import {esc} from './utils.js?v=9c2536379ea0367f0a55727cac770ead9c723255';
+import {fieldHelp} from './components.js?v=9c2536379ea0367f0a55727cac770ead9c723255';
 const directories=[['manufacturers','Marcas','/marcas'],['suppliers','Proveedores','/proveedores'],['customers','Clientes','/clientes']];
 export async function openWebsiteDirectories({rpc,website,name}){
  const dialog=document.createElement('dialog');dialog.className='api-user-dialog';

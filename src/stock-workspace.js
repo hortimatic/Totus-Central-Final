@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=15450468677d53eb152ee551287d3a181116f7fb';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=15450468677d53eb152ee551287d3a181116f7fb';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=9c2536379ea0367f0a55727cac770ead9c723255';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=9c2536379ea0367f0a55727cac770ead9c723255';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -334,7 +334,8 @@ export function createStockWorkspace({
   }
 
   function storeSelectHtml(compact = false) {
-    return `<label class="tpv-stock-destination">${compact ? '' : 'Tienda de destino'}<select data-stock-store aria-label="Tienda de destino" title="Tienda de destino">${stores.map(s =>
+    const idx = Math.max(0, stores.findIndex(s => s.id === selectedStoreId));
+    return `<label class="tpv-stock-destination" data-store-tone="${idx % 2}">${compact ? '' : 'Tienda de destino'}<select data-stock-store aria-label="Tienda de destino" title="Tienda de destino">${stores.map(s =>
       `<option value="${esc(s.id)}" ${s.id === selectedStoreId ? 'selected' : ''}>${esc(s.name)}</option>`
     ).join('')}</select></label>`;
   }
