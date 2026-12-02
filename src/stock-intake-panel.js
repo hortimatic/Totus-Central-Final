@@ -8,6 +8,23 @@ const statusLabel = s => ({
   cancelled: 'Cancelada'
 }[s] || s);
 
+const statusTone = s => ({
+  pending: 'warn',
+  processing: 'info',
+  verified: 'ok',
+  uncertain: 'warn',
+  dispatched: 'info',
+  cancelled: 'muted'
+}[s] || 'muted');
+
+const formatReceiptDate = iso => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+};
+
+const receiptProductIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" width="20" height="20" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>';
+
 function printStockDocument(markup, title) {
   const win = globalThis.open?.('', '_blank', 'width=780,height=900');
   if (!win) throw Error('Permite las ventanas emergentes para imprimir el albarán.');
@@ -23,7 +40,8 @@ export function createStockIntakePanel({
   canEdit = () => false,
   canEditProduct = () => false,
   canReadCost = () => false,
-  saveProduct = null
+  saveProduct = null,
+  resolveImage = null
 }) {
   let rows = [], reason = '', receipts = [], active = null, epoch = 0;
   const hasProductId = p => typeof p.productId === 'string' && /^[a-f0-9-]{36}$/i.test(p.productId);
@@ -101,15 +119,83 @@ export function createStockIntakePanel({
       <button class="tpv-stock-remove" type="button" data-stock-remove="${esc(row.productId)}" aria-label="Quitar ${esc(row.name)}">×</button></div>`;
   }
 
+  function receiptDialogHtml() {
+    if (!active) return '';
+    const when = formatReceiptDate(active.verifiedAt || active.createdAt);
+    const lines = Array.isArray(active.lines) ? active.lines : [];
+    const totalUnits = lines.reduce((n, l) => n + (Number(l.quantity) || 0), 0);
+    return `<dialog class="tpv-product-dialog tpv-stock-receipt-dialog" aria-labelledby="stock-receipt-dialog-title">
+      <header class="tpv-product-heading">
+        <div>
+          <small>ENTRADA DE MERCANCÍA · ${esc(when)}</small>
+          <h3 id="stock-receipt-dialog-title">${esc(active.reason)}</h3>
+        </div>
+        <span class="tpv-stock-status is-${statusTone(active.status)}">${esc(statusLabel(active.status))}</span>
+        <button type="button" class="btn secondary" data-stock-close-receipt aria-label="Cerrar detalle de entrada">×</button>
+      </header>
+      <div class="tpv-stock-receipt-body">
+        <p class="small muted">La entrada ya está guardada en Central (${lines.length} artículos · ${totalUnits} unidades). Cada línea conserva su resultado aunque cierres el navegador.</p>
+        <div class="tpv-stock-receipt-table-wrap">
+          <table class="tpv-stock-history-table tpv-stock-receipt-table">
+            <thead>
+              <tr>
+                <th>Artículo</th>
+                <th>Uds.</th>
+                <th>Estado</th>
+                <th>Existencias</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lines.map(line => {
+                const img = resolveImage ? resolveImage(line) : '';
+                return `<tr>
+                  <td>
+                    <div class="tpv-stock-line-item">
+                      ${img ? `<img src="${esc(img)}" width="36" height="36" alt="" referrerpolicy="no-referrer">` : `<span class="tpv-stock-line-placeholder">${receiptProductIcon}</span>`}
+                      <span>${esc(line.label)}</span>
+                    </div>
+                  </td>
+                  <td><strong>${esc(line.quantity)}</strong></td>
+                  <td><span class="tpv-stock-status is-${statusTone(line.status)}">${esc(statusLabel(line.status))}</span></td>
+                  <td>${line.result ? `${esc(line.result.before)} → <strong>${esc(line.result.after)}</strong>` : '—'}</td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="4" class="muted">Sin líneas registradas.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="tpv-product-footer tpv-stock-receipt-actions">
+        <div class="inline-actions">
+          ${['pending', 'processing'].includes(active.status) ? `<button type="button" class="btn primary" data-stock-run="${esc(active.id)}">${active.status === 'pending' ? 'Confirmar y registrar mercancía' : 'Recuperar y continuar entrada'}</button>` : ''}
+          ${active.status === 'processing' && lines.some(l => l.status === 'uncertain') ? `<button type="button" class="btn secondary" data-stock-retry-uncertain="${esc(active.id)}">Reintentar líneas pendientes</button>` : ''}
+          ${active.status === 'pending' ? `<button type="button" class="btn secondary" data-stock-cancel="${esc(active.id)}">Cancelar entrada sin registrar</button>` : ''}
+          <button type="button" class="btn secondary" data-stock-download="${esc(active.id)}">Descargar albarán (CSV)</button>
+          <button type="button" class="btn secondary" data-stock-print="${esc(active.id)}">Imprimir albarán</button>
+          <button type="button" class="btn secondary" data-stock-close-receipt>Cerrar</button>
+        </div>
+      </footer>
+    </dialog>`;
+  }
+
+  function historyHtml() {
+    return `<section class="tpv-stock-history" aria-labelledby="stock-history-title">
+      <header class="tpv-stock-history-head">
+        <div>
+          <h4 id="stock-history-title">Entradas guardadas · esta tienda</h4>
+          <small class="muted">${receipts.length} ${receipts.length === 1 ? 'entrada registrada' : 'entradas registradas'}</small>
+        </div>
+        <button class="btn secondary" type="button" data-stock-refresh>Actualizar entradas</button>
+      </header>
+      ${receipts.length ? `<div class="tpv-stock-history-wrap"><table class="tpv-stock-history-table"><thead><tr><th>Albarán / motivo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>${receipts.map(row => `<tr><td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="tpv-empty">No hay entradas guardadas en esta tienda.</p>'}
+    </section>`;
+  }
+
   function html() {
     return `<section class="tpv-panel tpv-stock-intake" aria-labelledby="stock-intake-title"><header><h4 id="stock-intake-title">Mercancía recibida</h4></header>
       <form data-stock-form="batch"><label>Albarán o motivo<input name="reason" data-stock-reason maxlength="500" required value="${esc(reason)}" placeholder="Ej.: Albarán del proveedor 1582"></label>
       <div class="tpv-stock-rows ${canReadCost() ? 'has-cost' : ''}">${rows.length ? `<div class="tpv-stock-row tpv-stock-column-labels" aria-hidden="true"><span>Artículo</span><span>Stock</span><span>Entrada</span><span>EAN</span>${canReadCost() ? '<span>Coste</span>' : ''}<span>Venta</span><span></span></div>` : ''}${rows.map(rowHtml).join('') || '<p class="tpv-empty">Elige un producto o escanea su código para añadir unidades.</p>'}</div>
       <footer class="tpv-stock-total"><span><b>${rows.length}</b> artículos · <b data-stock-units>${rows.reduce((n, row) => n + row.quantity, 0)}</b> unidades</span><button class="btn primary" type="submit" ${!rows.length || !canEdit() ? 'disabled' : ''}>Registrar entrada</button></footer></form>
-      ${active ? `<section class="tpv-stock-review"><h4>${esc(active.reason)} · ${esc(statusLabel(active.status))}</h4><p>La entrada ya está guardada en Central. Cada línea conserva su resultado aunque cierres el navegador.</p>
-      ${active.lines.map(line => `<div class="tpv-stock-result"><span>${esc(line.label)} · ${line.quantity} ud.</span><strong>${esc(statusLabel(line.status))}</strong>${line.result ? `<small>Existencias: ${line.result.before} → ${line.result.after}</small>` : ''}</div>`).join('')}
-      <div class="inline-actions">${['pending', 'processing'].includes(active.status) ? `<button type="button" class="btn primary" data-stock-run="${esc(active.id)}">${active.status === 'pending' ? 'Confirmar y registrar mercancía' : 'Recuperar y continuar entrada'}</button>` : ''}${active.status === 'processing' && active.lines.some(l => l.status === 'uncertain') ? `<button type="button" class="btn secondary" data-stock-retry-uncertain="${esc(active.id)}">Reintentar líneas pendientes</button>` : ''}${active.status === 'pending' ? `<button type="button" class="btn secondary" data-stock-cancel="${esc(active.id)}">Cancelar entrada sin registrar</button>` : ''}<button type="button" class="btn secondary" data-stock-download="${esc(active.id)}">Descargar albarán (CSV)</button><button type="button" class="btn secondary" data-stock-print="${esc(active.id)}">Imprimir albarán</button></div></section>` : ''}
-      <details class="tpv-stock-history" ${pending() ? 'open' : ''}><summary>Entradas guardadas · esta tienda</summary><button class="btn secondary" type="button" data-stock-refresh>Actualizar entradas</button>${receipts.map(row => `<button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">${esc(row.reason)} · ${esc(statusLabel(row.status))}</button>`).join('') || '<p>No hay entradas guardadas en esta tienda.</p>'}</details></section>`;
+      ${historyHtml()}${receiptDialogHtml()}</section>`;
   }
 
   async function load() {
@@ -227,6 +313,7 @@ export function createStockIntakePanel({
       return false;
     },
     remove(id) { rows = rows.filter(row => row.productId !== id); },
+    close() { active = null; },
     async select(id) { epoch++; active = await adapter().getStockReceipt(id); },
     async cancel(id) { active = await adapter().cancelStockReceipt(id); await load(); }
   });

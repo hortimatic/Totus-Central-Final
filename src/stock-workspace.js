@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=2a12db44bd6ee825f6b6ada72f2c5c0a4b4b5f91';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=a4c6c7848f13de062a43c825e570ac7455411383';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=a4c6c7848f13de062a43c825e570ac7455411383';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -40,6 +40,7 @@ export function createStockWorkspace({
   let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null;
   let searchTimer = null, searchRevision = 0, scanning = false;
   const scanQueue = [];
+  const productImageMap = new Map();
 
   const identity = () => actor()?.id || actor() || '';
   const storeObj = () => stores.find(s => s.id === selectedStoreId) || stores[0] || null;
@@ -94,7 +95,11 @@ export function createStockWorkspace({
     canReadCost,
     saveProduct: saveStockProduct
       ? (product, edits, expected) => saveStockProduct({ storeId: selectedStoreId, productId: product.productId, variantId: product.variantId, edits, expected })
-      : null
+      : null,
+    resolveImage: line => productImageMap.get(`${line.productId}:${line.attributeId || 0}`)
+      || productImageMap.get(`${line.productId}:0`)
+      || productImageMap.get(`name:${String(line.label || '').trim().toLowerCase()}`)
+      || ''
   });
 
   const inventory = createStockInventoryPanel({
@@ -148,6 +153,14 @@ export function createStockWorkspace({
     });
     const imageOrigin = res?.image_origin || storeObj()?.origin || '';
     const items = Array.isArray(res?.items) ? res.items.map(it => mapCatalogueItem(it, imageOrigin)) : [];
+    for (const item of items) {
+      if (!item.imageUrl) continue;
+      productImageMap.set(`${item.nativeProductId}:${item.nativeAttributeId}`, item.imageUrl);
+      if (!productImageMap.has(`${item.nativeProductId}:0`)) {
+        productImageMap.set(`${item.nativeProductId}:0`, item.imageUrl);
+      }
+      if (item.name) productImageMap.set(`name:${item.name.trim().toLowerCase()}`, item.imageUrl);
+    }
     const total = Number.isSafeInteger(res?.product_count)
       ? res.product_count
       : Number.isSafeInteger(res?.total_count)
@@ -192,6 +205,7 @@ export function createStockWorkspace({
     page = 0;
     variantProduct = 0;
     infoProduct = null;
+    productImageMap.clear();
     categories = [];
     products = [];
     totalProducts = 0;
@@ -304,6 +318,11 @@ export function createStockWorkspace({
     if (infoDialog && !infoDialog.open && typeof infoDialog.showModal === 'function') {
       infoDialog.showModal();
       infoDialog.addEventListener('cancel', event => { event.preventDefault(); infoProduct = null; render(); });
+    }
+    const receiptDialog = host.querySelector('.tpv-stock-receipt-dialog');
+    if (receiptDialog && !receiptDialog.open && typeof receiptDialog.showModal === 'function') {
+      receiptDialog.showModal();
+      receiptDialog.addEventListener('cancel', event => { event.preventDefault(); intake.close(); render(); });
     }
     if (focusState) host.querySelector('[data-stock-search]')?.focus();
   }
@@ -441,6 +460,7 @@ export function createStockWorkspace({
       return;
     }
     if (btn.hasAttribute('data-stock-close-info')) { infoProduct = null; render(); return; }
+    if (btn.hasAttribute('data-stock-close-receipt')) { intake.close(); render(); return; }
     if (btn.dataset.stockParentCategory !== undefined) {
       return work(async () => { categoryId = Number(btn.dataset.stockParentCategory) || 0; page = 0; await reloadCatalogue(); });
     }
