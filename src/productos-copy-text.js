@@ -1,5 +1,5 @@
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
-import {WEBSITE_CHOICES} from './website-registry.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=530cb0f9d44e262847fb5dd4a7be41dbdc7749b4';
+import {WEBSITE_CHOICES} from './website-registry.js?v=530cb0f9d44e262847fb5dd4a7be41dbdc7749b4';
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const shops={
  hortimatic:{label:'Hortimatic',slug:'hortimatic',host:'hortimatic.com',words:['hortimatic']},

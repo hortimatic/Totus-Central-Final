@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=530cb0f9d44e262847fb5dd4a7be41dbdc7749b4';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=530cb0f9d44e262847fb5dd4a7be41dbdc7749b4';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -40,7 +40,17 @@ export function createStockWorkspace({
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
   let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
-  let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null;
+  let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null, audioFeedback = null;
+  const SOUND_PATTERNS = {
+    scanner: { label: 'Escáner súper (potente)', wave: 'square', notes: [1800] },
+    claro: { label: 'Pitido claro', wave: 'sine', notes: [1050] },
+    doble: { label: 'Doble pitido', wave: 'sine', notes: [850, 1250] },
+    doble_agudo: { label: 'Doble escáner', wave: 'square', notes: [1400, 1950] },
+    campana: { label: 'Campana', wave: 'triangle', notes: [1318, 987] },
+    caja: { label: 'Caja registradora', wave: 'triangle', notes: [1046, 1318, 1568] },
+    suave: { label: 'Tono suave', wave: 'sine', notes: [587] },
+    alerta: { label: 'Triple agudo', wave: 'sawtooth', notes: [1600, 1600, 2100] }
+  };
   const scanQueue = [];
   const productImageMap = new Map();
   const categoriesCache = new Map();
@@ -48,6 +58,67 @@ export function createStockWorkspace({
 
   const identity = () => actor()?.id || actor() || '';
   const storeObj = () => stores.find(s => s.id === selectedStoreId) || stores[0] || null;
+
+  function readSoundPrefs() {
+    try {
+      const raw = storage?.getItem?.('totus:stock:sound:' + identity());
+      const v = raw ? JSON.parse(raw) : null;
+      if (v && Object.hasOwn(SOUND_PATTERNS, v.tone) && Number.isInteger(v.volume) && v.volume >= 0 && v.volume <= 200) {
+        return { enabled: v.enabled !== false, tone: v.tone, volume: v.volume };
+      }
+    } catch {}
+    return { enabled: true, tone: 'scanner', volume: 120 };
+  }
+
+  function saveSoundPrefs(next) {
+    try {
+      storage?.setItem?.('totus:stock:sound:' + identity(), JSON.stringify(next));
+    } catch {}
+  }
+
+  function prepareAudio() {
+    try {
+      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Audio) return null;
+      audioFeedback ??= new Audio();
+      const ctx = audioFeedback;
+      return ctx.resume().then(() => (ctx === audioFeedback && ctx.state === 'running' ? ctx : null)).catch(() => null);
+    } catch { return null; }
+  }
+
+  async function playStockBeep(preview = false) {
+    const prefs = readSoundPrefs();
+    if (!preview && !prefs.enabled) return;
+    if (!prefs.volume) return;
+    const ctx = await prepareAudio();
+    if (!ctx) return;
+    const pattern = SOUND_PATTERNS[prefs.tone] || SOUND_PATTERNS.scanner;
+    const peak = Math.max(0.08, Math.min(2.4, (prefs.volume / 100) * 1.2));
+    try {
+      const compressor = typeof ctx.createDynamicsCompressor === 'function' ? ctx.createDynamicsCompressor() : null;
+      if (compressor) {
+        compressor.threshold.value = -10;
+        compressor.knee.value = 12;
+        compressor.ratio.value = 8;
+        compressor.connect(ctx.destination);
+      }
+      const out = compressor || ctx.destination;
+      pattern.notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = ctx.currentTime + 0.01 + idx * 0.135;
+        osc.type = pattern.wave;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(peak, start + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+        osc.connect(gain);
+        gain.connect(out);
+        osc.start(start);
+        osc.stop(start + 0.12);
+      });
+    } catch {}
+  }
 
   async function callStock(payload) {
     const { data, error } = await auth.getSession();
@@ -287,10 +358,12 @@ export function createStockWorkspace({
     const selectedCategory = categories.find(c => c.id === categoryId);
     const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     const view = `<label>Vista<select data-stock-view>${[['grid', 'Fotos'], ['compact', 'Compacta'], ['list', 'Lista']].map(([id, label]) => `<option value="${id}" ${id === catalogueView ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
+    const sp = readSoundPrefs();
+    const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><label>Volumen <output data-stock-sound-vol-out>${sp.volume} %</output><input type="range" min="0" max="200" step="5" value="${sp.volume}" data-stock-sound-volume></label><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
     return `<div class="tpv-catalogue-controls tpv-controls-compact">
       <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar o escanear EAN / ref." aria-label="Buscar o escanear artículo" value="${esc(search)}" autocomplete="off"></label>
       <label aria-label="Categoría"><select data-stock-category aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
-      <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista del catálogo">⚙</summary><div>${view}</div></details>
+      <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista del catálogo y sonido">⚙</summary><div>${view}${soundCfg}</div></details>
       ${selectedCategory ? `<button type="button" class="btn secondary tpv-category-back" data-stock-parent-category="${parentCategory?.id || 0}" aria-label="← ${esc(parentCategory?.name || 'Todas las categorías')}" title="Volver a ${esc(parentCategory?.name || 'Todas las categorías')}">←</button>` : ''}
     </div>`;
   }
@@ -547,6 +620,7 @@ export function createStockWorkspace({
           if (picked) {
             if (tab === 'stock') {
               intake.add(picked);
+              void playStockBeep();
               notice = 'Unidad añadida a la entrada de mercancía.';
             } else {
               if (!Number.isSafeInteger(picked.stock)) {
@@ -555,6 +629,7 @@ export function createStockWorkspace({
                 const prev = inventory.snapshot().find(r => r.id === picked.id);
                 inventory.count(picked, String((prev?.count || 0) + 1));
                 inventory.setLastScanned(picked.id);
+                void playStockBeep();
                 notice = `Escaneado: ${picked.name} (${(prev?.count || 0) + 1} uds.)`;
               }
             }
@@ -640,6 +715,13 @@ export function createStockWorkspace({
       }, delay);
       return;
     }
+    if (t.matches('[data-stock-sound-volume]')) {
+      const vol = Number(t.value);
+      const out = host.querySelector('[data-stock-sound-vol-out]');
+      if (out) out.textContent = `${vol} %`;
+      saveSoundPrefs({ ...readSoundPrefs(), volume: vol });
+      return;
+    }
     if (intake.input(t)) return;
     if (t.matches('[data-stock-inventory-count]')) {
       const id = t.dataset.stockInventoryCount;
@@ -692,6 +774,8 @@ export function createStockWorkspace({
     if (t.matches('[data-stock-page-size]')) return work(async () => { pageSize = Number(t.value) || 20; page = 0; await reloadCatalogue(); });
     if (t.matches('[data-stock-page-pick]')) return work(async () => { page = Math.max(0, Number(t.value) || 0); await reloadCatalogue(); });
     if (t.matches('[data-stock-view]')) { catalogueView = t.value || 'grid'; render(); return; }
+    if (t.matches('[data-stock-sound-enabled]')) { saveSoundPrefs({ ...readSoundPrefs(), enabled: t.checked }); return; }
+    if (t.matches('[data-stock-sound-tone]')) { saveSoundPrefs({ ...readSoundPrefs(), tone: t.value }); return; }
     if (t.matches('[data-stock-disabled]')) {
       includeDisabled = t.checked;
       page = 0;
@@ -720,10 +804,12 @@ export function createStockWorkspace({
       render();
       return;
     }
+    if (btn.hasAttribute('data-stock-sound-test')) { void playStockBeep(true); return; }
     if (btn.dataset.stockPickVariant) {
       const v = variantItems.find(r => r.id === btn.dataset.stockPickVariant);
       if (!v) return;
       intake.add(v);
+      void playStockBeep();
       notice = 'Variante añadida a la entrada de mercancía.';
       render();
       return;
@@ -768,6 +854,7 @@ export function createStockWorkspace({
         return;
       }
       intake.add(p);
+      void playStockBeep();
       notice = 'Unidad añadida a la entrada de mercancía.';
       render();
       return;
@@ -820,6 +907,7 @@ export function createStockWorkspace({
       const prev = inventory.snapshot().find(r => r.id === m.id);
       inventory.count(m, String((prev?.count || 0) + 1));
       inventory.setLastScanned(m.id);
+      void playStockBeep();
       search = '';
       gunMatches = [];
       notice = `Añadido: ${m.name} (${(prev?.count || 0) + 1} uds.)`;
@@ -1017,6 +1105,7 @@ export function createStockWorkspace({
       generation++;
       clearTimeout(searchTimer);
       if (scanAbort) { scanAbort.abort(); scanAbort = null; }
+      if (audioFeedback) { void audioFeedback.close?.().catch(() => {}); audioFeedback = null; }
       hideZoom();
       if (zoomEl) { zoomEl.remove(); zoomEl = null; }
       infoProduct = null;
