@@ -381,8 +381,13 @@
 .tpv-inv-gun-match>b{color:var(--accent,#1773c9);font-size:12px;white-space:nowrap}
 .tpv-inv-delete-btn{color:#b91c1c!important;border-color:#fecaca!important}
 .tpv-inv-delete-btn:hover{background:#fef2f2!important}
-.tpv-stock-sound-cfg{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e2e8f0);min-width:210px}
-.tpv-stock-sound-cfg output{font-weight:700;font-variant-numeric:tabular-nums;margin-left:4px}
+.tpv-catalogue-options>div{width:248px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:12px!important;display:grid;gap:10px}
+.tpv-catalogue-options>div label,.tpv-catalogue-options>div select,.tpv-catalogue-options>div button{width:100%;max-width:100%;box-sizing:border-box;margin:0}
+.tpv-stock-sound-cfg{display:grid;gap:10px;padding-top:10px;border-top:1px solid var(--line,#e2e8f0);width:100%;box-sizing:border-box}
+.tpv-stock-sound-vol{display:grid;gap:6px;width:100%}
+.tpv-stock-sound-vol-head{display:flex;align-items:center;justify-content:space-between;font-size:.9rem}
+.tpv-stock-sound-vol input[type="range"]{width:100%;margin:0;padding:0;box-sizing:border-box}
+.tpv-stock-sound-cfg output{font-weight:700;font-variant-numeric:tabular-nums}
 .tpv-inv-last-scan{display:inline-flex;align-items:center;gap:10px;padding:6px 10px;background:#fff;border:1px solid var(--line,#cbd5e1);border-radius:8px}
 .tpv-inv-last-scan img{width:36px;height:36px;object-fit:contain;border-radius:6px}
 .tpv-inv-last-scan strong{display:block;font-size:13px;line-height:1.2}

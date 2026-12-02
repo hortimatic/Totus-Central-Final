@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=530cb0f9d44e262847fb5dd4a7be41dbdc7749b4';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=530cb0f9d44e262847fb5dd4a7be41dbdc7749b4';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=15450468677d53eb152ee551287d3a181116f7fb';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=15450468677d53eb152ee551287d3a181116f7fb';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -63,11 +63,11 @@ export function createStockWorkspace({
     try {
       const raw = storage?.getItem?.('totus:stock:sound:' + identity());
       const v = raw ? JSON.parse(raw) : null;
-      if (v && Object.hasOwn(SOUND_PATTERNS, v.tone) && Number.isInteger(v.volume) && v.volume >= 0 && v.volume <= 200) {
+      if (v && Object.hasOwn(SOUND_PATTERNS, v.tone) && Number.isInteger(v.volume) && v.volume >= 0 && v.volume <= 100) {
         return { enabled: v.enabled !== false, tone: v.tone, volume: v.volume };
       }
     } catch {}
-    return { enabled: true, tone: 'scanner', volume: 120 };
+    return { enabled: true, tone: 'scanner', volume: 100 };
   }
 
   function saveSoundPrefs(next) {
@@ -93,29 +93,23 @@ export function createStockWorkspace({
     const ctx = await prepareAudio();
     if (!ctx) return;
     const pattern = SOUND_PATTERNS[prefs.tone] || SOUND_PATTERNS.scanner;
-    const peak = Math.max(0.08, Math.min(2.4, (prefs.volume / 100) * 1.2));
+    const peak = Math.max(0.12, Math.min(2.2, (prefs.volume / 100) * 1.8));
     try {
-      const compressor = typeof ctx.createDynamicsCompressor === 'function' ? ctx.createDynamicsCompressor() : null;
-      if (compressor) {
-        compressor.threshold.value = -10;
-        compressor.knee.value = 12;
-        compressor.ratio.value = 8;
-        compressor.connect(ctx.destination);
-      }
-      const out = compressor || ctx.destination;
+      const out = ctx.destination;
       pattern.notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        const start = ctx.currentTime + 0.01 + idx * 0.135;
+        const start = ctx.currentTime + 0.005 + idx * 0.145;
         osc.type = pattern.wave;
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(peak, start + 0.01);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.11);
+        gain.gain.linearRampToValueAtTime(peak, start + 0.008);
+        gain.gain.setValueAtTime(peak, start + 0.105);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.135);
         osc.connect(gain);
         gain.connect(out);
         osc.start(start);
-        osc.stop(start + 0.12);
+        osc.stop(start + 0.14);
       });
     } catch {}
   }
@@ -359,7 +353,7 @@ export function createStockWorkspace({
     const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     const view = `<label>Vista<select data-stock-view>${[['grid', 'Fotos'], ['compact', 'Compacta'], ['list', 'Lista']].map(([id, label]) => `<option value="${id}" ${id === catalogueView ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
     const sp = readSoundPrefs();
-    const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><label>Volumen <output data-stock-sound-vol-out>${sp.volume} %</output><input type="range" min="0" max="200" step="5" value="${sp.volume}" data-stock-sound-volume></label><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
+    const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><div class="tpv-stock-sound-vol"><div class="tpv-stock-sound-vol-head"><span>Volumen</span><output data-stock-sound-vol-out>${sp.volume} %</output></div><input type="range" min="0" max="100" step="5" value="${sp.volume}" aria-label="Volumen del pitido" data-stock-sound-volume></div><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
     return `<div class="tpv-catalogue-controls tpv-controls-compact">
       <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar o escanear EAN / ref." aria-label="Buscar o escanear artículo" value="${esc(search)}" autocomplete="off"></label>
       <label aria-label="Categoría"><select data-stock-category aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
