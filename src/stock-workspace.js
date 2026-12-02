@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=a4c6c7848f13de062a43c825e570ac7455411383';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=a4c6c7848f13de062a43c825e570ac7455411383';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=31d5a37cba5c98c332a8d8c3209d1f520efd68fc';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=31d5a37cba5c98c332a8d8c3209d1f520efd68fc';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -36,7 +36,7 @@ export function createStockWorkspace({
 } = {}) {
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
-  let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '';
+  let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [];
   let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null;
   let searchTimer = null, searchRevision = 0, scanning = false;
   const scanQueue = [];
@@ -204,6 +204,8 @@ export function createStockWorkspace({
     categoryId = 0;
     page = 0;
     variantProduct = 0;
+    variantProductName = '';
+    variantItems = [];
     infoProduct = null;
     productImageMap.clear();
     categories = [];
@@ -227,14 +229,12 @@ export function createStockWorkspace({
   }
 
   function pagerHtml() {
-    if (variantProduct) return '';
     const size = Number(pageSize) || 50;
     const totalPages = Math.max(1, Math.ceil(totalProducts / size));
     return `<div class="tpv-cat-pager"><label class="tpv-cat-size">Mostrar<select data-stock-page-size aria-label="Productos por página">${[['10', '10'], ['20', '20'], ['50', '50']].map(([v, l]) => `<option value="${v}" ${String(pageSize) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><span class="small muted">${products.length} de ${totalProducts} prod.</span><div class="tpv-cat-pager-nav"><button type="button" class="btn secondary" data-stock-page="prev" ${page <= 0 ? 'disabled' : ''}>Anterior</button><label class="tpv-cat-page-pick">Pág.<select data-stock-page-pick aria-label="Ir a página">${Array.from({ length: totalPages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label><button type="button" class="btn secondary" data-stock-page="next" ${(page + 1) >= totalPages ? 'disabled' : ''}>Siguiente</button></div></div>`;
   }
 
   function catalogueControlsHtml() {
-    if (variantProduct) return '';
     const selectedCategory = categories.find(c => c.id === categoryId);
     const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     const view = `<label>Vista<select data-stock-view>${[['grid', 'Fotos'], ['compact', 'Compacta'], ['list', 'Lista']].map(([id, label]) => `<option value="${id}" ${id === catalogueView ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
@@ -251,6 +251,78 @@ export function createStockWorkspace({
       ? `${Number.isSafeInteger(p.stock) ? 'uds: ' + esc(p.stock) + ' · ' : ''}${p.variantCount ? p.variantCount + ' var.' : 'Variantes'}`
       : `uds: ${esc(p.stock)}`;
     return `<article class="tpv-catalogue-card"><button type="button" class="tpv-product" data-stock-pick="${esc(p.id)}" ${!canEdit() ? 'disabled' : ''} title="${esc(p.name)}"><small class="tpv-card-units">${stockBadge}</small>${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" decoding="async" width="88" height="88" referrerpolicy="no-referrer">` : `<div class="tpv-product-placeholder">${productIcon}</div>`}<span><strong>${esc(p.name)}</strong>${p.reference ? `<small class="tpv-card-reference">${esc(p.reference)}</small>` : ''}</span><b>${money(p.priceCents)}</b></button><button type="button" class="tpv-product-info-button" data-stock-info="${esc(p.id)}" aria-label="Información del artículo" title="Información de ${esc(p.name)}">i</button></article>`;
+  }
+
+  async function openVariantsModal(p) {
+    variantProduct = p.nativeProductId;
+    variantProductName = p.name;
+    const res = await searchProducts({ productId: p.nativeProductId, page: 0, pageSize: 50 });
+    variantItems = res.items;
+  }
+
+  function variantsDialogHtml() {
+    if (!variantProduct) return '';
+    const draftRows = tab === 'stock' ? intake.snapshot().rows : [];
+    const invRows = tab === 'inventory' ? inventory.snapshot() : [];
+    return `<dialog class="tpv-product-dialog tpv-stock-variants-dialog" aria-labelledby="stock-variants-title">
+      <header class="tpv-product-heading">
+        <div>
+          <small>VARIANTES DEL ARTÍCULO</small>
+          <h3 id="stock-variants-title">${esc(variantProductName)}</h3>
+        </div>
+        <button type="button" class="btn secondary" data-stock-close-variants aria-label="Cerrar variantes">×</button>
+      </header>
+      <div class="tpv-stock-receipt-body">
+        <div class="tpv-stock-receipt-table-wrap">
+          <table class="tpv-stock-history-table tpv-stock-variants-table">
+            <thead>
+              <tr>
+                <th>Variante</th>
+                <th>Stock</th>
+                <th>Precio</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${variantItems.map(v => {
+                const ean = v.ean13 || v.barcode || v.upc || '';
+                const draftQty = draftRows.find(r => r.productId === v.id)?.quantity || 0;
+                const invItem = invRows.find(r => r.id === v.id);
+                const meta = [v.reference ? `Ref: ${v.reference}` : '', ean ? `EAN: ${ean}` : '', v.saleEnabled === false ? 'Desactivado' : ''].filter(Boolean).join(' · ');
+                return `<tr>
+                  <td>
+                    <div class="tpv-stock-line-item">
+                      ${v.imageUrl ? `<img src="${esc(v.imageUrl)}" width="44" height="44" alt="" referrerpolicy="no-referrer">` : `<span class="tpv-stock-line-placeholder">${productIcon}</span>`}
+                      <div>
+                        <strong>${esc(v.name)}</strong>
+                        ${meta ? `<small class="muted">${esc(meta)}</small>` : ''}
+                      </div>
+                    </div>
+                  </td>
+                  <td><strong>${esc(v.stock)}</strong> uds.</td>
+                  <td>
+                    <strong>${money(v.priceCents)}</strong>
+                    ${canReadCost() && Number.isSafeInteger(v.costCents) ? `<small class="muted">Coste: ${money(v.costCents)}</small>` : ''}
+                  </td>
+                  <td class="tpv-stock-history-action">
+                    <div class="tpv-stock-variant-actions">
+                      ${tab === 'inventory'
+                        ? `<button type="button" class="btn primary" data-stock-inv-step="1" data-stock-inv-id="${esc(v.id)}">${invItem ? `Contado: ${esc(invItem.count)} (+1)` : '+ Contar'}</button>`
+                        : `<button type="button" class="btn primary" data-stock-pick-variant="${esc(v.id)}" ${!canEdit() ? 'disabled' : ''}>${draftQty ? `Añadido (${draftQty}) +1` : '+ Añadir'}</button>`}
+                      <button type="button" class="btn secondary" data-stock-info-variant="${esc(v.id)}" aria-label="Información de ${esc(v.name)}" title="Información">i</button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="4" class="muted">No se han encontrado variantes.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <footer class="tpv-product-footer tpv-stock-receipt-actions">
+        <span class="small muted">${variantItems.length} ${variantItems.length === 1 ? 'variante' : 'variantes'}</span>
+        <button type="button" class="btn secondary" data-stock-close-variants>Cerrar</button>
+      </footer>
+    </dialog>`;
   }
 
   function infoDialogHtml() {
@@ -303,7 +375,6 @@ export function createStockWorkspace({
           <section class="tpv-panel tpv-catalogue tpv-stock-catalogue" aria-label="Productos para reponer">
             ${catalogueControlsHtml()}
             <label class="tpv-stock-disabled tpv-check"><input type="checkbox" data-stock-disabled aria-describedby="stock-disabled-hint" ${includeDisabled ? 'checked' : ''} ${busy ? 'disabled' : ''}> Incluir artículos deshabilitados para reponer</label><span id="stock-disabled-hint" class="sr-only">Reponer mercancía no activa estos artículos para la venta.</span>
-            ${variantProduct ? `<section class="tpv-stock-variants" aria-label="Variantes de ${esc(variantProductName)}"><header class="inline-actions"><strong>${esc(variantProductName)}</strong><button type="button" class="btn secondary" data-stock-variant-back>← Volver a productos</button></header></section>` : ''}
             <div class="tpv-product-list tpv-view-${catalogueView}">${products.map(catalogueCardHtml).join('') || '<p class="tpv-empty">No hay artículos con esa búsqueda.</p>'}</div>
             ${pagerHtml()}
           </section>
@@ -312,8 +383,13 @@ export function createStockWorkspace({
       </section>`;
     }
 
-    host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${status}<div data-stock-body data-tpv-body>${body}</div></div>${infoDialogHtml()}`;
+    host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${status}<div data-stock-body data-tpv-body>${body}</div></div>${variantsDialogHtml()}${infoDialogHtml()}`;
     sizeWorkspace();
+    const variantsDialog = host.querySelector('.tpv-stock-variants-dialog');
+    if (variantsDialog && !variantsDialog.open && typeof variantsDialog.showModal === 'function') {
+      variantsDialog.showModal();
+      variantsDialog.addEventListener('cancel', event => { event.preventDefault(); variantProduct = 0; variantProductName = ''; variantItems = []; render(); });
+    }
     const infoDialog = host.querySelector('.tpv-item-info-dialog');
     if (infoDialog && !infoDialog.open && typeof infoDialog.showModal === 'function') {
       infoDialog.showModal();
@@ -460,6 +536,20 @@ export function createStockWorkspace({
       return;
     }
     if (btn.hasAttribute('data-stock-close-info')) { infoProduct = null; render(); return; }
+    if (btn.hasAttribute('data-stock-close-variants')) { variantProduct = 0; variantProductName = ''; variantItems = []; render(); return; }
+    if (btn.dataset.stockInfoVariant) {
+      infoProduct = variantItems.find(r => r.id === btn.dataset.stockInfoVariant) || null;
+      render();
+      return;
+    }
+    if (btn.dataset.stockPickVariant) {
+      const v = variantItems.find(r => r.id === btn.dataset.stockPickVariant);
+      if (!v) return;
+      intake.add(v);
+      notice = 'Variante añadida a la entrada de mercancía.';
+      render();
+      return;
+    }
     if (btn.hasAttribute('data-stock-close-receipt')) { intake.close(); render(); return; }
     if (btn.dataset.stockParentCategory !== undefined) {
       return work(async () => { categoryId = Number(btn.dataset.stockParentCategory) || 0; page = 0; await reloadCatalogue(); });
@@ -473,6 +563,8 @@ export function createStockWorkspace({
         failure = '';
         page = 0;
         variantProduct = 0;
+        variantProductName = '';
+        variantItems = [];
         infoProduct = null;
         if (tab === 'inventory') {
           const s = storeObj();
@@ -493,14 +585,14 @@ export function createStockWorkspace({
       const p = products.find(r => r.id === btn.dataset.stockPick);
       if (!p) return;
       if (p.chooseVariant) {
-        return work(async () => { variantProduct = p.nativeProductId; variantProductName = p.name; page = 0; await reloadCatalogue(); });
+        return work(() => openVariantsModal(p));
       }
       intake.add(p);
       notice = 'Unidad añadida a la entrada de mercancía.';
       render();
       return;
     }
-    if (btn.hasAttribute('data-stock-variant-back')) return work(async () => { variantProduct = 0; page = 0; await reloadCatalogue(); });
+    if (btn.hasAttribute('data-stock-variant-back')) { variantProduct = 0; variantProductName = ''; variantItems = []; render(); return; }
     if (btn.hasAttribute('data-stock-new-product') && onNewProduct) return work(() => onNewProduct({ storeId: selectedStoreId }));
     if (btn.hasAttribute('data-stock-refresh')) return work(() => intake.load());
     if (btn.dataset.stockReceipt) return work(() => intake.select(btn.dataset.stockReceipt));
@@ -529,7 +621,7 @@ export function createStockWorkspace({
     if (btn.dataset.stockRemove) { intake.remove(btn.dataset.stockRemove); render(); return; }
 
     if (btn.dataset.stockInvStep) {
-      const p = products.find(r => r.id === btn.dataset.stockInvId);
+      const p = products.find(r => r.id === btn.dataset.stockInvId) || variantItems.find(r => r.id === btn.dataset.stockInvId);
       if (!p) return;
       const prev = inventory.snapshot().find(r => r.id === p.id);
       const nextVal = Math.max(0, (prev ? prev.count : (Number.isSafeInteger(p.stock) ? p.stock : 0)) + Number(btn.dataset.stockInvStep));
@@ -540,7 +632,7 @@ export function createStockWorkspace({
     if (btn.dataset.stockInventoryRemove) { inventory.remove(btn.dataset.stockInventoryRemove); render(); return; }
     if (btn.dataset.stockInventoryVariants) {
       const p = products.find(r => r.id === btn.dataset.stockInventoryVariants);
-      if (p?.chooseVariant) return work(async () => { variantProduct = p.nativeProductId; variantProductName = p.name; page = 0; await reloadCatalogue(); });
+      if (p?.chooseVariant) return work(() => openVariantsModal(p));
       return;
     }
     if (btn.dataset.stockAction === 'inventory-save') { inventory.save(); notice = 'Recuento guardado en este equipo; las existencias no se han modificado.'; render(); return; }

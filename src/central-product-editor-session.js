@@ -1,5 +1,5 @@
-import {centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a4c6c7848f13de062a43c825e570ac7455411383';
-import {sha256Text} from './productos-write-contract.js?v=a4c6c7848f13de062a43c825e570ac7455411383';
+import {centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=31d5a37cba5c98c332a8d8c3209d1f520efd68fc';
+import {sha256Text} from './productos-write-contract.js?v=31d5a37cba5c98c332a8d8c3209d1f520efd68fc';
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const clone=value=>structuredClone(value);
 const token=(store,args)=>store+'|'+args.resource+'|'+args.record_id;
