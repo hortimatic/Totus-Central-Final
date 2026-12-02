@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=597928ace12d5d72c7ca2ea1e2eb6aeaa05a5784';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=597928ace12d5d72c7ca2ea1e2eb6aeaa05a5784';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=42a89ef467345b8006f9ae3b08a08850d4e62cd4';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=42a89ef467345b8006f9ae3b08a08850d4e62cd4';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -298,7 +298,8 @@ export function createStockWorkspace({
       </section>`;
     }
 
-    host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${status}<div data-stock-body>${body}</div></div>${infoDialogHtml()}`;
+    host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${status}<div data-stock-body data-tpv-body>${body}</div></div>${infoDialogHtml()}`;
+    sizeWorkspace();
     const infoDialog = host.querySelector('.tpv-item-info-dialog');
     if (infoDialog && !infoDialog.open && typeof infoDialog.showModal === 'function') {
       infoDialog.showModal();
@@ -573,6 +574,11 @@ export function createStockWorkspace({
     });
   }
 
+  function sizeWorkspace() {
+    if (!host || typeof window === 'undefined' || typeof host.getBoundingClientRect !== 'function') return;
+    host.style.setProperty('--tpv-height', Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px');
+  }
+
   return {
     mount(container) {
       if (!container) return;
@@ -580,6 +586,10 @@ export function createStockWorkspace({
       this.dispose();
       generation++;
       host = container;
+      sizeWorkspace();
+      if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+        window.addEventListener('resize', sizeWorkspace);
+      }
       host.addEventListener('click', onClick);
       host.addEventListener('change', onChange);
       host.addEventListener('input', onInput);
@@ -606,6 +616,9 @@ export function createStockWorkspace({
       generation++;
       clearTimeout(searchTimer);
       infoProduct = null;
+      if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+        window.removeEventListener('resize', sizeWorkspace);
+      }
       if (host) {
         host.removeEventListener('click', onClick);
         host.removeEventListener('change', onChange);
