@@ -36,7 +36,7 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
  const detailCategories=Array.isArray(p.details?.categories)?p.details.categories.map(id=>({id:String(id)})):(raw.associations?.categories||[]);
  const detailRelated=Array.isArray(p.details?.relatedProductIds)?p.details.relatedProductIds.map(id=>({id:String(id)})):(raw.associations?.accessories||[]);
  const detailCost=p.details?.wholesalePrice??p.details?.suppliers?.[0]?.costNet??raw.wholesale_price??'';
- return {...raw,__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
+ return {...raw,...(p.image_url?{image_url:p.image_url}:{}),__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
   price:c?decimal(netMicros(c)):'',wholesale_price:detailCost!==''?String(detailCost):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??null,
   active:p.catalogue.some(entry=>entry.active)?'1':'0',ean13:p.variants.length?String(p.details?.ean??raw.ean13??''):c?.ean||'',id_manufacturer:p.brand_id||'0',id_supplier:p.supplier_id||'0',
   id_category_default:p.details?.defaultCategory?String(p.details.defaultCategory):(raw.id_category_default||''),
