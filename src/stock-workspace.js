@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=748e7a00c972c13314dd8bc92bc57e62f2ef9ef3';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=748e7a00c972c13314dd8bc92bc57e62f2ef9ef3';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=d41f0b0ddf09c03c94a5a0267c14d5561f329616';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d41f0b0ddf09c03c94a5a0267c14d5561f329616';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -132,7 +132,7 @@ export function createStockWorkspace({
       stock: Number.isSafeInteger(item.stock) ? item.stock : Number(item.stock ?? 0),
       priceCents: Number.isSafeInteger(item.preview_cents) ? item.preview_cents : null,
       costCents: Number.isSafeInteger(item.cost_base_cents) ? item.cost_base_cents : (Number.isSafeInteger(item.cost_cents) ? item.cost_cents : null),
-      categoryId: Number(item.category_id || 0),
+      categoryId: Number(item.category_id || item.id_category_default || 0),
       imageUrl: catalogueImageUrl(imageOrigin, item.image_path) || item.image_url || '',
       chooseVariant: Boolean(item.choose_variant),
       variantCount: Number.isSafeInteger(item.variant_count) ? item.variant_count : 0,
@@ -596,6 +596,10 @@ export function createStockWorkspace({
             const d = row.count - row.expected;
             diffCell.innerHTML = `<span class="badge ${d === 0 ? 'ok' : 'warn'}">${d > 0 ? '+' : ''}${d}</span>`;
           }
+        }
+        for (const tr of host.querySelectorAll(`[data-inv-row="${escAttr}"]`)) {
+          tr.classList.toggle('is-counted', !!row);
+          tr.classList.toggle('is-diff', !!row && row.count !== row.expected);
         }
         const countedEl = host.querySelector('[data-inv-kpi="counted"]');
         const diffEl = host.querySelector('[data-inv-kpi="diff"]');

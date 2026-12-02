@@ -340,5 +340,15 @@
 .tpv-stock-receipt-actions{padding:12px 20px 18px}
 .tpv-stock-variants-dialog{width:min(760px,calc(100vw - 24px))}
 .tpv-inv-summary-dialog{width:min(780px,calc(100vw - 24px))}
+.totus-stock-module .tpv-inventory-standalone{display:flex;flex-direction:column;height:calc(var(--tpv-height,82dvh) - 64px);min-height:420px;overflow:hidden}
+.totus-stock-module .tpv-inventory-standalone .tpv-inventory-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.totus-stock-module .tpv-inventory-toolbar .tpv-stock-destination{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;color:var(--muted,#64748b);margin:0}
+.totus-stock-module .tpv-inventory-toolbar .tpv-stock-destination select{width:auto!important;min-width:120px}
+.totus-stock-module .tpv-inventory-standalone .tpv-cat-pager{margin:0;padding:4px 0;border-bottom:1px solid var(--line,#e2e8f0)}
+.totus-stock-module .tpv-inventory-standalone .tpv-inventory-table-wrap{flex:1 1 auto;min-height:0;overflow:auto}
+.totus-stock-module .tpv-inventory-table thead th{position:sticky;top:0;z-index:2;background:var(--bg,#f8fafc);border-bottom:1px solid var(--line,#dbe5ed)}
+.totus-stock-module .tpv-inventory-table tbody tr.is-counted{background:#f0fdf4}
+.totus-stock-module .tpv-inventory-table tbody tr.is-counted.is-diff{background:#fffbeb}
+.totus-stock-module .tpv-inv-cat{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--bg,#f1f5f9);color:var(--ink,#334155);font-size:11.5px;white-space:nowrap}
 .tpv-stock-variants-dialog .tpv-stock-line-item img{width:44px;height:44px}
 .tpv-stock-variant-actions{display:inline-flex;align-items:center;gap:6px}
