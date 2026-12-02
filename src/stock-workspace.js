@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=fdb828ca7d8f77211a339460265dbad5a218ed3f';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=fdb828ca7d8f77211a339460265dbad5a218ed3f';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=0994299988afd416b2b459994c4d2556ec07ce89';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=0994299988afd416b2b459994c4d2556ec07ce89';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -288,7 +288,7 @@ export function createStockWorkspace({
     const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     const view = `<label>Vista<select data-stock-view>${[['grid', 'Fotos'], ['compact', 'Compacta'], ['list', 'Lista']].map(([id, label]) => `<option value="${id}" ${id === catalogueView ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
     return `<div class="tpv-catalogue-controls tpv-controls-compact">
-      <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar artículo / ref." aria-label="Buscar artículo" value="${esc(search)}" autocomplete="off"></label>
+      <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar o escanear EAN / ref." aria-label="Buscar o escanear artículo" value="${esc(search)}" autocomplete="off"></label>
       <label aria-label="Categoría"><select data-stock-category aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
       <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista del catálogo">⚙</summary><div>${view}</div></details>
       ${selectedCategory ? `<button type="button" class="btn secondary tpv-category-back" data-stock-parent-category="${parentCategory?.id || 0}" aria-label="← ${esc(parentCategory?.name || 'Todas las categorías')}" title="Volver a ${esc(parentCategory?.name || 'Todas las categorías')}">←</button>` : ''}
@@ -488,7 +488,7 @@ export function createStockWorkspace({
       summaryDialog.showModal();
       summaryDialog.addEventListener('cancel', event => { event.preventDefault(); inventory.setSummaryOpen(false); render(); });
     }
-    if (focusState) host.querySelector('[data-stock-search]')?.focus();
+    if (focusState || (scanning && tab === 'stock')) host.querySelector('[data-stock-search]')?.focus();
     if (tab === 'inventory' && inventory.getMode() === 'scanner' && !variantProduct && !infoProduct && !host.querySelector('.tpv-inv-summary-dialog')?.open) {
       const activeEl = document.activeElement;
       if (!activeEl || !host.contains(activeEl) || activeEl.matches('[data-stock-scan-gun]') || activeEl.matches('[data-stock-inventory-mode]')) {
@@ -515,6 +515,7 @@ export function createStockWorkspace({
       if (run === generation) {
         busy = false;
         render();
+        if (scanQueue.length && !scanning) void drainScans();
       }
     }
   }
@@ -529,8 +530,20 @@ export function createStockWorkspace({
         await work(async () => {
           const { items } = await searchProducts({ search: code, categoryId: 0, productId: 0, page: 0 });
           const q = code.toLocaleLowerCase('es');
-          const exact = items.filter(it => !it.chooseVariant && [it.reference, it.barcode, it.ean13, it.upc].some(v => v && String(v).toLocaleLowerCase('es') === q));
-          const picked = exact.length === 1 ? exact[0] : (items.length === 1 && !items[0].chooseVariant ? items[0] : null);
+          const matchesCode = it => [it.reference, it.barcode, it.ean13, it.upc].some(v => v && String(v).toLocaleLowerCase('es') === q);
+          const exact = items.filter(it => !it.chooseVariant && matchesCode(it));
+          let picked = exact.length === 1 ? exact[0] : (items.length === 1 && !items[0].chooseVariant ? items[0] : null);
+          if (!picked && items.length === 1 && items[0].chooseVariant) {
+            const cacheKey = `${selectedStoreId}:${items[0].nativeProductId}`;
+            let vList = variantsCache.get(cacheKey);
+            if (!vList) {
+              const vRes = await searchProducts({ productId: items[0].nativeProductId, page: 0, pageSize: 50 });
+              vList = vRes.items;
+              variantsCache.set(cacheKey, vList);
+            }
+            const exactVar = vList.filter(matchesCode);
+            if (exactVar.length === 1) picked = exactVar[0];
+          }
           if (picked) {
             if (tab === 'stock') {
               intake.add(picked);
