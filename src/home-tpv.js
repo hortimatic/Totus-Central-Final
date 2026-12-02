@@ -1,9 +1,9 @@
-import {saleDisplayReference} from './record-identifiers.js?v=8d1d2644c52c566c6dac93277742102a39246089';
-import {esc,money} from './utils.js?v=8d1d2644c52c566c6dac93277742102a39246089';
-import {expenseCostAmount} from './calculations.js?v=8d1d2644c52c566c6dac93277742102a39246089';
-import {activityChartHtml} from './dashboard-activity.js?v=8d1d2644c52c566c6dac93277742102a39246089';
-import {homeDateRange} from './home-period.js?v=8d1d2644c52c566c6dac93277742102a39246089';
-import {fieldHelp} from './components.js?v=8d1d2644c52c566c6dac93277742102a39246089';
+import {saleDisplayReference} from './record-identifiers.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
+import {esc,money} from './utils.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
+import {expenseCostAmount} from './calculations.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
+import {activityChartHtml} from './dashboard-activity.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
+import {homeDateRange} from './home-period.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
+import {fieldHelp} from './components.js?v=c04538c7ca9104cb8086c530e5afdb5d457b6354';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map();
@@ -16,18 +16,21 @@ export function nativeHomeRead(reads,shop,range,sales=[],media=new Map()){
  const summaries=reads.map(r=>r.native||r),native={series:summaries.flatMap(r=>r.series||[]),top:summaries.flatMap(r=>r.top||[])};
  for(const field of ['salesCents','refundCents','saleCount','refundCount','marginCents'])native[field]=summaries.reduce((n,r)=>n+Number(r[field]||0),0);
  native.marginComplete=summaries.every(r=>r.marginComplete===true);
+ const hasSummaryOrders=reads.some(r=>Array.isArray(r.orders));
  const detail=new Map(),rows=[],chartRows=[];
- for(const sale of sales){
-  if(sale.store_id&&sale.store_id!==shop)throw Error('Venta de otra tienda.');
-  const date=madrid(sale.created_at),snapshot=sale.snapshot||{};
-  if(date.slice(0,10)>=range.from&&date.slice(0,10)<=range.to){
-   if(!Number.isSafeInteger(sale.total_cents)||!Array.isArray(snapshot.lines))throw Error('Venta incompleta.');
-   const methods=[...new Set((sale.payments||[]).map(p=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'}[p.method]||p.method)))];
-   const row={id:sale.id,reference:saleDisplayReference(sale),display_number:sale.display_number,date_add:date,valid:'1',id_currency:'EUR',currency_code:'EUR',total_paid_tax_incl:(sale.total_cents/100).toFixed(2),payment:methods.join(' + ')||(sale.on_credit?'Crédito':'Sin cobro'),customer_name:snapshot.customerName||'',employee_name:snapshot.operatorName||'',margin_value:null,current_state:'Confirmada'};
-   rows.push(row);chartRows.push(row);
-   detail.set(String(sale.id),snapshot.lines.map((l,i)=>({id:sale.id+':'+i,id_order:sale.id,product_id:l.productId,product_attribute_id:l.variantId||'0',name:l.name,product_name:l.name,qty:l.qty,product_quantity:l.qty,image:l.imageUrl||l.image||media.get(String(l.productId))||'',reference:l.reference||'',product_reference:l.reference||'',total_price_tax_incl:(l.totalCents/100).toFixed(2),total_price_tax_excl:(l.netCents/100).toFixed(2)})));
+ if(!hasSummaryOrders){
+  for(const sale of sales){
+   if(sale.store_id&&sale.store_id!==shop)throw Error('Venta de otra tienda.');
+   const date=madrid(sale.created_at),snapshot=sale.snapshot||{};
+   if(date.slice(0,10)>=range.from&&date.slice(0,10)<=range.to){
+    if(!Number.isSafeInteger(sale.total_cents)||!Array.isArray(snapshot.lines))throw Error('Venta incompleta.');
+    const methods=[...new Set((sale.payments||[]).map(p=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'}[p.method]||p.method)))];
+    const row={id:sale.id,reference:saleDisplayReference(sale),display_number:sale.display_number,date_add:date,valid:'1',id_currency:'EUR',currency_code:'EUR',total_paid_tax_incl:(sale.total_cents/100).toFixed(2),payment:methods.join(' + ')||(sale.on_credit?'Crédito':'Sin cobro'),customer_name:snapshot.customerName||'',employee_name:snapshot.operatorName||'',margin_value:null,current_state:'Confirmada'};
+    rows.push(row);chartRows.push(row);
+    detail.set(String(sale.id),snapshot.lines.map((l,i)=>({id:sale.id+':'+i,id_order:sale.id,product_id:l.productId,product_attribute_id:l.variantId||'0',name:l.name,product_name:l.name,qty:l.qty,product_quantity:l.qty,image:l.imageUrl||l.image||media.get(String(l.productId))||'',reference:l.reference||'',product_reference:l.reference||'',total_price_tax_incl:(l.totalCents/100).toFixed(2),total_price_tax_excl:(l.netCents/100).toFixed(2)})));
+   }
+   for(const refund of sale.refunds||[]){const d=madrid(refund.created_at);if(refund.status==='confirmed'&&d.slice(0,10)>=range.from&&d.slice(0,10)<=range.to)chartRows.push({id:'refund-'+refund.id,date_add:d,valid:'1',id_currency:'EUR',total_paid_tax_incl:(-refund.total_cents/100).toFixed(2)});}
   }
-  for(const refund of sale.refunds||[]){const d=madrid(refund.created_at);if(refund.status==='confirmed'&&d.slice(0,10)>=range.from&&d.slice(0,10)<=range.to)chartRows.push({id:'refund-'+refund.id,date_add:d,valid:'1',id_currency:'EUR',total_paid_tax_incl:(-refund.total_cents/100).toFixed(2)});}
  }
  const summaryOrders=reads.flatMap(r=>(r.orders||[]).map(o=>{
   const orderLines=Array.isArray(o.lines)?o.lines.map((l,i)=>({id:o.id+':'+i,id_order:o.id,product_id:l.productId,product_attribute_id:l.attributeId||'0',name:l.name,product_name:l.name,qty:l.qty,product_quantity:l.qty,image:media.get(String(l.productId))||'',reference:l.reference||'',product_reference:l.reference||'',total_price_tax_incl:((Number(l.totalCents||0))/100).toFixed(2),total_price_tax_excl:((Number(l.netCents||0))/100).toFixed(2),cost_net:l.costNet??null})):null;
@@ -35,22 +38,8 @@ export function nativeHomeRead(reads,shop,range,sales=[],media=new Map()){
   const lineMargin=(Array.isArray(o.lines)&&o.lines.length&&o.lines.every(l=>l.costNet!=null&&Number.isFinite(Number(l.costNet))&&Number.isFinite(Number(l.netCents))))?o.lines.reduce((s,l)=>s+(Number(l.netCents)/100-Number(l.costNet)*Number(l.qty||0)),0):null;
   return {id:o.id,reference:o.reference||String(o.id).slice(0,8),display_number:o.display_number??(String(o.reference||'').replace(/^Pedido\s*#/i,'')||String(o.id).slice(0,8)),date_add:madrid(o.date),valid:'1',id_currency:'EUR',currency_code:'EUR',total_paid_tax_incl:(Number(o.total||0)/100).toFixed(2),payment:o.payment||'TotusTPV',customer_name:o.customer_name||'',employee_name:o.employee_name||'',margin_value:lineMargin,current_state:'Confirmada'};
  }));
- const seenIds=new Set();
- const registerSeen=row=>{
-  seenIds.add(String(row.id));
-  if(row.display_number!=null&&row.display_number!=='')seenIds.add('num:'+String(row.display_number));
-  if(row.reference)seenIds.add('ref:'+String(row.reference).trim().toLowerCase());
-  if(row.date_add&&row.total_paid_tax_incl!=null)seenIds.add('time:'+String(row.date_add).slice(0,19)+'|'+String(row.total_paid_tax_incl));
- };
- const isSeen=row=>{
-  if(seenIds.has(String(row.id)))return true;
-  if(row.display_number!=null&&row.display_number!==''&&seenIds.has('num:'+String(row.display_number)))return true;
-  if(row.reference&&seenIds.has('ref:'+String(row.reference).trim().toLowerCase()))return true;
-  if(row.date_add&&row.total_paid_tax_incl!=null&&seenIds.has('time:'+String(row.date_add).slice(0,19)+'|'+String(row.total_paid_tax_incl)))return true;
-  return false;
- };
- for(const r of rows)registerSeen(r);
- for(const extra of summaryOrders)if(!isSeen(extra)){rows.push(extra);chartRows.push(extra);registerSeen(extra);}
+ const seenIds=new Set(rows.map(r=>String(r.id)));
+ for(const extra of summaryOrders)if(!seenIds.has(String(extra.id))){rows.push(extra);chartRows.push(extra);seenIds.add(String(extra.id));}
  const total=(native.salesCents-native.refundCents)/100;
  const topMap=new Map();for(const p of native.top){const k=String(p.id||p.reference||p.name);const prev=topMap.get(k);if(prev)prev.qty+=Number(p.quantity||0);else topMap.set(k,{name:p.name,qty:Number(p.quantity||0),reference:p.reference||'',productId:p.id,attributeId:'0',image:media.get(String(p.id))||''});}
  const topSorted=[...topMap.values()].sort((a,b)=>b.qty-a.qty);
