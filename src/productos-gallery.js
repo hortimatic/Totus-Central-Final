@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
-import {prestashopStore} from './prestashop-readonly.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
+import {esc} from './utils.js?v=8a893694cc6281a6f69cd261a5989e48e4d2d456';
+import {prestashopStore} from './prestashop-readonly.js?v=8a893694cc6281a6f69cd261a5989e48e4d2d456';
 export function productGallery(ids,draft={}){
  const actual=[...new Set(ids.map(String).filter(id=>/^[1-9]\d{0,14}$/.test(id)))],allowed=new Set(actual);
  const order=[...new Set([...(Array.isArray(draft.order)?draft.order:[]).filter(id=>allowed.has(String(id))).map(String),...actual])];

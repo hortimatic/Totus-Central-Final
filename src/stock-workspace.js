@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=e5a6c85635d2b3c620c2b6939a62a065e7969320';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=8a893694cc6281a6f69cd261a5989e48e4d2d456';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=8a893694cc6281a6f69cd261a5989e48e4d2d456';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -40,7 +40,7 @@ export function createStockWorkspace({
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
   let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
-  let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null;
+  let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null;
   const scanQueue = [];
   const productImageMap = new Map();
   const categoriesCache = new Map();
@@ -964,6 +964,36 @@ export function createStockWorkspace({
       host.addEventListener('submit', onSubmit);
       host.addEventListener('pointerover', onPointerOver);
       host.addEventListener('pointerout', onPointerOut);
+      scanAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      let scanBuffer = '', lastScanKeyAt = 0;
+      if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('keydown', event => {
+          if (!host || !stores.length || !canView() || (tab === 'stock' && !canEdit())) return;
+          if (host.querySelector('dialog[open]') || document.querySelector('dialog[open]') || event.ctrlKey || event.metaKey || event.altKey) return;
+          const target = event.target;
+          if (target?.matches?.('input,textarea,select,[contenteditable]') || target?.isContentEditable) { scanBuffer = ''; return; }
+          const now = Date.now();
+          if (event.key === 'Enter') {
+            const value = scanBuffer.trim();
+            scanBuffer = '';
+            if (value.length >= 3 && now - lastScanKeyAt <= 250) {
+              lastScanKeyAt = 0;
+              event.preventDefault();
+              event.stopPropagation();
+              clearTimeout(searchTimer);
+              searchRevision++;
+              scanQueue.push(value);
+              if (!busy && !scanning) void drainScans();
+            }
+            return;
+          }
+          if (event.key.length === 1) {
+            if (now - lastScanKeyAt > 120) scanBuffer = '';
+            scanBuffer += event.key;
+            lastScanKeyAt = now;
+          }
+        }, scanAbort ? { signal: scanAbort.signal, capture: true } : { capture: true });
+      }
       void work(async () => {
         const ctx = await callStock({ action: 'context' });
         stores = Array.isArray(ctx?.stores) ? ctx.stores : [];
@@ -986,6 +1016,7 @@ export function createStockWorkspace({
     dispose() {
       generation++;
       clearTimeout(searchTimer);
+      if (scanAbort) { scanAbort.abort(); scanAbort = null; }
       hideZoom();
       if (zoomEl) { zoomEl.remove(); zoomEl = null; }
       infoProduct = null;
