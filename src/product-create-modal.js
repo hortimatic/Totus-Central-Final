@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=d1216c80d58d874d8963cf48099d4f546c8e8286';
-import {WEBSITE_CHOICES} from './website-registry.js?v=d1216c80d58d874d8963cf48099d4f546c8e8286';
-import {normalizeProductImage} from './productos-image-editor.js?v=d1216c80d58d874d8963cf48099d4f546c8e8286';
+import {esc} from './utils.js?v=a6730d425fb2dca63a334087b46fbc62286b2a0e';
+import {WEBSITE_CHOICES} from './website-registry.js?v=a6730d425fb2dca63a334087b46fbc62286b2a0e';
+import {normalizeProductImage} from './productos-image-editor.js?v=a6730d425fb2dca63a334087b46fbc62286b2a0e';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1119,7 +1119,8 @@ function mountOdooCard(container, {
         state.statusKind = '';
         render();
         try {
-          const fresh = await onPullNow(activeStoreId, initialProduct.id);
+          const pullStoreId = state.activeStoreTab || [...state.selectedStores][0] || defaultStore;
+          const fresh = await onPullNow(pullStoreId, initialProduct.id);
           if (fresh?.id) {
             const fd = fresh.details || {};
             Object.assign(initialProduct, fresh);
