@@ -1,14 +1,16 @@
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=944487c6c8ed7ff50f011bb195984c3545412623';
-import {WEBSITE_CHOICES} from './website-registry.js?v=944487c6c8ed7ff50f011bb195984c3545412623';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=2e64cd955dcf8bd4807498692d2b0f2dfc570147';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2e64cd955dcf8bd4807498692d2b0f2dfc570147';
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const shops={
  hortimatic:{label:'Hortimatic',slug:'hortimatic',host:'hortimatic.com',words:['hortimatic']},
- newoldsmok:{label:'NewOldSmok',slug:'newoldsmok',host:'newoldsmok.com',words:['newoldsmok','new old smok','new-old-smok']}
+ newoldsmok:{label:'NewOldSmok',slug:'newoldsmok',host:'newoldsmok.com',words:['newoldsmok','new old smok','new-old-smok']},
+ '2fee8a7d-e754-48fe-a331-a57cec74f140':{label:'Hortimatic',slug:'hortimatic',host:'hortimatic.com',words:['hortimatic']},
+ 'e1436f7a-02ca-4813-aa29-d14723a69fea':{label:'NewOldSmok',slug:'newoldsmok',host:'newoldsmok.com',words:['newoldsmok','new old smok','new-old-smok']}
 };
 const slugifyWord=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const resolveShop=key=>{
  if(shops[key])return {...shops[key],hosts:[shops[key].host]};
- const site=WEBSITE_CHOICES.find(s=>s.key===key||s.business_id===key);
+ const site=WEBSITE_CHOICES.find(s=>s.key===key||s.business_id===key||s.store_id===key||s.storeId===key);
  if(site?.origin){
   const rawName=String(site.name||site.label||'').split('·')[0].trim();
   const lower=(rawName+' '+String(site.key||'')).toLowerCase();
