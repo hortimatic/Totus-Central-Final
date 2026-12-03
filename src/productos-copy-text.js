@@ -1,5 +1,5 @@
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a6730d425fb2dca63a334087b46fbc62286b2a0e';
-import {WEBSITE_CHOICES} from './website-registry.js?v=a6730d425fb2dca63a334087b46fbc62286b2a0e';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=944487c6c8ed7ff50f011bb195984c3545412623';
+import {WEBSITE_CHOICES} from './website-registry.js?v=944487c6c8ed7ff50f011bb195984c3545412623';
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const shops={
  hortimatic:{label:'Hortimatic',slug:'hortimatic',host:'hortimatic.com',words:['hortimatic']},
@@ -55,6 +55,7 @@ export function adaptStoreHTML(value,source,target,{sourceProductId='',targetPro
    if(key==='href'&&targetProductId&&sourceProductId&&(url.searchParams.get('controller')==='product'&&url.searchParams.get('id_product')===String(sourceProductId)||new RegExp('^/'+escape(String(sourceProductId))+'-').test(url.pathname))){element.setAttribute(key,'https://'+to.host+'/index.php?controller=product&id_product='+targetProductId);continue;}
    const category=key==='href'?(url.searchParams.get('controller')==='category'?url.searchParams.get('id_category'):url.pathname.match(/^\/(\d+)-[^/.]+$/)?.[1]):null;
    if(category&&/^[1-9]\d*$/.test(String(categoryMap[category]||''))){element.setAttribute(key,'https://'+to.host+'/index.php?controller=category&id_category='+categoryMap[category]);continue;}
+   if(key==='href'){element.setAttribute(key,'https://'+to.host+'/');}
    unresolved.push({attribute:key,url:raw,reason:image?'Imagen pendiente de importar':'Enlace interno que necesita correspondencia'});
   }
  }
