@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
+import {websiteKey} from './website-registry.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
 // Productos / PrestaShop 1.7: restrictive write contract.
 // Never accept XML, URLs, arbitrary paths, numeric relationships or shop IDs from the client.
 // The source XML comes exclusively from a freshly validated server-side GET.
@@ -730,7 +730,7 @@ export function readPrestashopCombinationXml(xml,expectedId){
  result.associations={};const associations=item.children.filter(n=>n.name==='associations');if(associations.length>1)invalid('Asociaciones de combinación duplicadas.');
  for(const [name,singular]of [['images','image'],['product_option_values','product_option_value']]){
   const groups=associations[0]?.children.filter(n=>n.name===name)||[];if(groups.length>1)invalid('Relación de combinación duplicada.');
-  const ids=(groups[0]?.children||[]).map(row=>{if(row.name!==singular)invalid('Relación de combinación no válida.');const id=fieldText(xml,row,'id');if(!integer.test(id))invalid('Relación de combinación sin ID.');return id;});
+  const ids=(groups[0]?.children||[]).map(row=>{if(row.name!==singular)invalid('Relación de combinación no válida.');const id=fieldText(xml,row,'id');if(!id||id==='0')return null;if(!integer.test(id))invalid('Relación de combinación sin ID.');return id;}).filter(Boolean);
   if(new Set(ids).size!==ids.length)invalid('Relación de combinación repetida.');result.associations[name]=ids.map(id=>({id}));
  }
  return result;

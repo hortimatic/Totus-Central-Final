@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -119,8 +119,8 @@ function hasExistingProductExtensions(before,desired,config={}){
   if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))return true;
   if(v.cost_net!=null&&String(bv.cost_net??'')!==String(v.cost_net??''))return true;
   if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))return true;
-  const bImg=String(bDet.variantImages?.[v.id]??''),dImg=String(dDet.variantImages?.[v.id]??'');
-  if(numericId(v.source_id)&&dImg&&bImg!==dImg&&numericId(dImg))return true;
+  const bImg=String(bDet.variantImages?.[v.id]??bDet.variantImages?.[v.sku]??''),dImg=String(dDet.variantImages?.[v.id]??dDet.variantImages?.[v.sku]??'');
+  if(numericId(v.source_id)&&dImg&&bImg!==dImg)return true;
   const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=dDet.variantMeta?.[v.id]||{};
   if(Number(bMeta.weightImpact??0)!==Number(dMeta.weightImpact??0))return true;
   if(String(bMeta.minimalQuantity??'1')!==String(dMeta.minimalQuantity??'1'))return true;
@@ -134,6 +134,7 @@ function hasExistingProductExtensions(before,desired,config={}){
  const bCover=Array.isArray(bDet.images)?bDet.images.find(i=>i?.isCover)?.id:'';
  const dCover=Array.isArray(dDet.images)?dDet.images.find(i=>i?.isCover)?.id:'';
  if(dCover&&String(bCover||'')!==String(dCover))return true;
+ if(Array.isArray(dDet.images)&&dDet.images.some(i=>!numericId(i?.id)&&i?.url))return true;
  for(const bv of (before.variants||[])){
   if(!numericId(bv.source_id)||bv.active===false)continue;
   const dv=(desired.variants||[]).find(x=>x.id===bv.id);
@@ -300,7 +301,7 @@ async function applyStockChanges(invoke,parentRequestId,remoteId,items,d,existin
  return updated;
 }
 async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images,existingProduct){
- const idByUrl={};let uploaded=0;
+ const idByUrl={};let uploaded=0,lastErr='';
  if(!Array.isArray(images))return {uploaded,idByUrl};
  for(let i=0;i<images.length;i++){
   const img=images[i],url=String(img?.url||'');
@@ -312,15 +313,18 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
    if(url.startsWith('data:image/jpeg')){mime='image/jpeg';ext='.jpg';}
   }else if(/^https?:\/\//i.test(url)){
    try{
-    const resp=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(15000)});
-    if(!resp.ok)continue;
+    const resp=await fetch(url,{redirect:'follow',headers:{'User-Agent':'Mozilla/5.0','Accept':'image/jpeg,image/png,image/*,*/*;q=0.8'},signal:AbortSignal.timeout(15000)});
+    if(!resp.ok){lastErr='HTTP '+resp.status+' al descargar '+url;continue;}
     const ct=(resp.headers.get('content-type')||'').toLowerCase();
     const bytes=new Uint8Array(await resp.arrayBuffer());
-    if(!bytes.length||bytes.length>4000000)continue;
+    if(!bytes.length||bytes.length>4000000){lastErr='Tamaño imagen inválido: '+bytes.length;continue;}
     let bin='';for(let b=0;b<bytes.length;b++)bin+=String.fromCharCode(bytes[b]);
     base64=btoa(bin);
-    if(ct.includes('jpeg')||ct.includes('jpg')||/\.jpe?g(\?|$)/i.test(url)){mime='image/jpeg';ext='.jpg';}
-   }catch{continue;}
+    const isPngBytes=bytes.length>=4&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47;
+    const isJpgBytes=bytes.length>=3&&bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;
+    if(isPngBytes){mime='image/png';ext='.png';}
+    else if(isJpgBytes||(!isPngBytes&&(ct.includes('jpeg')||ct.includes('jpg')||/\.jpe?g(\?|$)/i.test(url)))){mime='image/jpeg';ext='.jpg';}
+   }catch(err){lastErr='Fetch img err: '+(err?.message||err);continue;}
   }else continue;
   if(!base64||base64.length>5592408)continue;
   const rawName=String(img?.name||`imagen-${i+1}`).replace(/[^\w.-]+/g,'-').replace(/\.[^.]+$/,'').slice(0,100)||`imagen-${i+1}`;
@@ -330,9 +334,10 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
    if(ip?.can_commit&&ip?.fingerprint){
     const ir=await invoke('prestashop_product_step_commit',{...imgArgs,expected_fingerprint:ip.fingerprint,confirmed:true});
     if(numericId(ir?.record_id)){idByUrl[url]=String(ir.record_id);uploaded++;}
-   }
-  }catch{}
+   }else{lastErr='Cannot commit img-'+i+': '+JSON.stringify(ip);}
+  }catch(err){lastErr='Stage img-'+i+' err: '+(err?.message||err);}
  }
+ if(uploaded===0&&lastErr)throw Error(lastErr);
  return {uploaded,idByUrl};
 }
 async function applyExistingProductExtensions(invoke,job,before,desired,remoteId,{bindCreatedVariant}){
@@ -382,8 +387,8 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
     applied++;
    }
   }
-  const beforeImgId=String(bDet.variantImages?.[v.id]||job.source_combinations?.[v.id]?.associations?.images?.[0]?.id||'');
-  const rawDesiredImg=String(d.variantImages?.[v.id]||'');
+  const beforeImgId=String(bDet.variantImages?.[v.id]||bDet.variantImages?.[v.sku]||job.source_combinations?.[v.id]?.associations?.images?.[0]?.id||'');
+  const rawDesiredImg=String(d.variantImages?.[v.id]||d.variantImages?.[v.sku]||'');
   const desiredImgId=idByUrl[rawDesiredImg]||rawDesiredImg;
   if(numericId(desiredImgId)&&desiredImgId!==beforeImgId){
    const imgArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(v.source_id),existing_product:true,kind:'variation_edit',step_key:'vimg-'+String(v.source_id),fields:{},associations:{images:[desiredImgId]}};

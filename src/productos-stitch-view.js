@@ -1,14 +1,14 @@
-import {productDisplayId} from './record-identifiers.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {columnSettingsRow} from './column-settings.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {productGallery} from './productos-gallery.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {esc} from './utils.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
-import {fieldHelp} from './components.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
+import {productDisplayId} from './record-identifiers.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {columnSettingsRow} from './column-settings.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {productGallery} from './productos-gallery.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {STITCH_VIEWS} from './productos-stitch-template.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {esc} from './utils.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
+import {fieldHelp} from './components.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.
@@ -382,6 +382,36 @@ export function stitchCopy({store,targetKey='',isLocalTarget=false,localCopyStoc
   }
  }
  if(preview)view.append(preview);
+ // Simplificación para usuarios sin conocimientos: acción principal arriba y controles técnicos en Opciones avanzadas
+ const publishBtn=view.querySelector('[data-pr-action="copy-upload"],[data-pr-action="copy-open"]');
+ const primaryActions=view.querySelector('.prd-copy-primary-actions');
+ const routeBarEl=view.querySelector('.prd-copy-route-bar');
+ if(publishBtn&&routeBarEl){
+  const mainBar=document.createElement('div');mainBar.className='prd-copy-simple-cta';
+  mainBar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;';
+  mainBar.append(publishBtn);
+  const simpleNote=document.createElement('span');simpleNote.className='font-body-sm text-body-sm text-on-surface-variant';
+  simpleNote.textContent=copyPublished?'Copia ya publicada en '+target+'.':'Todo listo: datos, textos, precios, fotos ('+associationIds(record,'images').length+') y variaciones ('+associationIds(record,'combinations').length+') se copiarán automáticamente al pulsar el botón.';
+  mainBar.append(simpleNote);
+  routeBarEl.after(mainBar);
+ }
+ const advShell=document.createElement('details');advShell.className='prd-copy-details prd-copy-advanced-shell';advShell.dataset.prCopyDetails='shell-advanced';
+ advShell.style.cssText='margin-top:12px;border:1px solid #d8e2dc;border-radius:12px;padding:10px 14px;background:#f8faf9;';
+ const advSum=document.createElement('summary');advSum.style.cssText='cursor:pointer;font-weight:600;';
+ advSum.textContent='Opciones avanzadas (personalizar campos, textos, variaciones o vincular manualmente)';
+ advShell.append(advSum);
+ if(primaryActions)advShell.append(primaryActions);
+ const parallelTabsEl=view.querySelector('.prd-parallel-tabs');if(parallelTabsEl)advShell.append(parallelTabsEl);
+ for(const pid of ['panel-store-source','panel-store-target']){
+  const panel=view.querySelector('#'+pid);
+  const fp=panel?.lastElementChild;
+  if(fp&&fp!==panel.children[1]&&!fp.classList.contains('prd-dest-status-banner')){
+   const title=document.createElement('h4');title.style.cssText='margin:10px 0 4px;font-weight:600;';title.textContent=pid==='panel-store-source'?'Campos de origen':'Campos de destino';
+   advShell.append(title,fp);
+  }
+ }
+ if(preview)advShell.append(preview);
+ view.append(advShell);
  return serialize(f);
 }
 
