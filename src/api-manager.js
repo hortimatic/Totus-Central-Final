@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=570e21880e733215e89b24f16666d85bae787246';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=570e21880e733215e89b24f16666d85bae787246';
-import {esc} from './utils.js?v=570e21880e733215e89b24f16666d85bae787246';
+import {fieldHelp} from './components.js?v=c4d8e99dc0c6893068f4cf9625dee6d71b78c50e';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=c4d8e99dc0c6893068f4cf9625dee6d71b78c50e';
+import {esc} from './utils.js?v=c4d8e99dc0c6893068f4cf9625dee6d71b78c50e';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
