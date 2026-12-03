@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=3997057a86a112a9d2106c65e7add5b3a868e606';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=3997057a86a112a9d2106c65e7add5b3a868e606';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -212,7 +212,7 @@ export function createStockWorkspace({
   async function searchProducts(queryArgs = {}) {
     if (!selectedStoreId) return { items: [], total: 0 };
     const effectivePageSize = Number(queryArgs.pageSize ?? pageSize) || 50;
-    const res = await callStock({
+    const payload = {
       action: 'catalogue',
       storeId: selectedStoreId,
       search: queryArgs.search ?? search,
@@ -221,7 +221,15 @@ export function createStockWorkspace({
       page: queryArgs.page ?? page,
       pageSize: Math.min(50, Math.max(1, effectivePageSize)),
       inventoryOnly: queryArgs.inventoryOnly ?? (tab === 'inventory' || includeDisabled)
-    });
+    };
+    let res;
+    try {
+      res = await callStock(payload);
+    } catch (err) {
+      if (!/connection closed|SendRequest|Failed to fetch|network/i.test(String(err?.message || ''))) throw err;
+      await new Promise(r => setTimeout(r, 350));
+      res = await callStock(payload);
+    }
     const imageOrigin = res?.image_origin || storeObj()?.origin || '';
     const items = Array.isArray(res?.items) ? res.items.map(it => mapCatalogueItem(it, imageOrigin)) : [];
     if (sortOrder === 'stock' && !(queryArgs.productId ?? variantProduct)) {
@@ -339,12 +347,12 @@ export function createStockWorkspace({
         const first = await searchProducts({ page: 0, pageSize: 50 });
         const all = [...first.items];
         const total = first.total;
-        const totalPages = Math.ceil(total / 50);
-        for (let p = 1; p < totalPages; p += 10) {
+        const maxPages = categoryId > 0 || search.trim() ? Math.min(30, Math.ceil(total / 50)) : Math.min(10, Math.ceil(total / 50));
+        for (let p = 1; p < maxPages; p += 2) {
           const batch = [];
-          for (let k = p; k < Math.min(p + 10, totalPages); k++) batch.push(searchProducts({ page: k, pageSize: 50 }));
+          for (let k = p; k < Math.min(p + 2, maxPages); k++) batch.push(searchProducts({ page: k, pageSize: 50 }).catch(() => null));
           const results = await Promise.all(batch);
-          for (const r of results) all.push(...r.items);
+          for (const r of results) if (r?.items) all.push(...r.items);
         }
         all.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || ''));
         cached = { items: all, total: all.length };
@@ -1131,8 +1139,9 @@ export function createStockWorkspace({
 
   function onPointerOver(event) {
     if (event.target?.closest?.('.tpv-product-info-button')) { hideZoom(); return; }
+    const card = event.target?.closest?.('.tpv-catalogue-card');
     const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img')
-      || event.target?.closest?.('.tpv-catalogue-card .tpv-product')?.querySelector?.('img');
+      || (event.target?.closest?.('.tpv-catalogue-card .tpv-product') ? card?.querySelector?.('img') : null);
     if (!img || !img.src || typeof document === 'undefined' || !document.body) return;
     if (!zoomEl) {
       zoomEl = document.createElement('div');
@@ -1142,11 +1151,12 @@ export function createStockWorkspace({
     }
     const preview = zoomEl.querySelector('img');
     if (preview) preview.src = img.src;
-    const rect = img.getBoundingClientRect();
-    const size = 360;
-    const left = Math.min(window.innerWidth - size - 16, rect.right + 12);
-    const top = Math.max(12, Math.min(window.innerHeight - size - 12, rect.top - 40));
-    zoomEl.style.left = `${Math.max(12, left)}px`;
+    const anchor = card ? card.getBoundingClientRect() : img.getBoundingClientRect();
+    const size = 260;
+    const rightSpace = window.innerWidth - anchor.right - 16;
+    const left = rightSpace >= size ? anchor.right + 14 : Math.max(12, anchor.left - size - 14);
+    const top = Math.max(12, Math.min(window.innerHeight - size - 12, anchor.top - 20));
+    zoomEl.style.left = `${left}px`;
     zoomEl.style.top = `${top}px`;
     zoomEl.hidden = false;
   }
