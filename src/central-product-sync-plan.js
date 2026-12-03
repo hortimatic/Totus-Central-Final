@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=0e09aea2044affda8f0bf68b547f022a9a983e46';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=0e09aea2044affda8f0bf68b547f022a9a983e46';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=0e09aea2044affda8f0bf68b547f022a9a983e46';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=b213e060e31dec874ffb3e8da6eb58b2c46ee08d';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=b213e060e31dec874ffb3e8da6eb58b2c46ee08d';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=b213e060e31dec874ffb3e8da6eb58b2c46ee08d';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -105,6 +105,33 @@ function deriveCentralProductIntent(before,desired,config={}){
  }
  return changes.length?{resource:'products',recordId:before.id,changes}:null;
 }
+function hasExistingProductExtensions(before,desired,config={}){
+ const syncStock=config?.syncStock!==false,syncPrices=config?.syncPrices!==false;
+ const bDet=before.details||{},dDet=desired.details||{};
+ const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
+ for(const v of (desired.variants||[])){
+  if(!numericId(v.source_id)){if(v.active!==false)return true;continue;}
+  const bv=(before.variants||[]).find(x=>x.id===v.id);
+  if(!bv)continue;
+  const bCat=(before.catalogue||[]).find(c=>c.variant_id===v.id);
+  const dCat=(desired.catalogue||[]).find(c=>c.variant_id===v.id);
+  if(String(bv.sku??'')!==String(v.sku??'')&&String(v.sku??'').trim())return true;
+  if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))return true;
+  if(v.cost_net!=null&&String(bv.cost_net??'')!==String(v.cost_net??''))return true;
+  if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))return true;
+ }
+ if(before.brand_id!==desired.brand_id||before.supplier_id!==desired.supplier_id)return true;
+ if(bDet.taxRulesGroupId!==dDet.taxRulesGroupId||String(bDet.defaultCategory||'')!==String(dDet.defaultCategory||''))return true;
+ if(JSON.stringify(bDet.categories||[])!==JSON.stringify(dDet.categories||[]))return true;
+ if(syncStock){
+  for(const dCat of (desired.catalogue||[])){
+   const bCat=(before.catalogue||[]).find(c=>c.variant_id===dCat.variant_id);
+   if(!bCat||Number(bCat.stock)!==Number(dCat.stock))return true;
+  }
+ }
+ if(Array.isArray(dDet.images)&&dDet.images.some(img=>!numericId(img?.id)&&typeof img?.url==='string'&&img.url.startsWith('data:image/')))return true;
+ return false;
+}
 const localized=(value,language)=>{const rows=Array.isArray(value)?value:value?.language;return Array.isArray(rows)?rows.find(row=>String(row.id??row.language_id)===language)?.value:value;};
 const decimalFields=new Set(['price','wholesale_price','weight','width','height','depth','additional_shipping_cost','minimal_quantity','low_stock_threshold','unit_price_ratio','ecotax']);
 const normalizeDecimal=value=>{const text=String(value);if(!/^-?\d+(?:\.\d+)?$/.test(text))return text;const negative=text.startsWith('-'),[whole,fraction='']=text.replace(/^-/,'').split('.');const normalized=whole.replace(/^0+(?=\d)/,'')+(fraction.replace(/0+$/,'')?'.'+fraction.replace(/0+$/,''):'');return normalized==='0'?'0':(negative?'-':'')+normalized;};
@@ -159,7 +186,12 @@ export function centralProductSyncPlan(job){
  let validationDesired=desired;
  if(Array.isArray(intent)&&intent.length===0){
   const derived=deriveCentralProductIntent(before,desired,job.connector_config);
-  if(!derived)return {kind:'noop'};
+  if(!derived){
+   if(hasExistingProductExtensions(before,desired,job.connector_config)){
+    return {kind:'extensions_only',website:job.website_key,record_id:String(before.source_id)};
+   }
+   return {kind:'noop'};
+  }
   intent=derived;
   validationDesired=normalizeDerivedDesired(before,desired);
  }
@@ -411,7 +443,8 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
     })),
     fields:extraFields
    };
-   const preview=await invoke('prestashop_product_create_prepare',createArgs);
+   const {request_id:_createReqId,...createPrepareArgs}=createArgs;
+   const preview=await invoke('prestashop_product_create_prepare',createPrepareArgs);
    if(preview?.can_commit!==true)return finish('needs_configuration','La conexión no tiene permiso para crear productos en PrestaShop.');
    const result=await invoke('prestashop_product_create_commit',{...createArgs,expected_fingerprint:preview.fingerprint,confirmed:true});
    if(!numericId(result?.record_id))throw Error('No se recibió el ID del producto creado en la web.');
@@ -473,6 +506,14 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    if(!await isWebProductAbsent(id,invoke))throw Error('La ficha sigue en el catálogo web.');
    return verified('Borrado comprobado en la web.');
   }catch{return finish('uncertain','El borrado en la web está pendiente de comprobación.');}
+ }
+ if(plan.kind==='extensions_only'){
+  try{
+   const ext=await applyExistingProductExtensions(invoke,job,job.before_snapshot,job.desired_snapshot,plan.record_id,{bindCreatedVariant});
+   if(ext.conflict)return finish('conflict',ext.conflict);
+   if(ext.applied===0)return finish('completed','La web ya contiene exactamente los cambios guardados.',{verified:true,unchanged:true});
+   return finish('completed','Cambios guardados y comprobados en la web.',{verified:true,recordId:plan.record_id});
+  }catch(error){return finish('uncertain','No se ha podido confirmar el envío: '+String(error?.message||error));}
  }
  try{await alignRemotePrice(job,plan,invoke);}catch(error){return finish('conflict',error.message);}
  const args={resource:plan.resource,record_id:plan.record_id,...(plan.expected_product_id?{expected_product_id:plan.expected_product_id}:{}),changes:plan.changes};
