@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=b8f021ae91de73a223328dfb6282f2a87f94b860';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=b8f021ae91de73a223328dfb6282f2a87f94b860';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=b8f021ae91de73a223328dfb6282f2a87f94b860';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=90ce1f32e58eaac494be1a9c1e0d1be3307481e4';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=90ce1f32e58eaac494be1a9c1e0d1be3307481e4';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=90ce1f32e58eaac494be1a9c1e0d1be3307481e4';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -119,6 +119,8 @@ function hasExistingProductExtensions(before,desired,config={}){
   if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))return true;
   if(v.cost_net!=null&&String(bv.cost_net??'')!==String(v.cost_net??''))return true;
   if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))return true;
+  const bImg=String(bDet.variantImages?.[v.id]??''),dImg=String(dDet.variantImages?.[v.id]??'');
+  if(numericId(v.source_id)&&dImg&&bImg!==dImg&&numericId(dImg))return true;
  }
  if(before.brand_id!==desired.brand_id||before.supplier_id!==desired.supplier_id)return true;
  if(bDet.taxRulesGroupId!==dDet.taxRulesGroupId||String(bDet.defaultCategory||'')!==String(dDet.defaultCategory||''))return true;
@@ -296,24 +298,35 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    const impact=net(dCat)-net(desiredBase);
    cChanges.push({field:'price',value:format(impact)});
   }
-  if(!cChanges.length)continue;
-  const combReq=await deriveSubRequestId(job.external_request,'comb-'+v.source_id);
-  const args={resource:'combinations',record_id:String(v.source_id),expected_product_id:remoteId,changes:cChanges};
-  const preview=await invoke('prestashop_product_prepare',args);
-  if(preview?.persisted!==false||!Array.isArray(preview.changes))throw Error('No se pudo preparar la combinación #'+v.source_id+'.');
-  if(conflictPolicy==='ask'){
-   const bRec=centralCombinationRecord(before,bv,{...(job.source_combinations?.[bv.id]||{}),...(bDet?.copyVariantMetadata?.[bv.id]||{})});
-   for(const ch of cChanges){
-    const act=preview.changes.find(x=>x.field===ch.field);
-    if(act&&bRec[ch.field]!==undefined&&!equalCentralRemoteField(ch.field,act.before,bRec[ch.field])&&!equalCentralRemoteField(ch.field,act.before,ch.value)){
-     return {conflict:'La web cambió '+ch.field+' de la combinación #'+(v.sku||v.source_id)+'.'};
+  if(cChanges.length){
+   const combReq=await deriveSubRequestId(job.external_request,'comb-'+v.source_id);
+   const args={resource:'combinations',record_id:String(v.source_id),expected_product_id:remoteId,changes:cChanges};
+   const preview=await invoke('prestashop_product_prepare',args);
+   if(preview?.persisted!==false||!Array.isArray(preview.changes))throw Error('No se pudo preparar la combinación #'+v.source_id+'.');
+   if(conflictPolicy==='ask'){
+    const bRec=centralCombinationRecord(before,bv,{...(job.source_combinations?.[bv.id]||{}),...(bDet?.copyVariantMetadata?.[bv.id]||{})});
+    for(const ch of cChanges){
+     const act=preview.changes.find(x=>x.field===ch.field);
+     if(act&&bRec[ch.field]!==undefined&&!equalCentralRemoteField(ch.field,act.before,bRec[ch.field])&&!equalCentralRemoteField(ch.field,act.before,ch.value)){
+      return {conflict:'La web cambió '+ch.field+' de la combinación #'+(v.sku||v.source_id)+'.'};
+     }
     }
    }
+   if(preview.changes.some(r=>r.changed!==false)){
+    if(preview.can_commit!==true)throw Error('La conexión no permite editar combinaciones.');
+    await invoke('prestashop_product_commit',{...args,request_id:combReq,expected_fingerprint:preview.fingerprint,confirmed:true,recover_unchanged:true});
+    applied++;
+   }
   }
-  if(preview.changes.some(r=>r.changed!==false)){
-   if(preview.can_commit!==true)throw Error('La conexión no permite editar combinaciones.');
-   await invoke('prestashop_product_commit',{...args,request_id:combReq,expected_fingerprint:preview.fingerprint,confirmed:true,recover_unchanged:true});
-   applied++;
+  const beforeImgId=String(bDet.variantImages?.[v.id]||job.source_combinations?.[v.id]?.associations?.images?.[0]?.id||'');
+  const desiredImgId=String(d.variantImages?.[v.id]||'');
+  if(numericId(desiredImgId)&&desiredImgId!==beforeImgId){
+   const imgArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(v.source_id),existing_product:true,kind:'variation_edit',step_key:'vimg-'+String(v.source_id),fields:{},associations:{images:[desiredImgId]}};
+   const ip=await invoke('prestashop_product_step_prepare',imgArgs);
+   if(ip?.can_commit&&ip?.fingerprint){
+    await invoke('prestashop_product_step_commit',{...imgArgs,expected_fingerprint:ip.fingerprint,confirmed:true});
+    applied++;
+   }
   }
  }
  // 2. New variants created in Central
@@ -328,7 +341,8 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    if(!optionValueIds.length)continue;
    const ref=(String(v.sku||'').trim()||(String(desired.sku||'TC').trim().slice(0,48)+'-'+v.id.slice(0,6).toUpperCase())).slice(0,64);
    const impact=dCat&&desiredBase?format(net(dCat)-net(desiredBase)):'0.000000';
-   const varArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'variation',step_key:'var-'+v.id.slice(0,12),fields:{reference:ref,ean13:String(dCat?.ean||''),price:impact,...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:'1',default_on:'0'},associations:{product_option_values:optionValueIds}};
+   const varImg=String(d.variantImages?.[v.id]||'');
+   const varArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'variation',step_key:'var-'+v.id.slice(0,12),fields:{reference:ref,ean13:String(dCat?.ean||''),price:impact,...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:'1',default_on:'0'},associations:{product_option_values:optionValueIds,...(numericId(varImg)?{images:[varImg]}:{})}};
    const vp=await invoke('prestashop_product_step_prepare',varArgs);
    if(vp?.can_commit&&vp?.fingerprint){
     const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
