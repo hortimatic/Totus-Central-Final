@@ -1,4 +1,4 @@
-import {archiveHash,validateArchivePath} from './recovery-core.js?v=3997057a86a112a9d2106c65e7add5b3a868e606';
+import {archiveHash,validateArchivePath} from './recovery-core.js?v=eeb0ac3335c6eb5d472505dda98639d805173ea3';
 export const SET_FORMAT='totus-backup-set';
 export const SET_VERSION=4;
 export const SET_COMPONENT_BYTES=32*1024*1024;

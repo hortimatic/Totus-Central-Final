@@ -442,5 +442,9 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
 .tpv-stock-history-chevron{font-size:14px;color:var(--muted,#64748b);transition:transform .15s ease}
 .tpv-stock-history-details[open] .tpv-stock-history-chevron{transform:rotate(180deg)}
 .tpv-stock-history-body{margin-top:10px;display:grid;gap:8px}
-.tpv-stock-history-actions{display:flex;justify-content:flex-end}
+.tpv-stock-history-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.tpv-stock-history-check{width:28px;text-align:center}
+.tpv-stock-history-row-btns{display:inline-flex;align-items:center;gap:4px}
+.tpv-stock-row-delete{min-width:26px!important;padding:4px 7px!important;color:#b91c1c!important;border-color:#fecaca!important}
+.tpv-stock-bulk-delete{color:#b91c1c!important;border-color:#fca5a5!important;background:#fef2f2!important}
 @media(max-width:900px){.totus-stock-module .tpv-screen-heading{flex-wrap:wrap}.tpv-stock-header-notice{order:3;flex:1 0 100%;padding:4px 0 0}}

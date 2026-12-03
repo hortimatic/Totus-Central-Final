@@ -44,6 +44,7 @@ export function createStockIntakePanel({
   resolveImage = null
 }) {
   let rows = [], reason = '', receipts = [], active = null, epoch = 0, historyOpen = false;
+  const selectedReceiptIds = new Set();
   const hasProductId = p => typeof p.productId === 'string' && /^[a-f0-9-]{36}$/i.test(p.productId);
   const money = cents => Number.isSafeInteger(cents)
     ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100)
@@ -57,6 +58,7 @@ export function createStockIntakePanel({
     reason = '';
     receipts = [];
     active = null;
+    selectedReceiptIds.clear();
   }
 
   function add(product) {
@@ -178,6 +180,9 @@ export function createStockIntakePanel({
   }
 
   function historyHtml() {
+    const deletable = receipts.filter(r => r.status !== 'processing');
+    const selectedCount = deletable.filter(r => selectedReceiptIds.has(r.id)).length;
+    const allChecked = deletable.length > 0 && selectedCount === deletable.length;
     return `<details class="tpv-stock-history tpv-stock-history-details" aria-labelledby="stock-history-title" ${historyOpen ? 'open' : ''}>
       <summary class="tpv-stock-history-head">
         <div>
@@ -188,9 +193,13 @@ export function createStockIntakePanel({
       </summary>
       <div class="tpv-stock-history-body">
         <div class="tpv-stock-history-actions">
+          ${selectedCount > 0 && canEdit() ? `<button class="btn secondary tpv-stock-bulk-delete" type="button" data-stock-receipt-bulk-delete>Eliminar seleccionadas (${selectedCount})</button>` : ''}
           <button class="btn secondary" type="button" data-stock-refresh>Actualizar entradas</button>
         </div>
-        ${receipts.length ? `<div class="tpv-stock-history-wrap"><table class="tpv-stock-history-table"><thead><tr><th>Albarán / motivo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>${receipts.map(row => `<tr><td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="tpv-empty">No hay entradas guardadas en esta tienda.</p>'}
+        ${receipts.length ? `<div class="tpv-stock-history-wrap"><table class="tpv-stock-history-table"><thead><tr>${canEdit() ? `<th class="tpv-stock-history-check"><input type="checkbox" data-stock-receipt-select-all aria-label="Seleccionar todas las entradas" ${allChecked ? 'checked' : ''} ${deletable.length ? '' : 'disabled'}></th>` : ''}<th>Albarán / motivo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>${receipts.map(row => {
+          const canDel = canEdit() && row.status !== 'processing';
+          return `<tr>${canEdit() ? `<td class="tpv-stock-history-check"><input type="checkbox" data-stock-receipt-check="${esc(row.id)}" aria-label="Seleccionar ${esc(row.reason)}" ${selectedReceiptIds.has(row.id) ? 'checked' : ''} ${canDel ? '' : 'disabled'}></td>` : ''}<td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><div class="tpv-stock-history-row-btns"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button>${canDel ? `<button class="btn secondary tpv-stock-row-delete" type="button" data-stock-receipt-delete="${esc(row.id)}" aria-label="Eliminar ${esc(row.reason)}" title="Eliminar entrada">×</button>` : ''}</div></td></tr>`;
+        }).join('')}</tbody></table></div>` : '<p class="tpv-empty">No hay entradas guardadas en esta tienda.</p>'}
       </div>
     </details>`;
   }
@@ -320,6 +329,16 @@ export function createStockIntakePanel({
     remove(id) { rows = rows.filter(row => row.productId !== id); },
     close() { active = null; },
     setHistoryOpen(open) { historyOpen = Boolean(open); },
+    toggleReceiptSelection(id, checked) { if (checked) selectedReceiptIds.add(id); else selectedReceiptIds.delete(id); },
+    toggleAllReceipts(checked) {
+      selectedReceiptIds.clear();
+      if (checked) for (const r of receipts) if (r.status !== 'processing') selectedReceiptIds.add(r.id);
+    },
+    selectedReceipts() { return receipts.filter(r => r.status !== 'processing' && selectedReceiptIds.has(r.id)).map(r => r.id); },
+    clearReceiptSelection(ids = null) {
+      if (!ids) { selectedReceiptIds.clear(); return; }
+      for (const id of ids) selectedReceiptIds.delete(id);
+    },
     async select(id) { epoch++; active = await adapter().getStockReceipt(id); return active; },
     async cancel(id) { active = await adapter().cancelStockReceipt(id); await load(); }
   });
