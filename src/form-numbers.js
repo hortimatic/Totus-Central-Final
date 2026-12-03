@@ -1,4 +1,4 @@
-import {parseDecimal} from './calculations.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
+import {parseDecimal} from './calculations.js?v=c1a3023859f1a6036ac0ab402013c4dabb5ccd14';
 
 // Text inputs preserve Spanish decimals; native min/max validation does not apply to them.
 export function validateFormNumber(raw,{min=null,max=null,label='Importe'}={}){

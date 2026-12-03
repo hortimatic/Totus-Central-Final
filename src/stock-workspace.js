@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=c1a3023859f1a6036ac0ab402013c4dabb5ccd14';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=c1a3023859f1a6036ac0ab402013c4dabb5ccd14';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -290,6 +290,10 @@ export function createStockWorkspace({
     const rootPid = home ? 2 : 0;
     const out = [];
     const seen = new Set();
+    if (home) {
+      out.push({ ...home, parentId: 0, depth: 0, hasChildren: true, label: home.name });
+      seen.add(home.id);
+    }
     function visit(pid, depth) {
       const kids = (childrenMap.get(pid) || []).slice().sort((a, b) => catCollator.compare(a.name, b.name));
       for (const node of kids) {
@@ -344,7 +348,7 @@ export function createStockWorkspace({
       categories = categoriesCache.get(selectedStoreId);
       return;
     }
-    const cacheKey = `totus_stock_cats_${selectedStoreId}`;
+    const cacheKey = `totus_stock_cats_v2_${selectedStoreId}`;
     try {
       const raw = storage?.getItem?.(cacheKey);
       if (raw) {
