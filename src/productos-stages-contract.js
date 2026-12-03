@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=c4d8e99dc0c6893068f4cf9625dee6d71b78c50e';
+import {websiteKey} from './website-registry.js?v=a486b67a6c1a0eeca670c3d157d218b0ec3bf103';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const id=/^[1-9]\d{0,14}$/;
 const unsigned=/^\d{1,15}$/;
@@ -28,7 +28,9 @@ export function validateProductStage(input){
  if(out.commit)out.expected_fingerprint=input.expected_fingerprint;
  if(['image','image_replace'].includes(input.kind)){
   const image=input.image;
-  if(!image||typeof image!=='object'||Object.keys(image).some(k=>!['name','mime','base64'].includes(k))||image.mime!=='image/png'||typeof image.name!=='string'||!image.name.toLowerCase().endsWith('.png')||image.name.length>120||/[\x00-\x1f/\\]/.test(image.name)||typeof image.base64!=='string'||image.base64.length>5592408||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(image.base64))fail('Carga una imagen PNG transparente válida, de hasta 4 MB.');
+  const isPng=image?.mime==='image/png'&&typeof image?.name==='string'&&image.name.toLowerCase().endsWith('.png');
+  const isJpg=image?.mime==='image/jpeg'&&typeof image?.name==='string'&&/\.(jpe?g)$/i.test(image.name);
+  if(!image||typeof image!=='object'||Object.keys(image).some(k=>!['name','mime','base64'].includes(k))||(!isPng&&!isJpg)||image.name.length>120||/[\x00-\x1f/\\]/.test(image.name)||typeof image.base64!=='string'||image.base64.length>5592408||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(image.base64))fail('Carga una imagen PNG o JPEG válida, de hasta 4 MB.');
   if(input.fields!==undefined||input.associations!==undefined)fail('La imagen no acepta campos adicionales.');
   out.image={...image};return out;
  }

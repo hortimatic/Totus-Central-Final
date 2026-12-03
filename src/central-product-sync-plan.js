@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=c4d8e99dc0c6893068f4cf9625dee6d71b78c50e';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=c4d8e99dc0c6893068f4cf9625dee6d71b78c50e';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=c4d8e99dc0c6893068f4cf9625dee6d71b78c50e';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a486b67a6c1a0eeca670c3d157d218b0ec3bf103';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a486b67a6c1a0eeca670c3d157d218b0ec3bf103';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a486b67a6c1a0eeca670c3d157d218b0ec3bf103';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -304,12 +304,27 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
  if(!Array.isArray(images))return {uploaded,idByUrl};
  for(let i=0;i<images.length;i++){
   const img=images[i],url=String(img?.url||'');
-  if(numericId(img?.id)||!url.startsWith('data:image/'))continue;
-  const comma=url.indexOf(',');if(comma<0)continue;
-  const base64=url.slice(comma+1);
+  if(numericId(img?.id))continue;
+  let mime='image/png',ext='.png',base64='';
+  if(url.startsWith('data:image/')){
+   const comma=url.indexOf(',');if(comma<0)continue;
+   base64=url.slice(comma+1);
+   if(url.startsWith('data:image/jpeg')){mime='image/jpeg';ext='.jpg';}
+  }else if(/^https?:\/\//i.test(url)){
+   try{
+    const resp=await fetch(url,{redirect:'follow',signal:AbortSignal.timeout(15000)});
+    if(!resp.ok)continue;
+    const ct=(resp.headers.get('content-type')||'').toLowerCase();
+    const bytes=new Uint8Array(await resp.arrayBuffer());
+    if(!bytes.length||bytes.length>4000000)continue;
+    let bin='';for(let b=0;b<bytes.length;b++)bin+=String.fromCharCode(bytes[b]);
+    base64=btoa(bin);
+    if(ct.includes('jpeg')||ct.includes('jpg')||/\.jpe?g(\?|$)/i.test(url)){mime='image/jpeg';ext='.jpg';}
+   }catch{continue;}
+  }else continue;
   if(!base64||base64.length>5592408)continue;
   const rawName=String(img?.name||`imagen-${i+1}`).replace(/[^\w.-]+/g,'-').replace(/\.[^.]+$/,'').slice(0,100)||`imagen-${i+1}`;
-  const imgArgs={parent_request_id:parentRequestId,product_id:remoteId,...(existingProduct?{existing_product:true}:{}),kind:'image',step_key:'img-'+i,image:{name:rawName+'.png',mime:'image/png',base64}};
+  const imgArgs={parent_request_id:parentRequestId,product_id:remoteId,...(existingProduct?{existing_product:true}:{}),kind:'image',step_key:'img-'+i,image:{name:rawName+ext,mime,base64}};
   try{
    const ip=await invoke('prestashop_product_step_prepare',imgArgs);
    if(ip?.can_commit&&ip?.fingerprint){
