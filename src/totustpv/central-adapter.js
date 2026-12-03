@@ -1,29 +1,29 @@
-import {centralPromotionIntent} from './promotions.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {cashSummaryPresentation} from './cash-visibility.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {originalRefundPayments} from './refund-payments.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {offlineBasketCommercial} from './offline-basket-commercial.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {offlineBasketPrices} from './offline-basket-prices.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {createOfflineSourceStore} from './offline-source-store.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
+import {centralPromotionIntent} from './promotions.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {cashSummaryPresentation} from './cash-visibility.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {originalRefundPayments} from './refund-payments.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {offlineBasketCommercial} from './offline-basket-commercial.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {offlineBasketPrices} from './offline-basket-prices.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {createOfflineSourceStore} from './offline-source-store.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
 /** Browser adapter: only normal authenticated Central calls. No shop URL,
  * credentials, native commands or privileged client can enter this module.
  * Request IDs survive response loss; financial commands are never auto-retried.
  */
-import {lineName} from './line-name.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {budgetDraft} from './budget-contract.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {saleNote} from './sale-note.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {taxSummary} from './tax-summary.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {parkingExpiry} from './parking-options.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {quotePaymentMethods} from './payment-options.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
+import {lineName} from './line-name.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {budgetDraft} from './budget-contract.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {saleNote} from './sale-note.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {taxSummary} from './tax-summary.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {parkingExpiry} from './parking-options.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {quotePaymentMethods} from './payment-options.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 const clone=value=>structuredClone(value);
 const ordered=value=>Array.isArray(value)?value.map(ordered):value&&typeof value==='object'?
@@ -214,7 +214,7 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
      if(!approvalId)throw error;
      observed=await send(action,operationId,{...metadata,approvalId});
     }
-    need(observed?.operationId===operationId,'La respuesta no corresponde a esta venta pendiente.');if(observed.status==='confirmed'&&observed.verified===true){forget('prepare',operationId);forget('submitted-sale',operationId);localSnapshots.delete(operationId);activeDraft=null;}return observed;};
+    need(observed?.operationId===operationId,'La respuesta no corresponde a esta venta pendiente.');if((observed.status==='confirmed'&&observed.verified===true)||observed.status==='cancelled'){forget('prepare',operationId);forget('submitted-sale',operationId);localSnapshots.delete(operationId);activeDraft=null;}return observed;};
    return Object.freeze({
     async dispatch({operationId,ticket}){await receive(operationId,ticket);return result('offline-sync',operationId,ticket);},
     async recover({operationId,ticket}){

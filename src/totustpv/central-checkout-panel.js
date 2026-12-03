@@ -1,5 +1,5 @@
-import {taxSummaryHtml} from './tax-summary.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
-import {createCentralCheckout} from './central-checkout.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
+import {taxSummaryHtml} from './tax-summary.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
+import {createCentralCheckout} from './central-checkout.js?v=1e9e8eddcbc717c4870ac8ae4c017f9cd84c4aef';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(v/100);
 const cents=value=>{if(!/^\d+(?:[.,]\d{1,2})?$/.test(String(value)))throw Error('Escribe un importe positivo con hasta dos decimales.');const [whole,fraction='']=String(value).replace(',','.').split('.');const result=Number(whole)*100+Number(fraction.padEnd(2,'0'));if(!Number.isSafeInteger(result)||result>999999999)throw Error('El importe supera el máximo permitido.');return result;};

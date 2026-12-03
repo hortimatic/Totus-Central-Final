@@ -24,7 +24,7 @@ export function createOfflineSync({journal,adapter,isCurrent=()=>true,shouldSync
   guard();
   const matches=observed?.operationId===row.id;
   const status=matches&&observed.status==='confirmed'&&observed.verified===true?'synced':
-   matches&&observed.status==='conflict'&&observed.verified===true?'conflict':'uncertain';
+   matches&&(observed.status==='conflict'&&observed.verified===true||observed.status==='cancelled')?'conflict':'uncertain';
   const saved=await journal.settle(row.id,row.revision,{status,remoteOperationId:row.id});guard();return observed?.authorizationRequired?{...saved.record,authorizationRequired:true}:saved.record;
  }
  // Manual and connection-restored triggers share a single sweep in this tab.
