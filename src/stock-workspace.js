@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=eeb0ac3335c6eb5d472505dda98639d805173ea3';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=eeb0ac3335c6eb5d472505dda98639d805173ea3';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=c82bd031b9908b29eda1c8c6a8b332307fdaae10';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=c82bd031b9908b29eda1c8c6a8b332307fdaae10';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -184,9 +184,26 @@ export function createStockWorkspace({
     canApply: () => canEdit() && !!applyInventory
   });
 
+  function inferVatRate(item) {
+    const explicit = Number(item?.tax_rate ?? item?.vat_rate);
+    if (Number.isFinite(explicit) && explicit >= 0 && explicit <= 100) return Math.round(explicit * 100) / 100;
+    const excl = Number(item?.unit_tax_excl), incl = Number(item?.unit_tax_incl);
+    if (excl > 0 && incl >= excl) return Math.round(((incl / excl) - 1) * 100);
+    return 21;
+  }
+
+  function equivalenceSurchargeRate(vat) {
+    if (vat === 21) return 5.2;
+    if (vat === 10) return 1.4;
+    if (vat === 4) return 0.5;
+    if (vat === 0) return 0;
+    return 5.2;
+  }
+
   function mapCatalogueItem(item, imageOrigin = '') {
     const pid = Number(item.product_id), aid = Number(item.attribute_id || 0);
     const ean = item.ean || item.ean13 || '';
+    const vatRate = inferVatRate(item);
     return {
       id: `${pid}:${aid}`,
       nativeProductId: pid,
@@ -201,6 +218,8 @@ export function createStockWorkspace({
       stock: Number.isSafeInteger(item.stock) ? item.stock : Number(item.stock ?? 0),
       priceCents: Number.isSafeInteger(item.preview_cents) ? item.preview_cents : null,
       costCents: Number.isSafeInteger(item.cost_base_cents) ? item.cost_base_cents : (Number.isSafeInteger(item.cost_cents) ? item.cost_cents : null),
+      vatRate,
+      reRate: equivalenceSurchargeRate(vatRate),
       categoryId: Number(item.category_id || item.id_category_default || 0),
       imageUrl: catalogueImageUrl(imageOrigin, item.image_path) || item.image_url || '',
       chooseVariant: Boolean(item.choose_variant),
@@ -634,13 +653,16 @@ export function createStockWorkspace({
     </dialog>`;
   }
 
-  function marginSummary(priceCents, costCents) {
-    if (!Number.isSafeInteger(priceCents) || !Number.isSafeInteger(costCents)) return '';
-    const diff = priceCents - costCents;
-    const pctCost = costCents > 0 ? ((diff / costCents) * 100).toFixed(1).replace('.', ',') : null;
-    const pctPvp = priceCents > 0 ? ((diff / priceCents) * 100).toFixed(1).replace('.', ',') : null;
-    const parts = [pctCost !== null ? `${pctCost} % s/coste` : '', pctPvp !== null ? `${pctPvp} % s/PVP` : ''].filter(Boolean).join(' · ');
-    return `${diff >= 0 ? '+' : ''}${money(diff)}${parts ? ` (${parts})` : ''}`;
+  function costWithTaxCents(costCents, vatRate = 21, reRate = 5.2) {
+    if (!Number.isSafeInteger(costCents)) return null;
+    return Math.round(costCents * (1 + (Number(vatRate) || 0) / 100 + (Number(reRate) || 0) / 100));
+  }
+
+  function marginSummary(priceCents, costRealCents) {
+    if (!Number.isSafeInteger(priceCents) || !Number.isSafeInteger(costRealCents)) return '';
+    const diff = priceCents - costRealCents;
+    const pct = priceCents > 0 ? ((diff / priceCents) * 100).toFixed(1).replace('.', ',') : '0,0';
+    return `${diff >= 0 ? '+' : ''}${money(diff)} (${pct} %)`;
   }
 
   function infoDialogHtml() {
@@ -648,14 +670,15 @@ export function createStockWorkspace({
     const p = infoProduct;
     const ean = p.ean13 || p.barcode || p.upc || '';
     const showCost = canReadCost() && Number.isSafeInteger(p.costCents);
-    const marginText = showCost ? marginSummary(p.priceCents, p.costCents) : '';
+    const costReal = showCost ? costWithTaxCents(p.costCents, p.vatRate, p.reRate) : null;
+    const marginText = showCost ? marginSummary(p.priceCents, costReal) : '';
     const details = [
       ['Referencia', p.reference],
       ['Código EAN', ean],
       ['Existencias', p.chooseVariant ? 'Por variante' : `${p.stock} uds.`],
       ['Estado', p.saleEnabled === false ? 'Deshabilitado en la web' : 'Disponible'],
       ['Precio', money(p.priceCents) + ' con IVA'],
-      ...(showCost ? [['Coste sin IVA', money(p.costCents)]] : []),
+      ...(showCost ? [['Coste sin imp.', money(p.costCents)], ['Coste (IVA+RE)', money(costReal)]] : []),
       ...(marginText ? [['Margen', marginText]] : [])
     ].filter(([, v]) => v !== '' && v !== undefined);
     const cachedVariants = p.chooseVariant ? variantsCache.get(`${selectedStoreId}:${p.nativeProductId}`) : null;
@@ -667,8 +690,10 @@ export function createStockWorkspace({
               ? `<div class="tpv-item-info-variants-wrap"><table class="tpv-stock-history-table"><thead><tr><th>Variación</th><th>Stock</th><th>Precio</th>${canReadCost() ? '<th>Margen</th>' : ''}<th>Estado</th></tr></thead><tbody>${cachedVariants.map(v => {
                   const vEan = v.ean13 || v.barcode || v.upc || '';
                   const vMeta = [v.reference ? `Ref: ${v.reference}` : '', vEan ? `EAN: ${vEan}` : ''].filter(Boolean).join(' · ');
-                  const vMargin = canReadCost() && Number.isSafeInteger(v.costCents) ? marginSummary(v.priceCents, v.costCents) : '—';
-                  return `<tr><td><strong>${esc(v.name)}</strong>${vMeta ? `<small class="muted" style="display:block">${esc(vMeta)}</small>` : ''}</td><td><strong>${esc(v.stock)}</strong></td><td>${money(v.priceCents)}${canReadCost() && Number.isSafeInteger(v.costCents) ? `<small class="muted" style="display:block">Coste: ${money(v.costCents)}</small>` : ''}</td>${canReadCost() ? `<td><small>${esc(vMargin)}</small></td>` : ''}<td>${v.saleEnabled === false ? 'Deshabilitado' : 'Disponible'}</td></tr>`;
+                  const vHasCost = canReadCost() && Number.isSafeInteger(v.costCents);
+                  const vCostReal = vHasCost ? costWithTaxCents(v.costCents, v.vatRate ?? p.vatRate, v.reRate ?? p.reRate) : null;
+                  const vMargin = vHasCost ? marginSummary(v.priceCents, vCostReal) : '—';
+                  return `<tr><td><strong>${esc(v.name)}</strong>${vMeta ? `<small class="muted" style="display:block">${esc(vMeta)}</small>` : ''}</td><td><strong>${esc(v.stock)}</strong></td><td>${money(v.priceCents)}${vHasCost ? `<small class="muted" style="display:block">Sin imp.: ${money(v.costCents)} · IVA+RE: ${money(vCostReal)}</small>` : ''}</td>${canReadCost() ? `<td><small>${esc(vMargin)}</small></td>` : ''}<td>${v.saleEnabled === false ? 'Deshabilitado' : 'Disponible'}</td></tr>`;
                 }).join('')}</tbody></table></div>`
               : '<p class="small muted">Sin variaciones registradas.</p>'
         }</div>`

@@ -1,4 +1,4 @@
-import {sensitiveSettings} from './sensitive-actions.js?v=eeb0ac3335c6eb5d472505dda98639d805173ea3';
+import {sensitiveSettings} from './sensitive-actions.js?v=c82bd031b9908b29eda1c8c6a8b332307fdaae10';
 export function createSensitiveSetupPanel({store}){
  let scope=null,saved=null,draft=null;
  const normalize=value=>{if(value?.drawerId!==scope?.id||typeof value.connected!=='boolean')throw Error('No se han podido comprobar las confirmaciones de esta caja.');return {...value,...sensitiveSettings({...value.settings,revision:value.revision})};};

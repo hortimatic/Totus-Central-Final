@@ -1,4 +1,4 @@
-import {esc,fmtDate,isoToday} from './utils.js?v=eeb0ac3335c6eb5d472505dda98639d805173ea3';
+import {esc,fmtDate,isoToday} from './utils.js?v=c82bd031b9908b29eda1c8c6a8b332307fdaae10';
 
 export const SALES_COLUMN_WIDTHS={id:104,reference:115,images:94,customer:132,total:96,payment:107,state:99,date:135,invoice:112,employee:123,time:86,margin:99,shipping:100,discount:102};
 
