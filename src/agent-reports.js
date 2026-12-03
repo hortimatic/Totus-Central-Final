@@ -1,5 +1,5 @@
-import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=779ff640528d059c22b37807a9859d114861a39d';
-import {informationalTaxPayments} from './payment-information.js?v=779ff640528d059c22b37807a9859d114861a39d';
+import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=1d81a939040c2deef04b3cf7ba984ff27190cedd';
+import {informationalTaxPayments} from './payment-information.js?v=1d81a939040c2deef04b3cf7ba984ff27190cedd';
 /** Uses the same amount functions and scope as the Informes summary. */
 export function periodReport(data,filters){
  const sum=(rows,amount)=>rows.reduce((n,r)=>n+Number(amount(r)||0),0),money=n=>Math.round((n+Number.EPSILON)*100)/100;

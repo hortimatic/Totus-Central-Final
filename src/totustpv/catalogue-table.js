@@ -1,6 +1,6 @@
-import {canExceedStock,canSellProduct} from './stock-policy.js?v=779ff640528d059c22b37807a9859d114861a39d';
-import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=779ff640528d059c22b37807a9859d114861a39d';
-import {variantDetails} from './catalogue-preferences.js?v=779ff640528d059c22b37807a9859d114861a39d';
+import {canExceedStock,canSellProduct} from './stock-policy.js?v=1d81a939040c2deef04b3cf7ba984ff27190cedd';
+import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=1d81a939040c2deef04b3cf7ba984ff27190cedd';
+import {variantDetails} from './catalogue-preferences.js?v=1d81a939040c2deef04b3cf7ba984ff27190cedd';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>Number.isSafeInteger(value)?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100):'—';
 export const TPV_COLUMNS=Object.freeze({photo:{label:'Foto',width:64},name:{label:'Nombre',width:220,sort:'name'},
