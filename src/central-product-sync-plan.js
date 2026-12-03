@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -121,7 +121,19 @@ function hasExistingProductExtensions(before,desired,config={}){
   if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))return true;
   const bImg=String(bDet.variantImages?.[v.id]??''),dImg=String(dDet.variantImages?.[v.id]??'');
   if(numericId(v.source_id)&&dImg&&bImg!==dImg&&numericId(dImg))return true;
+  const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=dDet.variantMeta?.[v.id]||{};
+  if(Number(bMeta.weightImpact??0)!==Number(dMeta.weightImpact??0))return true;
+  if(String(bMeta.minimalQuantity??'1')!==String(dMeta.minimalQuantity??'1'))return true;
+  for(const k of ['upc','isbn','mpn']){if(String(bMeta[k]??'')!==String(dMeta[k]??''))return true;}
+  if(Number(bMeta.ecotax??0)!==Number(dMeta.ecotax??0))return true;
  }
+ if(String(bDet.defaultVariantId||'')!==String(dDet.defaultVariantId||''))return true;
+ if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(dDet.relatedProductIds||[]))return true;
+ if(JSON.stringify(bDet.features||[])!==JSON.stringify(dDet.features||[]))return true;
+ if(JSON.stringify(bDet.specificPrices||[])!==JSON.stringify(dDet.specificPrices||[]))return true;
+ const bCover=Array.isArray(bDet.images)?bDet.images.find(i=>i?.isCover)?.id:'';
+ const dCover=Array.isArray(dDet.images)?dDet.images.find(i=>i?.isCover)?.id:'';
+ if(dCover&&String(bCover||'')!==String(dCover))return true;
  for(const bv of (before.variants||[])){
   if(!numericId(bv.source_id)||bv.active===false)continue;
   const dv=(desired.variants||[]).find(x=>x.id===bv.id);
@@ -326,6 +338,14 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    const impact=net(dCat)-net(desiredBase);
    cChanges.push({field:'price',value:format(impact)});
   }
+  const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=d.variantMeta?.[v.id]||{};
+  if(Number(bMeta.weightImpact??0)!==Number(dMeta.weightImpact??0))cChanges.push({field:'weight',value:Number(dMeta.weightImpact??0).toFixed(6)});
+  if(String(bMeta.minimalQuantity??'1')!==String(dMeta.minimalQuantity??'1'))cChanges.push({field:'minimal_quantity',value:String(Math.max(1,Number(dMeta.minimalQuantity||1)))});
+  for(const k of ['upc','isbn','mpn']){if(String(bMeta[k]??'')!==String(dMeta[k]??''))cChanges.push({field:k,value:String(dMeta[k]??'')});}
+  if(Number(bMeta.ecotax??0)!==Number(dMeta.ecotax??0))cChanges.push({field:'ecotax',value:Number(dMeta.ecotax??0).toFixed(6)});
+  if(String(bDet.defaultVariantId||'')!==String(d.defaultVariantId||'')&&(d.defaultVariantId===v.id||bDet.defaultVariantId===v.id)){
+   cChanges.push({field:'default_on',value:d.defaultVariantId===v.id?'1':'0'});
+  }
   if(cChanges.length){
    const combReq=await deriveSubRequestId(job.external_request,'comb-'+v.source_id);
    const args={resource:'combinations',record_id:String(v.source_id),expected_product_id:remoteId,changes:cChanges};
@@ -384,8 +404,10 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    if(!optionValueIds.length)continue;
    const ref=(String(v.sku||'').trim()||(String(desired.sku||'TC').trim().slice(0,48)+'-'+v.id.slice(0,6).toUpperCase())).slice(0,64);
    const impact=dCat&&desiredBase?format(net(dCat)-net(desiredBase)):'0.000000';
-   const varImg=String(d.variantImages?.[v.id]||'');
-   const varArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'variation',step_key:'var-'+v.id.slice(0,12),fields:{reference:ref,ean13:String(dCat?.ean||''),price:impact,...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:'1',default_on:'0'},associations:{product_option_values:optionValueIds,...(numericId(varImg)?{images:[varImg]}:{})}};
+   const varImg=String(d.variantImages?.[v.id]||d.variantImages?.[v.sku]||'');
+   const resolvedVarImg=idByUrl[varImg]||varImg;
+   const dMeta=d.variantMeta?.[v.id]||{};
+   const varArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'variation',step_key:'var-'+v.id.slice(0,12),fields:{reference:ref,ean13:String(dCat?.ean||''),price:impact,...(dMeta.weightImpact?{weight:Number(dMeta.weightImpact).toFixed(6)}:{}),...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:String(Math.max(1,Number(dMeta.minimalQuantity||1))),default_on:d.defaultVariantId===v.id?'1':'0'},associations:{product_option_values:optionValueIds,...(numericId(resolvedVarImg)?{images:[resolvedVarImg]}:{})}};
    const vp=await invoke('prestashop_product_step_prepare',varArgs);
    if(vp?.can_commit&&vp?.fingerprint){
     const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
@@ -404,6 +426,14 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
  if(before.supplier_id!==desired.supplier_id&&rel.supplier_id!==undefined)finishFields.id_supplier=String(rel.supplier_id);
  if(bDet.taxRulesGroupId!==d.taxRulesGroupId&&rel.tax_rules_group_id!==undefined)finishFields.id_tax_rules_group=String(rel.tax_rules_group_id);
  if(String(bDet.defaultCategory||'')!==String(d.defaultCategory||'')&&numericId(d.defaultCategory))finishFields.id_category_default=String(d.defaultCategory);
+ const bCover=Array.isArray(bDet.images)?bDet.images.find(i=>i?.isCover)?.id:'';
+ const dCoverObj=Array.isArray(d.images)?d.images.find(i=>i?.isCover):null;
+ const dCoverId=dCoverObj?(idByUrl[dCoverObj.url]||dCoverObj.id||''):'';
+ if(numericId(dCoverId)&&String(bCover||'')!==String(dCoverId))finishFields.id_default_image=String(dCoverId);
+ if(String(bDet.defaultVariantId||'')!==String(d.defaultVariantId||'')&&d.defaultVariantId){
+  const defVar=(desired.variants||[]).find(x=>x.id===d.defaultVariantId);
+  if(defVar&&numericId(defVar.source_id))finishFields.id_default_combination=String(defVar.source_id);
+ }
  if(JSON.stringify(bDet.categories||[])!==JSON.stringify(d.categories||[])&&Array.isArray(d.categories)&&d.categories.length){
   const cats=d.categories.map(String).filter(numericId);
   if(cats.length){
@@ -411,12 +441,36 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    finishAssocs.categories=mainCat&&!cats.includes(mainCat)?[mainCat,...cats]:cats;
   }
  }
+ if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(d.relatedProductIds||[])&&Array.isArray(d.relatedProductIds)){
+  finishAssocs.accessories=d.relatedProductIds.map(String).filter(id=>numericId(id)&&id!==remoteId);
+ }
+ if(JSON.stringify(bDet.features||[])!==JSON.stringify(d.features||[])&&Array.isArray(d.features)){
+  const feats=d.features.map(f=>({feature_id:String(f.feature_id||f.id||''),value_id:String(f.value_id||f.id_feature_value||'')})).filter(f=>numericId(f.feature_id)&&numericId(f.value_id));
+  if(feats.length)finishAssocs.product_features=feats;
+ }
  if(Object.keys(finishFields).length||Object.keys(finishAssocs).length){
   const finArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'finish',step_key:'finish-rel',fields:finishFields,...(Object.keys(finishAssocs).length?{associations:finishAssocs}:{})};
   const fp=await invoke('prestashop_product_step_prepare',finArgs);
   if(fp?.can_commit&&fp?.fingerprint){
    await invoke('prestashop_product_step_commit',{...finArgs,expected_fingerprint:fp.fingerprint,confirmed:true});
    applied++;
+  }
+ }
+ // 3b. Specific prices / offers created or updated in Central
+ if(JSON.stringify(bDet.specificPrices||[])!==JSON.stringify(d.specificPrices||[])&&Array.isArray(d.specificPrices)){
+  for(let i=0;i<d.specificPrices.length;i++){
+   const sp=d.specificPrices[i];
+   if(!sp||Number(sp.reduction||0)<=0)continue;
+   const redType=sp.reductionType==='amount'?'amount':'percentage';
+   const redVal=redType==='percentage'?(Number(sp.reduction)>1?Number(sp.reduction)/100:Number(sp.reduction)):Number(sp.reduction);
+   const spArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:String(sp.attributeId||'0'),id_shop:String(sp.shopId||'0'),id_shop_group:'0',id_currency:'0',id_country:'0',id_group:'0',id_customer:'0',id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
+   try{
+    const spp=await invoke('prestashop_product_step_prepare',spArgs);
+    if(spp?.can_commit&&spp?.fingerprint){
+     await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
+     applied++;
+    }
+   }catch{}
   }
  }
  // 4. Stock changes on simple product or existing combinations
@@ -520,7 +574,9 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
       const impact=vCat?format(net(vCat)-net(base)):'0.000000';
       const rawVImg=String(d.variantImages?.[v.id]||d.variantImages?.[v.sku]||d.variantImages?.[vRef]||'');
       const resolvedVImg=createdImgsByUrl[rawVImg]||rawVImg;
-      const varArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'variation',step_key:'var-'+i,fields:{reference:vRef,ean13:String(vCat?.ean||''),price:impact,...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:'1',default_on:i===0?'1':'0'},associations:{product_option_values:optionValueIds,...(numericId(resolvedVImg)?{images:[resolvedVImg]}:{})}};
+      const dMeta=d.variantMeta?.[v.id]||d.variantMeta?.[v.sku]||d.variantMeta?.[vRef]||{};
+      const isDef=d.defaultVariantId?d.defaultVariantId===v.id:(dMeta.isDefault??i===0);
+      const varArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'variation',step_key:'var-'+i,fields:{reference:vRef,ean13:String(vCat?.ean||''),price:impact,...(dMeta.weightImpact?{weight:Number(dMeta.weightImpact).toFixed(6)}:{}),...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:String(Math.max(1,Number(dMeta.minimalQuantity||1))),default_on:isDef?'1':'0'},associations:{product_option_values:optionValueIds,...(numericId(resolvedVImg)?{images:[resolvedVImg]}:{})}};
       const vp=await invoke('prestashop_product_step_prepare',varArgs);
       if(vp?.fingerprint){
        const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
@@ -535,15 +591,29 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
     stockPairs.push({attributeId:'0',quantity:base.stock??d.stock??0});
    }
    try{if(stockPairs.length)await applyStockChanges(invoke,job.external_request,remoteId,stockPairs,d,false);}catch{}
-   const finishFields={active:active?'1':'0',available_for_order:d.availableForOrder!==false?'1':'0',visibility:String(d.visibility||'both'),...(numericId(rel.brand_id)?{id_manufacturer:String(rel.brand_id)}:{}),...(numericId(rel.supplier_id)?{id_supplier:String(rel.supplier_id)}:{}),...(numericId(rel.tax_rules_group_id)?{id_tax_rules_group:String(rel.tax_rules_group_id)}:{}),id_category_default:categoryId};
+   const coverObj=Array.isArray(d.images)?(d.images.find(i=>i?.isCover)||d.images[0]):null;
+   const coverImgId=coverObj?(createdImgsByUrl[coverObj.url]||coverObj.id||''):'';
+   const finishFields={active:active?'1':'0',available_for_order:d.availableForOrder!==false?'1':'0',visibility:String(d.visibility||'both'),...(numericId(coverImgId)?{id_default_image:String(coverImgId)}:{}),...(numericId(rel.brand_id)?{id_manufacturer:String(rel.brand_id)}:{}),...(numericId(rel.supplier_id)?{id_supplier:String(rel.supplier_id)}:{}),...(numericId(rel.tax_rules_group_id)?{id_tax_rules_group:String(rel.tax_rules_group_id)}:{}),id_category_default:categoryId};
    const extraCats=Array.isArray(d.categories)?d.categories.map(String).filter(numericId):[];
    const allCats=[...new Set([categoryId,...extraCats])];
-   if(active||Object.keys(rel).length||allCats.length>1){
+   const createAccessories=Array.isArray(d.relatedProductIds)?d.relatedProductIds.map(String).filter(id=>numericId(id)&&id!==remoteId):[];
+   const createFeatures=Array.isArray(d.features)?d.features.map(f=>({feature_id:String(f.feature_id||f.id||''),value_id:String(f.value_id||f.id_feature_value||'')})).filter(f=>numericId(f.feature_id)&&numericId(f.value_id)):[];
+   const finishAssocs={categories:allCats,...(createAccessories.length?{accessories:createAccessories}:{}),...(createFeatures.length?{product_features:createFeatures}:{})};
+   if(active||Object.keys(rel).length||allCats.length>1||createAccessories.length||createFeatures.length||numericId(coverImgId)){
     try{
-     const finBase={parent_request_id:job.external_request,product_id:remoteId,kind:'finish',step_key:'finish-1',fields:finishFields,associations:{categories:allCats}};
+     const finBase={parent_request_id:job.external_request,product_id:remoteId,kind:'finish',step_key:'finish-1',fields:finishFields,associations:finishAssocs};
      const fp=await invoke('prestashop_product_step_prepare',finBase);
      if(fp?.fingerprint)await invoke('prestashop_product_step_commit',{...finBase,expected_fingerprint:fp.fingerprint,confirmed:true});
     }catch{}
+   }
+   if(Array.isArray(d.specificPrices)){
+    for(let i=0;i<d.specificPrices.length;i++){
+     const sp=d.specificPrices[i];if(!sp||Number(sp.reduction||0)<=0)continue;
+     const redType=sp.reductionType==='amount'?'amount':'percentage';
+     const redVal=redType==='percentage'?(Number(sp.reduction)>1?Number(sp.reduction)/100:Number(sp.reduction)):Number(sp.reduction);
+     const spArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:String(sp.attributeId||'0'),id_shop:String(sp.shopId||'0'),id_shop_group:'0',id_currency:'0',id_country:'0',id_group:'0',id_customer:'0',id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
+     try{const spp=await invoke('prestashop_product_step_prepare',spArgs);if(spp?.can_commit&&spp?.fingerprint)await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});}catch{}
+    }
    }
    return finish('completed','Producto creado en la web (#'+remoteId+') y vinculado con Central.',{verified:true,recordId:remoteId});
   }catch(error){return finish('uncertain','No se pudo confirmar el alta en la web: '+String(error?.message||error));}

@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
-import {WEBSITE_CHOICES} from './website-registry.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
-import {normalizeProductImage} from './productos-image-editor.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
+import {esc} from './utils.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
+import {WEBSITE_CHOICES} from './website-registry.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
+import {normalizeProductImage} from './productos-image-editor.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -116,6 +116,7 @@ function mountOdooCard(container, {
     costNet: initCost,
     onSale: Boolean(initDetails.onSale),
     ecotax: toNum(initDetails.ecotax),
+    specificPrices: Array.isArray(initDetails.specificPrices) ? initDetails.specificPrices.map(sp => ({ ...sp })) : [],
 
     // Organización por tienda (por defecto usa la tienda activa)
     brandId: initialProduct?.brand_id || '',
@@ -140,26 +141,32 @@ function mountOdooCard(container, {
 
     // Variaciones
     variants: Array.isArray(initialProduct?.variants)
-      ? initialProduct.variants.filter(v => v.active !== false || v.source_id != null).map((v, idx) => {
-          const catEntry = Array.isArray(initialProduct?.catalogue)
-            ? initialProduct.catalogue.find(c => c.variant_id === v.id)
-            : null;
-          return {
-            id: v.id || null,
-            isDefault: idx === 0,
-            attributesText: v.name || Object.entries(v.attributes || {}).map(([k, val]) => `${k}: ${val}`).join('; '),
-            reference: v.sku || '',
-            ean: catEntry?.ean || '',
-            costNet: toNum(v.cost_net),
-            impactNet: catEntry && Number.isFinite(Number(catEntry.price_cents))
-              ? Number((((Number(catEntry.price_cents) / 100) / (1 + initTaxPct / 100)) - initNet).toFixed(6))
-              : 0,
-            weight: toNum(initDetails.weight || 0),
-            stock: Number.isFinite(Number(catEntry?.stock)) ? Number(catEntry.stock) : 0,
-            imageId: String(v.image_id || initDetails.variantImages?.[v.id] || ''),
-            imageIndex: ''
-          };
-        })
+      ? (() => {
+          const filtered = initialProduct.variants.filter(v => v.active !== false || v.source_id != null);
+          const defId = String(initDetails.defaultVariantId || '');
+          const anyDef = filtered.some(x => x.is_default || initDetails.variantMeta?.[x.id]?.isDefault || x.id === defId);
+          return filtered.map((v, idx) => {
+            const catEntry = Array.isArray(initialProduct?.catalogue)
+              ? initialProduct.catalogue.find(c => c.variant_id === v.id)
+              : null;
+            const meta = initDetails.variantMeta?.[v.id] || {};
+            return {
+              id: v.id || null,
+              isDefault: anyDef ? (v.id === defId || Boolean(v.is_default) || Boolean(meta.isDefault)) : idx === 0,
+              attributesText: v.name || Object.entries(v.attributes || {}).map(([k, val]) => `${k}: ${val}`).join('; '),
+              reference: v.sku || '',
+              ean: catEntry?.ean || '',
+              costNet: toNum(v.cost_net),
+              impactNet: catEntry && Number.isFinite(Number(catEntry.price_cents))
+                ? Number((((Number(catEntry.price_cents) / 100) / (1 + initTaxPct / 100)) - initNet).toFixed(6))
+                : 0,
+              weight: toNum(meta.weightImpact ?? v.weight_impact ?? 0),
+              stock: Number.isFinite(Number(catEntry?.stock)) ? Number(catEntry.stock) : 0,
+              imageId: String(v.image_id || initDetails.variantImages?.[v.id] || ''),
+              imageIndex: ''
+            };
+          });
+        })()
       : [],
 
     // Galería
@@ -179,7 +186,16 @@ function mountOdooCard(container, {
       const coverId = String(initDetails.sourceData?.id_default_image || '');
       const fromDetails = Array.isArray(initDetails.images) ? initDetails.images : [];
       const fromAssoc = Array.isArray(initDetails.sourceData?.associations?.images) ? initDetails.sourceData.associations.images : [];
-      const rawList = fromDetails.length ? fromDetails : fromAssoc;
+      const mergedList = [...fromDetails];
+      const knownIds = new Set(fromDetails.map(x => String(x?.id || '')).filter(Boolean));
+      for (const a of fromAssoc) {
+        const aid = String(a?.id || '');
+        if (aid && !knownIds.has(aid)) {
+          knownIds.add(aid);
+          mergedList.push(a);
+        }
+      }
+      const rawList = mergedList.length ? mergedList : fromAssoc;
       const mapped = rawList.map((img, i) => {
         if (typeof img === 'string') {
           return { url: img, name: `imagen-${i + 1}.png`, legend: initName.slice(0, 128), isCover: i === 0 };
@@ -432,6 +448,18 @@ function mountOdooCard(container, {
           <div>
             <strong>${h(marginEur.toFixed(2))} €</strong> · <strong>${h(marginPct.toFixed(1))} %</strong>
             <label style="margin-left:12px;font-weight:500"><input type="checkbox" data-odoo-check="onSale" ${state.onSale ? 'checked' : ''}> Indicador ¡En oferta!</label>
+          </div>
+        </div>
+        <div class="odoo-field">
+          <span>Descuento web</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <input type="number" step="0.01" min="0" data-odoo-offer="reduction" value="${h(state.specificPrices?.[0] ? (state.specificPrices[0].reductionType === 'amount' ? state.specificPrices[0].reduction : Number((Number(state.specificPrices[0].reduction || 0) <= 1 ? Number(state.specificPrices[0].reduction || 0) * 100 : Number(state.specificPrices[0].reduction || 0)).toFixed(2))) : 0)}" style="width:85px" placeholder="0">
+            <select data-odoo-offer="reductionType" style="width:70px">
+              <option value="percentage" ${state.specificPrices?.[0]?.reductionType !== 'amount' ? 'selected' : ''}>%</option>
+              <option value="amount" ${state.specificPrices?.[0]?.reductionType === 'amount' ? 'selected' : ''}>€</option>
+            </select>
+            <span class="odoo-inline-note" style="margin:0">Desde ud.</span>
+            <input type="number" step="1" min="1" data-odoo-offer="fromQuantity" value="${h(state.specificPrices?.[0]?.fromQuantity || 1)}" style="width:60px">
           </div>
         </div>
         <div class="odoo-field stack">
@@ -857,6 +885,16 @@ function mountOdooCard(container, {
           isCover: Boolean(img.isCover)
         })),
         suppliers: state.suppliers,
+        specificPrices: state.specificPrices,
+        defaultVariantId: state.variants.find(v => v.isDefault)?.id || '',
+        variantMeta: {
+          ...Object.fromEntries(
+            state.variants.filter(v => v.id).map(v => [v.id, { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault) }])
+          ),
+          ...Object.fromEntries(
+            state.variants.map((v, idx) => [(v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(), { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault) }])
+          )
+        },
         variantImages: {
           ...Object.fromEntries(
             state.variants
@@ -1054,6 +1092,17 @@ function mountOdooCard(container, {
       state.priceNet = round2(state.priceGross / (1 + toNum(state.taxPct) / 100));
       const netInput = dialog.querySelector('[data-odoo-price="net"]');
       if (netInput) netInput.value = state.priceNet;
+      return;
+    }
+    if (t.dataset.odooOffer) {
+      if (!state.specificPrices.length) {
+        state.specificPrices.push({ attributeId: '0', reduction: 0, reductionType: 'percentage', reductionTax: true, price: -1, fromQuantity: 1, from: '', to: '' });
+      }
+      const sp = state.specificPrices[0];
+      const key = t.dataset.odooOffer;
+      if (key === 'reduction') sp.reduction = toNum(t.value);
+      else if (key === 'reductionType') sp.reductionType = t.value === 'amount' ? 'amount' : 'percentage';
+      else if (key === 'fromQuantity') sp.fromQuantity = Math.max(1, Math.round(toNum(t.value)));
       return;
     }
     if (t.dataset.odooField) {
