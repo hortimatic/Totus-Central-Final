@@ -281,8 +281,9 @@
 .tpv-document-dialog>.tpv-document{width:58mm;max-width:100%;padding:5mm;font-size:11px;margin:0 auto;box-shadow:0 4px 16px #10283f12;overflow-wrap:anywhere}
 .tpv-document-dialog>.tpv-document table{table-layout:fixed;font-size:10px}
 .tpv-document-dialog>.tpv-document th,.tpv-document-dialog>.tpv-document td{padding:4px 2px}
-.tpv-document-dialog>.tpv-document th:first-child{width:50%}
-.tpv-document-dialog>.tpv-document th:nth-child(2){width:15%;text-align:center}
+.tpv-document-dialog>.tpv-document th:first-child{width:48%}
+.tpv-document-dialog>.tpv-document th:nth-child(2){width:14%;text-align:center}
+.tpv-document-dialog>.tpv-document :is(th,td):last-child{white-space:nowrap}
 .tpv-entry-stores{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
 .tpv-entry-store-card{border:1px solid var(--line,#dbe3ec);border-radius:var(--r,12px);padding:14px;background:var(--bg,#f8fafc);display:grid;gap:10px;align-content:start}
 .tpv-entry-store-card header>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
