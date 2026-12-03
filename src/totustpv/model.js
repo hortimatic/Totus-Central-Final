@@ -128,7 +128,8 @@ export function verifyRemoteSale(expected, observed) {
     requireValue(observed.totalCents === expected.totalCents && observed.shippingCents === expected.shippingCents, 'TPV_ORDER_TOTAL_MISMATCH');
     if(Object.hasOwn(expected,'totalTaxExclCents')){
       cents(expected.totalTaxExclCents);
-      requireValue(expected.totalTaxExclCents<=expected.totalCents&&observed.totalTaxExclCents===expected.totalTaxExclCents,'TPV_ORDER_TAX_TOTAL_MISMATCH');
+      const taxExclTolerance=(expected.lines.length>1||expected.allowRoundingTolerance===true)?Math.max(1,expected.lines.length):0;
+      requireValue(expected.totalTaxExclCents<=expected.totalCents&&Number.isSafeInteger(observed.totalTaxExclCents)&&observed.totalTaxExclCents<=observed.totalCents&&Math.abs(observed.totalTaxExclCents-expected.totalTaxExclCents)<=taxExclTolerance,'TPV_ORDER_TAX_TOTAL_MISMATCH');
     }
     requireValue(Array.isArray(expected.paidStateIds) && expected.paidStateIds.length > 0 && expected.paidStateIds.every(id => Number.isSafeInteger(id) && id > 0), 'TPV_STATE_MAPPING_REQUIRED');
     requireValue(Number.isSafeInteger(observed.stateId) && observed.stateId > 0, 'TPV_ORDER_STATE_MISSING');
