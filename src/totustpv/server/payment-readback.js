@@ -1,4 +1,4 @@
-import {paymentSummary} from '../model.js?v=2e64cd955dcf8bd4807498692d2b0f2dfc570147';
+import {paymentSummary} from '../model.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 /** The remote paid total alone cannot prove the selected payment method.
  * Compare actual native payment labels with the immutable configured labels.

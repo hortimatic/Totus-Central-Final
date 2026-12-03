@@ -1,11 +1,13 @@
-import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=2e64cd955dcf8bd4807498692d2b0f2dfc570147';
+import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
+import {WEBSITE_CHOICES} from './website-registry.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
 
 // Back-office CSRF navigation tokens are not Webservice keys. The native API
 // cannot generate them. Keep an explicitly supplied link in this tab's session,
 // never in a product, profile, server configuration or exported draft.
 const storageKey=(owner,store)=>'totus-backoffice-session:'+owner+':'+store;
+const resolveStoreOrigin=store=>PRESTASHOP_STORES.find(item=>item.key===store)?.origin||WEBSITE_CHOICES.find(s=>s.key===store||s.business_id===store)?.origin||'';
 export function normalizeBackofficeLink(value,store){
- const origin=PRESTASHOP_STORES.find(item=>item.key===store)?.origin;
+ const origin=resolveStoreOrigin(store);
  let url;try{url=new URL(value);}catch{throw Error('Pega un enlace completo del catálogo o de una ficha del administrador de esta tienda.');}
  if(!origin||url.origin!==origin||url.username||url.password)throw Error('El enlace no pertenece a la tienda seleccionada.');
  if(!/^\/[^/]+\/index\.php\/sell\/catalog\/products(?:\/[1-9]\d*)?\/?$/.test(url.pathname))throw Error('Abre Catálogo → Productos en PrestaShop y copia esa dirección, o la de una ficha. El enlace de Inicio no sirve para este acceso.');

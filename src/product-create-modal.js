@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2e64cd955dcf8bd4807498692d2b0f2dfc570147';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2e64cd955dcf8bd4807498692d2b0f2dfc570147';
-import {normalizeProductImage} from './productos-image-editor.js?v=2e64cd955dcf8bd4807498692d2b0f2dfc570147';
+import {esc} from './utils.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
+import {WEBSITE_CHOICES} from './website-registry.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
+import {normalizeProductImage} from './productos-image-editor.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -59,6 +59,8 @@ function mountOdooCard(container, {
   onSaved = async () => {},
   onPublish = null,
   onPullNow = null,
+  onOpenShop = null,
+  onOpenPrestashop = null,
   onClose = null,
   onBack = null,
   isModal = true
@@ -825,10 +827,12 @@ function mountOdooCard(container, {
           <span class="odoo-badge ${initialProduct?.source_id ? 'published' : ''}">${initialProduct?.source_id ? 'Publicado #' + h(initialProduct.source_id) : 'Borrador'}</span>
         </div>
         <div class="odoo-actions">
-          ${onBack ? '<button type="button" class="odoo-btn" data-odoo-action="back">← Volver al catálogo</button>' : ''}
-          ${initialProduct?.source_id && typeof onPullNow === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="pull-now" ${state.busy ? 'disabled' : ''} title="Releer ahora mismo los datos completos desde PrestaShop">↻ Sincronizar desde web</button>` : ''}
+          ${onBack ? '<button type="button" class="odoo-btn" data-odoo-action="back">← Volver</button>' : ''}
+          ${initialProduct?.source_id && typeof onPullNow === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="pull-now" ${state.busy ? 'disabled' : ''} title="Releer ahora mismo los datos completos desde PrestaShop">↻ Sincronizar</button>` : ''}
+          ${initialProduct?.source_id && typeof onOpenShop === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="view-shop" ${state.busy ? 'disabled' : ''} title="Abrir ficha pública en la tienda web">Ver en tienda</button>` : ''}
+          ${initialProduct?.source_id && typeof onOpenPrestashop === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="view-prestashop" ${state.busy ? 'disabled' : ''} title="Abrir ficha en el administrador de PrestaShop">Ver en PrestaShop</button>` : ''}
           <button type="button" class="odoo-btn primary" data-odoo-action="save-central" ${state.busy ? 'disabled' : ''}>Guardar en Central</button>
-          <button type="button" class="odoo-btn accent" data-odoo-action="save-publish" ${state.busy ? 'disabled' : ''}>Crear y publicar en PrestaShop</button>
+          <button type="button" class="odoo-btn accent" data-odoo-action="save-publish" ${state.busy ? 'disabled' : ''}>Publicar en web</button>
           ${isModal ? `<button type="button" class="odoo-btn" data-odoo-action="close" ${state.busy ? 'disabled' : ''}>Cerrar</button>` : ''}
         </div>
       </header>
@@ -1111,6 +1115,16 @@ function mountOdooCard(container, {
       if (action === 'add-offer') {
         state.specificPrices.push({ attributeId: '0', reduction: 0, reductionType: 'percentage', reductionTax: true, price: -1, fromQuantity: 1, from: '', to: '' });
         render();
+        return;
+      }
+      if (action === 'view-shop' && typeof onOpenShop === 'function') {
+        const sid = state.activeStoreTab || [...state.selectedStores][0] || defaultStore;
+        onOpenShop(sid, initialProduct.source_id);
+        return;
+      }
+      if (action === 'view-prestashop' && typeof onOpenPrestashop === 'function') {
+        const sid = state.activeStoreTab || [...state.selectedStores][0] || defaultStore;
+        onOpenPrestashop(sid, initialProduct.source_id, btn);
         return;
       }
       if (action === 'pull-now' && typeof onPullNow === 'function') {
