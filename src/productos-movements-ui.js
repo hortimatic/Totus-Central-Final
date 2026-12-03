@@ -1,7 +1,7 @@
-import {esc,csv,download} from './utils.js?v=92576689bec40bbe2ca14f1fb8bbd12f4ffbdeea';
-import {columnSettingsRow,standardizeColumnPanel} from './column-settings.js?v=92576689bec40bbe2ca14f1fb8bbd12f4ffbdeea';
-import {attachProductTableLayout} from './productos-table-layout.js?v=92576689bec40bbe2ca14f1fb8bbd12f4ffbdeea';
-import {MOVEMENT_COLUMNS,DEFAULT_MOVEMENT_COLUMNS,movementLayout,createMovementReader} from './productos-movements.js?v=92576689bec40bbe2ca14f1fb8bbd12f4ffbdeea';
+import {esc,csv,download} from './utils.js?v=ef80ed353cd85aafa0ddd4cf0872f3efd8a92e2e';
+import {columnSettingsRow,standardizeColumnPanel} from './column-settings.js?v=ef80ed353cd85aafa0ddd4cf0872f3efd8a92e2e';
+import {attachProductTableLayout} from './productos-table-layout.js?v=ef80ed353cd85aafa0ddd4cf0872f3efd8a92e2e';
+import {MOVEMENT_COLUMNS,DEFAULT_MOVEMENT_COLUMNS,movementLayout,createMovementReader} from './productos-movements.js?v=ef80ed353cd85aafa0ddd4cf0872f3efd8a92e2e';
 
 export function createProductMovementsUI({invoke,rpc,actor,canExport=()=>false}){
  let root=null,context=null,key='',owner='',generation=0,busy=false,ready=false,rows=[],hasMore=false,page=0,query='',from='',to='',message='Consulta los movimientos reales de esta ficha.',layout=movementLayout(),layoutMessage='',saveQueue=Promise.resolve(),layoutRevision=0,removeLayout=()=>{};
