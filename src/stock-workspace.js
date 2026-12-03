@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -275,11 +275,8 @@ export function createStockWorkspace({
       }
     }
     visit(rootPid, 0);
-    if (home && !seen.has(home.id)) {
-      out.push({ ...home, parentId: 0, depth: 0, hasChildren: true, label: home.name });
-      seen.add(home.id);
-    }
     for (const c of nodes.slice().sort((a, b) => catCollator.compare(a.name, b.name))) {
+      if (home && c.id === home.id) continue;
       if (!seen.has(c.id)) out.push({ ...c, depth: 0, hasChildren: (childrenMap.get(c.id) || []).length > 0 });
     }
     return out;
@@ -342,15 +339,15 @@ export function createStockWorkspace({
         const first = await searchProducts({ page: 0, pageSize: 50 });
         const all = [...first.items];
         const total = first.total;
-        const maxPages = Math.min(20, Math.ceil(total / 50));
-        for (let p = 1; p < maxPages; p += 5) {
+        const totalPages = Math.ceil(total / 50);
+        for (let p = 1; p < totalPages; p += 10) {
           const batch = [];
-          for (let k = p; k < Math.min(p + 5, maxPages); k++) batch.push(searchProducts({ page: k, pageSize: 50 }));
+          for (let k = p; k < Math.min(p + 10, totalPages); k++) batch.push(searchProducts({ page: k, pageSize: 50 }));
           const results = await Promise.all(batch);
           for (const r of results) all.push(...r.items);
         }
         all.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || ''));
-        cached = { items: all, total: Math.max(total, all.length) };
+        cached = { items: all, total: all.length };
         sortedStockCache.set(cacheKey, cached);
       }
       totalProducts = cached.total;
@@ -984,7 +981,7 @@ export function createStockWorkspace({
         void (async () => {
           for (let i = 0; i < missingIds.length; i += 4) {
             if (run !== generation || selectedStoreId !== storeId) return;
-            await Promise.all(missingIds.slice(i, i + 4).map(id => searchProducts({ productId: id, page: 0, pageSize: 50 }).catch(() => null)));
+            await Promise.all(missingIds.slice(i, i + 4).map(id => searchProducts({ productId: id, search: '', categoryId: 0, inventoryOnly: true, page: 0, pageSize: 50 }).catch(() => null)));
           }
           if (run === generation && selectedStoreId === storeId) render();
         })();
@@ -1133,7 +1130,9 @@ export function createStockWorkspace({
   }
 
   function onPointerOver(event) {
-    const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img, .tpv-catalogue-card img');
+    if (event.target?.closest?.('.tpv-product-info-button')) { hideZoom(); return; }
+    const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img')
+      || event.target?.closest?.('.tpv-catalogue-card .tpv-product')?.querySelector?.('img');
     if (!img || !img.src || typeof document === 'undefined' || !document.body) return;
     if (!zoomEl) {
       zoomEl = document.createElement('div');
@@ -1153,7 +1152,8 @@ export function createStockWorkspace({
   }
 
   function onPointerOut(event) {
-    if (event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img, .tpv-catalogue-card img')) hideZoom();
+    const leaving = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img, .tpv-catalogue-card .tpv-product');
+    if (leaving && !leaving.contains?.(event.relatedTarget)) hideZoom();
   }
 
   function sizeWorkspace() {
@@ -1179,6 +1179,9 @@ export function createStockWorkspace({
       host.addEventListener('submit', onSubmit);
       host.addEventListener('pointerover', onPointerOver);
       host.addEventListener('pointerout', onPointerOut);
+      host.addEventListener('toggle', event => {
+        if (event.target?.matches?.('.tpv-stock-history-details')) intake.setHistoryOpen?.(event.target.open);
+      }, true);
       scanAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
       let scanBuffer = '', lastScanKeyAt = 0;
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {

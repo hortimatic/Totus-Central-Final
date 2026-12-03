@@ -1,6 +1,6 @@
-import {captureFormDraft} from './form-drafts.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
-import {interfaceIcon,metricIcon} from './interface-icons.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
-import {esc,fmtDate,money,statusClass} from './utils.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
+import {captureFormDraft} from './form-drafts.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
+import {interfaceIcon,metricIcon} from './interface-icons.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
+import {esc,fmtDate,money,statusClass} from './utils.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
 
 // Contextual help follows the viewport. A MutationObserver runs at the
 // open-attribute microtask, avoiding the delayed native <details> toggle event.

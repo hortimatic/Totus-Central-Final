@@ -427,9 +427,15 @@
 .prd-select-tree-spacer{flex:0 0 26px}
 select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-category] option[data-cat-depth="0"]{font-weight:700;color:#0f172a}
 .tpv-stock-new-btn{padding-left:10px!important;padding-right:10px!important;white-space:nowrap}
-.tpv-item-info-variants{margin-top:12px;border-top:1px solid var(--line,#e2e8f0);padding-top:10px}
-.tpv-item-info-variants h4{margin:0 0 8px;font-size:.9rem;color:#1e293b}
-.tpv-item-info-variants-wrap{max-height:220px;overflow:auto;border:1px solid var(--line,#dce5ef);border-radius:8px}
+.tpv-item-info-content .tpv-item-info-variants{grid-column:1/-1;width:100%;margin-top:8px;border-top:1px solid var(--line,#e2e8f0);padding-top:12px}
+.tpv-item-info-variants h4{margin:0 0 8px;font-size:.95rem;color:#1e293b}
+.tpv-item-info-variants-wrap{max-height:240px;overflow:auto;border:1px solid var(--line,#dce5ef);border-radius:8px;width:100%}
+.tpv-item-info-variants-wrap .tpv-stock-history-table th,.tpv-item-info-variants-wrap .tpv-stock-history-table td{padding:7px 8px;font-size:.82rem}
+.totus-stock-module .tpv-catalogue-controls select[data-stock-category]{min-width:165px}
+.totus-stock-module .prd-select-trigger{font-size:16px!important;color:#1e293b!important;font-weight:700!important}
+.prd-select-options{max-height:min(62dvh,440px)!important}
+.totus-stock-module .tpv-stock-history-table th,.totus-stock-module .tpv-stock-history-table td{padding:7px 6px;font-size:.8rem}
+.totus-stock-module .tpv-stock-history-action .btn{padding:4px 8px;font-size:.76rem;white-space:nowrap}
 .tpv-stock-history-details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:0;user-select:none}
 .tpv-stock-history-details>summary::-webkit-details-marker{display:none}
 .tpv-stock-history-chevron{font-size:14px;color:var(--muted,#64748b);transition:transform .15s ease}

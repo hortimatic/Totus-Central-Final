@@ -1,5 +1,5 @@
-import {positionColumnPanel} from './column-settings.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
-import {standardizeColumnPanels} from './column-settings.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
+import {positionColumnPanel} from './column-settings.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
+import {standardizeColumnPanels} from './column-settings.js?v=d1ea0235deaaba701d24af839760c86154cdf40c';
 // Preserve the select as the form's source of truth; stage multi-selection
 // inside one keyboard-accessible dialog before dispatching the form change.
 const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
@@ -41,6 +41,7 @@ export function enhanceSearchableSelects(root){
   const trigger=document.createElement('button');trigger.type='button';trigger.className='prd-select-trigger';trigger.textContent='⌕';trigger.setAttribute('aria-label','Buscar en '+title);trigger.setAttribute('aria-haspopup','dialog');wrap.append(trigger);
   const open=(initialSearch='')=>{
    if(select.disabled)return;
+   document.querySelectorAll('.tpv-catalogue-options[open]').forEach(el=>el.open=false);
    if(!preserveOrder)sortEntitySelect(select);
    const dialog=document.createElement('dialog');dialog.className='prd-select-dialog';dialog.setAttribute('aria-label',title);
    const header=document.createElement('header'),heading=document.createElement('h3'),close=document.createElement('button');heading.textContent=title;close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar selector');header.append(heading,close);
@@ -103,7 +104,7 @@ export function enhanceSearchableSelects(root){
     const q=fold(search.value.trim());
     let count=0;
     for(const entry of entries){
-     const match=!q||fold(entry.name).includes(q);
+     const match=!q||entry.value==='0'||fold(entry.name).includes(q);
      const hiddenByTree=!q&&hasTree&&isCollapsedAncestor(entry);
      entry.row.hidden=!match||hiddenByTree;
      if(!entry.row.hidden)count++;

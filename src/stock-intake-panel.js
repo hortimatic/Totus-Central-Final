@@ -43,7 +43,7 @@ export function createStockIntakePanel({
   saveProduct = null,
   resolveImage = null
 }) {
-  let rows = [], reason = '', receipts = [], active = null, epoch = 0;
+  let rows = [], reason = '', receipts = [], active = null, epoch = 0, historyOpen = false;
   const hasProductId = p => typeof p.productId === 'string' && /^[a-f0-9-]{36}$/i.test(p.productId);
   const money = cents => Number.isSafeInteger(cents)
     ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100)
@@ -178,7 +178,7 @@ export function createStockIntakePanel({
   }
 
   function historyHtml() {
-    return `<details class="tpv-stock-history tpv-stock-history-details" aria-labelledby="stock-history-title">
+    return `<details class="tpv-stock-history tpv-stock-history-details" aria-labelledby="stock-history-title" ${historyOpen ? 'open' : ''}>
       <summary class="tpv-stock-history-head">
         <div>
           <h4 id="stock-history-title">Entradas guardadas · esta tienda</h4>
@@ -319,7 +319,8 @@ export function createStockIntakePanel({
     },
     remove(id) { rows = rows.filter(row => row.productId !== id); },
     close() { active = null; },
-    async select(id) { epoch++; active = await adapter().getStockReceipt(id); },
+    setHistoryOpen(open) { historyOpen = Boolean(open); },
+    async select(id) { epoch++; active = await adapter().getStockReceipt(id); return active; },
     async cancel(id) { active = await adapter().cancelStockReceipt(id); await load(); }
   });
 }
