@@ -1,4 +1,4 @@
-import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=e4dff5f0eb873c9fad644fc1baff9d8d66438d0d';
+import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=6a0471a893ee4bf84c107ed6e06086a713ca7a33';
 
 // Back-office CSRF navigation tokens are not Webservice keys. The native API
 // cannot generate them. Keep an explicitly supplied link in this tab's session,
