@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=a486b67a6c1a0eeca670c3d157d218b0ec3bf103';
+import {websiteKey} from './website-registry.js?v=a9705a9dd7c71a78b23bd4332002359a944fbd4c';
 // Productos / PrestaShop 1.7: restrictive write contract.
 // Never accept XML, URLs, arbitrary paths, numeric relationships or shop IDs from the client.
 // The source XML comes exclusively from a freshly validated server-side GET.
@@ -711,7 +711,7 @@ export function equivalentProductHTML(left,right){
     if(!attribute)return token;remaining=remaining.slice(attribute[0].length);
    }
    return token.slice(0,token.length-ending[0].length)+'>';
-  });
+  }).replace(/&nbsp;|\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/\s+(<\/(?:p|li|div|h[1-6])>)/gi,'$1').trim();
  };
  return normalize(left)===normalize(right);
 }
