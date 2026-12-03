@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=cd5e06f305db79b1707cbf77993c076d2a0e8081';
-import {createCentralStoreData} from './central-store-data.js?v=cd5e06f305db79b1707cbf77993c076d2a0e8081';
-import {savedWebsiteTranslations} from './website-localization.js?v=cd5e06f305db79b1707cbf77993c076d2a0e8081';
+import {productDisplayId} from './record-identifiers.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
+import {createCentralStoreData} from './central-store-data.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
+import {savedWebsiteTranslations} from './website-localization.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -35,9 +35,10 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
  const detailTags=Array.isArray(p.details?.tags)?p.details.tags.join(', '):(p.details?.metaKeywords??raw.meta_keywords??'');
  const detailCategories=Array.isArray(p.details?.categories)?p.details.categories.map(id=>({id:String(id)})):(raw.associations?.categories||[]);
  const detailRelated=Array.isArray(p.details?.relatedProductIds)?p.details.relatedProductIds.map(id=>({id:String(id)})):(raw.associations?.accessories||[]);
- const detailCost=p.details?.wholesalePrice??p.details?.suppliers?.[0]?.costNet??raw.wholesale_price??'';
- return {...raw,...(p.image_url?{image_url:p.image_url}:{}),__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
-  price:c?decimal(netMicros(c)):'',wholesale_price:detailCost!==''?String(detailCost):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??null,
+ const detailCost=p.details?.wholesalePrice??(Number(p.details?.suppliers?.[0]?.costNet)>0?p.details.suppliers[0].costNet:undefined)??raw.wholesale_price??'';
+ return {...raw,__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
+  ...(p.image_url?{image_url:p.image_url}:{}),
+  price:c?decimal(netMicros(c)):'',wholesale_price:detailCost!==''?String(detailCost):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??(Number.isInteger(p.details?.taxBasisPoints)?p.details.taxBasisPoints:null),
   active:p.catalogue.some(entry=>entry.active)?'1':'0',ean13:p.variants.length?String(p.details?.ean??raw.ean13??''):c?.ean||'',id_manufacturer:p.brand_id||'0',id_supplier:p.supplier_id||'0',
   id_category_default:p.details?.defaultCategory?String(p.details.defaultCategory):(raw.id_category_default||''),
   weight:p.details?.weight??raw.weight??'',width:p.details?.width??raw.width??'',height:p.details?.height??raw.height??'',depth:p.details?.depth??raw.depth??'',
