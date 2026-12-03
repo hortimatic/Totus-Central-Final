@@ -247,9 +247,7 @@
 :is(.tpv-ticket-options-dialog,.tpv-line-discount-dialog,.tpv-ticket-columns-dialog,.tpv-actions-config-dialog) header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
 :is(.tpv-ticket-options-dialog,.tpv-line-discount-dialog) form{display:grid;gap:12px}
 .tpv-ticket-cols-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}
-.totus-tpv .tpv-ticket{padding:10px}.totus-tpv .tpv-ticket>header{margin:-10px -10px 0;padding:5px 10px;min-height:34px;gap:2px 8px}
-:is(#content,main) .totus-tpv.tpv-active:not(.totus-stock-module) .tpv-sale-grid:not(.tpv-checkout-grid){grid-template-columns:minmax(0,1.75fr) minmax(300px,.85fr)!important}
-@media(max-width:760px){:is(#content,main) .totus-tpv.tpv-active:not(.totus-stock-module) .tpv-sale-grid:not(.tpv-checkout-grid){grid-template-columns:minmax(0,1fr)!important}}
+.totus-tpv .tpv-ticket{padding:10px}.totus-tpv .tpv-ticket>header{margin:-10px -10px 0;padding:4px 10px;min-height:0;gap:0 8px}
 .totus-tpv .tpv-ticket-table th,.totus-tpv .tpv-ticket-table td{padding:4px 5px}
 .totus-tpv .tpv-ticket-table thead th{padding:4px 5px;font-size:.7rem}
 .tpv-stock-inline-wrap{display:inline-flex;align-items:center;gap:4px}
