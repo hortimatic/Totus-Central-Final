@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
-import {WEBSITE_CHOICES} from './website-registry.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
-import {normalizeProductImage} from './productos-image-editor.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
+import {esc} from './utils.js?v=0e09aea2044affda8f0bf68b547f022a9a983e46';
+import {WEBSITE_CHOICES} from './website-registry.js?v=0e09aea2044affda8f0bf68b547f022a9a983e46';
+import {normalizeProductImage} from './productos-image-editor.js?v=0e09aea2044affda8f0bf68b547f022a9a983e46';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -140,18 +140,23 @@ function mountOdooCard(container, {
 
     // Variaciones
     variants: Array.isArray(initialProduct?.variants)
-      ? initialProduct.variants.map((v, idx) => ({
-          id: v.id || null,
-          isDefault: idx === 0,
-          attributesText: v.name || Object.entries(v.attributes || {}).map(([k, val]) => `${k}: ${val}`).join('; '),
-          reference: v.sku || '',
-          ean: '',
-          costNet: toNum(v.cost_net),
-          impactNet: 0,
-          weight: toNum(initDetails.weight || 0),
-          stock: 0,
-          imageIndex: ''
-        }))
+      ? initialProduct.variants.filter(v => v.active !== false || v.source_id != null).map((v, idx) => {
+          const catEntry = Array.isArray(initialProduct?.catalogue)
+            ? initialProduct.catalogue.find(c => c.variant_id === v.id)
+            : null;
+          return {
+            id: v.id || null,
+            isDefault: idx === 0,
+            attributesText: v.name || Object.entries(v.attributes || {}).map(([k, val]) => `${k}: ${val}`).join('; '),
+            reference: v.sku || '',
+            ean: catEntry?.ean || '',
+            costNet: toNum(v.cost_net),
+            impactNet: 0,
+            weight: toNum(initDetails.weight || 0),
+            stock: Number.isFinite(Number(catEntry?.stock)) ? Number(catEntry.stock) : 0,
+            imageIndex: ''
+          };
+        })
       : [],
 
     // Galería
@@ -471,10 +476,14 @@ function mountOdooCard(container, {
               <td><input type="number" step="0.001" data-odoo-var="${i}" data-key="weight" value="${h(v.weight)}"></td>
               <td><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}"></td>
               <td>
-                <select data-odoo-var="${i}" data-key="imageIndex">
-                  <option value="">Galería general</option>
-                  ${state.images.map((img, idx) => `<option value="${idx}" ${String(v.imageIndex) === String(idx) ? 'selected' : ''}>Foto #${idx + 1}</option>`).join('')}
-                </select>
+                ${(() => {
+                  const chosenImg = v.imageIndex !== '' ? state.images[Number(v.imageIndex)] : (state.images.find(img => img.isCover) || state.images[0]);
+                  const thumbUrl = chosenImg?.url || '';
+                  return `<div style="display:flex;align-items:center;gap:6px">${thumbUrl ? `<img src="${h(thumbUrl)}" alt="" style="width:28px;height:28px;object-fit:contain;border-radius:4px;flex-shrink:0;background:transparent" referrerpolicy="no-referrer">` : ''}<select data-odoo-var="${i}" data-key="imageIndex" style="min-width:110px">
+                    <option value="">Galería general</option>
+                    ${state.images.map((img, idx) => `<option value="${idx}" ${String(v.imageIndex) === String(idx) ? 'selected' : ''}>Foto #${idx + 1}</option>`).join('')}
+                  </select></div>`;
+                })()}
               </td>
               <td><button type="button" class="odoo-btn" data-odoo-remove-var="${i}">✕</button></td>
             </tr>`).join('')}
@@ -1031,6 +1040,7 @@ function mountOdooCard(container, {
     }
     if (t.dataset.odooVar !== undefined) {
       state.variants[Number(t.dataset.odooVar)][t.dataset.key] = t.value;
+      if (t.dataset.key === 'imageIndex') render();
       return;
     }
     if (t.dataset.odooImgLegend !== undefined) {
