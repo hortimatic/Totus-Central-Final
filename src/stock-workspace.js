@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=319163a2ad1eacc75aacb098a9963e783f5f50e2';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=319163a2ad1eacc75aacb098a9963e783f5f50e2';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=5a325c7c257607f5947311ac4435f0cc48ef5e28';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=5a325c7c257607f5947311ac4435f0cc48ef5e28';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -39,7 +39,7 @@ export function createStockWorkspace({
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
-  let catalogueView = 'grid', includeDisabled = true, mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
+  let catalogueView = 'grid', includeDisabled = true, sortOrder = (() => { try { return storage?.getItem?.('totus_stock_sort') === 'stock' ? 'stock' : 'alpha'; } catch { return 'alpha'; } })(), mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
   let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null, audioFeedback = null;
   const SOUND_PATTERNS = {
     scanner: { label: 'Escáner súper (potente)', wave: 'square', notes: [1800] },
@@ -222,6 +222,9 @@ export function createStockWorkspace({
     });
     const imageOrigin = res?.image_origin || storeObj()?.origin || '';
     const items = Array.isArray(res?.items) ? res.items.map(it => mapCatalogueItem(it, imageOrigin)) : [];
+    if (sortOrder === 'stock' && !(queryArgs.productId ?? variantProduct)) {
+      items.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+    }
     for (const item of items) {
       if (!item.imageUrl) continue;
       productImageMap.set(`${item.nativeProductId}:${item.nativeAttributeId}`, item.imageUrl);
@@ -353,12 +356,14 @@ export function createStockWorkspace({
     const selectedCategory = categories.find(c => c.id === categoryId);
     const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     const view = `<label>Vista<select data-stock-view>${[['grid', 'Fotos'], ['compact', 'Compacta'], ['list', 'Lista']].map(([id, label]) => `<option value="${id}" ${id === catalogueView ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
+    const sortCfg = `<label>Ordenar por<select data-stock-sort>${[['alpha', 'Alfabético (A-Z)'], ['stock', 'Primero con stock']].map(([id, label]) => `<option value="${id}" ${id === sortOrder ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
+    const disabledCfg = `<label class="tpv-check" title="Reponer mercancía no activa estos artículos para la venta."><input type="checkbox" data-stock-disabled aria-describedby="stock-disabled-hint" ${includeDisabled ? 'checked' : ''} ${busy ? 'disabled' : ''}> Incluir artículos deshabilitados</label><span id="stock-disabled-hint" class="sr-only">Reponer mercancía no activa estos artículos para la venta.</span>`;
     const sp = readSoundPrefs();
     const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><div class="tpv-stock-sound-vol"><div class="tpv-stock-sound-vol-head"><span>Volumen</span><output data-stock-sound-vol-out>${sp.volume} %</output></div><input type="range" min="0" max="100" step="5" value="${sp.volume}" aria-label="Volumen del pitido" data-stock-sound-volume></div><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
     return `<div class="tpv-catalogue-controls tpv-controls-compact">
       <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar o escanear EAN / ref." aria-label="Buscar o escanear artículo" value="${esc(search)}" autocomplete="off"></label>
       <label aria-label="Categoría"><select data-stock-category aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
-      <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista del catálogo y sonido">⚙</summary><div>${view}${soundCfg}</div></details>
+      <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista, orden, deshabilitados y sonido">⚙</summary><div>${view}${sortCfg}${disabledCfg}${soundCfg}</div></details>
       ${selectedCategory ? `<button type="button" class="btn secondary tpv-category-back" data-stock-parent-category="${parentCategory?.id || 0}" aria-label="← ${esc(parentCategory?.name || 'Todas las categorías')}" title="Volver a ${esc(parentCategory?.name || 'Todas las categorías')}">←</button>` : ''}
     </div>`;
   }
@@ -431,7 +436,7 @@ export function createStockWorkspace({
                 const ean = v.ean13 || v.barcode || v.upc || '';
                 const draftQty = draftRows.find(r => r.productId === v.id)?.quantity || 0;
                 const invItem = invRows.find(r => r.id === v.id);
-                const meta = [v.reference ? `Ref: ${v.reference}` : '', ean ? `EAN: ${ean}` : '', v.saleEnabled === false ? 'Desactivado' : ''].filter(Boolean).join(' · ');
+                const meta = [v.reference ? `Ref: ${v.reference}` : '', ean ? `EAN: ${ean}` : '', v.saleEnabled === false ? 'Deshabilitado' : ''].filter(Boolean).join(' · ');
                 return `<tr>
                   <td>
                     <div class="tpv-stock-line-item">
@@ -476,7 +481,7 @@ export function createStockWorkspace({
       ['Referencia', p.reference],
       ['Código EAN', ean],
       ['Existencias', p.chooseVariant ? 'Por variante' : `${p.stock} uds.`],
-      ['Estado', p.saleEnabled === false ? 'Desactivado en la web' : 'Disponible'],
+      ['Estado', p.saleEnabled === false ? 'Deshabilitado en la web' : 'Disponible'],
       ['Precio', money(p.priceCents) + ' con IVA'],
       ...(canReadCost() && Number.isSafeInteger(p.costCents) ? [['Coste sin IVA', money(p.costCents)]] : [])
     ].filter(([, v]) => v !== '' && v !== undefined);
@@ -485,12 +490,14 @@ export function createStockWorkspace({
 
   function render() {
     if (!host) return;
-    const scanInput = scanning ? host.querySelector('[data-stock-search]') : null;
-    const focusState = scanInput && document.activeElement === scanInput;
+    const searchInput = host.querySelector('[data-stock-search]');
+    const focusState = searchInput && document.activeElement === searchInput;
+    const searchSelStart = focusState ? searchInput.selectionStart : null;
+    const searchSelEnd = focusState ? searchInput.selectionEnd : null;
     const status = failure
-      ? `<p class="note bad tpv-status-banner" role="alert"><span>${esc(failure)}</span><button type="button" class="tpv-note-dismiss" data-stock-dismiss-notice aria-label="Cerrar aviso">×</button></p>`
+      ? `<p class="note bad tpv-status-banner" role="alert" title="${esc(failure)}"><span>${esc(failure)}</span><button type="button" class="tpv-note-dismiss" data-stock-dismiss-notice aria-label="Cerrar aviso">×</button></p>`
       : notice
-        ? `<p class="note tpv-status-banner" role="status"><span>${esc(notice)}</span><button type="button" class="tpv-note-dismiss" data-stock-dismiss-notice aria-label="Cerrar aviso">×</button></p>`
+        ? `<p class="note tpv-status-banner" role="status" title="${esc(notice)}"><span>${esc(notice)}</span><button type="button" class="tpv-note-dismiss" data-stock-dismiss-notice aria-label="Cerrar aviso">×</button></p>`
         : '';
 
     const nav = `<nav class="module-tabs" aria-label="Stock">
@@ -508,6 +515,7 @@ export function createStockWorkspace({
         <header class="tpv-screen-heading">
           <span>${storeIcon}</span>
           <div><h3>Entrada de mercancía</h3></div>
+          <div class="tpv-stock-header-notice">${status}</div>
           <div class="tpv-stock-heading-actions">${storeSelectHtml()}${canCreateProduct() && onNewProduct ? '<button type="button" class="btn primary" data-stock-new-product>+ Nuevo producto</button>' : ''}</div>
         </header>
         <div class="tpv-stock-switch" role="group" aria-label="Panel de entrada de mercancía">
@@ -517,7 +525,6 @@ export function createStockWorkspace({
         <div class="tpv-stock-layout">
           <section class="tpv-panel tpv-catalogue tpv-stock-catalogue" aria-label="Productos para reponer">
             ${catalogueControlsHtml()}
-            <label class="tpv-stock-disabled tpv-check"><input type="checkbox" data-stock-disabled aria-describedby="stock-disabled-hint" ${includeDisabled ? 'checked' : ''} ${busy ? 'disabled' : ''}> Incluir artículos deshabilitados para reponer</label><span id="stock-disabled-hint" class="sr-only">Reponer mercancía no activa estos artículos para la venta.</span>
             <div class="tpv-product-list tpv-view-${catalogueView}">${products.map(catalogueCardHtml).join('') || '<p class="tpv-empty">No hay artículos con esa búsqueda.</p>'}</div>
             ${pagerHtml()}
           </section>
@@ -526,7 +533,7 @@ export function createStockWorkspace({
       </section>`;
     }
 
-    host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${status}<div data-stock-body data-tpv-body>${body}</div></div>${variantsDialogHtml()}${infoDialogHtml()}`;
+    host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${tab === 'stock' && stores.length ? '' : status}<div data-stock-body data-tpv-body>${body}</div></div>${variantsDialogHtml()}${infoDialogHtml()}`;
     sizeWorkspace();
     if (tab === 'inventory' && typeof requestAnimationFrame === 'function') {
       const dockTools = () => {
@@ -556,7 +563,15 @@ export function createStockWorkspace({
       summaryDialog.showModal();
       summaryDialog.addEventListener('cancel', event => { event.preventDefault(); inventory.setSummaryOpen(false); render(); });
     }
-    if (focusState || (scanning && tab === 'stock')) host.querySelector('[data-stock-search]')?.focus();
+    if (focusState || (scanning && tab === 'stock')) {
+      const nextSearch = host.querySelector('[data-stock-search]');
+      if (nextSearch) {
+        nextSearch.focus();
+        if (focusState && Number.isInteger(searchSelStart) && typeof nextSearch.setSelectionRange === 'function') {
+          nextSearch.setSelectionRange(searchSelStart, searchSelEnd ?? searchSelStart);
+        }
+      }
+    }
     if (tab === 'inventory' && inventory.getMode() === 'scanner' && !variantProduct && !infoProduct && !host.querySelector('.tpv-inv-summary-dialog')?.open) {
       const activeEl = document.activeElement;
       if (!activeEl || !host.contains(activeEl) || activeEl.matches('[data-stock-scan-gun]') || activeEl.matches('[data-stock-inventory-mode]')) {
@@ -769,6 +784,12 @@ export function createStockWorkspace({
     if (t.matches('[data-stock-page-size]')) return work(async () => { pageSize = Number(t.value) || 20; page = 0; await reloadCatalogue(); });
     if (t.matches('[data-stock-page-pick]')) return work(async () => { page = Math.max(0, Number(t.value) || 0); await reloadCatalogue(); });
     if (t.matches('[data-stock-view]')) { catalogueView = t.value || 'grid'; render(); return; }
+    if (t.matches('[data-stock-sort]')) {
+      sortOrder = t.value === 'stock' ? 'stock' : 'alpha';
+      try { storage?.setItem?.('totus_stock_sort', sortOrder); } catch {}
+      page = 0;
+      return work(() => reloadCatalogue());
+    }
     if (t.matches('[data-stock-sound-enabled]')) { saveSoundPrefs({ ...readSoundPrefs(), enabled: t.checked }); return; }
     if (t.matches('[data-stock-sound-tone]')) { saveSoundPrefs({ ...readSoundPrefs(), tone: t.value }); return; }
     if (t.matches('[data-stock-disabled]')) {
@@ -1012,7 +1033,7 @@ export function createStockWorkspace({
     const preview = zoomEl.querySelector('img');
     if (preview) preview.src = img.src;
     const rect = img.getBoundingClientRect();
-    const size = 180;
+    const size = 240;
     const left = Math.min(window.innerWidth - size - 16, rect.right + 12);
     const top = Math.max(12, Math.min(window.innerHeight - size - 12, rect.top - 40));
     zoomEl.style.left = `${Math.max(12, left)}px`;

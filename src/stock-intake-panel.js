@@ -178,16 +178,21 @@ export function createStockIntakePanel({
   }
 
   function historyHtml() {
-    return `<section class="tpv-stock-history" aria-labelledby="stock-history-title">
-      <header class="tpv-stock-history-head">
+    return `<details class="tpv-stock-history tpv-stock-history-details" aria-labelledby="stock-history-title">
+      <summary class="tpv-stock-history-head">
         <div>
           <h4 id="stock-history-title">Entradas guardadas · esta tienda</h4>
           <small class="muted">${receipts.length} ${receipts.length === 1 ? 'entrada registrada' : 'entradas registradas'}</small>
         </div>
-        <button class="btn secondary" type="button" data-stock-refresh>Actualizar entradas</button>
-      </header>
-      ${receipts.length ? `<div class="tpv-stock-history-wrap"><table class="tpv-stock-history-table"><thead><tr><th>Albarán / motivo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>${receipts.map(row => `<tr><td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="tpv-empty">No hay entradas guardadas en esta tienda.</p>'}
-    </section>`;
+        <span class="tpv-stock-history-chevron" aria-hidden="true">▾</span>
+      </summary>
+      <div class="tpv-stock-history-body">
+        <div class="tpv-stock-history-actions">
+          <button class="btn secondary" type="button" data-stock-refresh>Actualizar entradas</button>
+        </div>
+        ${receipts.length ? `<div class="tpv-stock-history-wrap"><table class="tpv-stock-history-table"><thead><tr><th>Albarán / motivo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>${receipts.map(row => `<tr><td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="tpv-empty">No hay entradas guardadas en esta tienda.</p>'}
+      </div>
+    </details>`;
   }
 
   function html() {
