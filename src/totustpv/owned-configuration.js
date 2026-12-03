@@ -1,9 +1,9 @@
-import {orderNoticeOptions} from './order-notices.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
-import {signatureOptions} from './signature-options.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
-import {createGeneralSetup} from './general-setup.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
-import {returnPolicy} from './return-policy.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
-import {barcodeOptions,BARCODE_FIELDS} from './barcode-options.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
-import {budgetOptions} from './budget-options.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
+import {orderNoticeOptions} from './order-notices.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
+import {signatureOptions} from './signature-options.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
+import {createGeneralSetup} from './general-setup.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
+import {returnPolicy} from './return-policy.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
+import {barcodeOptions,BARCODE_FIELDS} from './barcode-options.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
+import {budgetOptions} from './budget-options.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const help=(label,text)=>'<details class="tpv-info-help" name="tpv-settings-help"><summary aria-label="Ayuda: '+esc(label)+'">i</summary><div role="note">'+esc(text)+'</div></details>';
 const definitions={
