@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -494,12 +494,14 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    if(mp?.can_commit&&mp?.fingerprint){await invoke('prestashop_product_step_commit',{...metaArgs,expected_fingerprint:mp.fingerprint,confirmed:true});applied++;}
   }catch{}
  }
- // 3d. Supplier prices / references (product_suppliers)
- if(JSON.stringify(bDet.suppliers||[])!==JSON.stringify(d.suppliers||[])&&Array.isArray(d.suppliers)&&numericId(rel.supplier_id)){
-  const primarySup=d.suppliers.find(s=>!s?.supplierId||s.supplierId===desired.supplier_id)||d.suppliers[0];
-  if(primarySup){
+ // 3d. Supplier prices / references (product_suppliers — supports multiple suppliers)
+ if(JSON.stringify(bDet.suppliers||[])!==JSON.stringify(d.suppliers||[])&&Array.isArray(d.suppliers)){
+  for(let i=0;i<d.suppliers.length;i++){
+   const sup=d.suppliers[i];if(!sup)continue;
+   const supWebId=rel.suppliers?.[sup.supplierId]||(sup.supplierId===desired.supplier_id||!sup.supplierId?rel.supplier_id:null);
+   if(!numericId(supWebId))continue;
    try{
-    const supArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'supplier_price',step_key:'sup-0',fields:{id_product_attribute:'0',id_supplier:String(rel.supplier_id),id_currency:String(rel.currency_id||'1'),product_supplier_reference:String(primarySup.reference||''),product_supplier_price_te:Number(primarySup.costNet||0).toFixed(6)}};
+    const supArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'supplier_price',step_key:'sup-'+i,fields:{id_product_attribute:'0',id_supplier:String(supWebId),id_currency:String(rel.currency_id||'1'),product_supplier_reference:String(sup.reference||''),product_supplier_price_te:Number(sup.costNet||0).toFixed(6)}};
     const sp=await invoke('prestashop_product_step_prepare',supArgs);
     if(sp?.can_commit&&sp?.fingerprint){await invoke('prestashop_product_step_commit',{...supArgs,expected_fingerprint:sp.fingerprint,confirmed:true});applied++;}
    }catch{}
@@ -645,6 +647,18 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
      const redVal=redType==='percentage'?(Number(sp.reduction)>1?Number(sp.reduction)/100:Number(sp.reduction)):Number(sp.reduction);
      const spArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:String(sp.attributeId||'0'),id_shop:String(sp.shopId||'0'),id_shop_group:'0',id_currency:'0',id_country:'0',id_group:'0',id_customer:'0',id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
      try{const spp=await invoke('prestashop_product_step_prepare',spArgs);if(spp?.can_commit&&spp?.fingerprint)await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});}catch{}
+    }
+   }
+   if(Array.isArray(d.suppliers)){
+    for(let i=0;i<d.suppliers.length;i++){
+     const sup=d.suppliers[i];if(!sup)continue;
+     const supWebId=rel.suppliers?.[sup.supplierId]||(sup.supplierId===p.supplier_id||!sup.supplierId?rel.supplier_id:null);
+     if(!numericId(supWebId))continue;
+     try{
+      const supArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'supplier_price',step_key:'sup-'+i,fields:{id_product_attribute:'0',id_supplier:String(supWebId),id_currency:String(rel.currency_id||'1'),product_supplier_reference:String(sup.reference||''),product_supplier_price_te:Number(sup.costNet||0).toFixed(6)}};
+      const spp=await invoke('prestashop_product_step_prepare',supArgs);
+      if(spp?.can_commit&&spp?.fingerprint)await invoke('prestashop_product_step_commit',{...supArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
+     }catch{}
     }
    }
    return finish('completed','Producto creado en la web (#'+remoteId+') y vinculado con Central.',{verified:true,recordId:remoteId});

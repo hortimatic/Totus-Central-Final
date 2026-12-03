@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
-import {WEBSITE_CHOICES} from './website-registry.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
-import {normalizeProductImage} from './productos-image-editor.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
+import {esc} from './utils.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
+import {WEBSITE_CHOICES} from './website-registry.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
+import {normalizeProductImage} from './productos-image-editor.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -450,17 +450,24 @@ function mountOdooCard(container, {
             <label style="margin-left:12px;font-weight:500"><input type="checkbox" data-odoo-check="onSale" ${state.onSale ? 'checked' : ''}> Indicador ¡En oferta!</label>
           </div>
         </div>
-        <div class="odoo-field">
-          <span>Descuento web</span>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <input type="number" step="0.01" min="0" data-odoo-offer="reduction" value="${h(state.specificPrices?.[0] ? (state.specificPrices[0].reductionType === 'amount' ? state.specificPrices[0].reduction : Number((Number(state.specificPrices[0].reduction || 0) <= 1 ? Number(state.specificPrices[0].reduction || 0) * 100 : Number(state.specificPrices[0].reduction || 0)).toFixed(2))) : 0)}" style="width:85px" placeholder="0">
-            <select data-odoo-offer="reductionType" style="width:70px">
-              <option value="percentage" ${state.specificPrices?.[0]?.reductionType !== 'amount' ? 'selected' : ''}>%</option>
-              <option value="amount" ${state.specificPrices?.[0]?.reductionType === 'amount' ? 'selected' : ''}>€</option>
-            </select>
-            <span class="odoo-inline-note" style="margin:0">Desde ud.</span>
-            <input type="number" step="1" min="1" data-odoo-offer="fromQuantity" value="${h(state.specificPrices?.[0]?.fromQuantity || 1)}" style="width:60px">
+        <div class="odoo-field stack">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span>Descuentos y ofertas web</span>
+            <button type="button" class="odoo-btn" data-odoo-action="add-offer" style="padding:3px 8px;font-size:11px">+ Añadir oferta</button>
           </div>
+          ${state.specificPrices.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+            ${state.specificPrices.map((sp, oi) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <input type="number" step="0.01" min="0" data-odoo-offer="${oi}" data-key="reduction" value="${h(sp.reductionType === 'amount' ? sp.reduction : Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(2)))}" style="width:75px" placeholder="0">
+              <select data-odoo-offer="${oi}" data-key="reductionType" style="width:60px">
+                <option value="percentage" ${sp.reductionType !== 'amount' ? 'selected' : ''}>%</option>
+                <option value="amount" ${sp.reductionType === 'amount' ? 'selected' : ''}>€</option>
+              </select>
+              <input type="number" step="1" min="1" data-odoo-offer="${oi}" data-key="fromQuantity" value="${h(sp.fromQuantity || 1)}" style="width:55px" title="Desde unidades">
+              <input type="date" data-odoo-offer="${oi}" data-key="from" value="${h((sp.from || '').slice(0, 10))}" style="width:120px" title="Desde fecha">
+              <input type="date" data-odoo-offer="${oi}" data-key="to" value="${h((sp.to || '').slice(0, 10))}" style="width:120px" title="Hasta fecha">
+              <button type="button" class="odoo-btn" data-odoo-remove-offer="${oi}" style="padding:2px 6px">✕</button>
+            </div>`).join('')}
+          </div>` : '<p class="odoo-inline-note" style="margin:2px 0 0">Sin ofertas activas. Pulsa «+ Añadir oferta» para crear descuentos por % o €.</p>'}
         </div>
         <div class="odoo-field stack">
           <span>Resumen corto (Teaser) ${counterHtml(state.descriptionShort.length, 800)}</span>
@@ -1021,6 +1028,11 @@ function mountOdooCard(container, {
         render();
         return;
       }
+      if (action === 'add-offer') {
+        state.specificPrices.push({ attributeId: '0', reduction: 0, reductionType: 'percentage', reductionTax: true, price: -1, fromQuantity: 1, from: '', to: '' });
+        render();
+        return;
+      }
       if (action === 'save-central' || action === 'save-publish') {
         state.busy = true;
         state.status = 'Guardando en Central y sincronizando con PrestaShop...';
@@ -1075,7 +1087,9 @@ function mountOdooCard(container, {
       return;
     }
     const delSup = e.target.closest('[data-odoo-remove-sup]');
-    if (delSup) { state.suppliers.splice(Number(delSup.dataset.odooRemoveSup), 1); render(); }
+    if (delSup) { state.suppliers.splice(Number(delSup.dataset.odooRemoveSup), 1); render(); return; }
+    const delOffer = e.target.closest('[data-odoo-remove-offer]');
+    if (delOffer) { state.specificPrices.splice(Number(delOffer.dataset.odooRemoveOffer), 1); render(); }
   });
 
   dialog.addEventListener('input', e => {
@@ -1094,15 +1108,16 @@ function mountOdooCard(container, {
       if (netInput) netInput.value = state.priceNet;
       return;
     }
-    if (t.dataset.odooOffer) {
-      if (!state.specificPrices.length) {
-        state.specificPrices.push({ attributeId: '0', reduction: 0, reductionType: 'percentage', reductionTax: true, price: -1, fromQuantity: 1, from: '', to: '' });
-      }
-      const sp = state.specificPrices[0];
-      const key = t.dataset.odooOffer;
+    if (t.dataset.odooOffer !== undefined) {
+      const idx = Number(t.dataset.odooOffer);
+      const sp = state.specificPrices[idx];
+      if (!sp) return;
+      const key = t.dataset.key;
       if (key === 'reduction') sp.reduction = toNum(t.value);
       else if (key === 'reductionType') sp.reductionType = t.value === 'amount' ? 'amount' : 'percentage';
       else if (key === 'fromQuantity') sp.fromQuantity = Math.max(1, Math.round(toNum(t.value)));
+      else if (key === 'from') sp.from = t.value ? `${t.value} 00:00:00` : '';
+      else if (key === 'to') sp.to = t.value ? `${t.value} 23:59:59` : '';
       return;
     }
     if (t.dataset.odooField) {
