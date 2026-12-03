@@ -1,5 +1,5 @@
-import {DIRECTORY_KINDS,directoryQuery} from './contact-directory-contract.js?v=72880abe1a85612b9ce09476e7afb064b03f7f0b';
-import {storeConnection} from './prestashop-readonly.js?v=72880abe1a85612b9ce09476e7afb064b03f7f0b';
+import {DIRECTORY_KINDS,directoryQuery} from './contact-directory-contract.js?v=8f3e91bcab23bfe58a23e5030a6d5cb57282d962';
+import {storeConnection} from './prestashop-readonly.js?v=8f3e91bcab23bfe58a23e5030a6d5cb57282d962';
 
 export function createDirectorySession({kind,actor,can,rpc,invoke,onProgress=()=>{}}){
  if(!DIRECTORY_KINDS[kind])throw Error('Directorio no válido.');
