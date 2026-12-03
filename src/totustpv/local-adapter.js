@@ -1,19 +1,21 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=9c4587b3bc373791653ac85cd52242249ccc90e7';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=9c4587b3bc373791653ac85cd52242249ccc90e7';
+import {localCategories,categoryFilterIds} from './local-categories.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=9c4587b3bc373791653ac85cd52242249ccc90e7';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=9c4587b3bc373791653ac85cd52242249ccc90e7';
+import {catalogueSearchFields} from './search-preferences.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
+import {createCentralCatalogueStore} from './offline-source-store.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const esCollator=new Intl.Collator('es',{numeric:true});
 export function localOrderLookupInput(value){const text=String(value??'').trim();if(!text)return {};if(!/^R:/i.test(text)&&/^[0-9]+$/.test(text)){const orderId=Number(text);need(Number.isSafeInteger(orderId)&&orderId>0&&orderId<=999999999,'Escribe un número de venta válido.');return {orderId};}const reference=text.replace(/^R:/i,'').toUpperCase();need(/^[A-Z0-9/_-]{1,21}$/.test(reference),'Escribe una referencia de venta válida.');return {reference};}
 export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,provePrice,proveOperator,nativeIdentifiers=false,catalogueStoreFactory=createCentralCatalogueStore,uuid=()=>crypto.randomUUID()}){
  need(typeof invoke==='function'&&actorId&&typeof currentActor==='function'&&storage,'Falta la sesión de Central.');
  let context=null,selected=null,session=null,customer=null,workspace=null,activeDraft=null,categoryTree=[];
+ let workspaceInflight=null,mappedCache=null,searchCache=null;
  const catalogueSnapshots=new Map();
  const guard=()=>need(currentActor()===actorId,'La cuenta ha cambiado. Vuelve a abrir el mostrador.');
- const invalidateVersion=()=>{for(const [k,v]of catalogueSnapshots)catalogueSnapshots.set(k,{...v,checkedAt:0});};
+ const invalidateVersion=()=>{for(const [k,v]of catalogueSnapshots)catalogueSnapshots.set(k,{...v,checkedAt:0});mappedCache=null;searchCache=null;};
  const call=async(name,args={})=>{guard();let result;try{result=await invoke(name,copy(args));}catch(error){if(typeof error?.message==='string'&&error.message.startsWith(name+': '))error.message=error.message.slice(name.length+2);throw error;}guard();if(name==='totus_tpv_local_finish'||name==='totus_tpv_local_tax_apply')invalidateVersion();return result;};
  const station=()=>{guard();need(selected,'Selecciona una caja de Central.');return selected;};
  const active=()=>{station();need(session?.status==='open','Abre una caja de Central.');return session;};
@@ -29,13 +31,17 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
    need(preferences&&Object.keys(preferences).every(k=>['initialCategoryId','presentation','stockPolicy'].includes(k)),'Revisa los ajustes del mostrador.');
    if(Object.hasOwn(preferences,'stockPolicy')){const rule=preferences.stockPolicy;need(rule&&['allowOutOfStock','allowInactive'].every(k=>typeof rule[k]==='boolean')&&Object.keys(rule).every(k=>['allowOutOfStock','allowInactive','allowRoundingTolerance'].includes(k)),'Revisa la política de existencias.');args.p_stock_policy=copy(rule);}
    else{need(Number.isSafeInteger(preferences.initialCategoryId)&&preferences.initialCategoryId>=0&&preferences.initialCategoryId<=2147483647,'Selecciona una categoría inicial válida.');args.p_initial_category=preferences.initialCategoryId;if(preferences.presentation)args.p_presentation=copy(preferences.presentation);}
+   const rpcName=Object.hasOwn(preferences,'stockPolicy')?'totus_tpv_local_stock_policy':'totus_tpv_local_workspace_save';
+   const result=await call(rpcName,args);need(station().id===id&&result?.drawerId===id,'La caja cambió durante la lectura de sus ajustes.');
+   need(Object.hasOwn(preferences,'stockPolicy')?result.stockPolicy&&['allowOutOfStock','allowInactive'].every(k=>result.stockPolicy[k]===preferences.stockPolicy[k]):result.initialCategoryId===preferences.initialCategoryId,'No se han confirmado los ajustes de esta caja.');
+   workspace=result;workspaceInflight=null;return copy(result);
   }
-  const rpcName=preferences===null?'totus_tpv_local_workspace':Object.hasOwn(preferences,'stockPolicy')?'totus_tpv_local_stock_policy':'totus_tpv_local_workspace_save';
-  const result=await call(rpcName,args);need(station().id===id&&result?.drawerId===id,'La caja cambió durante la lectura de sus ajustes.');
-  if(preferences!==null)need(Object.hasOwn(preferences,'stockPolicy')?result.stockPolicy&&['allowOutOfStock','allowInactive'].every(k=>result.stockPolicy[k]===preferences.stockPolicy[k]):result.initialCategoryId===preferences.initialCategoryId,'No se han confirmado los ajustes de esta caja.');
-  workspace=result;return copy(result);
+  if(workspaceInflight&&workspaceInflight.id===id)return copy(await workspaceInflight.promise);
+  const promise=call('totus_tpv_local_workspace',args).then(result=>{need(station().id===id&&result?.drawerId===id,'La caja cambió durante la lectura de sus ajustes.');workspace=result;return result;}).finally(()=>{if(workspaceInflight?.id===id)workspaceInflight=null;});
+  workspaceInflight={id,promise};
+  return copy(await promise);
  }
- async function page(kind,options={}){const drawerId=station().id,all=[],size=200,batch=kind==='catalogue'?4:1;
+ async function page(kind,options={}){const drawerId=station().id,all=[],size=kind==='catalogue'?1500:200,batch=kind==='catalogue'?4:1;
   const read=offset=>call('totus_tpv_local_read',{p_drawer:drawerId,p_kind:kind,p_search:options.search||'',p_limit:size,p_offset:offset});
   const first=await read(0);
   need(station().id===drawerId,'La caja ha cambiado durante la consulta.');
@@ -51,6 +57,7 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
  async function catalogue({force=false}={}){
   const drawer=station(),cacheKey=JSON.stringify([drawer.storeId,drawer.id]);
   let cached=catalogueSnapshots.get(cacheKey),device;
+  if(cached?.items&&!force&&cached.checkedAt&&(Date.now()-cached.checkedAt)<15000)return cached.items;
   try{device=catalogueStoreFactory({scope:{actorId,storeId:drawer.storeId,drawerId:drawer.id}});if(!cached)cached=await device.get();}catch{}
   guard();need(station().id===drawer.id,'La caja ha cambiado durante la consulta.');
   let version;
@@ -94,32 +101,48 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
   async discardQuote(id){station();need(!storage.getItem(key('submit-'+id)),'Recupera el resultado del cobro antes de descartar esta operación.');const pending=JSON.parse(storage.getItem(pendingKey())||'null');const saved=JSON.parse(storage.getItem(key('quote-'+id))||'null');if(saved?.couponCode)await call('totus_tpv_local_coupon_release',{p_quote:id});if(pending?.id===id)storage.removeItem(pendingKey());},
   async document({saleId,kind='receipt',refundId}){station();if(kind==='credit-note'){const r=await call('totus_tpv_local_refund',{p_drawer:selected.id,p_action:'get',p_id:refundId});need(r.status==='confirmed'&&r.saleId===saleId,'El abono no corresponde a esta venta.');const original=await call('totus_tpv_local_document',{p_drawer:selected.id,p_sale:saleId});return {...original,kind:'credit-note',reference:r.reference,created_at:r.confirmed_at,total_cents:-r.totalCents,total_tax_excl_cents:original.fee_cents===0&&r.lines.every(l=>Number.isSafeInteger(l.netCents))?-r.lines.reduce((n,l)=>n+l.netCents,0):undefined,tax_breakdown_complete:original.fee_cents===0&&r.lines.every(l=>Number.isSafeInteger(l.netCents)),discount_cents:0,line_discount_cents:0,lines:r.lines.map(l=>({name:l.name,reference:l.reference,quantity:-l.qty,line_cents:-l.totalCents,...(Number.isSafeInteger(l.netCents)?{tax_cents:-(l.totalCents-l.netCents)}:{})})),payments:Object.fromEntries(r.payments.map(p=>[p.method,-p.amountCents])),payment_intent:r.payments.map(p=>({method:p.method,amount_cents:-p.amountCents})),ticket_number:r.ticket_number||null};}need(['receipt','gift'].includes(kind),'Selecciona ticket o ticket regalo.');const result=await call('totus_tpv_local_document',{p_drawer:selected.id,p_sale:saleId});need(result?.central_sale===true&&result.sale_id===saleId&&result.existing_document===true,'No se ha podido verificar el justificante de Central.');return kind==='gift'?{...result,kind:'gift'}:result;},
   async context(){const result=await call('totus_tpv_local_context');need(result?.actorId===actorId&&Array.isArray(result.drawers)&&Array.isArray(result.sessions),'No se ha podido verificar el puesto de Central.');context={mode:'central',operator:actorId,currency:'EUR',stores:[...new Map(result.drawers.map(d=>[d.storeId,{id:d.storeId,name:d.storeName}])).values()],drawers:result.drawers.map(d=>({...d,mode:'central'})),sessions:result.sessions};return copy(context);},
-  async selectWorkstation({storeId,drawerId,connectionId}){need(context,'Consulta los puestos antes de seleccionar.');const found=context.drawers.find(d=>d.id===drawerId&&d.storeId===storeId);need(found,'La caja no pertenece al establecimiento seleccionado.');selected=copy(found);if(nativeIdentifiers){need(typeof connectionId==='string'&&connectionId.length>0,'Falta la web seleccionada.');selected.sourceWebsite='web-'+connectionId;}session=null;customer=null;categoryTree=[];},
-  async selectSession(value){need(context,'Consulta los puestos antes de seleccionar.');const known=context.sessions.find(s=>s.id===value.id);need(known&&known.status==='open','La sesión ya no está disponible.');selected=copy(context.drawers.find(d=>d.id===known.drawerId));need(selected,'Ya no tienes acceso a esta caja.');session=copy(known);},
+  async selectWorkstation({storeId,drawerId,connectionId}){need(context,'Consulta los puestos antes de seleccionar.');const found=context.drawers.find(d=>d.id===drawerId&&d.storeId===storeId);need(found,'La caja no pertenece al establecimiento seleccionado.');selected=copy(found);if(nativeIdentifiers){need(typeof connectionId==='string'&&connectionId.length>0,'Falta la web seleccionada.');selected.sourceWebsite='web-'+connectionId;}session=null;customer=null;categoryTree=[];workspace=null;workspaceInflight=null;mappedCache=null;searchCache=null;},
+  async selectSession(value){need(context,'Consulta los puestos antes de seleccionar.');const known=context.sessions.find(s=>s.id===value.id);need(known&&known.status==='open','La sesión ya no está disponible.');selected=copy(context.drawers.find(d=>d.id===known.drawerId));need(selected,'Ya no tienes acceso a esta caja.');session=copy(known);workspace=null;workspaceInflight=null;mappedCache=null;searchCache=null;},
   async openSession({storeId,drawerId,openingCents}){need(selected?.id===drawerId&&station().storeId===storeId,'La caja no pertenece a la tienda.');const pendingKey=key('opening-'+drawerId),pending=storage.getItem(pendingKey),request=pending?JSON.parse(pending):{p_id:uuid(),p_drawer:drawerId,p_opening:openingCents};need(request.p_opening===openingCents,'Recupera primero la apertura pendiente con su importe original.');storage.setItem(pendingKey,JSON.stringify(request));remember(request.p_id,{rpc:'totus_tpv_local_open',request});const result=await call('totus_tpv_local_open',request);need(result?.id===request.p_id&&result.drawerId===drawerId,'No se ha verificado la apertura de caja.');need(station().id===drawerId,'La caja ha cambiado; recupera la apertura registrada.');session=result;storage.removeItem(pendingKey);return copy(session);},
   async categories(){const drawer=station(),result=await call('totus_tpv_local_categories',{p_drawer:drawer.id});need(station().id===drawer.id&&result?.storeId===drawer.storeId,'La tienda o la caja ha cambiado durante la consulta.');const visible=localCategories(result.categories);categoryTree=copy(result.categories);return visible;},
   async searchProducts({search='',page:pageIndex=0,pageSize=40,productId=0,variantGroupId=0,sortField='name',sortDirection='asc',categoryId=0,searchFields,catalogueFilters={},groupVariants=true}={}){
    if(nativeIdentifiers)station();else active();need(Number.isSafeInteger(pageIndex)&&pageIndex>=0&&pageIndex<=25000,'Página de catálogo no válida.');const fields=catalogueSearchFields(searchFields),items=await catalogue(),term=search.toLocaleLowerCase('es'),effectiveCategory=term?0:categoryId;
-   const chosen=new Set(effectiveCategory?[effectiveCategory]:[]),excluded=new Set((catalogueFilters.excludedCategories||[]).flatMap(id=>[...categoryFilterIds(categoryTree,id)]));
-   const mapped=items.filter(p=>p.metadata?.retiredFromCatalogue!==true&&p.metadata?.webDeleted!==true).filter(p=>!nativeIdentifiers||(p.metadata?.sourceWebsite===station().sourceWebsite&&Number.isSafeInteger(p.metadata.sourceProductId)&&p.metadata.sourceProductId>0)).map(p=>({id:nativeIdentifiers?p.metadata.sourceProductId+':'+(p.metadata.sourceVariantId||0):p.id,centralItemId:p.id,...(nativeIdentifiers?{nativeProductId:p.metadata.sourceProductId,nativeAttributeId:p.metadata.sourceVariantId||0}:{}),productId:p.product_id,variantId:p.variant_id,name:p.name,reference:p.reference,ean13:p.ean,barcode:p.ean,taxBasisPoints:p.tax_basis_points,priceCents:p.price_cents,netPriceCents:Number((BigInt(p.price_cents)*10000n+BigInt(10000+p.tax_basis_points)/2n)/BigInt(10000+p.tax_basis_points)),stock:p.stock,saleEnabled:p.active!==false,localTpv:!nativeIdentifiers,allowInactive:true,allowOutOfStock:true,temporaryLineNames:Boolean(nativeIdentifiers),unitPriceOverride:true,quantityUnit:p.quantity_unit||'unit',revision:p.revision,categoryId:p.metadata?.categoryId||0,categoryIds:Array.isArray(p.metadata?.categoryIds)?p.metadata.categoryIds.filter(Number.isSafeInteger):[],category:p.metadata?.category||'',variantAttributes:p.metadata?.variantAttributes||[],imageUrl:p.metadata?.imageUrl||'',images:p.metadata?.images||[]}));
-   let products=mapped.filter(p=>(!productId||Number(p.nativeProductId||0)===Number(productId)||String(p.productId)===String(productId))&&(productId||!effectiveCategory||[p.categoryId,...p.categoryIds].some(id=>chosen.has(id)))&&(productId||![p.categoryId,...p.categoryIds].some(id=>excluded.has(id)))&&(productId||!catalogueFilters.hideUnavailable||p.stock>0)&&(!term||fields.some(f=>String(p[{reference:'reference',ean13:'ean13',name:'name'}[f]||f]||'').toLocaleLowerCase('es').includes(term))));
-   const variantGroupsMap=new Map();
-   if(productId){
-    for(const p of products)for(const a of p.variantAttributes||[])if(a?.groupId&&a?.groupName&&!variantGroupsMap.has(a.groupId))variantGroupsMap.set(a.groupId,{id:a.groupId,name:a.groupName});
-    if(variantGroupId)products=products.filter(p=>(p.variantAttributes||[]).some(a=>Number(a.groupId)===Number(variantGroupId)));
-   }else if(groupVariants&&nativeIdentifiers){
-    const grouped=new Map();
-    for(const p of products){const key=String(p.nativeProductId||p.productId);let list=grouped.get(key);if(!list){list=[];grouped.set(key,list);}list.push(p);}
-    products=[...grouped.values()].map(list=>{
-     if(list.length===1)return list[0];
-     const first=list[0];
-     let baseName=first.name;
-     if(list.length>1){const splitters=[' · ',' - ',' : '];for(const sep of splitters){const parts=list.map(x=>x.name.split(sep)[0]);if(parts.every(pt=>pt&&pt===parts[0])&&parts[0].length>=3){baseName=parts[0];break;}}}
-     return {...first,id:'product:'+first.nativeProductId,name:baseName,chooseVariant:true,variantCount:list.length,stock:list.reduce((n,x)=>n+(Number.isFinite(x.stock)?x.stock:0),0),priceCents:Math.min(...list.map(x=>x.priceCents)),netPriceCents:Math.min(...list.map(x=>x.netPriceCents)),saleEnabled:list.some(x=>x.saleEnabled),allowOutOfStock:list.some(x=>x.allowOutOfStock),imageUrl:list.find(x=>x.imageUrl)?.imageUrl||''};
-    });
+   const websiteKey=nativeIdentifiers?station().sourceWebsite:'';
+   if(!mappedCache||mappedCache.items!==items||mappedCache.websiteKey!==websiteKey){
+    const mapped=items.filter(p=>p.metadata?.retiredFromCatalogue!==true&&p.metadata?.webDeleted!==true).filter(p=>!nativeIdentifiers||(p.metadata?.sourceWebsite===websiteKey&&Number.isSafeInteger(p.metadata.sourceProductId)&&p.metadata.sourceProductId>0)).map(p=>({id:nativeIdentifiers?p.metadata.sourceProductId+':'+(p.metadata.sourceVariantId||0):p.id,centralItemId:p.id,...(nativeIdentifiers?{nativeProductId:p.metadata.sourceProductId,nativeAttributeId:p.metadata.sourceVariantId||0}:{}),productId:p.product_id,variantId:p.variant_id,name:p.name,reference:p.reference,ean13:p.ean,barcode:p.ean,taxBasisPoints:p.tax_basis_points,priceCents:p.price_cents,netPriceCents:Number((BigInt(p.price_cents)*10000n+BigInt(10000+p.tax_basis_points)/2n)/BigInt(10000+p.tax_basis_points)),stock:p.stock,saleEnabled:p.active!==false,localTpv:!nativeIdentifiers,allowInactive:true,allowOutOfStock:true,temporaryLineNames:Boolean(nativeIdentifiers),unitPriceOverride:true,quantityUnit:p.quantity_unit||'unit',revision:p.revision,categoryId:p.metadata?.categoryId||0,categoryIds:Array.isArray(p.metadata?.categoryIds)?p.metadata.categoryIds.filter(Number.isSafeInteger):[],category:p.metadata?.category||'',variantAttributes:p.metadata?.variantAttributes||[],imageUrl:p.metadata?.imageUrl||'',images:p.metadata?.images||[]}));
+    mappedCache={items,websiteKey,mapped};searchCache=null;
+   }
+   const queryKey=JSON.stringify({websiteKey,term,effectiveCategory,productId,variantGroupId,sortField,sortDirection,fields,catalogueFilters,groupVariants});
+   let products,variantGroupsList,productCount;
+   if(searchCache&&searchCache.items===items&&searchCache.queryKey===queryKey){
+    ({products,variantGroupsList,productCount}=searchCache);
+   }else{
+    const chosen=new Set(effectiveCategory?[effectiveCategory]:[]),excluded=new Set((catalogueFilters.excludedCategories||[]).flatMap(id=>[...categoryFilterIds(categoryTree,id)]));
+    products=mappedCache.mapped.filter(p=>(!productId||Number(p.nativeProductId||0)===Number(productId)||String(p.productId)===String(productId))&&(productId||!effectiveCategory||[p.categoryId,...p.categoryIds].some(id=>chosen.has(id)))&&(productId||![p.categoryId,...p.categoryIds].some(id=>excluded.has(id)))&&(productId||!catalogueFilters.hideUnavailable||p.stock>0)&&(!term||fields.some(f=>String(p[{reference:'reference',ean13:'ean13',name:'name'}[f]||f]||'').toLocaleLowerCase('es').includes(term))));
+    const variantGroupsMap=new Map();
+    if(productId){
+     for(const p of products)for(const a of p.variantAttributes||[])if(a?.groupId&&a?.groupName&&!variantGroupsMap.has(a.groupId))variantGroupsMap.set(a.groupId,{id:a.groupId,name:a.groupName});
+     if(variantGroupId)products=products.filter(p=>(p.variantAttributes||[]).some(a=>Number(a.groupId)===Number(variantGroupId)));
+    }else if(groupVariants&&nativeIdentifiers){
+     const grouped=new Map();
+     for(const p of products){const key=String(p.nativeProductId||p.productId);let list=grouped.get(key);if(!list){list=[];grouped.set(key,list);}list.push(p);}
+     products=[...grouped.values()].map(list=>{
+      if(list.length===1)return list[0];
+      const first=list[0];
+      let baseName=first.name;
+      if(list.length>1){const splitters=[' · ',' - ',' : '];for(const sep of splitters){const parts=list.map(x=>x.name.split(sep)[0]);if(parts.every(pt=>pt&&pt===parts[0])&&parts[0].length>=3){baseName=parts[0];break;}}}
+      return {...first,id:'product:'+first.nativeProductId,name:baseName,chooseVariant:true,variantCount:list.length,stock:list.reduce((n,x)=>n+(Number.isFinite(x.stock)?x.stock:0),0),priceCents:Math.min(...list.map(x=>x.priceCents)),netPriceCents:Math.min(...list.map(x=>x.netPriceCents)),saleEnabled:list.some(x=>x.saleEnabled),allowOutOfStock:list.some(x=>x.allowOutOfStock),imageUrl:list.find(x=>x.imageUrl)?.imageUrl||''};
+     });
+    }
+    const field={price:'priceCents',stock:'stock',reference:'reference',id:'id'}[sortField]||'name';
+    const dir=sortDirection==='desc'?-1:1;
+    products.sort((a,b)=>{const x=a[field],y=b[field];return ((typeof x==='number'?x-y:esCollator.compare(String(x),String(y)))||esCollator.compare(String(a.id),String(b.id)))*dir;});
+    variantGroupsList=productId?[...variantGroupsMap.values()]:null;
+    productCount=new Set(products.map(row=>row.productId||row.id)).size;
+    searchCache={items,queryKey,products,variantGroupsList,productCount};
    }
    const size=pageSize==='all'||Number(pageSize)===0?Math.max(1,products.length):Math.max(1,Number(pageSize)||40);
-   const field={price:'priceCents',stock:'stock',reference:'reference',id:'id'}[sortField]||'name';products.sort((a,b)=>{const x=a[field],y=b[field];return ((typeof x==='number'?x-y:String(x).localeCompare(String(y),'es',{numeric:true}))||String(a.id).localeCompare(String(b.id)))*(sortDirection==='desc'?-1:1);});const result=products.slice(pageIndex*size,(pageIndex+1)*size);result.totalCount=products.length;result.pageCount=Math.max(1,Math.ceil(products.length/size));result.pageSize=pageSize==='all'||Number(pageSize)===0?'all':size;result.productCount=new Set(products.map(row=>row.productId||row.id)).size;result.hasMore=(pageIndex+1)*size<products.length;if(productId)result.variantGroups=[...variantGroupsMap.values()];return result;
+   const result=products.slice(pageIndex*size,(pageIndex+1)*size);result.totalCount=products.length;result.pageCount=Math.max(1,Math.ceil(products.length/size));result.pageSize=pageSize==='all'||Number(pageSize)===0?'all':size;result.productCount=productCount;result.hasMore=(pageIndex+1)*size<products.length;if(variantGroupsList)result.variantGroups=variantGroupsList;return result;
   },
   async customers({search='',offset=0,customerId=null}={}){station();const result=await call('totus_tpv_local_customers',{p_drawer:selected.id,p_search:search,p_offset:offset,p_customer:customerId});need(Array.isArray(result?.items)&&typeof result.hasMore==='boolean'&&result.items.every(c=>typeof c.id==='string'&&typeof c.name==='string'&&typeof c.addressLabel==='string'),'No se han podido verificar los clientes de Central.');return copy(result);},
   async setCustomer(value){guard();if(value){const checked=await call('totus_tpv_local_customers',{p_drawer:station().id,p_customer:value.id});need(checked?.items?.length===1&&checked.items[0].id===value.id,'El cliente ya no está disponible o no tienes permiso para seleccionarlo.');customer=copy(checked.items[0]);}else customer=null;return copy(customer);},

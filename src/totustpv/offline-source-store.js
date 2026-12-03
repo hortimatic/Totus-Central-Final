@@ -1,9 +1,10 @@
-import {PRESTASHOP_RESOURCES} from '../prestashop-readonly.js?v=9c4587b3bc373791653ac85cd52242249ccc90e7';
+import {PRESTASHOP_RESOURCES} from '../prestashop-readonly.js?v=b9ea8854d36d53a3ad70094ce7b883bec8dee3de';
 /** Device copy of an already imported Central catalogue; no remote import,
  * credentials, payment authority or delivery-journal mutations. */
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
 const need=value=>{if(!value)throw Error('La copia local del catálogo requiere una actualización.');};
-const canonical=value=>JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
+const fastHash=text=>{let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(16)+':'+text.length;};
+const canonical=value=>JSON.stringify(value);
 const fields=(row,keys)=>Object.fromEntries(keys.filter(key=>row[key]!==undefined).map(key=>[key,structuredClone(row[key])]));
 function project(source,scope){
  need(source&&source.connectionId===scope.connectionId&&source.revision===scope.revision&&source.productsComplete===true&&typeof source.store==='string'&&source.store.length<=100&&Array.isArray(source.products)&&source.products.length<=100000);
@@ -61,6 +62,9 @@ function deviceSourceStore({indexedDB,name,key}){
 export function createCentralCatalogueStore({scope,indexedDB=globalThis.indexedDB,name='totus-central-catalogue-device-v1'}={}){
  need(scope&&uuid(scope.actorId)&&uuid(scope.storeId)&&uuid(scope.drawerId));
  const key=JSON.stringify(['central',scope.actorId,scope.storeId,scope.drawerId]),run=deviceSourceStore({indexedDB,name,key});
- const validate=data=>{need(data&&/^[a-f0-9]{32}$/.test(data.revision)&&Array.isArray(data.items)&&data.items.length<=1000000);const seen=new Set();for(const row of data.items){need(row&&uuid(row.id)&&!seen.has(row.id)&&Number.isSafeInteger(row.price_cents)&&row.price_cents>=0&&Number.isSafeInteger(row.tax_basis_points)&&row.tax_basis_points>=0&&Number.isFinite(row.stock));seen.add(row.id);}need(canonical(data).length<=50000000);return data;};
- return Object.freeze({get:()=>run(false,(_store,row,done)=>{if(!row){done(null);return;}need(row.key===key&&row.fingerprint===canonical(row.data));done(validate(row.data));}),put:async source=>{const data=validate(source);return run(true,(store,_prior,done)=>{store.put({key,data,fingerprint:canonical(data)});done(true);});}});
+ const validate=data=>{need(data&&/^[a-f0-9]{32}$/.test(data.revision)&&Array.isArray(data.items)&&data.items.length<=1000000);const seen=new Set();for(const row of data.items){need(row&&uuid(row.id)&&!seen.has(row.id)&&Number.isSafeInteger(row.price_cents)&&row.price_cents>=0&&Number.isSafeInteger(row.tax_basis_points)&&row.tax_basis_points>=0&&Number.isFinite(row.stock));seen.add(row.id);}const raw=JSON.stringify(data);need(raw.length<=50000000);return {data,fingerprint:'fnv1a:'+fastHash(raw)};};
+ return Object.freeze({
+  get:()=>run(false,(_store,row,done)=>{if(!row){done(null);return;}if(row.key!==key||typeof row.fingerprint!=='string'||!row.fingerprint.startsWith('fnv1a:')){done(null);return;}try{const checked=validate(row.data);if(row.fingerprint!==checked.fingerprint){done(null);return;}done(checked.data);}catch{done(null);}}),
+  put:async source=>{const checked=validate(source);return run(true,(store,_prior,done)=>{store.put({key,data:checked.data,fingerprint:checked.fingerprint});done(true);});}
+ });
 }
