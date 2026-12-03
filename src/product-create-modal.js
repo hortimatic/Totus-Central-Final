@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
-import {WEBSITE_CHOICES} from './website-registry.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
-import {normalizeProductImage} from './productos-image-editor.js?v=c07a18cb194a4faf6f960ffa62de138723b02c50';
+import {esc} from './utils.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
+import {WEBSITE_CHOICES} from './website-registry.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
+import {normalizeProductImage} from './productos-image-editor.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1124,7 +1124,7 @@ function mountOdooCard(container, {
       }
       if (action === 'view-prestashop' && typeof onOpenPrestashop === 'function') {
         const sid = state.activeStoreTab || [...state.selectedStores][0] || defaultStore;
-        onOpenPrestashop(sid, initialProduct.source_id, btn);
+        onOpenPrestashop(sid, initialProduct.source_id);
         return;
       }
       if (action === 'pull-now' && typeof onPullNow === 'function') {
