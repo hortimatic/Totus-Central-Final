@@ -22,7 +22,7 @@ try{
   navigator.serviceWorker.register(new URL('../sw.js',import.meta.url).href).catch(()=>{});
  }
  await loadClient();
- await import('./app.js?v=1fb1a529cd1efb7b2ac35f77b0ab00777b9187fa');
+ await import('./app.js?v=753d5130bd79febf0e393be0f90a747e561c61c7');
 }catch{
  const message=document.getElementById('loginMessage');
  if(message){
