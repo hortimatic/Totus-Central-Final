@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=8580b61536768a4b9af54658278d5bec8be24d40';
-import {WEBSITE_CHOICES} from './website-registry.js?v=8580b61536768a4b9af54658278d5bec8be24d40';
-import {normalizeProductImage} from './productos-image-editor.js?v=8580b61536768a4b9af54658278d5bec8be24d40';
+import {esc} from './utils.js?v=d1216c80d58d874d8963cf48099d4f546c8e8286';
+import {WEBSITE_CHOICES} from './website-registry.js?v=d1216c80d58d874d8963cf48099d4f546c8e8286';
+import {normalizeProductImage} from './productos-image-editor.js?v=d1216c80d58d874d8963cf48099d4f546c8e8286';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -58,6 +58,7 @@ function mountOdooCard(container, {
   catalogLookup = null,
   onSaved = async () => {},
   onPublish = null,
+  onPullNow = null,
   onClose = null,
   onBack = null,
   isModal = true
@@ -825,6 +826,7 @@ function mountOdooCard(container, {
         </div>
         <div class="odoo-actions">
           ${onBack ? '<button type="button" class="odoo-btn" data-odoo-action="back">← Volver al catálogo</button>' : ''}
+          ${initialProduct?.source_id && typeof onPullNow === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="pull-now" ${state.busy ? 'disabled' : ''} title="Releer ahora mismo los datos completos desde PrestaShop">↻ Sincronizar desde web</button>` : ''}
           <button type="button" class="odoo-btn primary" data-odoo-action="save-central" ${state.busy ? 'disabled' : ''}>Guardar en Central</button>
           <button type="button" class="odoo-btn accent" data-odoo-action="save-publish" ${state.busy ? 'disabled' : ''}>Crear y publicar en PrestaShop</button>
           ${isModal ? `<button type="button" class="odoo-btn" data-odoo-action="close" ${state.busy ? 'disabled' : ''}>Cerrar</button>` : ''}
@@ -1109,6 +1111,37 @@ function mountOdooCard(container, {
       if (action === 'add-offer') {
         state.specificPrices.push({ attributeId: '0', reduction: 0, reductionType: 'percentage', reductionTax: true, price: -1, fromQuantity: 1, from: '', to: '' });
         render();
+        return;
+      }
+      if (action === 'pull-now' && typeof onPullNow === 'function') {
+        state.busy = true;
+        state.status = 'Sincronizando ficha completa desde PrestaShop...';
+        state.statusKind = '';
+        render();
+        try {
+          const fresh = await onPullNow(activeStoreId, initialProduct.id);
+          if (fresh?.id) {
+            const fd = fresh.details || {};
+            Object.assign(initialProduct, fresh);
+            state.name = fresh.name || state.name;
+            state.reference = fresh.sku || state.reference;
+            if (fd.description !== undefined) state.description = fd.description || '';
+            if (fd.descriptionShort !== undefined) state.descriptionShort = fd.descriptionShort || '';
+            if (fd.metaTitle !== undefined) state.metaTitle = fd.metaTitle || '';
+            if (fd.metaDescription !== undefined) state.metaDescription = fd.metaDescription || '';
+            if (fd.metaKeywords !== undefined) state.metaKeywords = fd.metaKeywords || '';
+            if (Array.isArray(fd.images)) state.images = fd.images.map(img => ({ ...img }));
+            if (fd.variantImages && typeof fd.variantImages === 'object') state.variantImages = { ...fd.variantImages };
+          }
+          state.status = 'Ficha sincronizada al momento desde PrestaShop.';
+          state.statusKind = 'ok';
+        } catch (err) {
+          state.status = err?.message || 'No se pudo sincronizar desde PrestaShop.';
+          state.statusKind = 'error';
+        } finally {
+          state.busy = false;
+          render();
+        }
         return;
       }
       if (action === 'save-central' || action === 'save-publish') {
