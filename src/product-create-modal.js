@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
-import {WEBSITE_CHOICES} from './website-registry.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
-import {normalizeProductImage} from './productos-image-editor.js?v=647a6358067c9500f7f6fc8588c739fbfd393425';
+import {esc} from './utils.js?v=cf2b30b948a92b0f60322342229357d27254523a';
+import {WEBSITE_CHOICES} from './website-registry.js?v=cf2b30b948a92b0f60322342229357d27254523a';
+import {normalizeProductImage} from './productos-image-editor.js?v=cf2b30b948a92b0f60322342229357d27254523a';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -80,6 +80,7 @@ function mountOdooCard(container, {
 
   const state = {
     tab: 'general',
+    editingVariantIndex: null,
     busy: false,
     status: '',
     statusKind: '',
@@ -161,6 +162,11 @@ function mountOdooCard(container, {
                 ? Number((((Number(catEntry.price_cents) / 100) / (1 + initTaxPct / 100)) - initNet).toFixed(6))
                 : 0,
               weight: toNum(meta.weightImpact ?? v.weight_impact ?? 0),
+              minimalQuantity: Math.max(1, Math.round(toNum(meta.minimalQuantity ?? 1))),
+              upc: String(meta.upc || ''),
+              isbn: String(meta.isbn || ''),
+              mpn: String(meta.mpn || ''),
+              ecotax: toNum(meta.ecotax || 0),
               stock: Number.isFinite(Number(catEntry?.stock)) ? Number(catEntry.stock) : 0,
               imageId: String(v.image_id || initDetails.variantImages?.[v.id] || ''),
               imageIndex: ''
@@ -481,9 +487,58 @@ function mountOdooCard(container, {
     </div>`;
   }
 
+  function resolveVariantImgIndex(v) {
+    if (v.imageIndex === '' && v.imageId) {
+      const matchedIdx = state.images.findIndex(img => String(img.id || '') === String(v.imageId) || (img.url && img.url === String(v.imageId)));
+      if (matchedIdx >= 0) v.imageIndex = String(matchedIdx);
+    }
+    return v.imageIndex;
+  }
+
   function renderVariantsTab() {
+    if (state.editingVariantIndex != null && state.variants[state.editingVariantIndex]) {
+      const i = state.editingVariantIndex;
+      const v = state.variants[i];
+      const imgIdx = resolveVariantImgIndex(v);
+      const finalNet = round2(toNum(state.priceNet) + toNum(v.impactNet));
+      const finalGross = round2(finalNet * (1 + toNum(state.taxPct) / 100));
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+        <button type="button" class="odoo-btn" data-odoo-action="back-variants">← Volver a combinaciones</button>
+        <strong>Editando combinación: ${h(v.attributesText || `Variación #${i + 1}`)}</strong>
+        <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="radio" name="odooDefaultVarDetail" data-odoo-var-default="${i}" ${v.isDefault ? 'checked' : ''}> Combinación predeterminada
+        </label>
+      </div>
+      <div class="odoo-grid-2">
+        <div class="odoo-col">
+          <div class="odoo-field"><span>Atributos</span><input data-odoo-var="${i}" data-key="attributesText" value="${h(v.attributesText)}" placeholder="Color: Negro"></div>
+          <div class="odoo-field"><span>Referencia</span><input data-odoo-var="${i}" data-key="reference" value="${h(v.reference)}" placeholder="${h((state.reference || 'REF') + '-V' + (i + 1))}"></div>
+          <div class="odoo-field"><span>EAN-13</span><input data-odoo-var="${i}" data-key="ean" maxlength="13" value="${h(v.ean)}" placeholder="Opcional"></div>
+          <div class="odoo-field"><span>UPC / ISBN / MPN</span><div style="display:flex;gap:6px"><input data-odoo-var="${i}" data-key="upc" value="${h(v.upc || '')}" placeholder="UPC"><input data-odoo-var="${i}" data-key="isbn" value="${h(v.isbn || '')}" placeholder="ISBN"><input data-odoo-var="${i}" data-key="mpn" value="${h(v.mpn || '')}" placeholder="MPN"></div></div>
+          <div class="odoo-field"><span>Cantidad mínima venta</span><input type="number" step="1" min="1" data-odoo-var="${i}" data-key="minimalQuantity" value="${h(v.minimalQuantity || 1)}"></div>
+        </div>
+        <div class="odoo-col">
+          <div class="odoo-field"><span>Coste neto (€)</span><input type="number" step="0.01" data-odoo-var="${i}" data-key="costNet" value="${h(v.costNet)}"></div>
+          <div class="odoo-field"><span>Impacto precio (sin IVA €)</span><div><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}"><p class="odoo-inline-note">Precio final: <strong>${h(finalNet.toFixed(2))} €</strong> sin IVA (<strong>${h(finalGross.toFixed(2))} €</strong> IVA incl.)</p></div></div>
+          <div class="odoo-field"><span>Impacto peso (kg)</span><input type="number" step="0.001" data-odoo-var="${i}" data-key="weight" value="${h(v.weight)}"></div>
+          <div class="odoo-field"><span>Ecotasa (€)</span><input type="number" step="0.01" min="0" data-odoo-var="${i}" data-key="ecotax" value="${h(v.ecotax || 0)}"></div>
+          <div class="odoo-field"><span>Stock (Cantidad)</span><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}"></div>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <strong style="display:block;margin-bottom:6px">Imagen asociada a esta combinación</strong>
+        ${state.images.length ? `<div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button type="button" class="odoo-btn ${imgIdx === '' ? 'primary' : ''}" data-odoo-pick-var-img="${i}" data-img-idx="" style="height:64px">Sin foto fija<br><small>(Portada)</small></button>
+          ${state.images.map((img, idx) => `<button type="button" data-odoo-pick-var-img="${i}" data-img-idx="${idx}" style="padding:4px;border-radius:8px;border:2px solid ${String(imgIdx) === String(idx) ? '#0f62fe' : '#cbd5e1'};background:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <img src="${h(img.url)}" alt="" style="width:52px;height:52px;object-fit:contain" referrerpolicy="no-referrer">
+            <span style="font-size:11px;font-weight:600">Foto #${idx + 1}</span>
+          </button>`).join('')}
+        </div>` : '<p class="odoo-inline-note">Sube primero imágenes en la pestaña Galería & Fotos.</p>'}
+      </div>`;
+    }
+
     return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px">
-      <p class="odoo-inline-note" style="margin:0">Cuando hay variaciones, el EAN se introduce en cada variación (o se deja vacío hasta recibir la mercancía). Cada variación puede llevar su propia imagen.</p>
+      <p class="odoo-inline-note" style="margin:0">Vista de combinaciones estilo PrestaShop. Pulsa el lápiz ✏️ para editar todos los campos e imagen de cada variación.</p>
       <button type="button" class="odoo-btn primary" data-odoo-action="add-variant">+ Añadir variación</button>
     </div>
     ${state.variants.length === 0
@@ -491,44 +546,36 @@ function mountOdooCard(container, {
       : `<table class="odoo-table">
           <thead>
             <tr>
-              <th>Pred.</th>
-              <th>Atributos (ej. Color: Negro)</th>
-              <th>Referencia</th>
-              <th>EAN-13 (opcional)</th>
-              <th>Coste (€)</th>
-              <th>Impacto sin IVA (€)</th>
-              <th>Peso (kg)</th>
-              <th>Stock</th>
               <th>Foto</th>
-              <th></th>
+              <th>Combinación</th>
+              <th>Referencia / EAN</th>
+              <th>Impacto precio (sin IVA)</th>
+              <th>Precio final (sin IVA)</th>
+              <th>Cantidad</th>
+              <th>Pred.</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-            ${state.variants.map((v, i) => `<tr>
-              <td style="text-align:center"><input type="radio" name="odooDefaultVar" data-odoo-var-default="${i}" ${v.isDefault ? 'checked' : ''}></td>
-              <td><input data-odoo-var="${i}" data-key="attributesText" value="${h(v.attributesText)}" placeholder="Color: Negro"></td>
-              <td><input data-odoo-var="${i}" data-key="reference" value="${h(v.reference)}" placeholder="${h((state.reference || 'REF') + '-V' + (i + 1))}"></td>
-              <td><input data-odoo-var="${i}" data-key="ean" maxlength="13" value="${h(v.ean)}" placeholder="Opcional"></td>
-              <td><input type="number" step="0.01" data-odoo-var="${i}" data-key="costNet" value="${h(v.costNet)}"></td>
-              <td><input type="number" step="0.01" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}"></td>
-              <td><input type="number" step="0.001" data-odoo-var="${i}" data-key="weight" value="${h(v.weight)}"></td>
-              <td><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}"></td>
-              <td>
-                ${(() => {
-                  if (v.imageIndex === '' && v.imageId) {
-                    const matchedIdx = state.images.findIndex(img => String(img.id || '') === String(v.imageId) || (img.url && img.url === String(v.imageId)));
-                    if (matchedIdx >= 0) v.imageIndex = String(matchedIdx);
-                  }
-                  const chosenImg = v.imageIndex !== '' ? state.images[Number(v.imageIndex)] : (state.images.find(img => img.isCover) || state.images[0]);
-                  const thumbUrl = chosenImg?.url || '';
-                  return `<div style="display:flex;align-items:center;gap:6px">${thumbUrl ? `<img src="${h(thumbUrl)}" alt="" style="width:28px;height:28px;object-fit:contain;border-radius:4px;flex-shrink:0;background:transparent" referrerpolicy="no-referrer">` : ''}<select data-odoo-var="${i}" data-key="imageIndex" style="min-width:110px">
-                    <option value="">Galería general</option>
-                    ${state.images.map((img, idx) => `<option value="${idx}" ${String(v.imageIndex) === String(idx) ? 'selected' : ''}>Foto #${idx + 1}</option>`).join('')}
-                  </select></div>`;
-                })()}
-              </td>
-              <td><button type="button" class="odoo-btn" data-odoo-remove-var="${i}">✕</button></td>
-            </tr>`).join('')}
+            ${state.variants.map((v, i) => {
+              const imgIdx = resolveVariantImgIndex(v);
+              const chosenImg = imgIdx !== '' ? state.images[Number(imgIdx)] : (state.images.find(img => img.isCover) || state.images[0]);
+              const thumbUrl = chosenImg?.url || '';
+              const finalNet = round2(toNum(state.priceNet) + toNum(v.impactNet));
+              return `<tr>
+                <td style="text-align:center;width:54px">${thumbUrl ? `<img src="${h(thumbUrl)}" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:6px;background:transparent" referrerpolicy="no-referrer">` : '—'}</td>
+                <td><button type="button" class="odoo-btn" data-odoo-edit-var="${i}" style="text-align:left;font-weight:600;background:transparent;border:none;padding:0;color:#0f172a;cursor:pointer">${h(v.attributesText || `Variación #${i + 1}`)}</button></td>
+                <td><div style="font-size:12px;font-weight:600">${h(v.reference || '—')}</div><div style="font-size:11px;color:#64748b">${h(v.ean || 'Sin EAN')}</div></td>
+                <td><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}" style="width:110px"></td>
+                <td style="font-weight:600">${h(finalNet.toFixed(6))} €</td>
+                <td><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}" style="width:80px"></td>
+                <td style="text-align:center"><input type="radio" name="odooDefaultVar" data-odoo-var-default="${i}" ${v.isDefault ? 'checked' : ''}></td>
+                <td style="white-space:nowrap">
+                  <button type="button" class="odoo-btn" data-odoo-edit-var="${i}" title="Editar combinación">✏️</button>
+                  <button type="button" class="odoo-btn" data-odoo-remove-var="${i}" title="Eliminar combinación">✕</button>
+                </td>
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>`}`;
   }
@@ -896,10 +943,10 @@ function mountOdooCard(container, {
         defaultVariantId: state.variants.find(v => v.isDefault)?.id || '',
         variantMeta: {
           ...Object.fromEntries(
-            state.variants.filter(v => v.id).map(v => [v.id, { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault) }])
+            state.variants.filter(v => v.id).map(v => [v.id, { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
           ),
           ...Object.fromEntries(
-            state.variants.map((v, idx) => [(v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(), { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault) }])
+            state.variants.map((v, idx) => [(v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(), { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
           )
         },
         variantImages: {
@@ -983,12 +1030,23 @@ function mountOdooCard(container, {
           attributesText: '',
           reference: `${state.reference || 'VAR'}-V${state.variants.length + 1}`,
           ean: '',
+          upc: '',
+          isbn: '',
+          mpn: '',
+          ecotax: 0,
+          minimalQuantity: 1,
           costNet: state.costNet,
           impactNet: 0,
-          weight: state.weight,
+          weight: 0,
           stock: 0,
           imageIndex: ''
         });
+        state.editingVariantIndex = state.variants.length - 1;
+        render();
+        return;
+      }
+      if (action === 'back-variants') {
+        state.editingVariantIndex = null;
         render();
         return;
       }
@@ -1061,8 +1119,20 @@ function mountOdooCard(container, {
       }
     }
 
+    const editVar = e.target.closest('[data-odoo-edit-var]');
+    if (editVar) { state.editingVariantIndex = Number(editVar.dataset.odooEditVar); render(); return; }
+    const pickVarImg = e.target.closest('[data-odoo-pick-var-img]');
+    if (pickVarImg) {
+      const vi = Number(pickVarImg.dataset.odooPickVarImg);
+      if (state.variants[vi]) {
+        state.variants[vi].imageIndex = String(pickVarImg.dataset.imgIdx ?? '');
+        state.variants[vi].imageId = state.variants[vi].imageIndex !== '' ? String(state.images[Number(state.variants[vi].imageIndex)]?.id || '') : '';
+      }
+      render();
+      return;
+    }
     const delVar = e.target.closest('[data-odoo-remove-var]');
-    if (delVar) { state.variants.splice(Number(delVar.dataset.odooRemoveVar), 1); render(); return; }
+    if (delVar) { state.variants.splice(Number(delVar.dataset.odooRemoveVar), 1); state.editingVariantIndex = null; render(); return; }
     const delTag = e.target.closest('[data-odoo-remove-tag]');
     if (delTag) { state.tags.splice(Number(delTag.dataset.odooRemoveTag), 1); render(); return; }
     const addRel = e.target.closest('[data-odoo-add-rel]');
