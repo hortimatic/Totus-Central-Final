@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=90ce1f32e58eaac494be1a9c1e0d1be3307481e4';
-import {WEBSITE_CHOICES} from './website-registry.js?v=90ce1f32e58eaac494be1a9c1e0d1be3307481e4';
-import {normalizeProductImage} from './productos-image-editor.js?v=90ce1f32e58eaac494be1a9c1e0d1be3307481e4';
+import {esc} from './utils.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
+import {WEBSITE_CHOICES} from './website-registry.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
+import {normalizeProductImage} from './productos-image-editor.js?v=31bcc529b2bac27bf955da4033921b4baa0e199b';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -151,7 +151,9 @@ function mountOdooCard(container, {
             reference: v.sku || '',
             ean: catEntry?.ean || '',
             costNet: toNum(v.cost_net),
-            impactNet: 0,
+            impactNet: catEntry && Number.isFinite(Number(catEntry.price_cents))
+              ? Number((((Number(catEntry.price_cents) / 100) / (1 + initTaxPct / 100)) - initNet).toFixed(6))
+              : 0,
             weight: toNum(initDetails.weight || 0),
             stock: Number.isFinite(Number(catEntry?.stock)) ? Number(catEntry.stock) : 0,
             imageId: String(v.image_id || initDetails.variantImages?.[v.id] || ''),
@@ -855,14 +857,25 @@ function mountOdooCard(container, {
           isCover: Boolean(img.isCover)
         })),
         suppliers: state.suppliers,
-        variantImages: Object.fromEntries(
-          state.variants
-            .filter(v => v.id && v.imageIndex !== '' && state.images[Number(v.imageIndex)])
-            .map(v => {
-              const im = state.images[Number(v.imageIndex)];
-              return [v.id, String(im.id || im.url || '')];
-            })
-        ),
+        variantImages: {
+          ...Object.fromEntries(
+            state.variants
+              .filter(v => v.id && v.imageIndex !== '' && state.images[Number(v.imageIndex)])
+              .map(v => {
+                const im = state.images[Number(v.imageIndex)];
+                return [v.id, String(im.id || im.url || '')];
+              })
+          ),
+          ...Object.fromEntries(
+            state.variants
+              .map((v, idx) => [v, (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim()])
+              .filter(([v]) => v.imageIndex !== '' && state.images[Number(v.imageIndex)])
+              .map(([v, refKey]) => {
+                const im = state.images[Number(v.imageIndex)];
+                return [refKey, String(im.id || im.url || '')];
+              })
+          )
+        },
         variants: state.variants.map((v, idx) => ({
           ...(v.id ? { id: v.id } : {}),
           reference: (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(),
