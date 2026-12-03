@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=cf2b30b948a92b0f60322342229357d27254523a';
-import {WEBSITE_CHOICES} from './website-registry.js?v=cf2b30b948a92b0f60322342229357d27254523a';
-import {normalizeProductImage} from './productos-image-editor.js?v=cf2b30b948a92b0f60322342229357d27254523a';
+import {esc} from './utils.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
+import {WEBSITE_CHOICES} from './website-registry.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
+import {normalizeProductImage} from './productos-image-editor.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -158,9 +158,14 @@ function mountOdooCard(container, {
               reference: v.sku || '',
               ean: catEntry?.ean || '',
               costNet: toNum(v.cost_net),
-              impactNet: catEntry && Number.isFinite(Number(catEntry.price_cents))
-                ? Number((((Number(catEntry.price_cents) / 100) / (1 + initTaxPct / 100)) - initNet).toFixed(6))
-                : 0,
+              impactNet: (() => {
+                if (!catEntry || !Number.isFinite(Number(catEntry.price_cents))) return 0;
+                const baseCents = Math.round(initGross * 100);
+                if (Number(catEntry.price_cents) === baseCents) return 0;
+                const rawBaseNet = initGross / (1 + initTaxPct / 100);
+                const diff = ((Number(catEntry.price_cents) / 100) / (1 + initTaxPct / 100)) - rawBaseNet;
+                return Math.abs(diff) < 0.0005 ? 0 : Number(diff.toFixed(6));
+              })(),
               weight: toNum(meta.weightImpact ?? v.weight_impact ?? 0),
               minimalQuantity: Math.max(1, Math.round(toNum(meta.minimalQuantity ?? 1))),
               upc: String(meta.upc || ''),

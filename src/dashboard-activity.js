@@ -1,7 +1,7 @@
-import {selectReportData} from './report-period.js?v=cf2b30b948a92b0f60322342229357d27254523a';
-import {informationalTaxPayments} from './payment-information.js?v=cf2b30b948a92b0f60322342229357d27254523a';
-import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=cf2b30b948a92b0f60322342229357d27254523a';
-import {esc,money,fmtDate} from './utils.js?v=cf2b30b948a92b0f60322342229357d27254523a';
+import {selectReportData} from './report-period.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
+import {informationalTaxPayments} from './payment-information.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
+import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
+import {esc,money,fmtDate} from './utils.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
 const dateOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
 export function activitySeries(data,filters){
  const {from,to}=filters;
