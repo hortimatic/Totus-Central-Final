@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
-import {WEBSITE_CHOICES} from './website-registry.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
-import {normalizeProductImage} from './productos-image-editor.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
+import {esc} from './utils.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
+import {WEBSITE_CHOICES} from './website-registry.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
+import {normalizeProductImage} from './productos-image-editor.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -835,7 +835,7 @@ function mountOdooCard(container, {
         relatedProductIds: state.relatedProductIds,
         images: state.images.map(img => ({
           ...(img.id ? { id: img.id } : {}),
-          url: img.url && !img.url.startsWith('data:') ? img.url : '',
+          url: img.url || (img.base64 ? `data:image/png;base64,${img.base64}` : ''),
           name: img.name || 'imagen.png',
           legend: (img.legend || '').slice(0, 128),
           isCover: Boolean(img.isCover)

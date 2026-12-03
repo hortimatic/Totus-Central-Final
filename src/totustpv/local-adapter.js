@@ -1,8 +1,8 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
+import {localCategories,categoryFilterIds} from './local-categories.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=ecea98a06214ed04eb234ac73e2f096450e558ff';
+import {catalogueSearchFields} from './search-preferences.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
+import {createCentralCatalogueStore} from './offline-source-store.js?v=a83eb09c54264e278d1a35659b0494a5b4616bcd';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
