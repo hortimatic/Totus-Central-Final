@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=b213e060e31dec874ffb3e8da6eb58b2c46ee08d';
-import {WEBSITE_CHOICES} from './website-registry.js?v=b213e060e31dec874ffb3e8da6eb58b2c46ee08d';
-import {normalizeProductImage} from './productos-image-editor.js?v=b213e060e31dec874ffb3e8da6eb58b2c46ee08d';
+import {esc} from './utils.js?v=b8f021ae91de73a223328dfb6282f2a87f94b860';
+import {WEBSITE_CHOICES} from './website-registry.js?v=b8f021ae91de73a223328dfb6282f2a87f94b860';
+import {normalizeProductImage} from './productos-image-editor.js?v=b8f021ae91de73a223328dfb6282f2a87f94b860';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -154,6 +154,7 @@ function mountOdooCard(container, {
             impactNet: 0,
             weight: toNum(initDetails.weight || 0),
             stock: Number.isFinite(Number(catEntry?.stock)) ? Number(catEntry.stock) : 0,
+            imageId: String(v.image_id || initDetails.variantImages?.[v.id] || ''),
             imageIndex: ''
           };
         })
@@ -477,6 +478,10 @@ function mountOdooCard(container, {
               <td><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}"></td>
               <td>
                 ${(() => {
+                  if (v.imageIndex === '' && v.imageId) {
+                    const matchedIdx = state.images.findIndex(img => String(img.id || '') === String(v.imageId) || (img.url && img.url === String(v.imageId)));
+                    if (matchedIdx >= 0) v.imageIndex = String(matchedIdx);
+                  }
                   const chosenImg = v.imageIndex !== '' ? state.images[Number(v.imageIndex)] : (state.images.find(img => img.isCover) || state.images[0]);
                   const thumbUrl = chosenImg?.url || '';
                   return `<div style="display:flex;align-items:center;gap:6px">${thumbUrl ? `<img src="${h(thumbUrl)}" alt="" style="width:28px;height:28px;object-fit:contain;border-radius:4px;flex-shrink:0;background:transparent" referrerpolicy="no-referrer">` : ''}<select data-odoo-var="${i}" data-key="imageIndex" style="min-width:110px">
@@ -850,6 +855,14 @@ function mountOdooCard(container, {
           isCover: Boolean(img.isCover)
         })),
         suppliers: state.suppliers,
+        variantImages: Object.fromEntries(
+          state.variants
+            .filter(v => v.id && v.imageIndex !== '' && state.images[Number(v.imageIndex)])
+            .map(v => {
+              const im = state.images[Number(v.imageIndex)];
+              return [v.id, String(im.id || im.url || '')];
+            })
+        ),
         variants: state.variants.map((v, idx) => ({
           ...(v.id ? { id: v.id } : {}),
           reference: (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(),
