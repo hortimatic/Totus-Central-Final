@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -343,9 +343,6 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   if(String(bMeta.minimalQuantity??'1')!==String(dMeta.minimalQuantity??'1'))cChanges.push({field:'minimal_quantity',value:String(Math.max(1,Number(dMeta.minimalQuantity||1)))});
   for(const k of ['upc','isbn','mpn']){if(String(bMeta[k]??'')!==String(dMeta[k]??''))cChanges.push({field:k,value:String(dMeta[k]??'')});}
   if(Number(bMeta.ecotax??0)!==Number(dMeta.ecotax??0))cChanges.push({field:'ecotax',value:Number(dMeta.ecotax??0).toFixed(6)});
-  if(String(bDet.defaultVariantId||'')!==String(d.defaultVariantId||'')&&(d.defaultVariantId===v.id||bDet.defaultVariantId===v.id)){
-   cChanges.push({field:'default_on',value:d.defaultVariantId===v.id?'1':'0'});
-  }
   if(cChanges.length){
    const combReq=await deriveSubRequestId(job.external_request,'comb-'+v.source_id);
    const args={resource:'combinations',record_id:String(v.source_id),expected_product_id:remoteId,changes:cChanges};
@@ -668,5 +665,5 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    return finish('completed','La web ya contiene exactamente los cambios guardados.',{verified:true,unchanged:true});
   }
   return finish('completed','Cambios guardados y comprobados en la web.',{verified:true,recordId:plan.record_id});
- }catch{return finish('uncertain','No se ha podido confirmar el envío. Se conserva la misma solicitud para comprobarla sin duplicarla.');}
+ }catch(error){return finish('uncertain','No se ha podido confirmar el envío: '+String(error?.message||error));}
 }
