@@ -1,10 +1,10 @@
-import {readPrestashopPage,readPrestashopProductItem} from '../../../supabase/functions/totus-connections/prestashop.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {readPrestashopProductCreateProfile,runPrestashopProductCreate} from '../../../supabase/functions/totus-connections/prestashop-create.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {runPrestashopProductStage,validateProductStage} from '../../../supabase/functions/totus-connections/prestashop-product-stage.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {createContactCategory,directoryMutationSignature} from '../../../supabase/functions/totus-connections/contact-directory-write.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {categoryCreateRequest} from '../../category-create-contract.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {assertQaTarget} from './qa-policy.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
+import {readPrestashopPage,readPrestashopProductItem} from '../../../supabase/functions/totus-connections/prestashop.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {readPrestashopProductCreateProfile,runPrestashopProductCreate} from '../../../supabase/functions/totus-connections/prestashop-create.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {runPrestashopProductStage,validateProductStage} from '../../../supabase/functions/totus-connections/prestashop-product-stage.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {createContactCategory,directoryMutationSignature} from '../../../supabase/functions/totus-connections/contact-directory-write.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {categoryCreateRequest} from '../../category-create-contract.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {assertQaTarget} from './qa-policy.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const resources=new Set(['categories','manufacturers','suppliers','tax_rule_groups','tax_rules','taxes','countries','product_options','product_option_values','languages','currencies']);
 /** The official Webservice uses id_shop for reads AND writes. Bind it here to

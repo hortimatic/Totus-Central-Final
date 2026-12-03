@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)

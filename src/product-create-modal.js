@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {WEBSITE_CHOICES} from './website-registry.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
-import {normalizeProductImage} from './productos-image-editor.js?v=9a03455303e2f44b47a07b43372dd9e64200db08';
+import {esc} from './utils.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {WEBSITE_CHOICES} from './website-registry.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
+import {normalizeProductImage} from './productos-image-editor.js?v=43140807e4f378bc479b9406c9ad780be17921ee';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1200,6 +1200,33 @@ function mountOdooCard(container, {
   if (firstStore) {
     void loadStoreMeta(firstStore);
     void loadRelatedCatalog(firstStore);
+    if (initialProduct?.id && typeof rpc === 'function') {
+      void rpc('totus_central_product_detail', { p_store: firstStore, p_product: initialProduct.id }).then(fresh => {
+        if (!fresh?.id) return;
+        const fd = fresh.details || {};
+        if (Array.isArray(fresh.variants)) {
+          const defId = String(fd.defaultVariantId || '');
+          const anyDef = fresh.variants.some(x => x.is_default || fd.variantMeta?.[x.id]?.isDefault || x.id === defId);
+          for (const sv of state.variants) {
+            const fv = fresh.variants.find(x => x.id === sv.id);
+            if (!fv) continue;
+            const catE = Array.isArray(fresh.catalogue) ? fresh.catalogue.find(c => c.variant_id === fv.id) : null;
+            if (!sv.imageId && (fv.image_id || fd.variantImages?.[fv.id])) {
+              sv.imageId = String(fv.image_id || fd.variantImages?.[fv.id] || '');
+              sv.imageIndex = '';
+            }
+            if (catE?.ean && !sv.ean) sv.ean = catE.ean;
+            if (anyDef) sv.isDefault = fv.id === defId || Boolean(fv.is_default) || Boolean(fd.variantMeta?.[fv.id]?.isDefault);
+            const wImp = fd.variantMeta?.[fv.id]?.weightImpact ?? fv.weight_impact;
+            if (wImp != null && sv.weight === 0) sv.weight = toNum(wImp);
+          }
+        }
+        if (Array.isArray(fd.specificPrices) && !state.specificPrices.length) {
+          state.specificPrices = fd.specificPrices.map(sp => ({ ...sp }));
+        }
+        render();
+      }).catch(() => {});
+    }
   }
   return dialog;
 }
