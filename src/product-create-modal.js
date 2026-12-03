@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
-import {WEBSITE_CHOICES} from './website-registry.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
-import {normalizeProductImage} from './productos-image-editor.js?v=b7931fbbc955085cc28922e33994b3ef077c2264';
+import {esc} from './utils.js?v=570e21880e733215e89b24f16666d85bae787246';
+import {WEBSITE_CHOICES} from './website-registry.js?v=570e21880e733215e89b24f16666d85bae787246';
+import {normalizeProductImage} from './productos-image-editor.js?v=570e21880e733215e89b24f16666d85bae787246';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1004,6 +1004,21 @@ function mountOdooCard(container, {
       }
       delete state.expectedRevisionByStore[storeId];
       delete state.catalogueRevisionsByStore[storeId];
+      if (savedId && typeof rpc === 'function') {
+        try {
+          const fresh = await rpc('totus_central_product_detail', { p_store: storeId, p_product: savedId });
+          if (fresh?.updated_at) state.expectedRevisionByStore[storeId] = fresh.updated_at;
+          if (Array.isArray(fresh?.variants)) {
+            for (let vi = 0; vi < state.variants.length; vi++) {
+              const sv = state.variants[vi];
+              if (sv.id) continue;
+              const vRef = (sv.reference || `${state.reference.trim()}-V${vi + 1}`).trim();
+              const matched = fresh.variants.find(fv => fv.active !== false && String(fv.sku || '').trim() === vRef);
+              if (matched?.id) sv.id = matched.id;
+            }
+          }
+        } catch {}
+      }
       results.push({ storeId, id: savedId, res });
     }
     return results;
