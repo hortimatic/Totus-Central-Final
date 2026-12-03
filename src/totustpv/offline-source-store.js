@@ -1,4 +1,4 @@
-import {PRESTASHOP_RESOURCES} from '../prestashop-readonly.js?v=ef80ed353cd85aafa0ddd4cf0872f3efd8a92e2e';
+import {PRESTASHOP_RESOURCES} from '../prestashop-readonly.js?v=90c5c11066aec5a1a729b0ae58023ba7e6aac566';
 /** Device copy of an already imported Central catalogue; no remote import,
  * credentials, payment authority or delivery-journal mutations. */
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
