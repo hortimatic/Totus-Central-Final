@@ -1,5 +1,5 @@
-import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
-import {WEBSITE_CHOICES} from './website-registry.js?v=0c5038342239bee6daf11d2108ad2b836d4e5697';
+import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
+import {WEBSITE_CHOICES} from './website-registry.js?v=867609b8904e2e35ed4c55e928a0193d52988986';
 
 // Back-office CSRF navigation tokens are not Webservice keys. The native API
 // cannot generate them. Keep an explicitly supplied link in this tab's session,
@@ -20,4 +20,27 @@ export function saveBackofficeLink(value,store,owner,storage=sessionStorage){
 export function productBackofficeUrl(record,store,owner,storage=sessionStorage){
  if(!/^[1-9]\d*$/.test(String(record?.id||'')))return '';
  try{const saved=storage.getItem(storageKey(owner,store));if(!saved)return '';const url=new URL(normalizeBackofficeLink(saved,store));url.pathname+='/'+record.id;return url.href;}catch{return '';}
+}
+const DEFAULT_ADMIN_PATH={'https://newoldsmok.com':'/admin777'};
+export function saveAdminBasePath(value,store){
+ const origin=resolveStoreOrigin(store);
+ let url;try{url=new URL(String(value||'').trim());}catch{throw Error('Pega la URL de acceso al administrador de PrestaShop (ej. '+origin+'/admin123).');}
+ if(!origin||url.origin!==origin)throw Error('La URL debe pertenecer a '+origin);
+ const match=url.pathname.match(/^\/([^/]+)/);
+ if(!match||!match[1])throw Error('No se detectó la carpeta del administrador en la URL.');
+ const adminPath='/'+match[1];
+ try{localStorage.setItem('totus-admin-path:'+origin,adminPath);}catch{}
+ return adminPath;
+}
+export function directBackofficeProductUrl(remoteId,store,owner){
+ if(!/^[1-9]\d*$/.test(String(remoteId||'')))return '';
+ const withToken=productBackofficeUrl({id:remoteId},store,owner);
+ if(withToken)return withToken;
+ const origin=resolveStoreOrigin(store);
+ if(!origin)return '';
+ let adminPath='';
+ try{adminPath=localStorage.getItem('totus-admin-path:'+origin)||'';}catch{}
+ if(!adminPath)adminPath=DEFAULT_ADMIN_PATH[origin]||'';
+ if(!adminPath)return '';
+ return origin+adminPath+'/index.php/sell/catalog/products/'+encodeURIComponent(String(remoteId));
 }
