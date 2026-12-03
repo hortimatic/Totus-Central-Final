@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=5a325c7c257607f5947311ac4435f0cc48ef5e28';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=5a325c7c257607f5947311ac4435f0cc48ef5e28';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=3f55e51d0ad8f292ec1eeb3ecac630b60f7e54b2';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -55,6 +55,8 @@ export function createStockWorkspace({
   const productImageMap = new Map();
   const categoriesCache = new Map();
   const variantsCache = new Map();
+  const sortedStockCache = new Map();
+  const catCollator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 
   const identity = () => actor()?.id || actor() || '';
   const storeObj = () => stores.find(s => s.id === selectedStoreId) || stores[0] || null;
@@ -243,6 +245,46 @@ export function createStockWorkspace({
     return { items, total };
   }
 
+  function buildCategoryTree(raw = []) {
+    const nodes = raw.map(c => ({
+      id: Number(c.id),
+      parentId: Number(c.parentId ?? c.id_parent ?? c.parent_id ?? 0),
+      name: Array.isArray(c.name) ? (c.name[0]?.value || '') : (c.name || ''),
+      label: Array.isArray(c.name) ? (c.name[0]?.value || '') : (c.name || '')
+    })).filter(c => Number.isSafeInteger(c.id) && c.id > 0);
+    const byId = new Map(nodes.map(c => [c.id, c]));
+    const childrenMap = new Map();
+    for (const c of nodes) {
+      const pid = byId.has(c.parentId) && c.parentId !== c.id ? c.parentId : 0;
+      if (!childrenMap.has(pid)) childrenMap.set(pid, []);
+      childrenMap.get(pid).push(c);
+    }
+    const home = nodes.find(c => c.id === 2 && childrenMap.has(2));
+    const rootPid = home ? 2 : 0;
+    const out = [];
+    const seen = new Set();
+    function visit(pid, depth) {
+      const kids = (childrenMap.get(pid) || []).slice().sort((a, b) => catCollator.compare(a.name, b.name));
+      for (const node of kids) {
+        if (seen.has(node.id)) continue;
+        seen.add(node.id);
+        const hasChildren = (childrenMap.get(node.id) || []).length > 0;
+        const prefix = depth > 0 ? `${'— '.repeat(depth)}` : '';
+        out.push({ ...node, parentId: pid, depth, hasChildren, label: `${prefix}${node.name}` });
+        if (hasChildren) visit(node.id, depth + 1);
+      }
+    }
+    visit(rootPid, 0);
+    if (home && !seen.has(home.id)) {
+      out.push({ ...home, parentId: 0, depth: 0, hasChildren: true, label: home.name });
+      seen.add(home.id);
+    }
+    for (const c of nodes.slice().sort((a, b) => catCollator.compare(a.name, b.name))) {
+      if (!seen.has(c.id)) out.push({ ...c, depth: 0, hasChildren: (childrenMap.get(c.id) || []).length > 0 });
+    }
+    return out;
+  }
+
   async function loadCategories() {
     if (!selectedStoreId) { categories = []; return; }
     if (categoriesCache.has(selectedStoreId)) {
@@ -250,12 +292,7 @@ export function createStockWorkspace({
       return;
     }
     const res = await callStock({ action: 'categories', storeId: selectedStoreId });
-    categories = (Array.isArray(res?.categories) ? res.categories : []).map(c => ({
-      id: Number(c.id),
-      parentId: Number(c.parentId ?? c.id_parent ?? c.parent_id ?? 0),
-      name: Array.isArray(c.name) ? (c.name[0]?.value || '') : (c.name || ''),
-      label: Array.isArray(c.name) ? (c.name[0]?.value || '') : (c.name || '')
-    }));
+    categories = buildCategoryTree(Array.isArray(res?.categories) ? res.categories : []);
     categoriesCache.set(selectedStoreId, categories);
   }
 
@@ -297,6 +334,30 @@ export function createStockWorkspace({
   }
 
   async function reloadCatalogue() {
+    if (sortOrder === 'stock' && tab === 'stock') {
+      const size = Number(pageSize) || 20;
+      const cacheKey = `${selectedStoreId}:${categoryId}:${search.trim()}:${includeDisabled ? 1 : 0}`;
+      let cached = sortedStockCache.get(cacheKey);
+      if (!cached) {
+        const first = await searchProducts({ page: 0, pageSize: 50 });
+        const all = [...first.items];
+        const total = first.total;
+        const maxPages = Math.min(20, Math.ceil(total / 50));
+        for (let p = 1; p < maxPages; p += 5) {
+          const batch = [];
+          for (let k = p; k < Math.min(p + 5, maxPages); k++) batch.push(searchProducts({ page: k, pageSize: 50 }));
+          const results = await Promise.all(batch);
+          for (const r of results) all.push(...r.items);
+        }
+        all.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || ''));
+        cached = { items: all, total: Math.max(total, all.length) };
+        sortedStockCache.set(cacheKey, cached);
+      }
+      totalProducts = cached.total;
+      products = cached.items.slice(page * size, (page + 1) * size);
+      prefetchVisibleVariants(products);
+      return;
+    }
     const res = await searchProducts();
     products = res.items;
     totalProducts = res.total;
@@ -320,6 +381,7 @@ export function createStockWorkspace({
     gunMatches = [];
     productImageMap.clear();
     variantsCache.clear();
+    sortedStockCache.clear();
     categories = [];
     products = [];
     totalProducts = 0;
@@ -362,7 +424,7 @@ export function createStockWorkspace({
     const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><div class="tpv-stock-sound-vol"><div class="tpv-stock-sound-vol-head"><span>Volumen</span><output data-stock-sound-vol-out>${sp.volume} %</output></div><input type="range" min="0" max="100" step="5" value="${sp.volume}" aria-label="Volumen del pitido" data-stock-sound-volume></div><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
     return `<div class="tpv-catalogue-controls tpv-controls-compact">
       <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar o escanear EAN / ref." aria-label="Buscar o escanear artículo" value="${esc(search)}" autocomplete="off"></label>
-      <label aria-label="Categoría"><select data-stock-category aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
+      <label aria-label="Categoría"><select data-stock-category data-preserve-option-order aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0" data-cat-depth="0" data-cat-parent="0" data-cat-has-children="0" data-cat-name="Todas las categorías">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" data-cat-depth="${c.depth || 0}" data-cat-parent="${c.parentId || 0}" data-cat-has-children="${c.hasChildren ? '1' : '0'}" data-cat-name="${esc(c.name)}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
       <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista, orden, deshabilitados y sonido">⚙</summary><div>${view}${sortCfg}${disabledCfg}${soundCfg}</div></details>
       ${selectedCategory ? `<button type="button" class="btn secondary tpv-category-back" data-stock-parent-category="${parentCategory?.id || 0}" aria-label="← ${esc(parentCategory?.name || 'Todas las categorías')}" title="Volver a ${esc(parentCategory?.name || 'Todas las categorías')}">←</button>` : ''}
     </div>`;
@@ -473,19 +535,46 @@ export function createStockWorkspace({
     </dialog>`;
   }
 
+  function marginSummary(priceCents, costCents) {
+    if (!Number.isSafeInteger(priceCents) || !Number.isSafeInteger(costCents)) return '';
+    const diff = priceCents - costCents;
+    const pctCost = costCents > 0 ? ((diff / costCents) * 100).toFixed(1).replace('.', ',') : null;
+    const pctPvp = priceCents > 0 ? ((diff / priceCents) * 100).toFixed(1).replace('.', ',') : null;
+    const parts = [pctCost !== null ? `${pctCost} % s/coste` : '', pctPvp !== null ? `${pctPvp} % s/PVP` : ''].filter(Boolean).join(' · ');
+    return `${diff >= 0 ? '+' : ''}${money(diff)}${parts ? ` (${parts})` : ''}`;
+  }
+
   function infoDialogHtml() {
     if (!infoProduct) return '';
     const p = infoProduct;
     const ean = p.ean13 || p.barcode || p.upc || '';
+    const showCost = canReadCost() && Number.isSafeInteger(p.costCents);
+    const marginText = showCost ? marginSummary(p.priceCents, p.costCents) : '';
     const details = [
       ['Referencia', p.reference],
       ['Código EAN', ean],
       ['Existencias', p.chooseVariant ? 'Por variante' : `${p.stock} uds.`],
       ['Estado', p.saleEnabled === false ? 'Deshabilitado en la web' : 'Disponible'],
       ['Precio', money(p.priceCents) + ' con IVA'],
-      ...(canReadCost() && Number.isSafeInteger(p.costCents) ? [['Coste sin IVA', money(p.costCents)]] : [])
+      ...(showCost ? [['Coste sin IVA', money(p.costCents)]] : []),
+      ...(marginText ? [['Margen', marginText]] : [])
     ].filter(([, v]) => v !== '' && v !== undefined);
-    return `<dialog class="tpv-product-dialog tpv-item-info-dialog" aria-labelledby="stock-item-info-title"><header class="tpv-product-heading"><div><small>INFORMACIÓN DEL ARTÍCULO</small><h3 id="stock-item-info-title">${esc(p.name)}</h3></div><button type="button" class="btn secondary" data-stock-close-info aria-label="Cerrar información del artículo">×</button></header><div class="tpv-item-info-content">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" referrerpolicy="no-referrer">` : `<div class="tpv-item-info-image">${productIcon}</div>`}<dl>${details.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></div></dialog>`;
+    const cachedVariants = p.chooseVariant ? variantsCache.get(`${selectedStoreId}:${p.nativeProductId}`) : null;
+    const variantsSection = p.chooseVariant
+      ? `<div class="tpv-item-info-variants"><h4>Variaciones (${cachedVariants ? cachedVariants.length : p.variantCount || '…'})</h4>${
+          !cachedVariants
+            ? '<p class="small muted">Cargando variaciones…</p>'
+            : cachedVariants.length
+              ? `<div class="tpv-item-info-variants-wrap"><table class="tpv-stock-history-table"><thead><tr><th>Variación</th><th>Stock</th><th>Precio</th>${canReadCost() ? '<th>Margen</th>' : ''}<th>Estado</th></tr></thead><tbody>${cachedVariants.map(v => {
+                  const vEan = v.ean13 || v.barcode || v.upc || '';
+                  const vMeta = [v.reference ? `Ref: ${v.reference}` : '', vEan ? `EAN: ${vEan}` : ''].filter(Boolean).join(' · ');
+                  const vMargin = canReadCost() && Number.isSafeInteger(v.costCents) ? marginSummary(v.priceCents, v.costCents) : '—';
+                  return `<tr><td><strong>${esc(v.name)}</strong>${vMeta ? `<small class="muted" style="display:block">${esc(vMeta)}</small>` : ''}</td><td><strong>${esc(v.stock)}</strong></td><td>${money(v.priceCents)}${canReadCost() && Number.isSafeInteger(v.costCents) ? `<small class="muted" style="display:block">Coste: ${money(v.costCents)}</small>` : ''}</td>${canReadCost() ? `<td><small>${esc(vMargin)}</small></td>` : ''}<td>${v.saleEnabled === false ? 'Deshabilitado' : 'Disponible'}</td></tr>`;
+                }).join('')}</tbody></table></div>`
+              : '<p class="small muted">Sin variaciones registradas.</p>'
+        }</div>`
+      : '';
+    return `<dialog class="tpv-product-dialog tpv-item-info-dialog" aria-labelledby="stock-item-info-title"><header class="tpv-product-heading"><div><small>INFORMACIÓN DEL ARTÍCULO</small><h3 id="stock-item-info-title">${esc(p.name)}</h3></div><button type="button" class="btn secondary" data-stock-close-info aria-label="Cerrar información del artículo">×</button></header><div class="tpv-item-info-content">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" referrerpolicy="no-referrer">` : `<div class="tpv-item-info-image">${productIcon}</div>`}<dl>${details.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>${variantsSection}</div></dialog>`;
   }
 
   function render() {
@@ -501,7 +590,7 @@ export function createStockWorkspace({
         : '';
 
     const nav = `<nav class="module-tabs" aria-label="Stock">
-      <button type="button" class="tab ${tab === 'stock' ? 'active' : ''}" data-stock-tab="stock">Entrada de mercancía</button>
+      <button type="button" class="tab ${tab === 'stock' ? 'active' : ''}" data-stock-tab="stock">Entradas</button>
       <button type="button" class="tab ${tab === 'inventory' ? 'active' : ''}" data-stock-tab="inventory">Inventario</button>
     </nav>`;
 
@@ -514,9 +603,9 @@ export function createStockWorkspace({
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
           <span>${storeIcon}</span>
-          <div><h3>Entrada de mercancía</h3></div>
+          <div><h3>Entrada</h3></div>
           <div class="tpv-stock-header-notice">${status}</div>
-          <div class="tpv-stock-heading-actions">${storeSelectHtml()}${canCreateProduct() && onNewProduct ? '<button type="button" class="btn primary" data-stock-new-product>+ Nuevo producto</button>' : ''}</div>
+          <div class="tpv-stock-heading-actions">${storeSelectHtml()}${canCreateProduct() && onNewProduct ? '<button type="button" class="btn primary tpv-stock-new-btn" data-stock-new-product title="Nuevo producto" aria-label="Nuevo producto">+ Nuevo</button>' : ''}</div>
         </header>
         <div class="tpv-stock-switch" role="group" aria-label="Panel de entrada de mercancía">
           <button type="button" class="btn secondary" data-stock-pane="catalogue" aria-pressed="${mobilePane === 'catalogue'}">Productos</button>
@@ -811,6 +900,14 @@ export function createStockWorkspace({
     if (btn.dataset.stockInfo) {
       infoProduct = products.find(r => r.id === btn.dataset.stockInfo) || null;
       render();
+      if (infoProduct?.chooseVariant && !variantsCache.has(`${selectedStoreId}:${infoProduct.nativeProductId}`)) {
+        const storeId = selectedStoreId, prodId = infoProduct.nativeProductId, run = generation;
+        void searchProducts({ productId: prodId, page: 0, pageSize: 50 }).then(res => {
+          if (run !== generation || selectedStoreId !== storeId) return;
+          variantsCache.set(`${storeId}:${prodId}`, res.items);
+          if (infoProduct?.nativeProductId === prodId) render();
+        }).catch(() => {});
+      }
       return;
     }
     if (btn.hasAttribute('data-stock-close-info')) { infoProduct = null; render(); return; }
@@ -878,7 +975,21 @@ export function createStockWorkspace({
     if (btn.hasAttribute('data-stock-variant-back')) { variantProduct = 0; variantProductName = ''; variantItems = []; render(); return; }
     if (btn.hasAttribute('data-stock-new-product') && onNewProduct) return work(() => onNewProduct({ storeId: selectedStoreId }));
     if (btn.hasAttribute('data-stock-refresh')) return work(() => intake.load());
-    if (btn.dataset.stockReceipt) return work(() => intake.select(btn.dataset.stockReceipt));
+    if (btn.dataset.stockReceipt) return work(async () => {
+      const receipt = await intake.select(btn.dataset.stockReceipt);
+      const lines = Array.isArray(receipt?.lines) ? receipt.lines : [];
+      const missingIds = [...new Set(lines.map(l => Number(l.productId)).filter(id => Number.isSafeInteger(id) && id > 0 && !productImageMap.has(`${id}:0`)))];
+      if (missingIds.length) {
+        const storeId = selectedStoreId, run = generation;
+        void (async () => {
+          for (let i = 0; i < missingIds.length; i += 4) {
+            if (run !== generation || selectedStoreId !== storeId) return;
+            await Promise.all(missingIds.slice(i, i + 4).map(id => searchProducts({ productId: id, page: 0, pageSize: 50 }).catch(() => null)));
+          }
+          if (run === generation && selectedStoreId === storeId) render();
+        })();
+      }
+    });
     if (btn.dataset.stockRun) return work(async () => {
       const receipt = await intake.run(btn.dataset.stockRun);
       const updates = (receipt?.lines || [])
@@ -1033,7 +1144,7 @@ export function createStockWorkspace({
     const preview = zoomEl.querySelector('img');
     if (preview) preview.src = img.src;
     const rect = img.getBoundingClientRect();
-    const size = 240;
+    const size = 360;
     const left = Math.min(window.innerWidth - size - 16, rect.right + 12);
     const top = Math.max(12, Math.min(window.innerHeight - size - 12, rect.top - 40));
     zoomEl.style.left = `${Math.max(12, left)}px`;

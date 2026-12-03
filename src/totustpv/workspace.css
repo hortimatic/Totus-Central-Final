@@ -363,7 +363,7 @@
 .totus-stock-module .tpv-inventory-table tbody tr.is-counted.is-diff{background:#fffbeb}
 .totus-stock-module .tpv-inv-cat{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--bg,#f1f5f9);color:var(--ink,#334155);font-size:11.5px;white-space:nowrap}
 .totus-stock-module .tpv-inv-item img{cursor:zoom-in}
-.tpv-img-zoom-pop{position:fixed;z-index:9999;width:240px;height:240px;padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 16px 40px #0f172a33;display:grid;place-items:center;pointer-events:none}
+.tpv-img-zoom-pop{position:fixed;z-index:9999;width:360px;height:360px;padding:10px;background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 18px 48px #0f172a40;display:grid;place-items:center;pointer-events:none}
 .tpv-img-zoom-pop[hidden]{display:none!important}
 .tpv-img-zoom-pop img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
 .totus-stock-module .tpv-stock-catalogue .tpv-product img{transition:transform .15s ease}
@@ -417,7 +417,19 @@
 .tpv-stock-header-notice .tpv-status-banner{margin:0!important;max-width:100%;padding:5px 10px!important;font-size:12px!important;line-height:1.2!important;display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
 .tpv-stock-header-notice .tpv-status-banner>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .totus-stock-module .tpv-stock-catalogue .tpv-product-list{margin-top:6px!important}
-.tpv-stock-history-details{margin-top:10px;padding-top:10px;border-top:1px solid var(--line,#e2e8f0)}
+.totus-stock-module .tpv-stock-intake{display:flex;flex-direction:column}
+.totus-stock-module .tpv-stock-intake>form{flex:0 0 auto}
+.tpv-stock-history-details{margin-top:auto;padding-top:10px;border-top:1px solid var(--line,#e2e8f0)}
+.prd-select-tree-row{display:flex;align-items:center;gap:4px}
+.prd-select-tree-row .prd-select-option{flex:1;min-width:0;text-align:left}
+.prd-select-tree-row.is-parent .prd-select-option,.prd-select-option.is-parent{font-weight:700;color:#0f172a}
+.prd-select-tree-toggle{flex:0 0 auto;width:26px;height:26px;border:1px solid #dbe4ef;border-radius:6px;background:#f8fafc;color:#334155;cursor:pointer;display:grid;place-items:center;font-size:12px;padding:0}
+.prd-select-tree-spacer{flex:0 0 26px}
+select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-category] option[data-cat-depth="0"]{font-weight:700;color:#0f172a}
+.tpv-stock-new-btn{padding-left:10px!important;padding-right:10px!important;white-space:nowrap}
+.tpv-item-info-variants{margin-top:12px;border-top:1px solid var(--line,#e2e8f0);padding-top:10px}
+.tpv-item-info-variants h4{margin:0 0 8px;font-size:.9rem;color:#1e293b}
+.tpv-item-info-variants-wrap{max-height:220px;overflow:auto;border:1px solid var(--line,#dce5ef);border-radius:8px}
 .tpv-stock-history-details>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:0;user-select:none}
 .tpv-stock-history-details>summary::-webkit-details-marker{display:none}
 .tpv-stock-history-chevron{font-size:14px;color:var(--muted,#64748b);transition:transform .15s ease}
