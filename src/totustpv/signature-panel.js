@@ -1,6 +1,6 @@
-import {createSignatureCapture,signatureInk,signatureSvg} from './signature-capture.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
-import {signatureDocumentBlob} from './signature-document.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
-import {renderPdfPreview} from '../pdf-preview.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
+import {createSignatureCapture,signatureInk,signatureSvg} from './signature-capture.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
+import {signatureDocumentBlob} from './signature-document.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
+import {renderPdfPreview} from '../pdf-preview.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
 export function createSignaturePanel({actor,storage,getAdapter,getScope,canWrite,getSettings,viewPdf=renderPdfPreview,saveFile=({blob,filename})=>{const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);},capture=createSignatureCapture(),now=Date.now}){

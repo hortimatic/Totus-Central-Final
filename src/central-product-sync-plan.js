@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=b992124340e9d73a8f890fdc45b7be9ad30afd1a';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=4ecbea2b551828ce0ec983dad40d2e86dfc05fe9';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -149,6 +149,10 @@ function hasExistingProductExtensions(before,desired,config={}){
   }
  }
  if(Array.isArray(dDet.images)&&dDet.images.some(img=>!numericId(img?.id)&&typeof img?.url==='string'&&img.url.startsWith('data:image/')))return true;
+ const bImgs=Array.isArray(bDet.images)?bDet.images:[],dImgs=Array.isArray(dDet.images)?dDet.images:[];
+ if(bImgs.some(bi=>numericId(bi?.id)&&!dImgs.some(di=>String(di?.id||'')===String(bi.id))))return true;
+ if(dImgs.some((di,idx)=>{if(!numericId(di?.id))return false;const biIdx=bImgs.findIndex(bi=>String(bi?.id||'')===String(di.id));return biIdx>=0&&(biIdx!==idx||String(bImgs[biIdx]?.legend||'')!==String(di.legend||''));}))return true;
+ if(JSON.stringify(bDet.suppliers||[])!==JSON.stringify(dDet.suppliers||[]))return true;
  return false;
 }
 const localized=(value,language)=>{const rows=Array.isArray(value)?value:value?.language;return Array.isArray(rows)?rows.find(row=>String(row.id??row.language_id)===language)?.value:value;};
@@ -467,6 +471,37 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
      await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
      applied++;
     }
+   }catch{}
+  }
+ }
+ // 3c. Existing image metadata (position / legend) & removed images
+ const bImgList=Array.isArray(bDet.images)?bDet.images:[],dImgList=Array.isArray(d.images)?d.images:[];
+ for(const bi of bImgList){
+  if(!numericId(bi?.id)||dImgList.some(di=>String(di?.id||'')===String(bi.id)))continue;
+  try{
+   const rmImgArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(bi.id),existing_product:true,kind:'remove_image',step_key:'rmimg-'+String(bi.id),fields:{}};
+   const rip=await invoke('prestashop_product_step_prepare',rmImgArgs);
+   if(rip?.can_commit&&rip?.fingerprint){await invoke('prestashop_product_step_commit',{...rmImgArgs,expected_fingerprint:rip.fingerprint,confirmed:true});applied++;}
+  }catch{}
+ }
+ for(let idx=0;idx<dImgList.length;idx++){
+  const di=dImgList[idx];if(!numericId(di?.id))continue;
+  const biIdx=bImgList.findIndex(bi=>String(bi?.id||'')===String(di.id));
+  if(biIdx<0||(biIdx===idx&&String(bImgList[biIdx]?.legend||'')===String(di.legend||'')))continue;
+  try{
+   const metaArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(di.id),existing_product:true,kind:'image_metadata',step_key:'imgmeta-'+String(di.id),fields:{position:String(idx+1),legend:String(di.legend||'').slice(0,128)}};
+   const mp=await invoke('prestashop_product_step_prepare',metaArgs);
+   if(mp?.can_commit&&mp?.fingerprint){await invoke('prestashop_product_step_commit',{...metaArgs,expected_fingerprint:mp.fingerprint,confirmed:true});applied++;}
+  }catch{}
+ }
+ // 3d. Supplier prices / references (product_suppliers)
+ if(JSON.stringify(bDet.suppliers||[])!==JSON.stringify(d.suppliers||[])&&Array.isArray(d.suppliers)&&numericId(rel.supplier_id)){
+  const primarySup=d.suppliers.find(s=>!s?.supplierId||s.supplierId===desired.supplier_id)||d.suppliers[0];
+  if(primarySup){
+   try{
+    const supArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'supplier_price',step_key:'sup-0',fields:{id_product_attribute:'0',id_supplier:String(rel.supplier_id),id_currency:String(rel.currency_id||'1'),product_supplier_reference:String(primarySup.reference||''),product_supplier_price_te:Number(primarySup.costNet||0).toFixed(6)}};
+    const sp=await invoke('prestashop_product_step_prepare',supArgs);
+    if(sp?.can_commit&&sp?.fingerprint){await invoke('prestashop_product_step_commit',{...supArgs,expected_fingerprint:sp.fingerprint,confirmed:true});applied++;}
    }catch{}
   }
  }
