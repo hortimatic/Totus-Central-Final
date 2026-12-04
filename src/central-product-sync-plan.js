@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -25,12 +25,15 @@ function normalizeDerivedDesired(before,desired){
  const beforeRaw=before?.details?.sourceData||{};
  const raw={...structuredClone(beforeRaw),...structuredClone(copy.details.sourceData||{})};
  const primaryLang=String(copy.details?.primaryLanguageId||raw.__i18n?.primaryLanguageId||before?.details?.primaryLanguageId||'1');
- const desiredBase=centralDefaultCatalogue(copy);
+ const desiredBase=centralDefaultCatalogue(copy),beforeBase=centralDefaultCatalogue(before);
  raw.reference=String(copy.sku??'');
  const desiredEan=copy.variants?.length?String(copy.details?.ean??desiredBase?.ean??''):String(desiredBase?.ean??copy.details?.ean??'');
  raw.ean13=desiredEan;
  copy.details.ean=desiredEan;
  raw.active=Boolean((copy.catalogue||[]).some(c=>c.active))?'1':'0';
+ if(beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
+  raw.price=format(net(desiredBase));
+ }
  const syncLoc=(field,val)=>{
   if(val===undefined)return;
   const text=String(val??'');
@@ -208,7 +211,7 @@ export function centralProductSyncPlan(job){
  if(!desired||desired.id!==job.product_id||desired.store_id!==job.store_id)throw Error('La solicitud no pertenece al producto de esta tienda.');
  if(!numericId(desired.source_id)||desired.source_website!==job.website_key)return {kind:'create',product:desired,website:job.website_key};
  if(!before||before.id!==desired.id||before.store_id!==desired.store_id||before.source_id!==desired.source_id||before.source_website!==desired.source_website)throw Error('El vínculo de la web ha cambiado desde el guardado.');
- let validationDesired=desired;
+ let validationDesired=desired,payloadBefore=before;
  if(Array.isArray(intent)&&intent.length===0){
   const derived=deriveCentralProductIntent(before,desired,job.connector_config);
   if(!derived){
@@ -219,10 +222,17 @@ export function centralProductSyncPlan(job){
   }
   intent=derived;
   validationDesired=normalizeDerivedDesired(before,desired);
+  if((before.catalogue||[]).some(bc=>{const dc=(desired.catalogue||[]).find(c=>(bc.variant_id&&c.variant_id===bc.variant_id)||c.id===bc.id);return dc&&dc.tax_basis_points!==bc.tax_basis_points;})){
+   payloadBefore=structuredClone(before);
+   for(const bc of payloadBefore.catalogue||[]){
+    const dc=(desired.catalogue||[]).find(c=>(bc.variant_id&&c.variant_id===bc.variant_id)||c.id===bc.id);
+    if(dc)bc.tax_basis_points=dc.tax_basis_points;
+   }
+  }
  }
  if(!intent||Array.isArray(intent)||!['products','combinations'].includes(intent.resource))throw Error('Esta solicitud necesita reconstruir su revisión de campos antes de enviarse.');
- const {changes,variant}=centralProductChanges(before,intent.resource,intent.recordId,intent.changes);
- const built=centralProductEditPayload(before,intent.resource,intent.recordId,changes);
+ const {changes,variant}=centralProductChanges(payloadBefore,intent.resource,intent.recordId,intent.changes);
+ const built=centralProductEditPayload(payloadBefore,intent.resource,intent.recordId,changes);
  verifyCentralProductEdit(validationDesired,built.payload,intent.resource,intent.recordId,changes);
  const target=intent.resource==='products'?before:variant;
  if(!numericId(target.source_id)||target.source_website!==job.website_key)throw Error('El registro no tiene un vínculo inequívoco con esta web.');

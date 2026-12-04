@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
-import {esc} from './utils.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {fieldHelp} from './components.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
+import {esc} from './utils.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -127,6 +127,8 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
        (n.enabled?'<button type="button" class="btn secondary" data-conn-act="notif-disable">Desactivar avisos</button>':'')+
        ((n.failed||n.conflicts)?'<button type="button" class="btn secondary" data-conn-act="notif-retry">Reintentar solo avisos con error</button>':'')+
        '<button type="button" class="btn secondary" data-conn-act="check-perms">Comprobar permisos de la web</button>'+
+       '<button type="button" class="btn secondary" data-conn-act="prepare-native">Preparar catálogo nativo</button>'+
+       '<button type="button" class="btn secondary" data-conn-act="open-import">Importar a Central</button>'+
        '</div>'+(permsNote?'<p class="small" style="margin-top:6px">'+esc(permsNote)+'</p>':'')+'</section>'+
        '<form class="stack" data-conn-form style="margin-top:10px"><strong>2. Cómo se sincroniza</strong><p class="small muted">Ya viene listo para trabajar (recomendado: en los dos sentidos). Cámbialo solo si lo necesitas.</p>'+
        '<div class="form-grid">'+
@@ -166,6 +168,19 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
        if(actBtn){
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
+        if(ca==='prepare-native'){
+         void import('./website-native-catalogue-ui.js?v=a535e7630c306ebb7dcea62549159e1abea6d323').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         return;
+        }
+        if(ca==='open-import'){
+         void run(async()=>{
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=a535e7630c306ebb7dcea62549159e1abea6d323')]);
+          if(!d.isConnected)return;
+          const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
+          sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});
+         });
+         return;
+        }
         void run(async()=>{
           if(ca==='retry-all'){
            if(Number(n.failed||0)+Number(n.conflicts||0))await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'retry'});
