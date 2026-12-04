@@ -22,7 +22,7 @@ export const TOTUSTPV_MODULE = Object.freeze({id: 'totustpv', label: 'TotusTPV',
 
 /** Till preview, not proof that an operator or bank has collected anything. */
 export function cashTenderPreview({totalCents,cashPartCents,receivedCents}) {
-  cents(totalCents,true);cents(cashPartCents);cents(receivedCents);
+  cents(totalCents);cents(cashPartCents);cents(receivedCents);
   requireValue(cashPartCents<=totalCents,'TPV_PAYMENT_TOTAL_MISMATCH');
   requireValue(cashPartCents>0||receivedCents===0,'TPV_NONCASH_CHANGE_FORBIDDEN');
   return {cashPartCents,cardPartCents:totalCents-cashPartCents,receivedCents,
@@ -32,13 +32,13 @@ export function cashTenderPreview({totalCents,cashPartCents,receivedCents}) {
 
 /** Payment status comes from trusted server evidence, never from a browser flag. */
 export function paymentSummary(totalCents, allocations, {allowCredit = false} = {}) {
-  cents(totalCents, true);
+  cents(totalCents);
   requireValue(Array.isArray(allocations) && (allocations.length > 0 || allowCredit), 'TPV_PAYMENTS_REQUIRED');
   unique(allocations, row => row.id);
   let changeCents = 0;
   for (const row of allocations) {
     requireValue(identifier(row.id) && METHODS.has(row.method), 'TPV_PAYMENT_METHOD_INVALID');
-    cents(row.amountCents, true);
+    cents(row.amountCents, totalCents > 0);
     requireValue(['settled', 'pending'].includes(row.status), 'TPV_PAYMENT_STATUS_INVALID');
     if (row.method === 'cash') {
       cents(row.receivedCents);

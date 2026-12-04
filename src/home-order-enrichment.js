@@ -1,6 +1,6 @@
-import {approximateOrderMargin} from './prestashop-margin.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
-import {prestashopProductImage} from './prestashop-readonly.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
-import {readPool} from './read-pool.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {approximateOrderMargin} from './prestashop-margin.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
+import {prestashopProductImage} from './prestashop-readonly.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
+import {readPool} from './read-pool.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
 
 // One bounded lookup per distinct product/combination, not per widget or order.
 // Missing catalogue data may fall back to the order's recorded purchase cost.
