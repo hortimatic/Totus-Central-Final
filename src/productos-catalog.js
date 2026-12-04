@@ -1,8 +1,8 @@
-import {productDisplayId} from './record-identifiers.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {textValue,associationIds} from './productos-core.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {csvCell} from './utils.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {compareTableValues} from './table-sort.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
+import {productDisplayId} from './record-identifiers.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {textValue,associationIds} from './productos-core.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {csvCell} from './utils.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {compareTableValues} from './table-sort.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
 export const PRODUCT_COLUMNS=Object.freeze([
  ['image','Foto'],['name','Producto'],['id','ID'],['reference','Ref.'],['ean13','EAN'],['brand','Marca'],['supplier','Proveedor'],['category','Categoría'],['store','Tienda'],['cost','Coste neto'],['costVat','Coste +IVA'],['costTotal','Coste total'],['price','PVP neto'],['gross','PVP final'],['margin','Margen %'],['marginTotal','Margen €'],['stock','Stock'],['variants','Variantes'],['active','Estado'],['weight','Peso'],['width','Ancho'],['height','Alto'],['depth','Fondo'],['date_add','Creado'],['creator','Autor'],['date_upd','Actualizado']
 ]);

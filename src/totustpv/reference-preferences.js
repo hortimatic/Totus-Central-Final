@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {receiptOptions} from './receipt-options.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {customerDisplayOptions} from './customer-display.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {searchPreferences} from './search-preferences.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {cataloguePreferences} from './catalogue-preferences.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {receiptOptions} from './receipt-options.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {customerDisplayOptions} from './customer-display.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {searchPreferences} from './search-preferences.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {cataloguePreferences} from './catalogue-preferences.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
@@ -24,6 +24,9 @@ bind('UI-RECEIPT-TITLE-SIZE','receipt','titleSize',[10,11,12,13,14,15,16,17,18].
 bind('UI-RECEIPT-PAPER-MM','receipt','paperMm',[[58,'58 mm'],[80,'80 mm']]);
 bind('UI-RECEIPT-MARGIN-MM','receipt','marginMm',[0,1,2,3,4,5].map(n=>[n,n+' mm']));
 bind('UI-RECEIPT-LINE-DENSITY','receipt','lineDensity',[['compact','Compacto (ahorra papel)'],['normal','Normal'],['wide','Amplio']]);
+bind('UI-RECEIPT-BARCODE-WIDTH','receipt','barcodeWidth',[50,65,75,85,100].map(n=>[n,n+' %']));
+bind('UI-RECEIPT-BARCODE-HEIGHT','receipt','barcodeHeightMm',[8,10,12,14].map(n=>[n,n+' mm']));
+bind('UI-RECEIPT-LOGO-HEIGHT','receipt','logoMaxHeight',[40,55,70,90].map(n=>[n,n+' px']));
 for(const [id,key] of [['UI-RECEIPT-GIFT-TITLE','giftTitle'],['UI-RECEIPT-RETURN-TITLE','returnTitle']]){
  bind(id,'receipt',key);fields[id].text=80;
 }
@@ -35,6 +38,7 @@ export const RECEIPT_LAYOUT_FIELDS=[
  ...merchantFields.map(([id,,label])=>['UI-RECEIPT-MERCHANT-'+id,label]),
  ['UI-RECEIPT-DATE','Fecha y hora'],['UI-RECEIPT-PHONE','Teléfono del establecimiento'],
  ['UI-RECEIPT-PAPER-MM','Anchura de papel / líneas'],['UI-RECEIPT-MARGIN-MM','Márgenes laterales'],['UI-RECEIPT-LINE-DENSITY','Espaciado vertical'],
+ ['UI-RECEIPT-BARCODE-WIDTH','Anchura del código de barras'],['UI-RECEIPT-BARCODE-HEIGHT','Altura del código de barras'],['UI-RECEIPT-LOGO-HEIGHT','Altura máxima del logo'],
  ['UI-RECEIPT-TITLE-ALIGN','Alineación del título'],['UI-RECEIPT-TITLE-SIZE','Tamaño del título'],
  ['UI-RECEIPT-FOOTER-ALIGN','Alineación del texto inferior'],['UI-RECEIPT-GIFT-TITLE','Título del ticket regalo'],
  ['UI-RECEIPT-RETURN-TITLE','Título del ticket de devolución']

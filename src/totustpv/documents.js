@@ -1,15 +1,15 @@
-import {code128Modules} from './code128.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {barcodeSvg} from './barcode-labels.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {promotionReceiptHtml} from './promotions.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {loyaltyReceiptHtml} from './loyalty.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {ticketLogoData} from './ticket-branding.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {taxSummaryHtml} from './tax-summary.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {receiptNumber} from './receipt-series.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
-import {documentPaymentReferences} from './payment-reference.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
+import {code128Modules} from './code128.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {barcodeSvg} from './barcode-labels.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {promotionReceiptHtml} from './promotions.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {loyaltyReceiptHtml} from './loyalty.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {ticketLogoData} from './ticket-branding.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {taxSummaryHtml} from './tax-summary.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {receiptNumber} from './receipt-series.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {documentPaymentReferences} from './payment-reference.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 const unitMoney=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:6}).format(value/1000000);
@@ -46,11 +46,11 @@ function customerHtml(customer,o){if(!o.showCustomer||!customer?.invoice)return 
 function barcodeHtml(document,o,preview){if(document.kind!=='receipt'&&!o.showBarcode)return '';
  const url=receiptBarcodeUrl(document.reference_barcode,document.reference);
  const local=(document.central_sale===true||!preview&&!url&&document.kind==='receipt')&&typeof document.reference==='string'&&/^[A-Za-z0-9/_-]{1,21}$/.test(document.reference)?barcodeSvg(code128Modules('R:'+document.reference)):null;
- const content=local?'<div class="tpv-local-barcode" style="height:14mm;overflow:hidden">'+local.replace('<svg ','<svg style="display:block;width:100%;height:100%" ')+'</div>'+ (o.showOrderReference?'<small>'+esc(document.reference)+'</small>':''):preview?
-  '<div class="tpv-sample-barcode" aria-label="Ejemplo de código de barras"></div><small>Ejemplo · sin pedido real</small>':url?
-  `<img class="tpv-reference-barcode" src="${url}" alt="Código de barras del pedido #${esc(document.order_id)}" style="display:block;box-sizing:border-box;width:100%;height:14mm;background:#fff">${o.showOrderReference?`<small>${esc(document.reference)}</small>`:''}`:
+ const content=local?'<div class="tpv-local-barcode" style="width:'+o.barcodeWidth+'%;height:'+o.barcodeHeightMm+'mm;margin:0 auto;overflow:hidden">'+local.replace('<svg ','<svg style="display:block;width:100%;height:100%" ')+'</div>'+ (o.showOrderReference?'<small>'+esc(document.reference)+'</small>':''):preview?
+  '<div class="tpv-sample-barcode" style="width:'+o.barcodeWidth+'%;height:'+o.barcodeHeightMm+'mm;margin:0 auto" aria-label="Ejemplo de código de barras"></div><small>Ejemplo · sin pedido real</small>':url?
+  `<img class="tpv-reference-barcode" src="${url}" alt="Código de barras del pedido #${esc(document.order_id)}" style="display:block;box-sizing:border-box;width:${o.barcodeWidth}%;height:${o.barcodeHeightMm}mm;margin:0 auto;background:#fff">${o.showOrderReference?`<small>${esc(document.reference)}</small>`:''}`:
   '<small>Código de barras no disponible. Usa el número de pedido.</small>';
- return `<figure class="tpv-order-barcode" style="margin:12px 0 0;text-align:center">${content}</figure>`;}
+ return `<figure class="tpv-order-barcode" style="margin:6px 0 0;text-align:center">${content}</figure>`;}
 function cashTenderHtml(document,options){
  if(!options.showPayments||document.kind!=='receipt'||!Array.isArray(document.payment_intent))return '';
  const cash=document.payment_intent.filter(row=>row?.method==='cash');
@@ -68,7 +68,7 @@ export function receiptHtml(document,options,{preview=false,designOnly=false}={}
  const title=document.kind==='credit-note'?o.returnTitle:gift?o.giftTitle:document.external_order?'Copia del pedido':o.title;
  const footerText=o.footer.split(/\r\n?|\n/).map(line=>line.replace(/[^\S\n]+/g,' ').trim()).join('\n').trim();
  const footer=footerText?`<p class="tpv-receipt-footer" style="white-space:pre-line;text-align:${o.footerAlign}">${esc(footerText)}</p>`:'';
- return `<article class="tpv-document" data-tc-static-table aria-label="Documento de venta" style="font-family:${o.fontFamily==='monospace'?'monospace':'Arial,sans-serif'};font-size:${o.fontSize}px"><header>${o.showLogo?logo?`<img class="tpv-receipt-logo" src="${esc(logo)}" alt="${esc(merchant.name)}" referrerpolicy="no-referrer" style="display:block;max-width:100%;max-height:70px;object-fit:contain;margin:0 auto 8px">`:preview&&!designOnly?'<div class="tpv-sample-logo" aria-label="Ejemplo de logo">LOGO</div>':'':''}<div class="tpv-receipt-merchant"><strong>${esc(merchant.name)}</strong>
+ return `<article class="tpv-document" data-tc-static-table aria-label="Documento de venta" style="font-family:${o.fontFamily==='monospace'?'monospace':'Arial,sans-serif'};font-size:${o.fontSize}px"><header>${o.showLogo?logo?`<img class="tpv-receipt-logo" src="${esc(logo)}" alt="${esc(merchant.name)}" referrerpolicy="no-referrer" style="display:block;max-width:100%;max-height:${o.logoMaxHeight}px;object-fit:contain;margin:0 auto 6px">`:preview&&!designOnly?'<div class="tpv-sample-logo" aria-label="Ejemplo de logo">LOGO</div>':'':''}<div class="tpv-receipt-merchant"><strong>${esc(merchant.name)}</strong>
   ${o.showAddress&&[merchant.address,merchant.address2].some(Boolean)?`<div>${[merchant.address,merchant.address2].filter(Boolean).map(esc).join(' · ')}</div>`:''}
   ${o.showAddress&&(merchant.postcode||merchant.city)?`<div>${[merchant.postcode,merchant.city].filter(Boolean).map(esc).join(' ')}</div>`:''}
   ${merchant.registration?`<div>${esc(merchant.registration)}</div>`:''}${o.showPhone&&merchant.phone?`<div>Tel. ${esc(merchant.phone)}</div>`:''}</div>
