@@ -1,4 +1,4 @@
-import {stockWarning} from './stock-policy.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103';
+import {stockWarning} from './stock-policy.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
 
 const esc = value =>
   String(value ?? '').replace(/[&<>"']/g, char => ({

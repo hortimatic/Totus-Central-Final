@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -311,7 +311,8 @@ async function applyStockChanges(invoke,parentRequestId,remoteId,items,d,existin
  }
  return updated;
 }
-async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images,existingProduct){
+const legendTranslations=(text,details)=>{const clean=String(text||'').replace(/[<>{}=]/g,' ').trim().slice(0,128);const langs=Array.isArray(details?.sourceData?.languages)&&details.sourceData.languages.length?[...new Set(details.sourceData.languages.map(l=>String(l?.id||'')).filter(id=>/^[1-9]\d{0,14}$/.test(id)))]:[String(details?.primaryLanguageId||details?.sourceData?.__i18n?.primaryLanguageId||'1')];return langs.map(language_id=>({language_id,value:clean}));};
+async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images,existingProduct,details=null){
  const idByUrl={};let uploaded=0,lastErr='';
  if(!Array.isArray(images))return {uploaded,idByUrl};
  for(let i=0;i<images.length;i++){
@@ -355,7 +356,7 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
   const img=images[i],legend=String(img?.legend??'').trim();
   const newId=!numericId(img?.id)?idByUrl[String(img?.url||'')]:'';
   if(!legend||!numericId(newId))continue;
-  const metaArgs={parent_request_id:parentRequestId,product_id:remoteId,record_id:String(newId),existing_product:true,kind:'image_metadata',step_key:'imgmeta-'+String(newId),fields:{position:String(Math.max(1,Math.min(i+1,total))),legend:legend.slice(0,128)}};
+  const metaArgs={parent_request_id:parentRequestId,product_id:remoteId,record_id:String(newId),existing_product:true,kind:'image_metadata',step_key:'imgmeta-'+String(newId),fields:{position:String(Math.max(1,Math.min(i+1,total))),legend:legendTranslations(legend,details)}};
   try{
    const mp=await invoke('prestashop_product_step_prepare',metaArgs);
    if(mp?.can_commit&&mp?.fingerprint)await invoke('prestashop_product_step_commit',{...metaArgs,expected_fingerprint:mp.fingerprint,confirmed:true});
@@ -367,7 +368,8 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
  const cfg=job.connector_config||{},syncStock=cfg.syncStock!==false,syncPrices=cfg.syncPrices!==false,conflictPolicy=cfg.conflictPolicy||'ask';
  const rel=job.resolved_relations||{},d=desired.details||{},bDet=before.details||{};
  let applied=0;
- const {uploaded:uploadedImgs,idByUrl}=await uploadPendingProductImages(invoke,job.external_request,remoteId,d.images,true);
+ const stageErrors=[];
+ const {uploaded:uploadedImgs,idByUrl}=await uploadPendingProductImages(invoke,job.external_request,remoteId,d.images,true,d);
  applied+=uploadedImgs;
  const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
  // 1. Existing combinations edits (SKU, EAN, cost, price)
@@ -514,7 +516,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
      await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
      applied++;
     }
-   }catch{}
+   }catch(err){stageErrors.push('rmvar-'+bv.source_id+': '+(err?.message||err));}
   }
  }
  // 3b-bis. Offers removed (or whose native key changed) in Central are deleted in PrestaShop
@@ -541,7 +543,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
        await invoke('prestashop_product_step_commit',{...rmSp,expected_fingerprint:rp.fingerprint,confirmed:true});
        applied++;
       }
-     }catch{}
+     }catch(err){stageErrors.push('rmsp-'+hit[0].id+': '+(err?.message||err));}
     }
    }
   }
@@ -553,17 +555,17 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    const rmImgArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(bi.id),existing_product:true,kind:'remove_image',step_key:'rmimg-'+String(bi.id),fields:{}};
    const rip=await invoke('prestashop_product_step_prepare',rmImgArgs);
    if(rip?.can_commit&&rip?.fingerprint){await invoke('prestashop_product_step_commit',{...rmImgArgs,expected_fingerprint:rip.fingerprint,confirmed:true});applied++;}
-  }catch{}
+  }catch(err){stageErrors.push('rmimg-'+bi.id+': '+(err?.message||err));}
  }
  for(let idx=0;idx<dImgList.length;idx++){
   const di=dImgList[idx];if(!numericId(di?.id))continue;
   const biIdx=bImgList.findIndex(bi=>String(bi?.id||'')===String(di.id));
   if(biIdx<0||(biIdx===idx&&String(bImgList[biIdx]?.legend||'')===String(di.legend||'')))continue;
   try{
-   const metaArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(di.id),existing_product:true,kind:'image_metadata',step_key:'imgmeta-'+String(di.id),fields:{position:String(idx+1),legend:String(di.legend||'').slice(0,128)}};
+   const metaArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(di.id),existing_product:true,kind:'image_metadata',step_key:'imgmeta-'+String(di.id),fields:{position:String(idx+1),legend:legendTranslations(di.legend||'',d)}};
    const mp=await invoke('prestashop_product_step_prepare',metaArgs);
    if(mp?.can_commit&&mp?.fingerprint){await invoke('prestashop_product_step_commit',{...metaArgs,expected_fingerprint:mp.fingerprint,confirmed:true});applied++;}
-  }catch{}
+  }catch(err){stageErrors.push('imgmeta-'+di.id+': '+(err?.message||err));}
  }
  // 3d. Supplier prices / references (product_suppliers — supports multiple suppliers)
  if(JSON.stringify(bDet.suppliers||[])!==JSON.stringify(d.suppliers||[])&&Array.isArray(d.suppliers)){
@@ -575,7 +577,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
     const supArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'supplier_price',step_key:'sup-'+i,fields:{id_product_attribute:'0',id_supplier:String(supWebId),id_currency:String(rel.currency_id||'1'),product_supplier_reference:String(sup.reference||''),product_supplier_price_te:Number(sup.costNet||0).toFixed(6)}};
     const sp=await invoke('prestashop_product_step_prepare',supArgs);
     if(sp?.can_commit&&sp?.fingerprint){await invoke('prestashop_product_step_commit',{...supArgs,expected_fingerprint:sp.fingerprint,confirmed:true});applied++;}
-   }catch{}
+   }catch(err){stageErrors.push('sup-'+i+': '+(err?.message||err));}
   }
  }
  // 4. Stock changes on simple product or existing combinations
@@ -593,6 +595,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   }
   if(stockPairs.length)applied+=await applyStockChanges(invoke,job.external_request,remoteId,stockPairs,d,true);
  }
+ if(stageErrors.length)throw Error('Fallaron etapas secundarias en PrestaShop: '+stageErrors.join(' | '));
  return {applied};
 }
 
@@ -666,8 +669,8 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    if(!numericId(result?.record_id))throw Error('No se recibió el ID del producto creado en la web.');
    const remoteId=String(result.record_id);
    await bindCreated(remoteId);
-   const {idByUrl:createdImgsByUrl}=await uploadPendingProductImages(invoke,job.external_request,remoteId,d.images,false);
-   const stockPairs=[];
+   const {idByUrl:createdImgsByUrl}=await uploadPendingProductImages(invoke,job.external_request,remoteId,d.images,false,d);
+   const stockPairs=[],variantIdMap={},createErrors=[];
    const variants=(p.variants||[]).filter(v=>v.active!==false);
    if(variants.length){
     for(let i=0;i<variants.length;i++){
@@ -686,16 +689,17 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
       if(vp?.fingerprint){
        const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
        if(numericId(vr?.record_id)){
+        variantIdMap[String(v.id)]=String(vr.record_id);if(v.sku)variantIdMap[String(v.sku)]=String(vr.record_id);
         await bindCreatedVariant(v.id,vr.record_id);
         if(syncStock&&vCat)stockPairs.push({attributeId:String(vr.record_id),quantity:vCat.stock});
        }
       }
-     }catch{}
+     }catch(err){createErrors.push('var-'+i+': '+(err?.message||err));}
     }
    }else if(syncStock){
     stockPairs.push({attributeId:'0',quantity:base.stock??d.stock??0});
    }
-   try{if(stockPairs.length)await applyStockChanges(invoke,job.external_request,remoteId,stockPairs,d,false);}catch{}
+   try{if(stockPairs.length)await applyStockChanges(invoke,job.external_request,remoteId,stockPairs,d,false);}catch(err){createErrors.push('stock: '+(err?.message||err));}
    const coverObj=Array.isArray(d.images)?(d.images.find(i=>i?.isCover)||d.images[0]):null;
    const coverImgId=coverObj?(createdImgsByUrl[coverObj.url]||coverObj.id||''):'';
    const finishFields={active:active?'1':'0',available_for_order:d.availableForOrder!==false?'1':'0',visibility:String(d.visibility||'both'),...(numericId(coverImgId)?{id_default_image:String(coverImgId)}:{}),...(numericId(rel.brand_id)?{id_manufacturer:String(rel.brand_id)}:{}),...(numericId(rel.supplier_id)?{id_supplier:String(rel.supplier_id)}:{}),...(numericId(rel.tax_rules_group_id)?{id_tax_rules_group:String(rel.tax_rules_group_id)}:{}),id_category_default:categoryId};
@@ -709,15 +713,17 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
      const finBase={parent_request_id:job.external_request,product_id:remoteId,kind:'finish',step_key:'finish-1',fields:finishFields,associations:finishAssocs};
      const fp=await invoke('prestashop_product_step_prepare',finBase);
      if(fp?.fingerprint)await invoke('prestashop_product_step_commit',{...finBase,expected_fingerprint:fp.fingerprint,confirmed:true});
-    }catch{}
+    }catch(err){createErrors.push('finish: '+(err?.message||err));}
    }
    if(Array.isArray(d.specificPrices)){
     for(let i=0;i<d.specificPrices.length;i++){
      const sp=d.specificPrices[i];if(!sp||Number(sp.reduction||0)<=0)continue;
      const redType=sp.reductionType==='amount'?'amount':'percentage';
      const redVal=redType==='percentage'?(Number(sp.reduction)>1?Number(sp.reduction)/100:Number(sp.reduction)):Number(sp.reduction);
-     const spArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:String(sp.attributeId||'0'),id_shop:String(sp.shopId||'0'),id_shop_group:'0',id_currency:'0',id_country:'0',id_group:'0',id_customer:'0',id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
-     try{const spp=await invoke('prestashop_product_step_prepare',spArgs);if(spp?.can_commit&&spp?.fingerprint)await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});}catch{}
+     const rawAttr=String(sp.attributeId||'0');
+     const resolvedAttr=rawAttr!=='0'?(variantIdMap[rawAttr]||(numericId(rawAttr)?rawAttr:'0')):'0';
+     const spArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:resolvedAttr,id_shop:String(sp.shopId||'0'),id_shop_group:'0',id_currency:'0',id_country:'0',id_group:'0',id_customer:'0',id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
+     try{const spp=await invoke('prestashop_product_step_prepare',spArgs);if(spp?.can_commit&&spp?.fingerprint)await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});}catch(err){createErrors.push('sp-'+i+': '+(err?.message||err));}
     }
    }
    if(Array.isArray(d.suppliers)){
@@ -729,9 +735,10 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
       const supArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'supplier_price',step_key:'sup-'+i,fields:{id_product_attribute:'0',id_supplier:String(supWebId),id_currency:String(rel.currency_id||'1'),product_supplier_reference:String(sup.reference||''),product_supplier_price_te:Number(sup.costNet||0).toFixed(6)}};
       const spp=await invoke('prestashop_product_step_prepare',supArgs);
       if(spp?.can_commit&&spp?.fingerprint)await invoke('prestashop_product_step_commit',{...supArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
-     }catch{}
+     }catch(err){createErrors.push('sup-'+i+': '+(err?.message||err));}
     }
    }
+   if(createErrors.length)return finish('uncertain','Producto creado en la web (#'+remoteId+'), pero fallaron etapas: '+createErrors.join(' | '),{verified:false,recordId:remoteId});
    return finish('completed','Producto creado en la web (#'+remoteId+') y vinculado con Central.',{verified:true,recordId:remoteId});
   }catch(error){return finish('uncertain','No se pudo confirmar el alta en la web: '+String(error?.message||error));}
  }
