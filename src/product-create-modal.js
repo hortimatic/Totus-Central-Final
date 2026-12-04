@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=34bf7310de5c3fe2780e73f0e28e98247705e2d5';
-import {WEBSITE_CHOICES} from './website-registry.js?v=34bf7310de5c3fe2780e73f0e28e98247705e2d5';
-import {normalizeProductImage} from './productos-image-editor.js?v=34bf7310de5c3fe2780e73f0e28e98247705e2d5';
+import {esc} from './utils.js?v=dd0edd045a4dbdf504e96b277d68e0ed0ceee4f0';
+import {WEBSITE_CHOICES} from './website-registry.js?v=dd0edd045a4dbdf504e96b277d68e0ed0ceee4f0';
+import {normalizeProductImage} from './productos-image-editor.js?v=dd0edd045a4dbdf504e96b277d68e0ed0ceee4f0';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -471,10 +471,18 @@ function mountOdooCard(container, {
           </div>
           ${state.specificPrices.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
             ${state.specificPrices.map((sp, oi) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              ${state.variants.length ? `<select data-odoo-offer="${oi}" data-key="attributeId" style="max-width:190px" title="Combinación">
+                <option value="0" ${!sp.attributeId || String(sp.attributeId) === '0' ? 'selected' : ''}>Todas las combinaciones</option>
+                ${state.variants.map((v, vi) => `<option value="${h(String(v.id || ''))}" ${String(sp.attributeId || '0') === String(v.id || '') ? 'selected' : ''}>${h(v.attributesText || v.reference || `Variación #${vi + 1}`)}</option>`).join('')}
+              </select>` : ''}
               <input type="number" step="0.01" min="0" data-odoo-offer="${oi}" data-key="reduction" value="${h(sp.reductionType === 'amount' ? sp.reduction : Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(2)))}" style="width:75px" placeholder="0">
               <select data-odoo-offer="${oi}" data-key="reductionType" style="width:60px">
                 <option value="percentage" ${sp.reductionType !== 'amount' ? 'selected' : ''}>%</option>
                 <option value="amount" ${sp.reductionType === 'amount' ? 'selected' : ''}>€</option>
+              </select>
+              <select data-odoo-offer="${oi}" data-key="reductionTax" style="width:86px" title="Impuestos del descuento">
+                <option value="1" ${sp.reductionTax !== false ? 'selected' : ''}>Con IVA</option>
+                <option value="0" ${sp.reductionTax === false ? 'selected' : ''}>Sin IVA</option>
               </select>
               <input type="number" step="1" min="1" data-odoo-offer="${oi}" data-key="fromQuantity" value="${h(sp.fromQuantity || 1)}" style="width:55px" title="Desde unidades">
               <input type="date" data-odoo-offer="${oi}" data-key="from" value="${h((sp.from || '').slice(0, 10))}" style="width:120px" title="Desde fecha">
@@ -570,9 +578,13 @@ function mountOdooCard(container, {
               const chosenImg = imgIdx !== '' ? state.images[Number(imgIdx)] : (state.images.find(img => img.isCover) || state.images[0]);
               const thumbUrl = chosenImg?.url || '';
               const finalNet = round2(toNum(state.priceNet) + toNum(v.impactNet));
+              const varOffers = state.specificPrices.filter(sp => (Number(sp.reduction || 0) > 0 || Number(sp.price ?? -1) >= 0) && (String(sp.attributeId || '0') === String(v.id || '') || String(sp.attributeId || '0') === '0'));
+              const offerBadge = varOffers.map(sp => sp.reductionType === 'amount'
+                ? `-${Number(sp.reduction || 0).toFixed(2)} € (${sp.reductionTax === false ? 'sin IVA' : 'con IVA'})`
+                : `-${Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(2))}%`).join(', ');
               return `<tr>
                 <td style="text-align:center;width:54px">${thumbUrl ? `<img src="${h(thumbUrl)}" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:6px;background:transparent" referrerpolicy="no-referrer">` : '—'}</td>
-                <td><button type="button" class="odoo-btn" data-odoo-edit-var="${i}" style="text-align:left;font-weight:600;background:transparent;border:none;padding:0;color:#0f172a;cursor:pointer">${h(v.attributesText || `Variación #${i + 1}`)}</button></td>
+                <td><button type="button" class="odoo-btn" data-odoo-edit-var="${i}" style="text-align:left;font-weight:600;background:transparent;border:none;padding:0;color:#0f172a;cursor:pointer">${h(v.attributesText || `Variación #${i + 1}`)}</button>${offerBadge ? `<div style="font-size:11px;color:#047857;font-weight:600">Oferta: ${h(offerBadge)}</div>` : ''}</td>
                 <td><div style="font-size:12px;font-weight:600">${h(v.reference || '—')}</div><div style="font-size:11px;color:#64748b">${h(v.ean || 'Sin EAN')}</div></td>
                 <td><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}" style="width:110px"></td>
                 <td style="font-weight:600">${h(finalNet.toFixed(6))} €</td>
@@ -1251,8 +1263,10 @@ function mountOdooCard(container, {
       const sp = state.specificPrices[idx];
       if (!sp) return;
       const key = t.dataset.key;
-      if (key === 'reduction') sp.reduction = toNum(t.value);
+      if (key === 'attributeId') sp.attributeId = String(t.value || '0');
+      else if (key === 'reduction') sp.reduction = toNum(t.value);
       else if (key === 'reductionType') sp.reductionType = t.value === 'amount' ? 'amount' : 'percentage';
+      else if (key === 'reductionTax') sp.reductionTax = t.value !== '0';
       else if (key === 'fromQuantity') sp.fromQuantity = Math.max(1, Math.round(toNum(t.value)));
       else if (key === 'from') sp.from = t.value ? `${t.value} 00:00:00` : '';
       else if (key === 'to') sp.to = t.value ? `${t.value} 23:59:59` : '';
