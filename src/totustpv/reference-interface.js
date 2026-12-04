@@ -1,7 +1,7 @@
-import {RECEIPT_DEFAULTS} from './receipt-options.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
-import {workstationIcon} from './workstation-visual.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
-import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {RECEIPT_DEFAULTS} from './receipt-options.js?v=992e788fea09cf28700faf9ce1bf7fe1ca75341c';
+import {workstationIcon} from './workstation-visual.js?v=992e788fea09cf28700faf9ce1bf7fe1ca75341c';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=992e788fea09cf28700faf9ce1bf7fe1ca75341c';
+import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=992e788fea09cf28700faf9ce1bf7fe1ca75341c';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';
@@ -75,8 +75,8 @@ function preferenceGroupsHtml(section,fields,settings,editable,draft,categories)
   'Estados y formas de pago':[['Formas de cobro',[1,2,3,4,5,6,7]],['Confirmación del pago',[8,9,10]],['Administración de cobros',[11,12,13,14,15,16]]]
  };
  const groups=section==='Ticket'?[
-  ['Diseño y textos',[5,9,18,19,...RECEIPT_LAYOUT_FIELDS.map(field=>field.id).filter(id=>!id.startsWith('UI-RECEIPT-MERCHANT-')&&!['UI-RECEIPT-DATE','UI-RECEIPT-PHONE'].includes(id))]],
-  ['Establecimiento e identificación',[2,4,23,34,35,37,40,'UI-RECEIPT-DATE','UI-RECEIPT-PHONE',...RECEIPT_LAYOUT_FIELDS.filter(field=>field.id.startsWith('UI-RECEIPT-MERCHANT-')).map(field=>field.id)]],
+  ['Diseño y textos',[5,9,18,19,...RECEIPT_LAYOUT_FIELDS.map(field=>field.id).filter(id=>!id.startsWith('UI-RECEIPT-MERCHANT-')&&!['UI-RECEIPT-DATE','UI-RECEIPT-PHONE','UI-RECEIPT-HEADER-ALIGN','UI-RECEIPT-HEADER-SIZE','UI-RECEIPT-SHOW-REGISTRATION'].includes(id))]],
+  ['Establecimiento e identificación',[2,4,23,34,35,37,40,'UI-RECEIPT-DATE','UI-RECEIPT-PHONE','UI-RECEIPT-HEADER-ALIGN','UI-RECEIPT-HEADER-SIZE','UI-RECEIPT-SHOW-REGISTRATION',...RECEIPT_LAYOUT_FIELDS.filter(field=>field.id.startsWith('UI-RECEIPT-MERCHANT-')).map(field=>field.id)]],
   ['Datos del cliente',[10,11,12,13,14,15,16,'UI-CUSTOMER-EXTRA-FIELD','UI-CUSTOMER-EXTRA-LABEL']],
   ['Artículos y columnas',[24,25,26,27,28,29,32,38,39]],
   ['Totales y descuentos',[17,30,31,33,36,41,42,43,44]],
@@ -109,7 +109,7 @@ export function referenceSettingsHtml(section='General',{values={},editable=fals
  ${connectedHtml?`<div class="tpv-reference-connected">${connectedHtml}</div>`:''}
  ${practice&&pending.length?`<details class="tpv-settings-card tpv-settings-pending" ${!supported.length&&!connectedHtml?'open':''}><summary>Ajustes administrativos de la tienda <span>${pending.length}</span></summary><p>La práctica no configura los permisos ni las reglas de una tienda real. Selecciona un puesto conectado para administrar sus ajustes.</p>${administrationHtml}</details>`:''}
 `}
- </div>${section==='Ticket'&&!generalSetupHtml&&preview?`<aside class="tpv-settings-ticket-preview"><h5>Vista previa de impresión · ${settings.receipt.paperMm} mm</h5><p>${realPreview?'Documentos guardados de este puesto':'Diseño con un artículo de muestra'}</p><div class="inline-actions">${canRealPreview?`<button type="button" class="btn secondary" data-tpv-action="${realPreview?'receipt-preview-example':'receipt-preview-real'}">${realPreview?'Ver diseño de muestra':'Cargar último ticket real'}</button>`:''}<button type="button" class="btn secondary" data-tpv-action="receipt-preview-print">Impresión de prueba</button></div><div data-tpv-reference-preview>${preview}</div><details data-tpv-gift-preview-shell><summary>Ticket regalo${realPreview&&!realGiftPreview?' · muestra':''}</summary><div data-tpv-gift-preview>${giftPreview}</div></details><details data-tpv-return-preview-shell><summary>Ticket de devolución${realPreview&&!realReturnPreview?' · muestra':''}</summary><div data-tpv-return-preview>${returnPreview}</div></details><p data-tpv-reference-preview-feedback role="status"></p></aside>`:''}</div></article></div></section>`;
+ </div>${section==='Ticket'&&!generalSetupHtml&&preview?`<aside class="tpv-settings-ticket-preview"><h5>Vista previa de impresión · ${settings.receipt.paperMm} mm</h5><p>${realPreview?'Documentos guardados de este puesto':'Diseño con un artículo de muestra'}</p><div class="tpv-preview-actions"><button type="button" class="btn primary" data-tpv-action="receipt-preview-open">Vista previa</button><button type="button" class="btn secondary" data-tpv-action="receipt-preview-print">Impresión de prueba</button>${canRealPreview?`<button type="button" class="btn secondary" data-tpv-action="${realPreview?'receipt-preview-example':'receipt-preview-real'}">${realPreview?'Ver diseño de muestra':'Cargar último ticket real'}</button>`:''}</div><div data-tpv-reference-preview>${preview}</div><details data-tpv-gift-preview-shell><summary>Ticket regalo${realPreview&&!realGiftPreview?' · muestra':''}</summary><p class="small muted">Hereda papel, márgenes, anchura, tipografía y cabecera del ticket principal.</p><div data-tpv-gift-preview>${giftPreview}</div></details><details data-tpv-return-preview-shell><summary>Ticket de devolución${realPreview&&!realReturnPreview?' · muestra':''}</summary><p class="small muted">Hereda papel, márgenes, anchura, tipografía y cabecera del ticket principal.</p><div data-tpv-return-preview>${returnPreview}</div></details><p data-tpv-reference-preview-feedback role="status"></p></aside>`:''}</div></article></div></section>`;
 }
 
 export function referenceActionsHtml(live,available={}){

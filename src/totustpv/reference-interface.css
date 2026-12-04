@@ -626,6 +626,8 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 }
 
 .totus-tpv .tpv-paper-preview { display:block; width:58mm; max-width:100%; height:clamp(330px,56dvh,570px); margin:8px auto; padding:0; box-sizing:border-box; background:white; border:1px solid var(--line); color-scheme:light; }
+.totus-tpv .tpv-preview-actions { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px; }
+.totus-tpv .tpv-preview-actions .btn { flex:1 1 auto; min-width:120px; text-align:center; }
 .totus-tpv .tpv-settings-ticket-preview > details { margin-top:8px; }
 .totus-tpv .tpv-settings-ticket-preview > button { margin-top:6px; }
 .totus-tpv .tpv-document :is(.tc-col-resizer,.tc-sort-icon,.tc-sort-indicator) { display:none !important; }
