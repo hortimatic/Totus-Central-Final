@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
-import {esc} from './utils.js?v=a535e7630c306ebb7dcea62549159e1abea6d323';
+import {fieldHelp} from './components.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103';
+import {esc} from './utils.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -102,7 +102,7 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
      d.querySelector('[data-close-conn]').onclick=close;
      d.addEventListener('cancel',ev=>{if(busy)ev.preventDefault();else close();});
      const bodyEl=d.querySelector('[data-conn-body]'),connStatus=d.querySelector('[data-conn-status]');
-     let permsNote='';
+     let permsNote='',generatedCode='';
      const renderConnector=async()=>{
       const [notifRes,cfgRes]=await Promise.all([
        rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'status'}),
@@ -110,7 +110,7 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
       ]);
       if(!d.isConnected)return;
       const cfg=cfgRes?.config||{},q=cfgRes?.queue||{},jobs=cfgRes?.pendingJobs||[],dq=cfgRes?.directoryQueue||{},dirJobs=cfgRes?.pendingDirectoryJobs||[];
-      const n=notifRes||{},instId=n.installationId||n.installation||'',shopId=n.shopId||n.shop||1;
+      const n=notifRes||{},instId=n.installationId||n.installation||'',shopId=n.shopId||n.shop||1,displayCode=n.code||generatedCode||'';
        const issues=Number(n.failed||0)+Number(n.conflicts||0)+Number(q.conflict||0)+Number(q.uncertain||0)+Number(q.needsConfiguration||0)+Number(dq.uncertain||0)+Number(dq.needsConfiguration||0);
        const waiting=Number(n.pending||0)+Number(q.pending||0)+Number(dq.pending||0);
        const level=!n.enabled?'warn':issues?'bad':waiting?'warn':'ok';
@@ -121,7 +121,7 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
         '<div class="inline-actions"><button type="button" class="btn primary" data-conn-act="retry-all">Reintentar pendientes y errores</button></div></section>'+
         '<section class="note" style="margin-top:10px"><strong>1. Avisos de la web (PrestaShop → Central)</strong>'+
         '<p class="small">Avisos: <b>'+(n.enabled?'Activados':'Desactivados')+'</b> · En espera: <b>'+Number(n.pending||0)+'</b> · Con diferencias: <b>'+Number(n.conflicts||0)+'</b> · Con error: <b>'+Number(n.failed||0)+'</b></p>'+
-       (n.code?'<div class="inline-actions" style="margin:6px 0"><input type="text" readonly value="'+esc(n.code)+'" data-tcf-code style="flex:1;min-width:240px;font-family:monospace;font-size:12px"><button type="button" class="btn secondary" data-conn-act="copy-code">Copiar código</button></div><p class="small muted">Pega este código en PrestaShop → Módulos → Totus Central → Vincular avisos.</p>':'')+
+       (displayCode?'<div class="inline-actions" style="margin:6px 0"><input type="text" readonly value="'+esc(displayCode)+'" data-tcf-code style="flex:1;min-width:240px;font-family:monospace;font-size:12px"><button type="button" class="btn secondary" data-conn-act="copy-code">Copiar código</button></div><p class="small muted">Pega este código en PrestaShop → Módulos → Totus Central → Vincular avisos.</p>':'')+
        '<div class="inline-actions" style="margin-top:6px">'+
        '<button type="button" class="btn primary" data-conn-act="notif-enable">'+(n.enabled?'Generar código nuevo':'Activar avisos y generar código')+'</button>'+
        (n.enabled?'<button type="button" class="btn secondary" data-conn-act="notif-disable">Desactivar avisos</button>':'')+
@@ -169,12 +169,12 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         if(ca==='prepare-native'){
-         void import('./website-native-catalogue-ui.js?v=a535e7630c306ebb7dcea62549159e1abea6d323').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         void import('./website-native-catalogue-ui.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
          return;
         }
         if(ca==='open-import'){
          void run(async()=>{
-          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=a535e7630c306ebb7dcea62549159e1abea6d323')]);
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=b2d6bb4070eb9b061ad61a302f2ba25171db2103')]);
           if(!d.isConnected)return;
           const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
           sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});
@@ -188,8 +188,8 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
            const total=Number(r?.productsProcessed||0)+Number(r?.directoryProcessed||0);
            connStatus.textContent=total?('Listo: se han enviado '+r.productsProcessed+' productos y '+r.directoryProcessed+' fichas.'):'Revisado: no había nada pendiente de enviar.';
           }
-          if(ca==='notif-enable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'enable',p_installation:instId||undefined,p_shop:shopId||1});connStatus.textContent='Avisos activados y código generado.';}
-         if(ca==='notif-disable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'disable'});connStatus.textContent='Avisos desactivados.';}
+          if(ca==='notif-enable'){const enRes=await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'enable',p_installation:instId||undefined,p_shop:shopId||1});generatedCode=enRes?.code||enRes?.pairingCode||'';connStatus.textContent=generatedCode?'Avisos activados y código generado. Cópialo y pégalo en PrestaShop.':'Avisos activados y código generado.';}
+         if(ca==='notif-disable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'disable'});generatedCode='';connStatus.textContent='Avisos desactivados.';}
          if(ca==='notif-retry'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'retry'});connStatus.textContent='Avisos con error enviados de nuevo.';}
          if(ca==='sync-now'){const r=await invoke({action:'central_directory_sync',store_id:wi.businessId});const total=Number(r?.productsProcessed||0)+Number(r?.directoryProcessed||0);connStatus.textContent=total?('Sincronizados '+r.productsProcessed+' productos y '+r.directoryProcessed+' fichas de directorio.'):'No había cambios pendientes en las colas.';}
          if(ca==='check-perms'){
