@@ -1,27 +1,48 @@
 // Única definición de permisos de interfaz. El servidor (RLS/RPC) siempre decide.
 export const PERMISSION_MODULES=[
- ['inicio','Inicio'],['pricing','Precio'],['cajas','Cajas'],['gastos','Gastos'],
- ['facturacion','Facturación'],['documentos','Documentos y recepciones de PrestaShop'],['equipo','Chat'],['tareas','Tareas'],['fiscalidad','Fiscalidad'],
- ['informes','Informes'],['administracion','Administración'],['configuracion','Configuración'],['ventas','Ventas'],['prestashop','PrestaShop · consultas'],['automatizaciones','Automatizaciones y avisos'],['productos','Productos · catálogo y edición']
+ ['inicio','Inicio'],
+ ['equipo','Chat'],
+ ['tareas','Tareas'],
+ ['ventas','Ventas'],
+ ['totustpv','TotusTPV'],
+ ['stock','Stock'],
+ ['productos','Productos'],
+ ['clientes','Clientes'],
+ ['proveedores','Proveedores'],
+ ['marcas','Marcas'],
+ ['cajas','Cajas'],
+ ['gastos','Gastos'],
+ ['facturacion','Facturación'],
+ ['cotejos','Recepciones'],
+ ['documentos','Documentos'],
+ ['fiscalidad','Fiscalidad'],
+ ['informes','Informes'],
+ ['administracion','Administración'],
+ ['configuracion','Configuración'],
+ ['automatizaciones','Automatizaciones']
 ];
 export const PERMISSION_ACTIONS=[['view','Ver'],['create','Crear'],['edit','Editar'],['delete','Borrar'],['export','Exportar']];
 export const PERMISSION_HELP={
  inicio:'Consultar el resumen de tiendas, actividad y accesos de trabajo. Las operaciones iniciadas aquí requieren también permiso en su módulo de destino.',
- pricing:'Consultar y gestionar productos, familias y cálculos de precios, costes, impuestos y márgenes. Incluye el directorio compartido de marcas.',
- cajas:'Consultar cierres, registrar cifras y movimientos de caja, corregir datos autorizados y descargar sus informes. En TotusTPV, Editar en Cajas habilita las funciones de caja que se hayan asignado al usuario.',
- gastos:'Consultar y registrar gastos y justificantes, gestionar proveedores y actualizar los datos fiscales y de pago autorizados.',
- facturacion:'Consultar y gestionar clientes, borradores, facturas, series y plantillas. Emitir o corregir documentos conserva sus validaciones contables.',
  equipo:'Leer conversaciones propias, participar, adjuntar archivos y gestionar mensajes o canales según los permisos y la pertenencia al canal.',
  tareas:'Consultar, crear y actualizar tareas, responsables, fechas y documentos vinculados; archivar o eliminar requiere su acción correspondiente.',
+ ventas:'Consultar pedidos, clientes de cada pedido, productos vendidos, medios de pago y márgenes por tienda y periodo.',
+ totustpv:'Acceso al mostrador TotusTPV. Ver y Crear permiten vender; Editar permite modificar precios/líneas; Borrar junto con Editar autoriza descuentos del 100 %.',
+ stock:'Consultar y ajustar existencias en tiendas y entradas de mercancía.',
+ productos:'Consultar fichas, crear altas de productos y combinaciones, editar precios/impuestos/imágenes y exportar el catálogo.',
+ clientes:'Consultar y gestionar fichas y direcciones de clientes.',
+ proveedores:'Consultar y gestionar proveedores y sus condiciones.',
+ marcas:'Consultar y gestionar marcas del catálogo.',
+ cajas:'Consultar cierres, registrar cifras y movimientos de caja, corregir datos autorizados y descargar sus informes.',
+ gastos:'Consultar y registrar gastos y justificantes, y actualizar los datos fiscales y de pago autorizados.',
+ facturacion:'Consultar y gestionar borradores, facturas, series y plantillas. Emitir o corregir documentos conserva sus validaciones contables.',
+ cotejos:'Consultar y gestionar recepciones y cotejos de mercancía.',
+ documentos:'Biblioteca de documentos y archivos compartidos.',
  fiscalidad:'Consultar y gestionar la clasificación fiscal y los periodos; descargar los informes y documentos permitidos.',
  informes:'Consultar resultados por tienda y periodo, preparar informes y exportar los datos autorizados de los módulos de origen.',
  administracion:'Gestionar usuarios, roles, negocio, almacenamiento, copias y registros. Las operaciones críticas conservan sus requisitos de administrador.',
- productos:'Ver permite consultar fichas. Crear autoriza altas de productos, combinaciones y sus marcas, proveedores o atributos; editar permite actualizar fichas, imágenes y catálogos compartidos, y archivar; borrar permite eliminar registros seleccionados; exportar permite descargar el catálogo. Las claves siguen reservadas a Administración.',
- documentos:'Incluye la biblioteca de documentos y las recepciones, accesibles desde PrestaShop. Mantiene los permisos sobre sus documentos y cotejos.',
- ventas:'Consultar pedidos, clientes de cada pedido, productos vendidos, medios de pago y márgenes por tienda y periodo. TotusTPV requiere Ver en Ventas y Cajas. Crear en Ventas permite vender en las cajas asignadas. Las claves se gestionan en APIs; emitir facturas requiere permiso de Facturación.',
- prestashop:'Ver permite consultar las tiendas; exportar permite descargar resultados. Las conexiones y sus claves se administran en Sistema → APIs. Las reglas programadas se gestionan en Automatizaciones.',
- automatizaciones:'Permite consultar, crear, editar o retirar reglas programadas. Cada ejecución comprueba también los permisos del responsable en el módulo de origen y en el canal de destino.',
- configuracion:'La apariencia personal se guarda por usuario. Las conexiones y sus claves se gestionan en Sistema → APIs, exclusivamente por administración.'
+ configuracion:'La apariencia personal se guarda por usuario. La sección APIs y las claves de conexión quedan reservadas a Administración.',
+ automatizaciones:'Consultar, crear, editar o retirar reglas programadas. Cada ejecución comprueba también los permisos del responsable.'
 };
 let roleOverrides=[];
 export function setRolePermissions(rows=[]){roleOverrides=Array.isArray(rows)?rows:[]}
@@ -52,18 +73,21 @@ export function rolePermissions(role,module){
  if(!saved)return base;
  return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,saved['can_'+action]===true]));
 }
-export const CONTACT_PERMISSION_SOURCE={clientes:'facturacion',proveedores:'gastos',marcas:'pricing'};
+export const CONTACT_PERMISSION_SOURCE={clientes:'facturacion',proveedores:'gastos',marcas:'productos',stock:'productos',cotejos:'documentos'};
 export function permissionsFor(user,module,entries=[]){
- // The TPV does not create a new grant or broaden either existing permission.
- // Native writes still require current server assignments and an open session.
+ if(user?.role==='admin')return {view:true,create:true,edit:true,delete:true,export:true};
+ const email=String(user?.email||'').toLowerCase();
+ const explicitRow=entries.find(p=>p.module===module&&String(p.email||'').toLowerCase()===email);
+ if(explicitRow)return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,explicitRow['can_'+action]===true]));
+ const explicitRole=roleOverrides.find(row=>row.role===user?.role&&row.module===module);
+ if(explicitRole)return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,explicitRole['can_'+action]===true]));
  if(module==='totustpv'){
   const sales=permissionsFor(user,'ventas',entries),cash=permissionsFor(user,'cajas',entries);
   return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,sales.view===true&&cash.view===true&&sales[action]===true&&cash[action]===true]));
  }
  module=CONTACT_PERMISSION_SOURCE[module]||module;
  const original=rolePermissions(user?.role,module);
- if(user?.role==='admin')return original;
- const row=entries.find(p=>p.module===module&&String(p.email||'').toLowerCase()===String(user?.email||'').toLowerCase());
+ const row=entries.find(p=>p.module===module&&String(p.email||'').toLowerCase()===email);
  if(!row)return original;
  return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,row['can_'+action]===true]));
 }
