@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {moduleReads} from './module-navigation.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {readProfileDirectory} from './profile-directory.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {documentMimeType} from './file-utils.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {state} from './state.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {timedStartup} from './startup-timing.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {setRolePermissions} from './permissions.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=d36cd4245332a310fe096774ea973191e2bd9a95';
+import {readAccountDocumentPage} from './account-document-page.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {moduleReads} from './module-navigation.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {readProfileDirectory} from './profile-directory.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {documentMimeType} from './file-utils.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {state} from './state.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {timedStartup} from './startup-timing.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {setRolePermissions} from './permissions.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
 export const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -141,7 +141,7 @@ const dataOwner=()=>JSON.stringify([state.session?.user?.id||'',state.user?.emai
 let coreReadGeneration=0,auditReadGeneration=0,storageReadGeneration=0,storageSessionGeneration=0;
 // No cached measurement can authorize an upload or be presented as current after a file change.
 const CORE_CACHE_TTL_MS=180000;
-const REMOVAL_ROUTES=new Set(['administracion','documentos','gastos','facturacion','cotejos','prestashop']);
+const REMOVAL_ROUTES=new Set(['administracion','documentos','gastos','facturacion','cotejos']);
 const coreTableCache=new Map();
 let coreCacheOwner='',pendingRemovalsCache=null;
 export function invalidateCoreCache(tables=null){
