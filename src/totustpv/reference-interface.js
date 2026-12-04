@@ -1,7 +1,7 @@
-import {RECEIPT_DEFAULTS} from './receipt-options.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {workstationIcon} from './workstation-visual.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {RECEIPT_DEFAULTS} from './receipt-options.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {workstationIcon} from './workstation-visual.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';
@@ -92,7 +92,7 @@ export function receiptSetupFieldsHtml(receipt,{disabled=false,preview='',number
  const fields=[...original.fields,...RECEIPT_LAYOUT_FIELDS,{id:'UI-CUSTOMER-EXTRA-FIELD',label:'Dato adicional que se imprime'},{id:'UI-CUSTOMER-EXTRA-LABEL',label:'Título del dato adicional'}].filter(f=>REFERENCE_PREFERENCE_FIELDS[f.id]?.group==='receipt');
  const draft=Object.fromEntries(fields.filter(f=>Object.hasOwn(receipt,REFERENCE_PREFERENCE_FIELDS[f.id].key)).map(f=>[f.id,receipt[REFERENCE_PREFERENCE_FIELDS[f.id].key]]));
  const pending=original.fields.filter(f=>(numbering?['CFG-02-17','CFG-02-36']:['CFG-02-03','CFG-02-06','CFG-02-07','CFG-02-08','CFG-02-17','CFG-02-36']).includes(f.id)&&!(loyalty&&f.id==='CFG-02-36')&&!(promotion&&f.id==='CFG-02-17'));
- return `<div class="tpv-receipt-setup-layout"><fieldset ${disabled?'disabled':''}>${preferenceGroupsHtml('Ticket',fields,settings,!disabled,draft,[])}${pending.length?`<details class="tpv-settings-group"><summary>Funciones aún pendientes de completar</summary><div>${pending.map(f=>`<div class="tpv-reference-option" data-setting-requirement="${f.id}"><span>${esc(f.label)}</span><span class="tpv-option-status">Pendiente</span></div>`).join('')}</div></details>`:''}</fieldset><aside class="tpv-settings-ticket-preview"><h5>Vista previa</h5><div data-receipt-setup-preview>${preview}</div></aside></div>`;
+ return `<div class="tpv-receipt-setup-layout"><fieldset ${disabled?'disabled':''}>${preferenceGroupsHtml('Ticket',fields,settings,!disabled,draft,[])}${pending.length?`<details class="tpv-settings-group"><summary>Funciones aún pendientes de completar</summary><div>${pending.map(f=>`<div class="tpv-reference-option" data-setting-requirement="${f.id}"><span>${esc(f.label)}</span><span class="tpv-option-status">Pendiente</span></div>`).join('')}</div></details>`:''}</fieldset><aside class="tpv-settings-ticket-preview"><h5>Vista previa · ${settings.receipt.paperMm} mm</h5><div class="inline-actions"><button type="button" class="btn secondary" data-setup-ticket-print>Impresión de prueba</button></div><div data-receipt-setup-preview>${preview}</div></aside></div>`;
 }
 export function referenceSettingsHtml(section='General',{values={},editable=false,draft={},practice=false,preview='',giftPreview='',returnPreview='',realPreview=false,realGiftPreview=false,realReturnPreview=false,canRealPreview=false,categories=[],connectedHtml='',coveredIds=[],scopeHtml='',brandingHtml='',soundHtml='',administrationHtml='',generalSetupHtml='',onlineOrdersHtml=''}={}){
  const settings=normalizeReferencePreferences(values);

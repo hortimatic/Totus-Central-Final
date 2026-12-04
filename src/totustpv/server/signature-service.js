@@ -1,5 +1,5 @@
-import {signatureInk} from '../signature-capture.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {signatureHash,signatureOriginal} from './signature-pdf.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {signatureInk} from '../signature-capture.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {signatureHash,signatureOriginal} from './signature-pdf.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

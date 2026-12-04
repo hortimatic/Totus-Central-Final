@@ -501,7 +501,7 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 .tpv-sound-settings > label:has(output) { grid-template-columns:1fr auto; }
 .tpv-sound-settings input[type=range] { grid-column:1/-1; width:100%; min-height:32px; padding:0; }
 .tpv-sound-settings > small { grid-column:1/-1; color:var(--muted); }
-.totus-tpv .tpv-settings-ticket-preview { align-self:start; }
+.totus-tpv .tpv-settings-ticket-preview { align-self:start; position:sticky; top:12px; }
 @container (max-width:520px) {
   .totus-tpv .tpv-sound-settings { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
   .tpv-sound-settings > .btn { grid-column:1/-1; justify-self:start; }

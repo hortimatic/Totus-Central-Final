@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {receiptOptions} from './receipt-options.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {customerDisplayOptions} from './customer-display.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {searchPreferences} from './search-preferences.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {cataloguePreferences} from './catalogue-preferences.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {receiptOptions} from './receipt-options.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {customerDisplayOptions} from './customer-display.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {searchPreferences} from './search-preferences.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {cataloguePreferences} from './catalogue-preferences.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
@@ -22,7 +22,9 @@ bind('UI-RECEIPT-TITLE-ALIGN','receipt','titleAlign',alignments);
 bind('UI-RECEIPT-FOOTER-ALIGN','receipt','footerAlign',alignments);
 bind('UI-RECEIPT-TITLE-SIZE','receipt','titleSize',[10,11,12,13,14,15,16,17,18].map(n=>[n,n+' pt']));
 bind('UI-RECEIPT-PAPER-MM','receipt','paperMm',[[58,'58 mm'],[80,'80 mm']]);
-bind('UI-RECEIPT-MARGIN-MM','receipt','marginMm',[0,1,2,3,4,5].map(n=>[n,n+' mm']));
+bind('UI-RECEIPT-CONTENT-WIDTH-MM','receipt','contentWidthMm',[[0,'Automática (papel menos márgenes)'],...[36,40,44,46,48,50,52,54,56,58,68,72,76,80].map(n=>[n,n+' mm'])]);
+bind('UI-RECEIPT-MARGIN-MM','receipt','marginMm',[0,1,2,3,4,5,6,7,8].map(n=>[n,n+' mm']));
+bind('UI-RECEIPT-MARGIN-V-MM','receipt','marginVerticalMm',[0,1,2,3,4,5,6,7,8].map(n=>[n,n+' mm']));
 bind('UI-RECEIPT-LINE-DENSITY','receipt','lineDensity',[['compact','Compacto (ahorra papel)'],['normal','Normal'],['wide','Amplio']]);
 bind('UI-RECEIPT-BARCODE-WIDTH','receipt','barcodeWidth',[50,65,75,85,100].map(n=>[n,n+' %']));
 bind('UI-RECEIPT-BARCODE-HEIGHT','receipt','barcodeHeightMm',[8,10,12,14].map(n=>[n,n+' mm']));
@@ -37,7 +39,7 @@ for(const [id,key] of merchantFields){const field='UI-RECEIPT-MERCHANT-'+id;bind
 export const RECEIPT_LAYOUT_FIELDS=[
  ...merchantFields.map(([id,,label])=>['UI-RECEIPT-MERCHANT-'+id,label]),
  ['UI-RECEIPT-DATE','Fecha y hora'],['UI-RECEIPT-PHONE','Teléfono del establecimiento'],
- ['UI-RECEIPT-PAPER-MM','Anchura de papel / líneas'],['UI-RECEIPT-MARGIN-MM','Márgenes laterales'],['UI-RECEIPT-LINE-DENSITY','Espaciado vertical'],
+ ['UI-RECEIPT-PAPER-MM','Anchura del papel'],['UI-RECEIPT-CONTENT-WIDTH-MM','Anchura de las líneas'],['UI-RECEIPT-MARGIN-MM','Márgenes laterales'],['UI-RECEIPT-MARGIN-V-MM','Márgenes superior e inferior'],['UI-RECEIPT-LINE-DENSITY','Espaciado vertical'],
  ['UI-RECEIPT-BARCODE-WIDTH','Anchura del código de barras'],['UI-RECEIPT-BARCODE-HEIGHT','Altura del código de barras'],['UI-RECEIPT-LOGO-HEIGHT','Altura máxima del logo'],
  ['UI-RECEIPT-TITLE-ALIGN','Alineación del título'],['UI-RECEIPT-TITLE-SIZE','Tamaño del título'],
  ['UI-RECEIPT-FOOTER-ALIGN','Alineación del texto inferior'],['UI-RECEIPT-GIFT-TITLE','Título del ticket regalo'],

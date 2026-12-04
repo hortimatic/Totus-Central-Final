@@ -1,15 +1,15 @@
-import {code128Modules} from './code128.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {barcodeSvg} from './barcode-labels.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {promotionReceiptHtml} from './promotions.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {loyaltyReceiptHtml} from './loyalty.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {ticketLogoData} from './ticket-branding.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {taxSummaryHtml} from './tax-summary.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {receiptNumber} from './receipt-series.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
-import {documentPaymentReferences} from './payment-reference.js?v=26812ef21fec2d3133fc8a1d9b8d927959f265be';
+import {code128Modules} from './code128.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {barcodeSvg} from './barcode-labels.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {promotionReceiptHtml} from './promotions.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {loyaltyReceiptHtml} from './loyalty.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {ticketLogoData} from './ticket-branding.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {taxSummaryHtml} from './tax-summary.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {receiptNumber} from './receipt-series.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
+import {documentPaymentReferences} from './payment-reference.js?v=ef454bde5f516e23c3221ecbcb4cbdf101ecdc79';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 const unitMoney=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:6}).format(value/1000000);
@@ -126,7 +126,7 @@ export function receiptPaperPreview(options,{kind='receipt',document=null,empty=
  const markup=document?receiptHtml(document,options):specimen?
   receiptHtml(kind==='gift'?giftReceiptWithDiscounts(giftReceiptBase({...specimen,kind}),specimen):kind==='credit-note'?{...specimen,kind,ticket_number:{kind:'return',prefix:'D-',number:1,label:'D-1'}}:specimen,options,{preview:true}):empty?receiptHtml({kind,currency:'EUR',lines:[],merchant},options,{preview:true,designOnly:true}):kind==='gift'?giftReceiptPreviewHtml(options):kind==='credit-note'?
   receiptHtml({...sample,kind:'credit-note',ticket_number:{kind:'return',prefix:'D-',number:1,label:'D-1'}},options,{preview:true}):receiptPreviewHtml(options);
- return `<iframe class="tpv-paper-preview" sandbox title="Vista de impresión" srcdoc="${esc(prepareTpvPrintHtml(markup,'Vista de impresión',{preview:true,options}))}"></iframe>`;
+ return `<iframe class="tpv-paper-preview" style="width:${receiptOptions(options).paperMm}mm" sandbox title="Vista de impresión" srcdoc="${esc(prepareTpvPrintHtml(markup,'Vista de impresión',{preview:true,options}))}"></iframe>`;
 }
 export async function downloadNativePdf(document){
  if(document?.mime!=='application/pdf'||!document.existing_document||!/^totus-(invoice|delivery|credit-note)-[1-9][0-9]*\.pdf$/.test(document.filename||'')||
@@ -145,24 +145,25 @@ export const TOTUS_PRINTER_PROFILE=Object.freeze({model:'Bisofice VTR-T58W',pape
 function printerMetrics(options){
  const o=receiptOptions(options);
  const paperMm=o.paperMm===80?80:58;
- const marginMm=Number.isInteger(o.marginMm)&&o.marginMm>=0&&o.marginMm<=5?o.marginMm:TOTUS_PRINTER_PROFILE.marginMm;
- const printableMm=Math.max(30,paperMm-marginMm*2);
- return {paperMm,marginMm,printableMm,lineDensity:o.lineDensity};
+ const marginMm=Number.isInteger(o.marginMm)&&o.marginMm>=0&&o.marginMm<=8?o.marginMm:TOTUS_PRINTER_PROFILE.marginMm;
+ const marginVerticalMm=Number.isInteger(o.marginVerticalMm)&&o.marginVerticalMm>=0&&o.marginVerticalMm<=8?o.marginVerticalMm:TOTUS_PRINTER_PROFILE.marginMm;
+ const printableMm=o.contentWidthMm>0?Math.min(paperMm,Math.max(30,o.contentWidthMm)):Math.max(30,paperMm-marginMm*2);
+ return {paperMm,marginMm,marginVerticalMm,printableMm,lineDensity:o.lineDensity};
 }
 export function fitTpvPrintPage(document,options=null){
- const {paperMm,marginMm}=printerMetrics(options);
- const heightMm=Math.max(30,Math.min(1000,Math.ceil(document.body.getBoundingClientRect().height*25.4/96+marginMm*2+2)));
- const paper=document.createElement('style');paper.textContent=`@page{size:${paperMm}mm ${heightMm}mm;margin:${marginMm}mm}`;
+ const {paperMm,marginMm,marginVerticalMm}=printerMetrics(options);
+ const heightMm=Math.max(30,Math.min(1000,Math.ceil(document.body.getBoundingClientRect().height*25.4/96+marginVerticalMm*2+2)));
+ const paper=document.createElement('style');paper.textContent=`@page{size:${paperMm}mm ${heightMm}mm;margin:${marginVerticalMm}mm ${marginMm}mm}`;
  document.head.append(paper);return {paperMm,heightMm};
 }
 export function prepareTpvPrintHtml(html,title,{preview=false,options=null}={}){
- const {marginMm,printableMm,lineDensity}=printerMetrics(options);
+ const {marginMm,marginVerticalMm,printableMm,lineDensity}=printerMetrics(options);
  const densityCss=lineDensity==='wide'
   ?'h3,p{margin:4px 0}.tpv-receipt-merchant{margin-bottom:6px}.tpv-receipt-meta{padding:3px 0;margin-bottom:7px}.tpv-document .tpv-receipt-total{margin:7px 0}.tpv-document dl{margin:8px 0}.tpv-receipt-footer{margin-top:9px;padding-top:6px}th,td{padding:5px 2px}dl>div{padding:3px 0}.tpv-receipt-items td small{line-height:1.25;margin-top:2px}.tpv-receipt-item-details{margin-top:4px}'
   :lineDensity==='normal'
   ?'h3,p{margin:3px 0}.tpv-receipt-merchant{margin-bottom:4px}.tpv-receipt-meta{padding:2px 0;margin-bottom:5px}.tpv-document .tpv-receipt-total{margin:5px 0}.tpv-document dl{margin:6px 0}.tpv-receipt-footer{margin-top:6px;padding-top:4px}th,td{padding:3px 2px;line-height:1.22}dl>div{padding:2px 0}.tpv-receipt-items td small{line-height:1.2;margin-top:1px}.tpv-receipt-item-details{margin-top:2px}'
   :'h3,p{margin:2px 0}.tpv-receipt-merchant{margin-bottom:3px}.tpv-receipt-meta{padding:2px 0;margin-bottom:4px}.tpv-document .tpv-receipt-total{margin:4px 0}.tpv-document dl{margin:4px 0}.tpv-receipt-footer{margin-top:5px;padding-top:4px}th,td{padding:2px 1px;line-height:1.15}dl>div{padding:1px 0}.tpv-receipt-items td small{line-height:1.15;margin-top:1px}.tpv-receipt-item-details{margin-top:1px}';
- return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:auto;margin:${marginMm}mm}*{box-sizing:border-box}body{display:flow-root;font:11px Arial,sans-serif;color:#111;margin:0;width:${printableMm}mm;overflow-wrap:anywhere}.tpv-document header{margin-bottom:3px}.tpv-receipt-merchant,.tpv-receipt-reference,.tpv-receipt-contact{text-align:center}.tpv-receipt-meta{display:flex;justify-content:space-between;gap:4px;border-block:1px dashed #777;font-size:.9em}.tpv-document .tpv-receipt-total{border-block:1px solid #bbb;font-weight:700}.tpv-receipt-contact{margin-top:2px}.tpv-document h3{margin:0 0 4px}.tpv-document .tpv-ticket-number{margin:4px 0 2px}.tpv-document dl strong{font-size:1.12em}.tpv-receipt-footer{border-top:1px solid #bbb}.tpv-document header>small:empty{display:none}table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:10px}th,td{text-align:left;border-bottom:1px solid #ddd}th:first-child{width:auto}th:nth-child(2){width:24px;white-space:nowrap}th:last-child,td:last-child{text-align:right;white-space:nowrap}small{display:block;font-size:9px}dl>div{display:flex;justify-content:space-between;gap:5px}dt{min-width:0}dd{margin:0;text-align:right;white-space:nowrap}.tpv-document th:last-child{font-size:.85em;white-space:nowrap}.tpv-document table{font-size:.91em}.tpv-document small{font-size:.82em}.tpv-document .tpv-tax-summary{margin:4px 0;font-size:.9em}.tpv-document .tpv-tax-summary>div{padding:1px 0}.tpv-receipt-items th:first-child{width:auto}.tpv-receipt-items th:nth-child(2){width:24px}.tpv-receipt-items th:last-child{width:48px}.tpv-receipt-items:has(th:nth-child(4)) th:nth-child(3){width:38px}.tpv-receipt-items:has(th:nth-child(5)) th:nth-child(3){width:36px}.tpv-receipt-items:has(th:nth-child(5)) th:nth-child(4){width:44px}.tpv-receipt-items :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}.tpv-receipt-items td:nth-child(n+3){font-size:.9em}.tpv-receipt-items :is(th,td):nth-child(2){text-align:center}.tpv-receipt-items-gift th:first-child{width:85%}.tpv-receipt-items td{vertical-align:top}.tpv-receipt-item-title{display:block;font-weight:700}.tpv-receipt-item-identification{color:#333}.inline-actions{display:none}${densityCss}${preview?`body{max-width:100%;width:${printableMm}mm;margin-inline:auto;padding:4px ${marginMm}mm}img,svg{max-width:100%}td:last-child,dd{white-space:normal;overflow-wrap:anywhere}`:''}</style></head><body>${html}</body></html>`;
+ return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:auto;margin:${marginVerticalMm}mm ${marginMm}mm}*{box-sizing:border-box}body{display:flow-root;font:11px Arial,sans-serif;color:#111;margin:0;width:${printableMm}mm;overflow-wrap:anywhere}.tpv-document header{margin-bottom:3px}.tpv-receipt-merchant,.tpv-receipt-reference,.tpv-receipt-contact{text-align:center}.tpv-receipt-meta{display:flex;justify-content:space-between;gap:4px;border-block:1px dashed #777;font-size:.9em}.tpv-document .tpv-receipt-total{border-block:1px solid #bbb;font-weight:700}.tpv-receipt-contact{margin-top:2px}.tpv-document h3{margin:0 0 4px}.tpv-document .tpv-ticket-number{margin:4px 0 2px}.tpv-document dl strong{font-size:1.12em}.tpv-receipt-footer{border-top:1px solid #bbb}.tpv-document header>small:empty{display:none}table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:10px}th,td{text-align:left;border-bottom:1px solid #ddd}th:first-child{width:auto}th:nth-child(2){width:24px;white-space:nowrap}th:last-child,td:last-child{text-align:right;white-space:nowrap}small{display:block;font-size:9px}dl>div{display:flex;justify-content:space-between;gap:5px}dt{min-width:0}dd{margin:0;text-align:right;white-space:nowrap}.tpv-document th:last-child{font-size:.85em;white-space:nowrap}.tpv-document table{font-size:.91em}.tpv-document small{font-size:.82em}.tpv-document .tpv-tax-summary{margin:4px 0;font-size:.9em}.tpv-document .tpv-tax-summary>div{padding:1px 0}.tpv-receipt-items th:first-child{width:auto}.tpv-receipt-items th:nth-child(2){width:24px}.tpv-receipt-items th:last-child{width:48px}.tpv-receipt-items:has(th:nth-child(4)) th:nth-child(3){width:38px}.tpv-receipt-items:has(th:nth-child(5)) th:nth-child(3){width:36px}.tpv-receipt-items:has(th:nth-child(5)) th:nth-child(4){width:44px}.tpv-receipt-items :is(th,td):nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}.tpv-receipt-items td:nth-child(n+3){font-size:.9em}.tpv-receipt-items :is(th,td):nth-child(2){text-align:center}.tpv-receipt-items-gift th:first-child{width:85%}.tpv-receipt-items td{vertical-align:top}.tpv-receipt-item-title{display:block;font-weight:700}.tpv-receipt-item-identification{color:#333}.inline-actions{display:none}${densityCss}${preview?`body{max-width:100%;width:${printableMm}mm;margin:${marginVerticalMm}mm ${marginMm}mm;padding:0}img,svg{max-width:100%}td:last-child,dd{white-space:normal;overflow-wrap:anywhere}`:''}</style></head><body>${html}</body></html>`;
 }
 export function printTpvMarkup(html,title,{current=()=>true,options=null}={}){
  return new Promise(resolve=>{
