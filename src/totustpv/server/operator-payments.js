@@ -1,12 +1,12 @@
-import {operatorAcknowledgement} from '../operator-acknowledgement.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {operatorAcknowledgement} from '../operator-acknowledgement.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
 /** Real cashier-declared payments for cash and an independent card terminal.
  * This adapter does not charge/refund a bank and does not claim provider proof.
  * The checkout journal durably binds accepted allocations and dispatched_by to
  * the immutable quote before any native order effect. Use only on the server.
  */
-import {assertSameCheckoutScope} from '../context.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
-import {paymentSummary} from '../model.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
-import {paymentReference} from '../payment-reference.js?v=1ed7f1ec84c62de3f7e804e3104388256fe3820b';
+import {assertSameCheckoutScope} from '../context.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
+import {paymentSummary} from '../model.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
+import {paymentReference} from '../payment-reference.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
