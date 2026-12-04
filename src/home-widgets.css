@@ -790,3 +790,6 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 .home-th-sort{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .home-th-sort:hover{color:var(--accent,#257bb5)}
 .home-orders-table th,.home-products-table th{position:relative;min-width:85px}
+
+/* Un cuadro de confirmación abierto desde el panel de Inicio (Aplicar o Retirar estilo) queda por encima del panel y se puede pulsar. */
+body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .home-widgets-drawer[data-home-drawer]:not([hidden]){z-index:90!important}

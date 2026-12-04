@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -152,6 +152,7 @@ function hasExistingProductExtensions(before,desired,config={}){
  if(Array.isArray(dDet.images)&&dDet.images.some(img=>!numericId(img?.id)&&typeof img?.url==='string'&&img.url.startsWith('data:image/')))return true;
  const bImgs=Array.isArray(bDet.images)?bDet.images:[],dImgs=Array.isArray(dDet.images)?dDet.images:[];
  if(bImgs.some(bi=>numericId(bi?.id)&&!dImgs.some(di=>String(di?.id||'')===String(bi.id))))return true;
+ if(dImgs.some(di=>!numericId(di?.id)&&String(di?.url||'')&&String(di?.legend??'').trim()))return true;
  if(dImgs.some((di,idx)=>{if(!numericId(di?.id))return false;const biIdx=bImgs.findIndex(bi=>String(bi?.id||'')===String(di.id));return biIdx>=0&&(biIdx!==idx||String(bImgs[biIdx]?.legend||'')!==String(di.legend||''));}))return true;
  if(JSON.stringify(bDet.suppliers||[])!==JSON.stringify(dDet.suppliers||[]))return true;
  return false;
@@ -338,6 +339,18 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
   }catch(err){lastErr='Stage img-'+i+' err: '+(err?.message||err);}
  }
  if(uploaded===0&&lastErr)throw Error(lastErr);
+ // Leyendas de imágenes recién subidas: se envían con el paso nativo image_metadata ya existente.
+ const total=images.filter(im=>numericId(im?.id)).length+Object.keys(idByUrl).length;
+ for(let i=0;i<images.length;i++){
+  const img=images[i],legend=String(img?.legend??'').trim();
+  const newId=!numericId(img?.id)?idByUrl[String(img?.url||'')]:'';
+  if(!legend||!numericId(newId))continue;
+  const metaArgs={parent_request_id:parentRequestId,product_id:remoteId,record_id:String(newId),existing_product:true,kind:'image_metadata',step_key:'imgmeta-'+String(newId),fields:{position:String(Math.max(1,Math.min(i+1,total))),legend:legend.slice(0,128)}};
+  try{
+   const mp=await invoke('prestashop_product_step_prepare',metaArgs);
+   if(mp?.can_commit&&mp?.fingerprint)await invoke('prestashop_product_step_commit',{...metaArgs,expected_fingerprint:mp.fingerprint,confirmed:true});
+  }catch(err){lastErr='Leyenda imagen '+newId+': '+(err?.message||err);}
+ }
  return {uploaded,idByUrl};
 }
 async function applyExistingProductExtensions(invoke,job,before,desired,remoteId,{bindCreatedVariant}){
@@ -357,7 +370,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   const cChanges=[];
   if(String(bv.sku??'')!==String(v.sku??'')&&String(v.sku??'').trim())cChanges.push({field:'reference',value:String(v.sku)});
   if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))cChanges.push({field:'ean13',value:String(dCat.ean||'')});
-  if(v.cost_net!=null&&String(bv.cost_net??'')!==String(v.cost_net??''))cChanges.push({field:'wholesale_price',value:Number(v.cost_net).toFixed(6)});
+  if(v.cost_net!=null&&Number.isFinite(Number(v.cost_net))&&(bv.cost_net==null||Math.round(Number(bv.cost_net)*1e6)!==Math.round(Number(v.cost_net)*1e6)))cChanges.push({field:'wholesale_price',value:Number(v.cost_net).toFixed(6)});
   if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points)){
    const impact=net(dCat)-net(desiredBase);
    cChanges.push({field:'price',value:format(impact)});
@@ -494,7 +507,35 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    }catch{}
   }
  }
- // 3c. Existing image metadata (position / legend) & removed images
+ // 3b-bis. Offers removed (or whose native key changed) in Central are deleted in PrestaShop
+  if(Array.isArray(bDet.specificPrices)&&Array.isArray(d.specificPrices)&&bDet.specificPrices.length){
+   const spKey=sp=>[String(sp.attributeId||'0'),String(sp.shopId||'0'),String(Math.max(1,Number(sp.fromQuantity||1))),String(sp.from||'0000-00-00 00:00:00'),String(sp.to||'0000-00-00 00:00:00')].join('|');
+   const keep=new Set(d.specificPrices.filter(sp=>sp&&Number(sp.reduction||0)>0).map(spKey));
+   const gone=bDet.specificPrices.filter(sp=>sp&&Number(sp.reduction||0)>0&&!keep.has(spKey(sp)));
+   if(gone.length){
+    let remote=[];
+    try{
+     for(let page=0;page<100;page++){
+      const r=await invoke('prestashop_read',{resource:'specific_prices',product_ids:[remoteId],page,page_size:100});
+      remote.push(...(Array.isArray(r?.rows)?r.rows:[]));if(!r?.possibly_more||!r.rows?.length)break;
+     }
+    }catch{remote=[];}
+    const remoteKey=row=>[String(row.id_product_attribute||'0'),String(row.id_shop||'0'),String(Math.max(1,Number(row.from_quantity||1))),String(row.from||'0000-00-00 00:00:00'),String(row.to||'0000-00-00 00:00:00')].join('|');
+    for(const sp of gone){
+     const hit=remote.filter(row=>String(row.id_product)===remoteId&&String(row.id_cart||'0')==='0'&&remoteKey(row)===spKey(sp));
+     if(hit.length!==1||!numericId(hit[0].id))continue;
+     const rmSp={parent_request_id:job.external_request,product_id:remoteId,record_id:String(hit[0].id),existing_product:true,kind:'remove_special_price',step_key:'rmsp-'+String(hit[0].id),fields:{}};
+     try{
+      const rp=await invoke('prestashop_product_step_prepare',rmSp);
+      if(rp?.can_commit&&rp?.fingerprint){
+       await invoke('prestashop_product_step_commit',{...rmSp,expected_fingerprint:rp.fingerprint,confirmed:true});
+       applied++;
+      }
+     }catch{}
+    }
+   }
+  }
+  // 3c. Existing image metadata (position / legend) & removed images
  const bImgList=Array.isArray(bDet.images)?bDet.images:[],dImgList=Array.isArray(d.images)?d.images:[];
  for(const bi of bImgList){
   if(!numericId(bi?.id)||dImgList.some(di=>String(di?.id||'')===String(bi.id)))continue;

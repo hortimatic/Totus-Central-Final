@@ -1,6 +1,6 @@
-import {captureFormDraft} from './form-drafts.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {interfaceIcon,metricIcon} from './interface-icons.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {esc,fmtDate,money,statusClass} from './utils.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
+import {captureFormDraft} from './form-drafts.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {interfaceIcon,metricIcon} from './interface-icons.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {esc,fmtDate,money,statusClass} from './utils.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
 
 // Contextual help follows the viewport. A MutationObserver runs at the
 // open-attribute microtask, avoiding the delayed native <details> toggle event.
@@ -16,7 +16,8 @@ function positionOpenHelp(el){
  const note=popup.getBoundingClientRect(),left=Math.max(12,Math.min(anchor.left,innerWidth-note.width-12)),top=anchor.bottom+6+note.height<=innerHeight-12?anchor.bottom+6:Math.max(12,anchor.top-note.height-6);
  popup.style.setProperty('left',left+'px','important');popup.style.setProperty('right','auto','important');popup.style.setProperty('top',top+'px','important');popup.style.setProperty('bottom','auto','important');
 }
-if(typeof document!=='undefined'){
+// Los escuchadores globales se instalan una sola vez aunque el navegador cargue este archivo con y sin ?v=.
+if(typeof document!=='undefined'&&!globalThis.__totusComponentsListeners&&(globalThis.__totusComponentsListeners=true)){
  const helpObserver=new MutationObserver(changes=>{
   for(const change of changes)
    if(change.type==='attributes'&&change.attributeName==='open')positionOpenHelp(change.target);

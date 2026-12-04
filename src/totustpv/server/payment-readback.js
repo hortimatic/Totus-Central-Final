@@ -1,4 +1,4 @@
-import {paymentSummary} from '../model.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
+import {paymentSummary} from '../model.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 /** The remote paid total alone cannot prove the selected payment method.
  * Compare actual native payment labels with the immutable configured labels.
@@ -22,7 +22,7 @@ export function verifyNativePaymentBreakdown(expected,accepted,observed) {
  need(Array.isArray(observed)&&observed.length>0,'TPV_NATIVE_PAYMENT_METHOD_MISMATCH');
  const actual=new Map();
  for(const payment of observed){
-  need(planned.has(payment.methodLabel)&&Number.isSafeInteger(payment.amountCents)&&payment.amountCents>0,
+  need(planned.has(payment.methodLabel)&&Number.isSafeInteger(payment.amountCents)&&payment.amountCents>=0,
    'TPV_NATIVE_PAYMENT_METHOD_MISMATCH');
   const total=(actual.get(payment.methodLabel)||0)+payment.amountCents;
   need(Number.isSafeInteger(total),'TPV_NATIVE_PAYMENT_METHOD_MISMATCH');actual.set(payment.methodLabel,total);

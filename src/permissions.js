@@ -44,8 +44,9 @@ export const PERMISSION_HELP={
  configuracion:'La apariencia personal se guarda por usuario. La sección APIs y las claves de conexión quedan reservadas a Administración.',
  automatizaciones:'Consultar, crear, editar o retirar reglas programadas. Cada ejecución comprueba también los permisos del responsable.'
 };
-let roleOverrides=[];
-export function setRolePermissions(rows=[]){roleOverrides=Array.isArray(rows)?rows:[]}
+// Una única tabla compartida aunque el navegador cargue permissions.js con y sin ?v= (misma técnica que state.js).
+const roleStore=(globalThis.__totusRolePermissions??={rows:[]});
+export function setRolePermissions(rows=[]){roleStore.rows=Array.isArray(rows)?rows:[]}
 export function defaultRolePermissions(role,module){
  if(!role||!PERMISSION_MODULES.some(([code])=>code===module))return {view:false,create:false,edit:false,delete:false,export:false};
  if(role==='admin')return {view:true,create:true,edit:true,delete:true,export:true};
@@ -69,7 +70,7 @@ export function defaultRolePermissions(role,module){
 export function rolePermissions(role,module){
  const base=defaultRolePermissions(role,module);
  if(role==='admin')return base;
- const saved=roleOverrides.find(row=>row.role===role&&row.module===module);
+ const saved=roleStore.rows.find(row=>row.role===role&&row.module===module);
  if(!saved)return base;
  return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,saved['can_'+action]===true]));
 }
@@ -79,7 +80,7 @@ export function permissionsFor(user,module,entries=[]){
  const email=String(user?.email||'').toLowerCase();
  const explicitRow=entries.find(p=>p.module===module&&String(p.email||'').toLowerCase()===email);
  if(explicitRow)return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,explicitRow['can_'+action]===true]));
- const explicitRole=roleOverrides.find(row=>row.role===user?.role&&row.module===module);
+ const explicitRole=roleStore.rows.find(row=>row.role===user?.role&&row.module===module);
  if(explicitRole)return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,explicitRole['can_'+action]===true]));
  if(module==='totustpv'){
   const sales=permissionsFor(user,'ventas',entries),cash=permissionsFor(user,'cajas',entries);

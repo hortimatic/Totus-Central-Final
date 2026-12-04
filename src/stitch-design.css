@@ -296,3 +296,6 @@
 .invoice-live-preview .invoice-preview{transition:none;animation:none}
 .dashboard-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;flex:0 0 auto;width:min(100%,390px)}
 .dashboard-hero-actions>.btn{width:100%;min-width:0;white-space:normal;justify-content:center;height:100%}
+
+/* Móviles de 320-360 px: la cabecera (menú, herramientas, salir y cuenta) debe caber sin desbordar la página. */
+@media(max-width:360px){.topbar{padding-left:8px;padding-right:8px;gap:4px}.header-tools{gap:2px}.header-tools>button{padding:4px 2px}.header-tools>button:not([data-header=calendar]){min-width:28px}}

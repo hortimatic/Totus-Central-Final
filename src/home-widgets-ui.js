@@ -1,27 +1,27 @@
-import {fieldHelp} from './components.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {productDisplayId} from './record-identifiers.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {inicio as renderHomeSources} from './pages/main.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {readPool} from './read-pool.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
+import {fieldHelp} from './components.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {productDisplayId} from './record-identifiers.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {inicio as renderHomeSources} from './pages/main.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {readPool} from './read-pool.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {nextOpeningSummary} from './home-openings-view.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {state,getFilters} from './state.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {esc,money} from './utils.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {storeConnection} from './prestashop-readonly.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {prestashopReadiness} from './prestashop-ui.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {productPhoto} from './productos-catalog.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {centralProductRecord} from './central-product-adapter.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {archiveAccepted} from './historical-acceptance.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {nextOpeningSummary} from './home-openings-view.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {state,getFilters} from './state.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {esc,money} from './utils.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {storeConnection} from './prestashop-readonly.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {prestashopReadiness} from './prestashop-ui.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {productPhoto} from './productos-catalog.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {centralProductRecord} from './central-product-adapter.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {archiveAccepted} from './historical-acceptance.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -69,7 +69,7 @@ const permitted=(w,can)=>usesShopData(w)?can('inicio','view'):
  w.type.startsWith('cash.')?can('cajas','view'):
  w.type.startsWith('expenses.')?can('gastos','view'):
  w.type.startsWith('billing.')?can('facturacion','view'):
- w.type.startsWith('pricing.')?can('pricing','view'):
+ w.type.startsWith('pricing.')?can('productos','view'):
  w.type.startsWith('documents.')?can('documentos','view'):
  w.type.startsWith('fiscal.')?can('fiscalidad','view'):
  w.type.startsWith('reports.')?can('informes','view'):
@@ -325,13 +325,7 @@ function configureOrderColumns(host,w){
  const group=document.createElement('colgroup');
  for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=widths[key]+'px';group.append(col);}
  table.prepend(group);
- for(const row of table.querySelectorAll('tr')){
-  const cells=[...row.children];
-  if(cells.length===1&&cells[0].hasAttribute('colspan')){cells[0].colSpan=visible.length;continue}
-  if(cells.length!==HOME_ORDER_COLUMNS.length)continue;
-  visible.forEach(key=>row.append(cells[HOME_ORDER_COLUMNS.indexOf(key)]));
-  HOME_ORDER_COLUMNS.filter(key=>!visible.includes(key)).forEach(key=>cells[HOME_ORDER_COLUMNS.indexOf(key)].remove());
- }
+ // prestashopOrdersTable ya pinta <thead> y <tbody> en el orden exacto de selectedOrderColumns(w); no volver a permutar celdas aquí.
 }
 export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=()=>{},onOpenProduct=null,onOpenTasks=()=>{},onOpenExpense=()=>{},onOpenCash=()=>{},confirm=async message=>window.confirm(message)}){
  const confirmDiscard=()=>confirm('Hay cambios del Inicio sin guardar. ¿Descartarlos?');
@@ -350,7 +344,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  };
  const live=()=>root?.isConnected&&state.route==='inicio'&&state.user?.id===owner;
  const find=id=>model?.widgets.find(w=>w.id===id);
- const changed=()=>edit&&!!model&&!!original&&(JSON.stringify(model.widgets)!==JSON.stringify(original.widgets)||JSON.stringify(model.settings)!==JSON.stringify(original.settings));
+ const hasLayoutChanges=()=>!!model&&!!original&&(JSON.stringify(model.widgets)!==JSON.stringify(original.widgets)||JSON.stringify(model.settings)!==JSON.stringify(original.settings));const changed=()=>edit&&hasLayoutChanges();
  function queryApplied(){if(!edit&&original)for(const current of model.widgets){const old=original.widgets.find(w=>w.id===current.id);if(old){old.scope=structuredClone(current.scope);old.filters=structuredClone(current.filters);}}}
  const clones=new Map(),scopedSources=new Map();
  function sourcesForStore(id){
@@ -653,7 +647,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(!live()||!find(id))return;model=setHomeWidgetConfig(model,id,{filters:{columns:columns.slice()}});saving=true;
    for(const control of dialog.querySelectorAll('button,input,select'))control.disabled=true;
    dialog.querySelector('[data-home-columns-status]').textContent='Guardando y verificando la distribución…';
-   const saved=await save(edit);saving=false;
+   const saved=await save(edit,true);saving=false;
    if(!live()){dialog.remove();return;}
    if(saved){close();return;}
    paint();dialog.querySelector('[data-home-columns-status]').textContent=root.querySelector('[data-home-status]')?.textContent||'No se ha confirmado el guardado. Puedes volver a intentarlo.';
@@ -736,8 +730,8 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);
   }catch(error){if(live()){for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
  }
- async function save(keepEditorOpen=false){if(busy||!live()||!model)return false;
-  if(!changed()){if(!keepEditorOpen){edit=false;selected=null;panelView='closed';draw();}status('No hay cambios del Inicio pendientes de guardar.');return true}
+ async function save(keepEditorOpen=false,allowOutsideEdit=false){if(busy||!live()||!model)return false;
+  if(!(allowOutsideEdit?hasLayoutChanges():changed())){if(!keepEditorOpen){edit=false;selected=null;panelView='closed';draw();}status('No hay cambios del Inicio pendientes de guardar.');return true}
   if(!remoteReady){status('No se puede guardar: no se ha confirmado el acceso a las preferencias de esta cuenta. Revisa su perfil y permisos en Administración.',true);return false}
   const own=owner,expected=Number(model.revision||0),snapshot={schemaVersion:1,settings:structuredClone(model.settings),widgets:structuredClone(model.widgets)};
   busy=true;

@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
-import {esc} from './utils.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
+import {fieldHelp} from './components.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
+import {esc} from './utils.js?v=2621b74b28d9ce0025d9b300acdc0c459fc03020';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -110,24 +110,31 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
       ]);
       if(!d.isConnected)return;
       const cfg=cfgRes?.config||{},q=cfgRes?.queue||{},jobs=cfgRes?.pendingJobs||[],dq=cfgRes?.directoryQueue||{},dirJobs=cfgRes?.pendingDirectoryJobs||[];
-      const n=notifRes||{},instId=n.installationId||'',shopId=n.shopId||1;
-      bodyEl.innerHTML=
-       '<section class="note"><strong>1. Avisos en tiempo real (PrestaShop → Central)</strong>'+
-       '<p class="small">Estado: <b>'+(n.enabled?'Activado':'Desactivado')+'</b> · Pendientes: <b>'+Number(n.pending||0)+'</b> · Conflictos: <b>'+Number(n.conflicts||0)+'</b> · Fallidos: <b>'+Number(n.failed||0)+'</b></p>'+
-       (n.code?'<div class="inline-actions" style="margin:6px 0"><input type="text" readonly value="'+esc(n.code)+'" data-tcf-code style="flex:1;min-width:240px;font-family:monospace;font-size:12px"><button type="button" class="btn secondary" data-conn-act="copy-code">Copiar código TCF1</button></div><p class="small muted">Pega este código en PrestaShop → Módulos → Totus Central · capacidad nativa → Vincular avisos.</p>':'')+
+      const n=notifRes||{},instId=n.installationId||n.installation||'',shopId=n.shopId||n.shop||1;
+       const issues=Number(n.failed||0)+Number(n.conflicts||0)+Number(q.conflict||0)+Number(q.uncertain||0)+Number(q.needsConfiguration||0)+Number(dq.uncertain||0)+Number(dq.needsConfiguration||0);
+       const waiting=Number(n.pending||0)+Number(q.pending||0)+Number(dq.pending||0);
+       const level=!n.enabled?'warn':issues?'bad':waiting?'warn':'ok';
+       const headline=!n.enabled?'⚠ Los avisos de la web están desactivados: actívalos para que los cambios de PrestaShop lleguen a Central.':issues?'✖ Hay '+issues+' cosa(s) que necesitan revisión. Pulsa «Reintentar pendientes y errores».':waiting?'⏳ Hay '+waiting+' cambio(s) en espera de enviarse.':'✔ Todo al día: Central y PrestaShop están sincronizados.';
+       bodyEl.innerHTML=
+        '<section class="note" data-conn-summary="'+level+'"><strong>Estado general</strong>'+
+        '<p style="margin:6px 0;font-weight:600">'+esc(headline)+'</p>'+
+        '<div class="inline-actions"><button type="button" class="btn primary" data-conn-act="retry-all">Reintentar pendientes y errores</button></div></section>'+
+        '<section class="note" style="margin-top:10px"><strong>1. Avisos de la web (PrestaShop → Central)</strong>'+
+        '<p class="small">Avisos: <b>'+(n.enabled?'Activados':'Desactivados')+'</b> · En espera: <b>'+Number(n.pending||0)+'</b> · Con diferencias: <b>'+Number(n.conflicts||0)+'</b> · Con error: <b>'+Number(n.failed||0)+'</b></p>'+
+       (n.code?'<div class="inline-actions" style="margin:6px 0"><input type="text" readonly value="'+esc(n.code)+'" data-tcf-code style="flex:1;min-width:240px;font-family:monospace;font-size:12px"><button type="button" class="btn secondary" data-conn-act="copy-code">Copiar código</button></div><p class="small muted">Pega este código en PrestaShop → Módulos → Totus Central → Vincular avisos.</p>':'')+
        '<div class="inline-actions" style="margin-top:6px">'+
-       '<button type="button" class="btn primary" data-conn-act="notif-enable">'+(n.enabled?'Regenerar código TCF1':'Activar avisos y generar código')+'</button>'+
-       (n.enabled?'<button type="button" class="btn secondary" data-conn-act="notif-disable">Desactivar</button>':'')+
-       ((n.failed||n.conflicts)?'<button type="button" class="btn secondary" data-conn-act="notif-retry">Reintentar fallidos/conflictos</button>':'')+
-       '<button type="button" class="btn secondary" data-conn-act="check-perms">Comprobar permisos Webservice</button>'+
+       '<button type="button" class="btn primary" data-conn-act="notif-enable">'+(n.enabled?'Generar código nuevo':'Activar avisos y generar código')+'</button>'+
+       (n.enabled?'<button type="button" class="btn secondary" data-conn-act="notif-disable">Desactivar avisos</button>':'')+
+       ((n.failed||n.conflicts)?'<button type="button" class="btn secondary" data-conn-act="notif-retry">Reintentar solo avisos con error</button>':'')+
+       '<button type="button" class="btn secondary" data-conn-act="check-perms">Comprobar permisos de la web</button>'+
        '</div>'+(permsNote?'<p class="small" style="margin-top:6px">'+esc(permsNote)+'</p>':'')+'</section>'+
-       '<form class="stack" data-conn-form style="margin-top:10px"><strong>2. Preferencias de sincronización bidireccional</strong>'+
+       '<form class="stack" data-conn-form style="margin-top:10px"><strong>2. Cómo se sincroniza</strong><p class="small muted">Ya viene listo para trabajar (recomendado: en los dos sentidos). Cámbialo solo si lo necesitas.</p>'+
        '<div class="form-grid">'+
-       '<label>Dirección de sincronización<select name="syncDirection">'+
-       [['bidirectional','Bidireccional (Central ↔ PrestaShop)'],['central_to_web','Solo Central → PrestaShop'],['web_to_central','Solo PrestaShop → Central'],['manual','Manual (bajo demanda)']].map(([v,l])=>option(v,l,cfg.syncDirection||'bidirectional')).join('')+
+       '<label>Sentido de la sincronización<select name="syncDirection">'+
+       [['bidirectional','En los dos sentidos (Central ↔ PrestaShop) · recomendado'],['central_to_web','Solo de Central a PrestaShop'],['web_to_central','Solo de PrestaShop a Central'],['manual','Solo cuando yo lo pida']].map(([v,l])=>option(v,l,cfg.syncDirection||'bidirectional')).join('')+
        '</select></label>'+
-       '<label>Política ante conflictos<select name="conflictPolicy">'+
-       [['ask','Preguntar / detener antes de sobrescribir (recomendado)'],['prefer_central','Priorizar Totus Central'],['prefer_web','Priorizar PrestaShop']].map(([v,l])=>option(v,l,cfg.conflictPolicy||'ask')).join('')+
+       '<label>Si un dato es distinto en Central y en la web<select name="conflictPolicy">'+
+       [['ask','Avisarme antes de cambiar nada (recomendado)'],['prefer_central','Gana lo de Totus Central'],['prefer_web','Gana lo de PrestaShop']].map(([v,l])=>option(v,l,cfg.conflictPolicy||'ask')).join('')+
        '</select></label></div>'+
        '<div class="form-grid">'+
        '<label class="check-field"><input type="checkbox" name="autoSyncCreate" '+(cfg.autoSyncCreate!==false?'checked':'')+'> Sincronizar altas nuevas (Central → PrestaShop)</label>'+
@@ -136,10 +143,10 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
        '<label class="check-field"><input type="checkbox" name="syncStock" '+(cfg.syncStock!==false?'checked':'')+'> Sincronizar cambios de stock</label>'+
        '<label class="check-field"><input type="checkbox" name="syncPrices" '+(cfg.syncPrices!==false?'checked':'')+'> Sincronizar precios y ofertas</label>'+
        '</div><div class="inline-actions"><button type="submit" class="btn primary">Guardar preferencias</button></div></form>'+
-       '<section class="note" style="margin-top:10px"><strong>3. Cola de envíos (Central → PrestaShop)</strong>'+
-       '<p class="small">Productos — Pendientes: <b>'+Number(q.pending||0)+'</b> · Conflictos: <b>'+Number(q.conflict||0)+'</b> · Inciertos: <b>'+Number(q.uncertain||0)+'</b> · Requieren config: <b>'+Number(q.needsConfiguration||0)+'</b> · Completados: <b>'+Number(q.completed||0)+'</b></p>'+
-       '<p class="small">Marcas, proveedores y clientes — Pendientes: <b>'+Number(dq.pending||0)+'</b> · Inciertos: <b>'+Number(dq.uncertain||0)+'</b> · Requieren config: <b>'+Number(dq.needsConfiguration||0)+'</b> · Completados: <b>'+Number(dq.completed||0)+'</b></p>'+
-       '<div class="inline-actions" style="margin:6px 0"><button type="button" class="btn primary" data-conn-act="sync-now">Procesar colas Central → Web ahora</button></div>'+
+       '<section class="note" style="margin-top:10px"><strong>3. Envíos de Central a PrestaShop</strong>'+
+       '<p class="small">Productos — En espera: <b>'+Number(q.pending||0)+'</b> · Con diferencias: <b>'+Number(q.conflict||0)+'</b> · Sin confirmar: <b>'+Number(q.uncertain||0)+'</b> · Falta configurar: <b>'+Number(q.needsConfiguration||0)+'</b> · Enviados: <b>'+Number(q.completed||0)+'</b></p>'+
+       '<p class="small">Marcas, proveedores y clientes — En espera: <b>'+Number(dq.pending||0)+'</b> · Sin confirmar: <b>'+Number(dq.uncertain||0)+'</b> · Falta configurar: <b>'+Number(dq.needsConfiguration||0)+'</b> · Enviados: <b>'+Number(dq.completed||0)+'</b></p>'+
+       '<div class="inline-actions" style="margin:6px 0"><button type="button" class="btn secondary" data-conn-act="sync-now">Enviar cambios en espera ahora</button></div>'+
        (jobs.length?'<div class="stack" style="margin-top:6px;max-height:160px;overflow:auto">'+jobs.map(j=>'<div class="inline-actions" style="justify-content:space-between;border-top:1px solid var(--line,#ddd);padding-top:4px"><span class="small"><b>'+esc(j.status)+'</b> · '+esc(j.notice||j.product_id)+'</span><span class="inline-actions">'+(j.status==='needs_configuration'?'<button type="button" class="btn secondary" data-job-act="retry" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Reintentar</button>':'')+(j.status==='uncertain'?'<button type="button" class="btn secondary" data-job-act="reconcile" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Reencolar</button>':'')+(j.status==='conflict'?'<button type="button" class="btn secondary" data-job-act="force_central" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Priorizar Central</button>':'')+(['conflict','needs_configuration'].includes(j.status)?'<button type="button" class="btn secondary" data-job-act="cancel" data-job-id="'+esc(j.id)+'" data-job-upd="'+esc(j.updated_at)+'">Cancelar</button>':'')+'</span></div>').join('')+'</div>':'<p class="small muted">Sin envíos pendientes ni incidencias de productos.</p>')+
        (dirJobs.length?'<div class="stack" style="margin-top:8px;max-height:140px;overflow:auto"><strong class="small">Directorio pendiente/incidencias:</strong>'+dirJobs.map(dj=>'<div class="inline-actions" style="justify-content:space-between;border-top:1px solid var(--line,#ddd);padding-top:4px"><span class="small"><b>'+esc(dj.kind)+' ('+esc(dj.operation)+') · '+esc(dj.status)+'</b> · '+esc(dj.notice||dj.record_id)+'</span><span class="inline-actions">'+(dj.status!=='running'?'<button type="button" class="btn secondary" data-dir-act="retry" data-dir-id="'+esc(dj.id)+'" data-dir-upd="'+esc(dj.updated_at)+'">Reintentar</button><button type="button" class="btn secondary" data-dir-act="cancel" data-dir-id="'+esc(dj.id)+'" data-dir-upd="'+esc(dj.updated_at)+'">Cancelar</button>':'')+'</span></div>').join('')+'</div>':'')+
        '</section>';
@@ -158,11 +165,17 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
        const actBtn=ev.target.closest('[data-conn-act]'),jobBtn=ev.target.closest('[data-job-act]'),dirBtn=ev.target.closest('[data-dir-act]');
        if(actBtn){
         const ca=actBtn.dataset.connAct;
-        if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código TCF1 copiado al portapapeles.';return;}
+        if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         void run(async()=>{
-         if(ca==='notif-enable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'enable',p_installation:instId||undefined,p_shop:shopId||1});connStatus.textContent='Avisos activados y código TCF1 generado.';}
+          if(ca==='retry-all'){
+           if(Number(n.failed||0)+Number(n.conflicts||0))await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'retry'});
+           const r=await invoke({action:'central_directory_sync',store_id:wi.businessId});
+           const total=Number(r?.productsProcessed||0)+Number(r?.directoryProcessed||0);
+           connStatus.textContent=total?('Listo: se han enviado '+r.productsProcessed+' productos y '+r.directoryProcessed+' fichas.'):'Revisado: no había nada pendiente de enviar.';
+          }
+          if(ca==='notif-enable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'enable',p_installation:instId||undefined,p_shop:shopId||1});connStatus.textContent='Avisos activados y código generado.';}
          if(ca==='notif-disable'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'disable'});connStatus.textContent='Avisos desactivados.';}
-         if(ca==='notif-retry'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'retry'});connStatus.textContent='Avisos fallidos reencolados.';}
+         if(ca==='notif-retry'){await rpc('totus_catalogue_notifications',{p_store:wi.businessId,p_action:'retry'});connStatus.textContent='Avisos con error enviados de nuevo.';}
          if(ca==='sync-now'){const r=await invoke({action:'central_directory_sync',store_id:wi.businessId});const total=Number(r?.productsProcessed||0)+Number(r?.directoryProcessed||0);connStatus.textContent=total?('Sincronizados '+r.productsProcessed+' productos y '+r.directoryProcessed+' fichas de directorio.'):'No había cambios pendientes en las colas.';}
          if(ca==='check-perms'){
           const disc=await invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()});
