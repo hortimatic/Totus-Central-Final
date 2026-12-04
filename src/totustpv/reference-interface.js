@@ -1,7 +1,7 @@
-import {RECEIPT_DEFAULTS} from './receipt-options.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
-import {workstationIcon} from './workstation-visual.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
-import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
+import {RECEIPT_DEFAULTS} from './receipt-options.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {workstationIcon} from './workstation-visual.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';
@@ -97,7 +97,7 @@ export function receiptSetupFieldsHtml(receipt,{disabled=false,preview='',number
 export function referenceSettingsHtml(section='General',{values={},editable=false,draft={},practice=false,preview='',giftPreview='',returnPreview='',realPreview=false,realGiftPreview=false,realReturnPreview=false,canRealPreview=false,categories=[],connectedHtml='',coveredIds=[],scopeHtml='',brandingHtml='',soundHtml='',administrationHtml='',generalSetupHtml='',onlineOrdersHtml=''}={}){
  const settings=normalizeReferencePreferences(values);
  const original=REFERENCE_SETTINGS.find(g=>g.name===section)||REFERENCE_SETTINGS[0];
- const fields=(section==='Interfaz'?[{id:'UI-VIEW-MODE',label:'Vista del catálogo al iniciar'},{id:'UI-SHOW-PRODUCT-PRICES',label:'Mostrar precios en las tarjetas de artículos'},{id:'UI-VARIANT-GROUPING',label:'Mostrar variaciones en el catálogo'},...original.fields]:section==='Ticket'?[...original.fields,...RECEIPT_LAYOUT_FIELDS,{id:'UI-CUSTOMER-EXTRA-FIELD',label:'Dato adicional que se imprime'},{id:'UI-CUSTOMER-EXTRA-LABEL',label:'Título del dato adicional'}]:original.fields).filter(f=>!coveredIds.includes(f.id)&&(!connectedHtml||!f.id.startsWith('CFG-13-')));
+ const fields=(section==='Interfaz'?[{id:'UI-VIEW-MODE',label:'Vista del catálogo al iniciar'},{id:'UI-SHOW-PRODUCT-PRICES',label:'Mostrar precios en las tarjetas de artículos'},{id:'UI-VARIANT-GROUPING',label:'Mostrar variaciones en el catálogo'},{id:'UI-ALLOW-FULL-DISCOUNT',label:'Permitir descuentos del 100 % (pérdida / regalo)'},...original.fields]:section==='Ticket'?[...original.fields,...RECEIPT_LAYOUT_FIELDS,{id:'UI-CUSTOMER-EXTRA-FIELD',label:'Dato adicional que se imprime'},{id:'UI-CUSTOMER-EXTRA-LABEL',label:'Título del dato adicional'}]:original.fields).filter(f=>!coveredIds.includes(f.id)&&(!connectedHtml||!f.id.startsWith('CFG-13-')));
  const supported=fields.filter(f=>REFERENCE_PREFERENCE_FIELDS[f.id]),pending=fields.filter(f=>!REFERENCE_PREFERENCE_FIELDS[f.id]);
  return `<section class="tpv-reference-settings" aria-label="Configuración de TotusTPV">
  <header><div><small>TOTUSTPV · AJUSTES</small><h3>Configuración</h3></div><button type="button" class="btn secondary" data-tpv-action="sale">Volver al mostrador</button></header>${scopeHtml}

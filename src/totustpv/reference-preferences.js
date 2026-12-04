@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
-import {receiptOptions} from './receipt-options.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
-import {customerDisplayOptions} from './customer-display.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
-import {searchPreferences} from './search-preferences.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
-import {cataloguePreferences} from './catalogue-preferences.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {receiptOptions} from './receipt-options.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {customerDisplayOptions} from './customer-display.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {searchPreferences} from './search-preferences.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
+import {cataloguePreferences} from './catalogue-preferences.js?v=b194e1952c621db6ebe572e16d4013b5e2d59fd6';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
@@ -63,6 +63,7 @@ bind('CFG-09-05','root','initialCategoryId');fields['CFG-09-05'].initialCategory
 bind('UI-VIEW-MODE','root','viewMode',[['grid','Fotos'],['compact','Compacta'],['list','Lista'],['table','Tabla']]);
 bind('UI-SHOW-PRODUCT-PRICES','display','showPrices');
 bind('UI-VARIANT-GROUPING','display','variantGrouping',[['selector','Agrupadas (selector emergente)'],['expanded','Desgranadas (una tarjeta por variación)']]);
+bind('UI-ALLOW-FULL-DISCOUNT','display','allowFullDiscount');
 bind('CFG-09-03','search','numericKeyboard');
 bind('CFG-09-09','catalogue','hideUnavailable');
 bind('CFG-09-11','catalogue','extraDetails');
