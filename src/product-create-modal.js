@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
-import {WEBSITE_CHOICES} from './website-registry.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
-import {normalizeProductImage} from './productos-image-editor.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
+import {esc} from './utils.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {WEBSITE_CHOICES} from './website-registry.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {normalizeProductImage} from './productos-image-editor.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -261,7 +261,7 @@ function mountOdooCard(container, {
           costNet: toNum(s.costNet),
           currency: s.currency || 'EUR'
         }))
-      : [{ supplierId: initialProduct?.supplier_id || '', reference: '', costNet: initCost, currency: 'EUR' }],
+      : (initialProduct?.supplier_id ? [{ supplierId: initialProduct.supplier_id, reference: '', costNet: initCost, currency: 'EUR' }] : []),
 
     // Transporte y stock
     weight: toNum(initDetails.weight),
@@ -488,9 +488,9 @@ function mountOdooCard(container, {
             ${state.specificPrices.map((sp, oi) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               ${state.variants.length ? `<select data-odoo-offer="${oi}" data-key="attributeId" style="max-width:190px" title="Combinación">
                 <option value="0" ${!sp.attributeId || String(sp.attributeId) === '0' ? 'selected' : ''}>Todas las combinaciones</option>
-                ${state.variants.map((v, vi) => { const attrVal = v.sourceId || String(v.id || ''); return `<option value="${h(attrVal)}" ${String(sp.attributeId || '0') === attrVal ? 'selected' : ''}>${h(v.attributesText || v.reference || `Variación #${vi + 1}`)}</option>`; }).join('')}
+                ${state.variants.map((v, vi) => { const attrVal = v.sourceId || String(v.id || v.reference || ''); return `<option value="${h(attrVal)}" ${String(sp.attributeId || '0') === attrVal ? 'selected' : ''}>${h(v.attributesText || v.reference || `Variación #${vi + 1}`)}</option>`; }).join('')}
               </select>` : ''}
-              <input type="number" step="0.01" min="0" data-odoo-offer="${oi}" data-key="reduction" value="${h(sp.reductionType === 'amount' ? sp.reduction : Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(2)))}" style="width:75px" placeholder="0">
+              <input type="number" step="0.01" min="0" data-odoo-offer="${oi}" data-key="reduction" value="${h(sp.reductionType === 'amount' ? sp.reduction : Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(4)))}" style="width:75px" placeholder="0">
               <select data-odoo-offer="${oi}" data-key="reductionType" style="width:60px">
                 <option value="percentage" ${sp.reductionType !== 'amount' ? 'selected' : ''}>%</option>
                 <option value="amount" ${sp.reductionType === 'amount' ? 'selected' : ''}>€</option>
@@ -978,14 +978,18 @@ function mountOdooCard(container, {
           isCover: Boolean(img.isCover)
         })),
         suppliers: state.suppliers,
-        specificPrices: state.specificPrices,
+        basePriceNet: toNum(state.priceNet),
+        specificPrices: state.specificPrices.map(sp => ({
+          ...sp,
+          reduction: sp.reductionType !== 'amount' && Number(sp.reduction || 0) > 1 ? Number(sp.reduction) / 100 : toNum(sp.reduction)
+        })),
         defaultVariantId: state.variants.find(v => v.isDefault)?.id || '',
         variantMeta: {
           ...Object.fromEntries(
-            state.variants.filter(v => v.id).map(v => [v.id, { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
+            state.variants.filter(v => v.id).map(v => [v.id, { priceImpact: toNum(v.impactNet), weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
           ),
           ...Object.fromEntries(
-            state.variants.map((v, idx) => [(v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(), { weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
+            state.variants.map((v, idx) => [(v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(), { priceImpact: toNum(v.impactNet), weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
           )
         },
         variantImages: {
@@ -1141,7 +1145,7 @@ function mountOdooCard(container, {
         return;
       }
       if (action === 'add-offer') {
-        state.specificPrices.push({ attributeId: '0', reduction: 0, reductionType: 'percentage', reductionTax: true, price: -1, fromQuantity: 1, from: '', to: '' });
+        state.specificPrices.push({ attributeId: '0', shopId: '0', reduction: 0, reductionType: 'percentage', reductionTax: true, price: -1, fromQuantity: 1, from: '', to: '' });
         render();
         return;
       }
@@ -1280,8 +1284,14 @@ function mountOdooCard(container, {
       if (!sp) return;
       const key = t.dataset.key;
       if (key === 'attributeId') sp.attributeId = String(t.value || '0');
-      else if (key === 'reduction') sp.reduction = toNum(t.value);
-      else if (key === 'reductionType') sp.reductionType = t.value === 'amount' ? 'amount' : 'percentage';
+      else if (key === 'reduction') sp.reduction = sp.reductionType === 'amount' ? toNum(t.value) : toNum(t.value) / 100;
+      else if (key === 'reductionType') {
+        const prev = sp.reductionType === 'amount' ? 'amount' : 'percentage';
+        sp.reductionType = t.value === 'amount' ? 'amount' : 'percentage';
+        if (prev !== sp.reductionType && toNum(sp.reduction) > 0) {
+          sp.reduction = sp.reductionType === 'amount' ? round2(toNum(sp.reduction) * 100) : toNum(sp.reduction) / 100;
+        }
+      }
       else if (key === 'reductionTax') sp.reductionTax = t.value !== '0';
       else if (key === 'fromQuantity') sp.fromQuantity = Math.max(1, Math.round(toNum(t.value)));
       else if (key === 'from') sp.from = t.value ? `${t.value} 00:00:00` : '';
@@ -1290,6 +1300,13 @@ function mountOdooCard(container, {
     }
     if (t.dataset.odooField) {
       state[t.dataset.odooField] = t.value;
+      if (t.dataset.odooField === 'supplierId' && t.value) {
+        if (!state.suppliers.some(s => String(s.supplierId || '') === String(t.value))) {
+          const emptyRow = state.suppliers.find(s => !s.supplierId);
+          if (emptyRow) emptyRow.supplierId = String(t.value);
+          else state.suppliers.push({ supplierId: String(t.value), reference: '', costNet: toNum(state.costNet), currency: 'EUR' });
+        }
+      }
       if (t.dataset.odooField === 'taxPct') {
         state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
         render();

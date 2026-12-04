@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a647a064cda0dde5748ee36583d930b181fe38f0';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -31,7 +31,9 @@ function normalizeDerivedDesired(before,desired){
  raw.ean13=desiredEan;
  copy.details.ean=desiredEan;
  raw.active=Boolean((copy.catalogue||[]).some(c=>c.active))?'1':'0';
- if(beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
+ if(copy.details.basePriceNet!==undefined&&copy.details.basePriceNet!==null&&Number.isFinite(Number(copy.details.basePriceNet))){
+  raw.price=Number(copy.details.basePriceNet).toFixed(6);
+ }else if(beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
   raw.price=format(net(desiredBase));
  }
  const syncLoc=(field,val)=>{
@@ -90,8 +92,16 @@ function deriveCentralProductIntent(before,desired,config={}){
  if(beforeEan!==desiredEan)push('ean13',desiredEan);
  const beforeActive=Boolean((before.catalogue||[]).some(c=>c.active)),desiredActive=Boolean((desired.catalogue||[]).some(c=>c.active));
  if(beforeActive!==desiredActive)push('active',desiredActive?'1':'0');
- if(syncPrices&&beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
-  push('price',format(net(desiredBase)));
+ const bHasBaseNet=before.details?.basePriceNet!=null&&Number.isFinite(Number(before.details.basePriceNet));
+ const dHasBaseNet=desired.details?.basePriceNet!=null&&Number.isFinite(Number(desired.details.basePriceNet));
+ if(syncPrices){
+  if(bHasBaseNet&&dHasBaseNet){
+   if(Math.round(Number(before.details.basePriceNet)*1e6)!==Math.round(Number(desired.details.basePriceNet)*1e6)){
+    push('price',Number(desired.details.basePriceNet).toFixed(6));
+   }
+  }else if(beforeBase&&desiredBase&&(beforeBase.price_cents!==desiredBase.price_cents||beforeBase.tax_basis_points!==desiredBase.tax_basis_points)){
+   push('price',format(net(desiredBase)));
+  }
  }
  const bDet=before.details||{},dDet=desired.details||{};
  for(const [key,field] of [['description','description'],['descriptionShort','description_short'],['metaTitle','meta_title'],['metaDescription','meta_description'],['metaKeywords','meta_keywords'],['slug','link_rewrite'],['availableNow','available_now'],['availableLater','available_later'],['deliveryInStock','delivery_in_stock'],['deliveryOutStock','delivery_out_stock']]){
@@ -125,6 +135,7 @@ function hasExistingProductExtensions(before,desired,config={}){
   const bImg=String(bDet.variantImages?.[v.id]??bDet.variantImages?.[v.sku]??''),dImg=String(dDet.variantImages?.[v.id]??dDet.variantImages?.[v.sku]??'');
   if(numericId(v.source_id)&&dImg&&bImg!==dImg)return true;
   const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=dDet.variantMeta?.[v.id]||{};
+  if(syncPrices&&bMeta.priceImpact!==undefined&&dMeta.priceImpact!==undefined&&Math.round(Number(bMeta.priceImpact)*1e6)!==Math.round(Number(dMeta.priceImpact)*1e6))return true;
   if(Number(bMeta.weightImpact??0)!==Number(dMeta.weightImpact??0))return true;
   if(String(bMeta.minimalQuantity??'1')!==String(dMeta.minimalQuantity??'1'))return true;
   for(const k of ['upc','isbn','mpn']){if(String(bMeta[k]??'')!==String(dMeta[k]??''))return true;}
@@ -174,27 +185,50 @@ async function alignRemotePrice(job,plan,invoke){
  if(!base)throw Error('Falta el precio anterior del catálogo.');
  const read=async(resource,id)=>{const response=await invoke('prestashop_item_read',{resource,record_id:String(id)});if(response?.resource!==resource||String(response.record_id)!==String(id)||String(response.item?.id)!==String(id))throw Error('La lectura de precio pertenece a otro registro.');return response.item;};
  const parent=await read('products',before.source_id),remoteBase=micros(parent.price);
+ const hasExplicitBaseNet=before.details?.basePriceNet!=null&&job.desired_snapshot?.details?.basePriceNet!=null&&Number.isFinite(Number(before.details.basePriceNet))&&Number.isFinite(Number(job.desired_snapshot.details.basePriceNet));
  let previous,desired,expected;
  if(plan.resource==='products'){
-  let impact=0n;
-  if(before.variants.length){
-   const originalDefault=before.details?.nativePrice?.attribute_id??before.details?.sourceData?.cache_default_attribute??before.details?.sourceData?.id_default_combination;
-   const selected=before.variants.find(row=>row.id===before.details?.defaultVariantId)||before.variants.find(row=>String(row.source_id)===String(originalDefault));
-   if(!selected||base.variant_id!==selected.id||selected.source_website!==job.website_key||!numericId(selected.source_id))throw Error('Falta identificar la combinación predeterminada del precio.');
-   const combination=await read('combinations',selected.source_id);if(String(combination.id_product)!==String(before.source_id))throw Error('La combinación de precio pertenece a otro producto.');impact=micros(combination.price);
+  if(hasExplicitBaseNet){
+   previous=remoteBase;desired=micros(Number(job.desired_snapshot.details.basePriceNet).toFixed(6));expected=parent.price;
+   const savedBaseNet=Number(before.details.basePriceNet).toFixed(6);
+   if(job.connector_config?.conflictPolicy!=='prefer_central'&&!equalCentralRemoteField('price',parent.price,savedBaseNet)){
+    let impact=0n;
+    if(before.variants.length){
+     const originalDefault=before.details?.nativePrice?.attribute_id??before.details?.sourceData?.cache_default_attribute??before.details?.sourceData?.id_default_combination;
+     const selected=before.variants.find(row=>row.id===before.details?.defaultVariantId)||before.variants.find(row=>String(row.source_id)===String(originalDefault));
+     if(selected&&selected.source_website===job.website_key&&numericId(selected.source_id)){
+      const combination=await read('combinations',selected.source_id);
+      if(String(combination.id_product)===String(before.source_id))impact=micros(combination.price);
+     }
+    }
+    const desiredBase=centralDefaultCatalogue(job.desired_snapshot);
+    if(gross(remoteBase+impact,base)!==base.price_cents&&(!desiredBase||gross(remoteBase+impact,desiredBase)!==desiredBase.price_cents))throw Error('La web ha cambiado el precio del producto.');
+   }
+  }else{
+   let impact=0n;
+   if(before.variants.length){
+    const originalDefault=before.details?.nativePrice?.attribute_id??before.details?.sourceData?.cache_default_attribute??before.details?.sourceData?.id_default_combination;
+    const selected=before.variants.find(row=>row.id===before.details?.defaultVariantId)||before.variants.find(row=>String(row.source_id)===String(originalDefault));
+    if(!selected||base.variant_id!==selected.id||selected.source_website!==job.website_key||!numericId(selected.source_id))throw Error('Falta identificar la combinación predeterminada del precio.');
+    const combination=await read('combinations',selected.source_id);if(String(combination.id_product)!==String(before.source_id))throw Error('La combinación de precio pertenece a otro producto.');impact=micros(combination.price);
+   }
+   previous=remoteBase+impact;desired=micros(change.value)-impact;expected=parent.price;
+   if(desired<0n)throw Error('El nuevo precio requiere redistribuir los impactos de las combinaciones.');
+   const desiredBase=centralDefaultCatalogue(job.desired_snapshot);
+   const hasOfferOnBefore=Array.isArray(before.details?.specificPrices)&&before.details.specificPrices.length>0;
+   const matchesStoredBase=hasOfferOnBefore&&before.details?.basePriceNet!=null&&equalCentralRemoteField('price',parent.price,Number(before.details.basePriceNet).toFixed(6));
+   if(!matchesStoredBase&&gross(previous,base)!==base.price_cents&&(!desiredBase||gross(previous,desiredBase)!==desiredBase.price_cents))throw Error('La web ha cambiado el precio del producto.');
   }
-  previous=remoteBase+impact;desired=micros(change.value)-impact;expected=parent.price;
-  if(desired<0n)throw Error('El nuevo precio requiere redistribuir los impactos de las combinaciones.');
  }else{
   const combination=await read('combinations',plan.record_id);if(String(combination.id_product)!==String(before.source_id))throw Error('La combinación de precio pertenece a otro producto.');
   const variant=before.variants.find(row=>row.id===job.changes.recordId),item=before.catalogue.find(row=>row.variant_id===variant?.id);
   if(!item)throw Error('Falta el precio anterior de la combinación.');
   previous=remoteBase+micros(combination.price);desired=net(base)+micros(change.value)-remoteBase;expected=combination.price;
   const desiredItem=job.desired_snapshot.catalogue.find(row=>row.variant_id===variant.id);
-  if(gross(previous,item)!==item.price_cents&&(!desiredItem||gross(previous,desiredItem)!==desiredItem.price_cents))throw Error('La web ha cambiado el precio de la combinación.');
+  const hasOfferOnBefore=Array.isArray(before.details?.specificPrices)&&before.details.specificPrices.length>0;
+  const matchesStoredBase=hasOfferOnBefore&&before.details?.basePriceNet!=null&&equalCentralRemoteField('price',parent.price,Number(before.details.basePriceNet).toFixed(6));
+  if(!matchesStoredBase&&gross(previous,item)!==item.price_cents&&(!desiredItem||gross(previous,desiredItem)!==desiredItem.price_cents))throw Error('La web ha cambiado el precio de la combinación.');
  }
- const desiredBase=centralDefaultCatalogue(job.desired_snapshot);
- if(plan.resource==='products'&&gross(previous,base)!==base.price_cents&&(!desiredBase||gross(previous,desiredBase)!==desiredBase.price_cents))throw Error('La web ha cambiado el precio del producto.');
  change.value=format(desired);plan.expected.find(row=>row.field==='price').before=String(expected);plan.expected.find(row=>row.field==='price').value=change.value;
 }
 
@@ -372,6 +406,28 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
  const {uploaded:uploadedImgs,idByUrl}=await uploadPendingProductImages(invoke,job.external_request,remoteId,d.images,true,d);
  applied+=uploadedImgs;
  const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
+ const variantIdMap={};
+ for(const v of [...(before.variants||[]),...(desired.variants||[])]){
+  if(numericId(v?.source_id)){
+   variantIdMap[String(v.id)]=String(v.source_id);
+   if(v.sku)variantIdMap[String(v.sku)]=String(v.source_id);
+   variantIdMap[String(v.source_id)]=String(v.source_id);
+  }
+ }
+ const resolveAttrId=raw=>{const k=String(raw||'0');return k==='0'?'0':(variantIdMap[k]||(numericId(k)?k:'0'));};
+ const newVariants=(desired.variants||[]).filter(v=>!numericId(v.source_id)&&v.active!==false);
+ const needsParentBaseNet=syncPrices&&((desired.variants||[]).some(v=>{if(!numericId(v.source_id)||v.source_website!==job.website_key)return false;const bCat=(before.catalogue||[]).find(c=>c.variant_id===v.id),dCat=(desired.catalogue||[]).find(c=>c.variant_id===v.id),bMeta=bDet.variantMeta?.[v.id]||{},dMeta=d.variantMeta?.[v.id]||{};return (bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))||(bMeta.priceImpact!==undefined&&dMeta.priceImpact!==undefined&&Math.round(Number(bMeta.priceImpact)*1e6)!==Math.round(Number(dMeta.priceImpact)*1e6));})||newVariants.length>0);
+ let remoteParentBaseMicros=null;
+ if(needsParentBaseNet){
+  try{
+   const pRes=await invoke('prestashop_item_read',{resource:'products',record_id:remoteId});
+   if(pRes?.item?.price!==undefined&&/^-?\d+(?:\.\d{1,6})?$/.test(String(pRes.item.price)))remoteParentBaseMicros=micros(pRes.item.price);
+  }catch{}
+  if(remoteParentBaseMicros===null){
+   if(d.basePriceNet!=null&&Number.isFinite(Number(d.basePriceNet)))remoteParentBaseMicros=micros(Number(d.basePriceNet).toFixed(6));
+   else if(desiredBase)remoteParentBaseMicros=net(desiredBase);
+  }
+ }
  // 1. Existing combinations edits (SKU, EAN, cost, price)
  for(const v of (desired.variants||[])){
   if(!numericId(v.source_id)||v.source_website!==job.website_key)continue;
@@ -383,11 +439,12 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   if(String(bv.sku??'')!==String(v.sku??'')&&String(v.sku??'').trim())cChanges.push({field:'reference',value:String(v.sku)});
   if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))cChanges.push({field:'ean13',value:String(dCat.ean||'')});
   if(v.cost_net!=null&&Number.isFinite(Number(v.cost_net))&&(bv.cost_net==null||Math.round(Number(bv.cost_net)*1e6)!==Math.round(Number(v.cost_net)*1e6)))cChanges.push({field:'wholesale_price',value:Number(v.cost_net).toFixed(6)});
-  if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points)){
-   const impact=net(dCat)-net(desiredBase);
+  const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=d.variantMeta?.[v.id]||{};
+  const priceImpactChanged=bMeta.priceImpact!==undefined&&dMeta.priceImpact!==undefined&&Math.round(Number(bMeta.priceImpact)*1e6)!==Math.round(Number(dMeta.priceImpact)*1e6);
+  if(syncPrices&&dCat&&remoteParentBaseMicros!==null&&((bCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))||priceImpactChanged)){
+   const impact=dMeta.priceImpact!==undefined&&d.basePriceNet!=null&&Number.isFinite(Number(dMeta.priceImpact))?micros(Number(dMeta.priceImpact).toFixed(6)):(net(dCat)-remoteParentBaseMicros);
    cChanges.push({field:'price',value:format(impact)});
   }
-  const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=d.variantMeta?.[v.id]||{};
   if(Number(bMeta.weightImpact??0)!==Number(dMeta.weightImpact??0))cChanges.push({field:'weight',value:Number(dMeta.weightImpact??0).toFixed(6)});
   if(String(bMeta.minimalQuantity??'1')!==String(dMeta.minimalQuantity??'1'))cChanges.push({field:'minimal_quantity',value:String(Math.max(1,Number(dMeta.minimalQuantity||1)))});
   for(const k of ['upc','isbn','mpn']){if(String(bMeta[k]??'')!==String(dMeta[k]??''))cChanges.push({field:k,value:String(dMeta[k]??'')});}
@@ -401,7 +458,8 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
     const bRec=centralCombinationRecord(before,bv,{...(job.source_combinations?.[bv.id]||{}),...(bDet?.copyVariantMetadata?.[bv.id]||{})});
     for(const ch of cChanges){
      const act=preview.changes.find(x=>x.field===ch.field);
-     if(act&&bRec[ch.field]!==undefined&&!equalCentralRemoteField(ch.field,act.before,bRec[ch.field])&&!equalCentralRemoteField(ch.field,act.before,ch.value)){
+     const baseBefore=ch.field==='price'&&bMeta.priceImpact!==undefined&&Number.isFinite(Number(bMeta.priceImpact))?Number(bMeta.priceImpact).toFixed(6):(ch.field==='wholesale_price'&&bRec[ch.field]===''?'0.000000':bRec[ch.field]);
+     if(act&&baseBefore!==undefined&&!equalCentralRemoteField(ch.field,act.before,baseBefore)&&!equalCentralRemoteField(ch.field,act.before,ch.value)){
       return {conflict:'La web cambió '+ch.field+' de la combinación #'+(v.sku||v.source_id)+'.'};
      }
     }
@@ -424,6 +482,21 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    }
   }
  }
+ // 1a. Update default combination first if switching to an existing variant, so removing the old default cannot fail
+ let defaultUpdatedEarly=false;
+ if(String(bDet.defaultVariantId||'')!==String(d.defaultVariantId||'')&&d.defaultVariantId){
+  const defVar=(desired.variants||[]).find(x=>x.id===d.defaultVariantId);
+  if(defVar&&numericId(defVar.source_id)){
+   try{
+    const defArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'finish',step_key:'finish-defvar',fields:{id_default_combination:String(defVar.source_id)}};
+    const dfp=await invoke('prestashop_product_step_prepare',defArgs);
+    if(dfp?.can_commit&&dfp?.fingerprint){
+     await invoke('prestashop_product_step_commit',{...defArgs,expected_fingerprint:dfp.fingerprint,confirmed:true});
+     applied++;defaultUpdatedEarly=true;
+    }
+   }catch(err){stageErrors.push('defvar: '+(err?.message||err));}
+  }
+ }
  // 1b. Deactivated/removed combinations in Central
  for(const bv of (before.variants||[])){
   if(!numericId(bv.source_id)||bv.active===false)continue;
@@ -436,10 +509,16 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
     await invoke('prestashop_product_step_commit',{...rmArgs,expected_fingerprint:rp.fingerprint,confirmed:true});
     applied++;
    }
-  }catch{}
+  }catch(err){
+   let alreadyAbsent=false;
+   try{
+    const remCombs=await invoke('prestashop_read',{resource:'combinations',product_ids:[remoteId],page:0,page_size:100});
+    if(Array.isArray(remCombs?.rows)&&!remCombs.possibly_more&&!remCombs.rows.some(r=>String(r.id)===String(bv.source_id)))alreadyAbsent=true;
+   }catch{}
+   if(!alreadyAbsent)stageErrors.push('rmvar-'+bv.source_id+': '+(err?.message||err));
+  }
  }
  // 2. New variants created in Central
- const newVariants=(desired.variants||[]).filter(v=>!numericId(v.source_id)&&v.active!==false);
  if(newVariants.length){
   const profile=await invoke('prestashop_product_create_profile',{});
   const languages=Array.isArray(profile?.language_ids)&&profile.language_ids.length?profile.language_ids.map(String):(Array.isArray(profile?.languages)&&profile.languages.length?profile.languages.map(l=>String(l.id||l)):['1']);
@@ -449,15 +528,16 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    const optionValueIds=await resolveOrCreateOptionValues(invoke,job.external_request,remoteId,languages,v,true);
    if(!optionValueIds.length)continue;
    const ref=(String(v.sku||'').trim()||(String(desired.sku||'TC').trim().slice(0,48)+'-'+v.id.slice(0,6).toUpperCase())).slice(0,64);
-   const impact=dCat&&desiredBase?format(net(dCat)-net(desiredBase)):'0.000000';
+   const dMeta=d.variantMeta?.[v.id]||d.variantMeta?.[v.sku]||d.variantMeta?.[ref]||{};
+   const impact=dMeta.priceImpact!==undefined&&d.basePriceNet!=null&&Number.isFinite(Number(dMeta.priceImpact))?Number(dMeta.priceImpact).toFixed(6):(dCat&&remoteParentBaseMicros!==null?format(net(dCat)-remoteParentBaseMicros):'0.000000');
    const varImg=String(d.variantImages?.[v.id]||d.variantImages?.[v.sku]||'');
    const resolvedVarImg=idByUrl[varImg]||varImg;
-   const dMeta=d.variantMeta?.[v.id]||{};
    const varArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'variation',step_key:'var-'+v.id.slice(0,12),fields:{reference:ref,ean13:String(dCat?.ean||''),price:impact,...(dMeta.weightImpact?{weight:Number(dMeta.weightImpact).toFixed(6)}:{}),...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:String(Math.max(1,Number(dMeta.minimalQuantity||1))),default_on:d.defaultVariantId===v.id?'1':'0'},associations:{product_option_values:optionValueIds,...(numericId(resolvedVarImg)?{images:[resolvedVarImg]}:{})}};
    const vp=await invoke('prestashop_product_step_prepare',varArgs);
    if(vp?.can_commit&&vp?.fingerprint){
     const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
     if(numericId(vr?.record_id)){
+     variantIdMap[String(v.id)]=String(vr.record_id);if(v.sku)variantIdMap[String(v.sku)]=String(vr.record_id);variantIdMap[ref]=String(vr.record_id);
      await bindCreatedVariant(v.id,vr.record_id);
      if(syncStock&&dCat)createdStockPairs.push({attributeId:String(vr.record_id),quantity:dCat.stock});
      applied++;
@@ -476,9 +556,10 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
  const dCoverObj=Array.isArray(d.images)?d.images.find(i=>i?.isCover):null;
  const dCoverId=dCoverObj?(idByUrl[dCoverObj.url]||dCoverObj.id||''):'';
  if(numericId(dCoverId)&&String(bCover||'')!==String(dCoverId))finishFields.id_default_image=String(dCoverId);
- if(String(bDet.defaultVariantId||'')!==String(d.defaultVariantId||'')&&d.defaultVariantId){
+ if(!defaultUpdatedEarly&&String(bDet.defaultVariantId||'')!==String(d.defaultVariantId||'')&&d.defaultVariantId){
   const defVar=(desired.variants||[]).find(x=>x.id===d.defaultVariantId);
-  if(defVar&&numericId(defVar.source_id))finishFields.id_default_combination=String(defVar.source_id);
+  const defId=defVar?(variantIdMap[String(defVar.id)]||defVar.source_id):null;
+  if(numericId(defId))finishFields.id_default_combination=String(defId);
  }
  if(JSON.stringify(bDet.categories||[])!==JSON.stringify(d.categories||[])&&Array.isArray(d.categories)&&d.categories.length){
   const cats=d.categories.map(String).filter(numericId);
@@ -503,27 +584,31 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   }
  }
  // 3b. Specific prices / offers created or updated in Central
+ const isOfferActive=sp=>Boolean(sp&&(Number(sp.reduction||0)>0||(sp.price!=null&&Number(sp.price)>=0)));
+ const spKey=sp=>[resolveAttrId(sp.attributeId),String(sp.shopId||'0'),String(sp.shopGroupId||'0'),String(sp.currencyId||'0'),String(sp.countryId||'0'),String(sp.groupId||'0'),String(sp.customerId||'0'),String(Math.max(1,Number(sp.fromQuantity||1))),String(sp.from||'0000-00-00 00:00:00'),String(sp.to||'0000-00-00 00:00:00')].join('|');
+ const spVal=sp=>{const rt=sp.reductionType==='amount'?'amount':'percentage';const rv=rt==='percentage'?(Number(sp.reduction||0)>1?Number(sp.reduction)/100:Number(sp.reduction||0)):Number(sp.reduction||0);return [rt,rv.toFixed(6),sp.reductionTax===false?'0':'1',sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1'].join('|');};
  if(JSON.stringify(bDet.specificPrices||[])!==JSON.stringify(d.specificPrices||[])&&Array.isArray(d.specificPrices)){
+  const prevByKey=new Map((Array.isArray(bDet.specificPrices)?bDet.specificPrices:[]).filter(isOfferActive).map(sp=>[spKey(sp),spVal(sp)]));
   for(let i=0;i<d.specificPrices.length;i++){
    const sp=d.specificPrices[i];
-   if(!sp||Number(sp.reduction||0)<=0)continue;
+   if(!isOfferActive(sp))continue;
+   if(prevByKey.get(spKey(sp))===spVal(sp))continue;
    const redType=sp.reductionType==='amount'?'amount':'percentage';
-   const redVal=redType==='percentage'?(Number(sp.reduction)>1?Number(sp.reduction)/100:Number(sp.reduction)):Number(sp.reduction);
-   const spArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:String(sp.attributeId||'0'),id_shop:String(sp.shopId||'0'),id_shop_group:'0',id_currency:'0',id_country:'0',id_group:'0',id_customer:'0',id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
+   const redVal=redType==='percentage'?(Number(sp.reduction||0)>1?Number(sp.reduction)/100:Number(sp.reduction||0)):Number(sp.reduction||0);
+   const spArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:resolveAttrId(sp.attributeId),id_shop:String(sp.shopId||'0'),id_shop_group:String(sp.shopGroupId||'0'),id_currency:String(sp.currencyId||'0'),id_country:String(sp.countryId||'0'),id_group:String(sp.groupId||'0'),id_customer:String(sp.customerId||'0'),id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
    try{
     const spp=await invoke('prestashop_product_step_prepare',spArgs);
     if(spp?.can_commit&&spp?.fingerprint){
      await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
      applied++;
     }
-   }catch(err){stageErrors.push('rmvar-'+bv.source_id+': '+(err?.message||err));}
+   }catch(err){stageErrors.push('sp-'+i+': '+(err?.message||err));}
   }
  }
  // 3b-bis. Offers removed (or whose native key changed) in Central are deleted in PrestaShop
   if(Array.isArray(bDet.specificPrices)&&Array.isArray(d.specificPrices)&&bDet.specificPrices.length){
-   const spKey=sp=>[String(sp.attributeId||'0'),String(sp.shopId||'0'),String(Math.max(1,Number(sp.fromQuantity||1))),String(sp.from||'0000-00-00 00:00:00'),String(sp.to||'0000-00-00 00:00:00')].join('|');
-   const keep=new Set(d.specificPrices.filter(sp=>sp&&Number(sp.reduction||0)>0).map(spKey));
-   const gone=bDet.specificPrices.filter(sp=>sp&&Number(sp.reduction||0)>0&&!keep.has(spKey(sp)));
+   const keep=new Set(d.specificPrices.filter(isOfferActive).map(spKey));
+   const gone=bDet.specificPrices.filter(sp=>isOfferActive(sp)&&!keep.has(spKey(sp)));
    if(gone.length){
     let remote=[];
     try{
@@ -532,7 +617,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
       remote.push(...(Array.isArray(r?.rows)?r.rows:[]));if(!r?.possibly_more||!r.rows?.length)break;
      }
     }catch{remote=[];}
-    const remoteKey=row=>[String(row.id_product_attribute||'0'),String(row.id_shop||'0'),String(Math.max(1,Number(row.from_quantity||1))),String(row.from||'0000-00-00 00:00:00'),String(row.to||'0000-00-00 00:00:00')].join('|');
+    const remoteKey=row=>[String(row.id_product_attribute||'0'),String(row.id_shop||'0'),String(row.id_shop_group||'0'),String(row.id_currency||'0'),String(row.id_country||'0'),String(row.id_group||'0'),String(row.id_customer||'0'),String(Math.max(1,Number(row.from_quantity||1))),String(row.from||'0000-00-00 00:00:00'),String(row.to||'0000-00-00 00:00:00')].join('|');
     for(const sp of gone){
      const hit=remote.filter(row=>String(row.id_product)===remoteId&&String(row.id_cart||'0')==='0'&&remoteKey(row)===spKey(sp));
      if(hit.length!==1||!numericId(hit[0].id))continue;
@@ -567,17 +652,45 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    if(mp?.can_commit&&mp?.fingerprint){await invoke('prestashop_product_step_commit',{...metaArgs,expected_fingerprint:mp.fingerprint,confirmed:true});applied++;}
   }catch(err){stageErrors.push('imgmeta-'+di.id+': '+(err?.message||err));}
  }
- // 3d. Supplier prices / references (product_suppliers — supports multiple suppliers)
+ // 3d. Supplier prices / references (product_suppliers — supports multiple suppliers & removals)
  if(JSON.stringify(bDet.suppliers||[])!==JSON.stringify(d.suppliers||[])&&Array.isArray(d.suppliers)){
+  const resolveSupWebId=sup=>{
+   if(!sup)return null;
+   return rel.suppliers?.[sup.supplierId]||(sup.supplierId===desired.supplier_id||!sup.supplierId?rel.supplier_id:null);
+  };
+  const supKey=sup=>String(resolveSupWebId(sup)||sup?.supplierId||'');
+  const supVal=sup=>[String(sup?.reference||''),Number(sup?.costNet||0).toFixed(6)].join('|');
+  const prevSupMap=new Map((Array.isArray(bDet.suppliers)?bDet.suppliers:[]).filter(s=>numericId(resolveSupWebId(s))).map(s=>[supKey(s),supVal(s)]));
   for(let i=0;i<d.suppliers.length;i++){
    const sup=d.suppliers[i];if(!sup)continue;
-   const supWebId=rel.suppliers?.[sup.supplierId]||(sup.supplierId===desired.supplier_id||!sup.supplierId?rel.supplier_id:null);
+   const supWebId=resolveSupWebId(sup);
    if(!numericId(supWebId))continue;
+   if(prevSupMap.get(String(supWebId))===supVal(sup))continue;
    try{
     const supArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'supplier_price',step_key:'sup-'+i,fields:{id_product_attribute:'0',id_supplier:String(supWebId),id_currency:String(rel.currency_id||'1'),product_supplier_reference:String(sup.reference||''),product_supplier_price_te:Number(sup.costNet||0).toFixed(6)}};
     const sp=await invoke('prestashop_product_step_prepare',supArgs);
     if(sp?.can_commit&&sp?.fingerprint){await invoke('prestashop_product_step_commit',{...supArgs,expected_fingerprint:sp.fingerprint,confirmed:true});applied++;}
    }catch(err){stageErrors.push('sup-'+i+': '+(err?.message||err));}
+  }
+  const keepSups=new Set(d.suppliers.map(s=>resolveSupWebId(s)).filter(numericId).map(String));
+  const goneSups=(Array.isArray(bDet.suppliers)?bDet.suppliers:[]).map(s=>resolveSupWebId(s)).filter(id=>numericId(id)&&!keepSups.has(String(id))).map(String);
+  if(goneSups.length){
+   let remoteSups=[];
+   try{
+    for(let page=0;page<100;page++){
+     const r=await invoke('prestashop_read',{resource:'product_suppliers',product_ids:[remoteId],page,page_size:100});
+     remoteSups.push(...(Array.isArray(r?.rows)?r.rows:[]));if(!r?.possibly_more||!r.rows?.length)break;
+    }
+   }catch{remoteSups=[];}
+   const goneSet=new Set(goneSups);
+   for(const row of remoteSups){
+    if(String(row.id_product)!==remoteId||String(row.id_product_attribute||'0')!=='0'||!goneSet.has(String(row.id_supplier||''))||!numericId(row.id))continue;
+    const rmSup={parent_request_id:job.external_request,product_id:remoteId,record_id:String(row.id),existing_product:true,kind:'remove_supplier_price',step_key:'rmsup-'+String(row.id),fields:{}};
+    try{
+     const rp=await invoke('prestashop_product_step_prepare',rmSup);
+     if(rp?.can_commit&&rp?.fingerprint){await invoke('prestashop_product_step_commit',{...rmSup,expected_fingerprint:rp.fingerprint,confirmed:true});applied++;}
+    }catch(err){stageErrors.push('rmsup-'+row.id+': '+(err?.message||err));}
+   }
   }
  }
  // 4. Stock changes on simple product or existing combinations
@@ -645,10 +758,12 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    addF('on_sale',d.onSale?'1':'0');
    if(d.availableDate&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.availableDate)))addF('available_date',String(d.availableDate));
    if(['0','1','2'].includes(String(d.additionalDeliveryTimes??'')))addF('additional_delivery_times',String(d.additionalDeliveryTimes));
+   const variants=(p.variants||[]).filter(v=>v.active!==false);
+   const createBaseNetMicros=variants.length&&d.basePriceNet!=null&&Number.isFinite(Number(d.basePriceNet))?micros(Number(d.basePriceNet).toFixed(6)):net(base);
    const createArgs={
     request_id:job.external_request,
     reference:ref,
-    price:format(net(base)),
+    price:format(createBaseNetMicros),
     category_id:categoryId,
     translations:languages.map(language_id=>({
      language_id,
@@ -671,7 +786,6 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    await bindCreated(remoteId);
    const {idByUrl:createdImgsByUrl}=await uploadPendingProductImages(invoke,job.external_request,remoteId,d.images,false,d);
    const stockPairs=[],variantIdMap={},createErrors=[];
-   const variants=(p.variants||[]).filter(v=>v.active!==false);
    if(variants.length){
     for(let i=0;i<variants.length;i++){
      const v=variants[i],vCat=(p.catalogue||[]).find(c=>c.variant_id===v.id);
@@ -679,17 +793,17 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
       const optionValueIds=await resolveOrCreateOptionValues(invoke,job.external_request,remoteId,languages,v,false);
       if(!optionValueIds.length)continue;
       const vRef=(String(v.sku||'').trim()||(ref.slice(0,48)+'-'+(i+1))).slice(0,64);
-      const impact=vCat?format(net(vCat)-net(base)):'0.000000';
+      const dMeta=d.variantMeta?.[v.id]||d.variantMeta?.[v.sku]||d.variantMeta?.[vRef]||{};
+      const impact=dMeta.priceImpact!==undefined&&d.basePriceNet!=null&&Number.isFinite(Number(dMeta.priceImpact))?Number(dMeta.priceImpact).toFixed(6):(vCat?format(net(vCat)-createBaseNetMicros):'0.000000');
       const rawVImg=String(d.variantImages?.[v.id]||d.variantImages?.[v.sku]||d.variantImages?.[vRef]||'');
       const resolvedVImg=createdImgsByUrl[rawVImg]||rawVImg;
-      const dMeta=d.variantMeta?.[v.id]||d.variantMeta?.[v.sku]||d.variantMeta?.[vRef]||{};
       const isDef=d.defaultVariantId?d.defaultVariantId===v.id:(dMeta.isDefault??i===0);
       const varArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'variation',step_key:'var-'+i,fields:{reference:vRef,ean13:String(vCat?.ean||''),price:impact,...(dMeta.weightImpact?{weight:Number(dMeta.weightImpact).toFixed(6)}:{}),...(v.cost_net!=null&&Number(v.cost_net)>=0?{wholesale_price:Number(v.cost_net).toFixed(6)}:{}),minimal_quantity:String(Math.max(1,Number(dMeta.minimalQuantity||1))),default_on:isDef?'1':'0'},associations:{product_option_values:optionValueIds,...(numericId(resolvedVImg)?{images:[resolvedVImg]}:{})}};
       const vp=await invoke('prestashop_product_step_prepare',varArgs);
       if(vp?.fingerprint){
        const vr=await invoke('prestashop_product_step_commit',{...varArgs,expected_fingerprint:vp.fingerprint,confirmed:true});
        if(numericId(vr?.record_id)){
-        variantIdMap[String(v.id)]=String(vr.record_id);if(v.sku)variantIdMap[String(v.sku)]=String(vr.record_id);
+        variantIdMap[String(v.id)]=String(vr.record_id);if(v.sku)variantIdMap[String(v.sku)]=String(vr.record_id);variantIdMap[vRef]=String(vr.record_id);
         await bindCreatedVariant(v.id,vr.record_id);
         if(syncStock&&vCat)stockPairs.push({attributeId:String(vr.record_id),quantity:vCat.stock});
        }
@@ -717,12 +831,12 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    }
    if(Array.isArray(d.specificPrices)){
     for(let i=0;i<d.specificPrices.length;i++){
-     const sp=d.specificPrices[i];if(!sp||Number(sp.reduction||0)<=0)continue;
+     const sp=d.specificPrices[i];if(!sp||(Number(sp.reduction||0)<=0&&(sp.price==null||Number(sp.price)<0)))continue;
      const redType=sp.reductionType==='amount'?'amount':'percentage';
-     const redVal=redType==='percentage'?(Number(sp.reduction)>1?Number(sp.reduction)/100:Number(sp.reduction)):Number(sp.reduction);
+     const redVal=redType==='percentage'?(Number(sp.reduction||0)>1?Number(sp.reduction)/100:Number(sp.reduction||0)):Number(sp.reduction||0);
      const rawAttr=String(sp.attributeId||'0');
      const resolvedAttr=rawAttr!=='0'?(variantIdMap[rawAttr]||(numericId(rawAttr)?rawAttr:'0')):'0';
-     const spArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:resolvedAttr,id_shop:String(sp.shopId||'0'),id_shop_group:'0',id_currency:'0',id_country:'0',id_group:'0',id_customer:'0',id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
+     const spArgs={parent_request_id:job.external_request,product_id:remoteId,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:resolvedAttr,id_shop:String(sp.shopId||'0'),id_shop_group:String(sp.shopGroupId||'0'),id_currency:String(sp.currencyId||'0'),id_country:String(sp.countryId||'0'),id_group:String(sp.groupId||'0'),id_customer:String(sp.customerId||'0'),id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
      try{const spp=await invoke('prestashop_product_step_prepare',spArgs);if(spp?.can_commit&&spp?.fingerprint)await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});}catch(err){createErrors.push('sp-'+i+': '+(err?.message||err));}
     }
    }
