@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=270df9e848f6f62cce81b8dcdb24e6a1baa7fe43';
-import {WEBSITE_CHOICES} from './website-registry.js?v=270df9e848f6f62cce81b8dcdb24e6a1baa7fe43';
-import {normalizeProductImage} from './productos-image-editor.js?v=270df9e848f6f62cce81b8dcdb24e6a1baa7fe43';
+import {esc} from './utils.js?v=cc00f0c3df5b10073ebe40fbd55f9160f5c87e84';
+import {WEBSITE_CHOICES} from './website-registry.js?v=cc00f0c3df5b10073ebe40fbd55f9160f5c87e84';
+import {normalizeProductImage} from './productos-image-editor.js?v=cc00f0c3df5b10073ebe40fbd55f9160f5c87e84';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -74,11 +74,22 @@ function mountOdooCard(container, {
   const initRaw = initDetails.sourceData || {};
   const initName = locStr(initialProduct?.name || initRaw.name || '');
   const initRef = initialProduct?.sku || initialProduct?.reference || '';
-  const initGross = initialProduct?.current_pvp != null
-    ? round2(initialProduct.current_pvp)
-    : (initialProduct?.__grossCents != null ? round2(initialProduct.__grossCents / 100) : 0);
   const initTaxPct = initialProduct?.__taxBasisPoints != null ? initialProduct.__taxBasisPoints / 100 : 21;
-  const initNet = initGross > 0 ? round2(initGross / (1 + initTaxPct / 100)) : 0;
+  const rawBaseNet = initDetails.basePriceNet ?? initRaw.price;
+  const hasRawBaseNet = rawBaseNet !== undefined && rawBaseNet !== null && rawBaseNet !== '' && Number.isFinite(Number(rawBaseNet));
+  const initNet = hasRawBaseNet
+    ? Number(Number(rawBaseNet).toFixed(6))
+    : (() => {
+        const g = initialProduct?.current_pvp != null
+          ? round2(initialProduct.current_pvp)
+          : (initialProduct?.__grossCents != null ? round2(initialProduct.__grossCents / 100) : 0);
+        return g > 0 ? round2(g / (1 + initTaxPct / 100)) : 0;
+      })();
+  const initGross = hasRawBaseNet
+    ? round2(initNet * (1 + initTaxPct / 100))
+    : (initialProduct?.current_pvp != null
+        ? round2(initialProduct.current_pvp)
+        : (initialProduct?.__grossCents != null ? round2(initialProduct.__grossCents / 100) : 0));
   const initCost = toNum(initDetails.wholesalePrice ?? initDetails.suppliers?.[0]?.costNet ?? initialProduct?.wholesale_price ?? initRaw.wholesale_price ?? 0);
 
   const state = {
@@ -163,6 +174,9 @@ function mountOdooCard(container, {
               ean: catEntry?.ean || '',
               costNet: toNum(v.cost_net),
               impactNet: (() => {
+                if (meta.priceImpact !== undefined && meta.priceImpact !== null && meta.priceImpact !== '' && Number.isFinite(Number(meta.priceImpact))) {
+                  return Number(Number(meta.priceImpact).toFixed(6));
+                }
                 if (!catEntry || !Number.isFinite(Number(catEntry.price_cents))) return 0;
                 const baseCents = Math.round(initGross * 100);
                 if (Number(catEntry.price_cents) === baseCents) return 0;
@@ -578,7 +592,8 @@ function mountOdooCard(container, {
               const imgIdx = resolveVariantImgIndex(v);
               const chosenImg = imgIdx !== '' ? state.images[Number(imgIdx)] : (state.images.find(img => img.isCover) || state.images[0]);
               const thumbUrl = chosenImg?.url || '';
-              const finalNet = round2(toNum(state.priceNet) + toNum(v.impactNet));
+              const finalNet = Number((toNum(state.priceNet) + toNum(v.impactNet)).toFixed(6));
+              const finalGross = round2(finalNet * (1 + toNum(state.taxPct) / 100));
               const varOffers = state.specificPrices.filter(sp => (Number(sp.reduction || 0) > 0 || Number(sp.price ?? -1) >= 0) && (String(sp.attributeId || '0') === '0' || (v.sourceId && String(sp.attributeId) === v.sourceId) || String(sp.attributeId) === String(v.id || '')));
               const offerBadge = varOffers.map(sp => sp.reductionType === 'amount'
                 ? `-${Number(sp.reduction || 0).toFixed(2)} € (${sp.reductionTax === false ? 'sin IVA' : 'con IVA'})`
@@ -588,7 +603,7 @@ function mountOdooCard(container, {
                 <td><button type="button" class="odoo-btn" data-odoo-edit-var="${i}" style="text-align:left;font-weight:600;background:transparent;border:none;padding:0;color:#0f172a;cursor:pointer">${h(v.attributesText || `Variación #${i + 1}`)}</button>${offerBadge ? `<div style="font-size:11px;color:#047857;font-weight:600">Oferta: ${h(offerBadge)}</div>` : ''}</td>
                 <td><div style="font-size:12px;font-weight:600">${h(v.reference || '—')}</div><div style="font-size:11px;color:#64748b">${h(v.ean || 'Sin EAN')}</div></td>
                 <td><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}" style="width:110px"></td>
-                <td style="font-weight:600">${h(finalNet.toFixed(6))} €</td>
+                <td style="font-weight:600">${h(finalNet.toFixed(6))} €<div style="font-size:11px;color:#64748b;font-weight:400">PVP: ${h(finalGross.toFixed(2))} €</div></td>
                 <td><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}" style="width:80px"></td>
                 <td style="text-align:center"><input type="radio" name="odooDefaultVar" data-odoo-var-default="${i}" ${v.isDefault ? 'checked' : ''}></td>
                 <td style="white-space:nowrap">
