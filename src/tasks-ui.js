@@ -1,5 +1,5 @@
-import {fieldHelp} from './components.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
-import {taskDate,taskToday,taskRange,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES} from './tasks-core.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
+import {fieldHelp} from './components.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
+import {taskDate,taskToday,taskRange,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES} from './tasks-core.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,label,selected)=>'<option value="'+esc(v)+'" '+(String(v??'')===String(selected??'')?'selected':'')+'>'+esc(label)+'</option>';
 const taskButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-task="'+action+'" '+attrs+'>'+esc(label)+'</button>';

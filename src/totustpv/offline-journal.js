@@ -1,8 +1,8 @@
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
-import {saleModifiers} from './sale-modifiers.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
-import {saleNote} from './sale-note.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
-import {offlineCommercial} from './offline-commercial.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
-import {paymentReference} from './payment-reference.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
+import {saleModifiers} from './sale-modifiers.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
+import {saleNote} from './sale-note.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
+import {offlineCommercial} from './offline-commercial.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
+import {paymentReference} from './payment-reference.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
 /** Local delivery journal. A saved entry is NOT a confirmed remote sale.
  * Dispatch claims never expire into a second POST. Reconcile by the same ID.
  * No authentication tokens or shop credentials belong in this store.

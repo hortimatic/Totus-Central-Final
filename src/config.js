@@ -1,4 +1,4 @@
-import {PARALLEL_SUPABASE_URL,PARALLEL_SUPABASE_KEY} from './parallel-backend.js?v=896ccb2c02aedc11f1da9ca9f01c3a86a329a7ae';
+import {PARALLEL_SUPABASE_URL,PARALLEL_SUPABASE_KEY} from './parallel-backend.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
 export const SUPABASE_URL=PARALLEL_SUPABASE_URL;
 export const SUPABASE_KEY=PARALLEL_SUPABASE_KEY;
 export const APP_NAME='Totus Central 2.0';
@@ -6,7 +6,6 @@ export const STORAGE_LIMIT_BYTES=500*1024*1024;
 export const PAGE_SIZE=50;
 export const ROUTES=[
  {id:'inicio',label:'Inicio',icon:'⌂',group:'Inicio y equipo'},
- {id:'pricing',label:'Precio',icon:'€',group:'Comercio'},
  {id:'cajas',label:'Cajas',icon:'▣',group:'Gestión y análisis'},
  {id:'gastos',label:'Gastos',icon:'↘',group:'Gestión y análisis'},
  {id:'facturacion',label:'Facturación',icon:'▤',group:'Gestión y análisis'},
