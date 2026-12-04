@@ -1,8 +1,8 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=6ded6ae5b4174567ae1cbbfcaa26eb448abfdc20';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=6ded6ae5b4174567ae1cbbfcaa26eb448abfdc20';
+import {localCategories,categoryFilterIds} from './local-categories.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=6ded6ae5b4174567ae1cbbfcaa26eb448abfdc20';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=6ded6ae5b4174567ae1cbbfcaa26eb448abfdc20';
+import {catalogueSearchFields} from './search-preferences.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
+import {createCentralCatalogueStore} from './offline-source-store.js?v=0460534341ab06edb4254d1030d894e8f2fc6272';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
@@ -21,7 +21,7 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
  const active=()=>{station();need(session?.status==='open','Abre una caja de Central.');return session;};
  const key=id=>'totus:tpv:central-operation:'+actorId+':'+id;
  const remember=(id,request)=>{const prior=storage.getItem(key(id));if(prior){let value;try{value=JSON.parse(prior);}catch{throw Error('La solicitud guardada no se puede leer; no se sobrescribirá.');}need(same(value,request),'Este cobro ya tiene otros datos guardados. Recupera su resultado.');return;}storage.setItem(key(id),JSON.stringify(request));};
- const sale=row=>{need(row?.storeId===station().storeId&&Number.isSafeInteger(row.totalCents)&&row.totalCents>0&&Number.isSafeInteger(row.paidCents)&&row.paidCents>=0&&row.paidCents<=row.totalCents&&row.outstandingCents===row.totalCents-row.paidCents,'No se han podido verificar los importes de la venta.');return {...row,...(row.feeCents===0&&Number.isSafeInteger(row.productsNetCents)?{totalTaxExclCents:row.productsNetCents}:{}),mode:'central',createdAt:Date.parse(row.createdAt)||row.createdAt,changeCents:(row.initialPayments||row.payments||[]).reduce((n,p)=>n+(p.method==='cash'?(p.receivedCents??p.amountCents)-p.amountCents:0),0)};};
+ const sale=row=>{need(row?.storeId===station().storeId&&Number.isSafeInteger(row.totalCents)&&row.totalCents>=0&&Number.isSafeInteger(row.paidCents)&&row.paidCents>=0&&row.paidCents<=row.totalCents&&row.outstandingCents===row.totalCents-row.paidCents,'No se han podido verificar los importes de la venta.');return {...row,...(row.feeCents===0&&Number.isSafeInteger(row.productsNetCents)?{totalTaxExclCents:row.productsNetCents}:{}),mode:'central',createdAt:Date.parse(row.createdAt)||row.createdAt,changeCents:(row.initialPayments||row.payments||[]).reduce((n,p)=>n+(p.method==='cash'?(p.receivedCents??p.amountCents)-p.amountCents:0),0)};};
  const normalizeCashSummary=result=>({...result,currency:'EUR',cashCents:result.paymentTotals.cash||0,refundCashCents:result.refundCashCents||0,payments:result.paymentTotals,refunds:result.refundTotals||{},cashSalesCents:result.paymentTotals.cash||0,cardSalesCents:result.paymentTotals.card||0,bizumSalesCents:result.paymentTotals.bizum||0,transferSalesCents:result.paymentTotals.transfer||0,refundCents:result.refundCents||0,unresolved:result.unresolved||0});
  const pendingKey=()=>key('pending-'+station().id);
  const quoteView=row=>({...row,status:'ready',quoteExpiresAt:Date.parse(row.expiresAt),createdAt:Date.now(),paymentMethods:row.method==='credit'?[]:row.method.startsWith('mixed-')?['cash',row.method.slice(6)]:[row.method],paymentLabels:normalizeLocalPayments(workspace?.payments,LOCAL_PAYMENT_METHODS).labels,referencePolicy:normalizeLocalPayments(workspace?.payments,LOCAL_PAYMENT_METHODS).referencePolicy,...(row.feeCents===0?{totalTaxExclCents:row.productsNetCents}:{})});
