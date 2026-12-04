@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
-import {receiptOptions} from './receipt-options.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
-import {customerDisplayOptions} from './customer-display.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
-import {searchPreferences} from './search-preferences.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
-import {cataloguePreferences} from './catalogue-preferences.js?v=f4c9526c82e92362451f74bcbf8904be3643a4bd';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
+import {receiptOptions} from './receipt-options.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
+import {customerDisplayOptions} from './customer-display.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
+import {searchPreferences} from './search-preferences.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
+import {cataloguePreferences} from './catalogue-preferences.js?v=5c1b1404a257bae3983be27ee3f4abb2b20e3348';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
@@ -21,6 +21,9 @@ const alignments=[['left','Izquierda'],['center','Centrado'],['right','Derecha']
 bind('UI-RECEIPT-TITLE-ALIGN','receipt','titleAlign',alignments);
 bind('UI-RECEIPT-FOOTER-ALIGN','receipt','footerAlign',alignments);
 bind('UI-RECEIPT-TITLE-SIZE','receipt','titleSize',[10,11,12,13,14,15,16,17,18].map(n=>[n,n+' pt']));
+bind('UI-RECEIPT-PAPER-MM','receipt','paperMm',[[58,'58 mm'],[80,'80 mm']]);
+bind('UI-RECEIPT-MARGIN-MM','receipt','marginMm',[0,1,2,3,4,5].map(n=>[n,n+' mm']));
+bind('UI-RECEIPT-LINE-DENSITY','receipt','lineDensity',[['compact','Compacto (ahorra papel)'],['normal','Normal'],['wide','Amplio']]);
 for(const [id,key] of [['UI-RECEIPT-GIFT-TITLE','giftTitle'],['UI-RECEIPT-RETURN-TITLE','returnTitle']]){
  bind(id,'receipt',key);fields[id].text=80;
 }
@@ -31,6 +34,7 @@ for(const [id,key] of merchantFields){const field='UI-RECEIPT-MERCHANT-'+id;bind
 export const RECEIPT_LAYOUT_FIELDS=[
  ...merchantFields.map(([id,,label])=>['UI-RECEIPT-MERCHANT-'+id,label]),
  ['UI-RECEIPT-DATE','Fecha y hora'],['UI-RECEIPT-PHONE','Teléfono del establecimiento'],
+ ['UI-RECEIPT-PAPER-MM','Anchura de papel / líneas'],['UI-RECEIPT-MARGIN-MM','Márgenes laterales'],['UI-RECEIPT-LINE-DENSITY','Espaciado vertical'],
  ['UI-RECEIPT-TITLE-ALIGN','Alineación del título'],['UI-RECEIPT-TITLE-SIZE','Tamaño del título'],
  ['UI-RECEIPT-FOOTER-ALIGN','Alineación del texto inferior'],['UI-RECEIPT-GIFT-TITLE','Título del ticket regalo'],
  ['UI-RECEIPT-RETURN-TITLE','Título del ticket de devolución']
