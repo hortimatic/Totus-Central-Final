@@ -1,6 +1,6 @@
-import {textValue,associationIds} from '../productos-core.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
-import {catalogueSearchFields} from './search-preferences.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
-import {catalogueFilters} from './catalogue-preferences.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
+import {textValue,associationIds} from '../productos-core.js?v=bd0238c182bd08608f495f0289ca3ec1cd4489d3';
+import {catalogueSearchFields} from './search-preferences.js?v=bd0238c182bd08608f495f0289ca3ec1cd4489d3';
+import {catalogueFilters} from './catalogue-preferences.js?v=bd0238c182bd08608f495f0289ca3ec1cd4489d3';
 /** Search Central's imported products; only native cached rows carry sale previews.
  * Missing prices/stock remain missing. Base catalogue prices are never payable.
  */
