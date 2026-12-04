@@ -1,6 +1,6 @@
-import {formField,btn} from './components.js?v=13b6a6213c0060493951689094b0e7456d5fa7f2';
-import {esc,n,money} from './utils.js?v=13b6a6213c0060493951689094b0e7456d5fa7f2';
-import {parseVariantAttributes,validateVariant,variantStudy,numericRange} from './pricing-core.js?v=13b6a6213c0060493951689094b0e7456d5fa7f2';
+import {formField,btn} from './components.js?v=34bf7310de5c3fe2780e73f0e28e98247705e2d5';
+import {esc,n,money} from './utils.js?v=34bf7310de5c3fe2780e73f0e28e98247705e2d5';
+import {parseVariantAttributes,validateVariant,variantStudy,numericRange} from './pricing-core.js?v=34bf7310de5c3fe2780e73f0e28e98247705e2d5';
 export function draftVariantRow(id=crypto.randomUUID()){
  return '<section class="card card-pad pricing-draft-variant" data-draft-id="'+esc(id)+'"><div class="section-head"><h4>Nueva variante</h4>'+btn('Quitar','product-draft-remove','secondary','data-draft="'+esc(id)+'"')+'</div><div class="form-grid">'+
  formField('Nombre de variante','pdName_'+id,'')+formField('Referencia / SKU','pdSku_'+id,'')+

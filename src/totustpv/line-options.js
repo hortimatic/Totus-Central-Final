@@ -17,7 +17,7 @@ export function lineOptionsHtml(value,canEdit,{showPrice=true,showName=true,show
 export function lineAdjustment(value){
  if(value===undefined)return undefined;
  const valid=value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===2&&Object.keys(value).every(key=>['kind','value'].includes(key))&&
-  ['percent','amount','price'].includes(value.kind)&&Number.isSafeInteger(value.value)&&value.value>0&&value.value<=100000000000&&
+  ['percent','amount','price'].includes(value.kind)&&Number.isSafeInteger(value.value)&&(value.kind==='price'?value.value>=0:value.value>0)&&value.value<=100000000000&&
   (value.kind!=='percent'||value.value<=10000)&&(value.kind!=='price'||value.value<=999999999);
  if(!valid)throw Error('TPV_LINE_ADJUSTMENT_INVALID');return {kind:value.kind,value:value.value};
 }

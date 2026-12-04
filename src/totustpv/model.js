@@ -69,7 +69,7 @@ export function cashSessionSummary({storeId, drawerId, sessionId, currency, open
   for (const row of entries) {
     requireValue(identifier(row.id) && row.storeId === storeId && row.drawerId === drawerId && row.sessionId === sessionId && row.currency === currency, 'TPV_CASH_SCOPE_MISMATCH');
     requireValue(METHODS.has(row.method), 'TPV_PAYMENT_METHOD_INVALID');
-    cents(row.amountCents, true);
+    cents(row.amountCents);
     requireValue(['sale', 'refund', 'cash-in', 'cash-out', 'transfer-in', 'transfer-out'].includes(row.kind), 'TPV_CASH_KIND_INVALID');
     if (row.method !== 'cash') {
       requireValue(['sale', 'refund'].includes(row.kind), 'TPV_NONCASH_DRAWER_MOVEMENT');
@@ -124,7 +124,7 @@ export function verifyRemoteSale(expected, observed) {
     requireValue(['customerId','invoiceAddressId','deliveryAddressId','currencyId'].every(key =>
       Number.isSafeInteger(expected[key]) && expected[key] > 0 && observed[key] === expected[key]),
       'TPV_ORDER_CUSTOMER_OR_CURRENCY_MISMATCH');
-    cents(expected.totalCents, true); cents(expected.shippingCents);
+    cents(expected.totalCents); cents(expected.shippingCents);
     requireValue(observed.totalCents === expected.totalCents && observed.shippingCents === expected.shippingCents, 'TPV_ORDER_TOTAL_MISMATCH');
     if(Object.hasOwn(expected,'totalTaxExclCents')){
       cents(expected.totalTaxExclCents);
@@ -154,7 +154,7 @@ export function verifyRemoteSale(expected, observed) {
         }
         continue;
       }
-      cents(line.unitTaxInclCents, true);
+      cents(line.unitTaxInclCents);
       let excludedMatches;
       if(Object.hasOwn(line,'unitTaxExclMicros')) {
         requireValue(Number.isSafeInteger(line.unitTaxExclMicros)&&line.unitTaxExclMicros>=0&&
@@ -177,7 +177,7 @@ export function verifyRemoteSale(expected, observed) {
     unique(observed.payments, row => row.id);
     for (const payment of observed.payments) {
       requireValue(Number.isSafeInteger(payment.id) && payment.id > 0 && payment.currency === expected.currency && payment.recordVerified === true, 'TPV_PAYMENT_RECORD_UNVERIFIED');
-      cents(payment.amountCents, true);
+      cents(payment.amountCents);
     }
     requireValue(sum(observed.payments.map(row => row.amountCents)) === expected.totalCents && observed.receivedCents === expected.totalCents, 'TPV_PAYMENT_RECORD_TOTAL_MISMATCH');
     requireValue(Array.isArray(observed.inventory) && observed.inventory.length === expected.lines.length, 'TPV_STOCK_EVIDENCE_MISSING');
