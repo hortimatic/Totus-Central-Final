@@ -1,4 +1,4 @@
-import {UncertainWriteError} from './write-safety.js?v=78693f0ca206a32f3b5f1ff2c1cb8dff4fa18e86';
+import {UncertainWriteError} from './write-safety.js?v=cf07938719e2a0c48fb9f9549597d0ab272eb894';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function formSignature(root){
  return JSON.stringify([...root.querySelectorAll('input,select,textarea')].map(el=>[
