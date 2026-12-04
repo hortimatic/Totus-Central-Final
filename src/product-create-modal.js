@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=dd0edd045a4dbdf504e96b277d68e0ed0ceee4f0';
-import {WEBSITE_CHOICES} from './website-registry.js?v=dd0edd045a4dbdf504e96b277d68e0ed0ceee4f0';
-import {normalizeProductImage} from './productos-image-editor.js?v=dd0edd045a4dbdf504e96b277d68e0ed0ceee4f0';
+import {esc} from './utils.js?v=270df9e848f6f62cce81b8dcdb24e6a1baa7fe43';
+import {WEBSITE_CHOICES} from './website-registry.js?v=270df9e848f6f62cce81b8dcdb24e6a1baa7fe43';
+import {normalizeProductImage} from './productos-image-editor.js?v=270df9e848f6f62cce81b8dcdb24e6a1baa7fe43';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -156,6 +156,7 @@ function mountOdooCard(container, {
             const meta = initDetails.variantMeta?.[v.id] || {};
             return {
               id: v.id || null,
+              sourceId: v.source_id != null ? String(v.source_id) : '',
               isDefault: anyDef ? (v.id === defId || Boolean(v.is_default) || Boolean(meta.isDefault)) : idx === 0,
               attributesText: v.name || Object.entries(v.attributes || {}).map(([k, val]) => `${k}: ${val}`).join('; '),
               reference: v.sku || '',
@@ -473,7 +474,7 @@ function mountOdooCard(container, {
             ${state.specificPrices.map((sp, oi) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               ${state.variants.length ? `<select data-odoo-offer="${oi}" data-key="attributeId" style="max-width:190px" title="Combinación">
                 <option value="0" ${!sp.attributeId || String(sp.attributeId) === '0' ? 'selected' : ''}>Todas las combinaciones</option>
-                ${state.variants.map((v, vi) => `<option value="${h(String(v.id || ''))}" ${String(sp.attributeId || '0') === String(v.id || '') ? 'selected' : ''}>${h(v.attributesText || v.reference || `Variación #${vi + 1}`)}</option>`).join('')}
+                ${state.variants.map((v, vi) => { const attrVal = v.sourceId || String(v.id || ''); return `<option value="${h(attrVal)}" ${String(sp.attributeId || '0') === attrVal ? 'selected' : ''}>${h(v.attributesText || v.reference || `Variación #${vi + 1}`)}</option>`; }).join('')}
               </select>` : ''}
               <input type="number" step="0.01" min="0" data-odoo-offer="${oi}" data-key="reduction" value="${h(sp.reductionType === 'amount' ? sp.reduction : Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(2)))}" style="width:75px" placeholder="0">
               <select data-odoo-offer="${oi}" data-key="reductionType" style="width:60px">
@@ -578,7 +579,7 @@ function mountOdooCard(container, {
               const chosenImg = imgIdx !== '' ? state.images[Number(imgIdx)] : (state.images.find(img => img.isCover) || state.images[0]);
               const thumbUrl = chosenImg?.url || '';
               const finalNet = round2(toNum(state.priceNet) + toNum(v.impactNet));
-              const varOffers = state.specificPrices.filter(sp => (Number(sp.reduction || 0) > 0 || Number(sp.price ?? -1) >= 0) && (String(sp.attributeId || '0') === String(v.id || '') || String(sp.attributeId || '0') === '0'));
+              const varOffers = state.specificPrices.filter(sp => (Number(sp.reduction || 0) > 0 || Number(sp.price ?? -1) >= 0) && (String(sp.attributeId || '0') === '0' || (v.sourceId && String(sp.attributeId) === v.sourceId) || String(sp.attributeId) === String(v.id || '')));
               const offerBadge = varOffers.map(sp => sp.reductionType === 'amount'
                 ? `-${Number(sp.reduction || 0).toFixed(2)} € (${sp.reductionTax === false ? 'sin IVA' : 'con IVA'})`
                 : `-${Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(2))}%`).join(', ');
