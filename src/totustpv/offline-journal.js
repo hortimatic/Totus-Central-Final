@@ -1,8 +1,8 @@
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
-import {saleModifiers} from './sale-modifiers.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
-import {saleNote} from './sale-note.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
-import {offlineCommercial} from './offline-commercial.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
-import {paymentReference} from './payment-reference.js?v=8909e1db37829cbd125e7f88951a77250e08edf7';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
+import {saleModifiers} from './sale-modifiers.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
+import {saleNote} from './sale-note.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
+import {offlineCommercial} from './offline-commercial.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
+import {paymentReference} from './payment-reference.js?v=65ce6e95fbaa24db913fe253ae4a856cd6d31eae';
 /** Local delivery journal. A saved entry is NOT a confirmed remote sale.
  * Dispatch claims never expire into a second POST. Reconcile by the same ID.
  * No authentication tokens or shop credentials belong in this store.
@@ -25,7 +25,7 @@ function validateTicket(ticket,actorId){
    need(ticket.lines.every(line=>fields(line,['productId','attributeId','qty','unitCents','name','discount','displayName'])&&positive(line.productId)&&positive(line.qty)&&line.qty<=10000&&(line.attributeId===undefined||Number.isSafeInteger(line.attributeId)&&line.attributeId>=0)&&(line.unitCents===undefined||Number.isSafeInteger(line.unitCents)&&line.unitCents>=0)&&(line.name===undefined||typeof line.name==='string'&&line.name.length<=512)),'Los artículos del ticket local no son válidos.');
    need(new Set(ticket.lines.map(line=>`${line.productId}:${line.attributeId??0}`)).size===ticket.lines.length,'Agrupa las unidades de cada variante en una sola línea antes de guardar el ticket.');
    saleModifiers(ticket);
-   need(ticket.payments.every(row=>fields(row,['method','amountCents','receivedCents','reference'])&&['cash','card','bizum','transfer','cheque'].includes(row.method)&&positive(row.amountCents)&&(row.method!=='cheque'||typeof row.reference==='string'&&row.reference.length>0)&&(row.receivedCents===undefined||row.method==='cash'&&Number.isSafeInteger(row.receivedCents)&&row.receivedCents>=row.amountCents)&&(row.reference===undefined||row.method!=='cash'&&typeof row.reference==='string'&&row.reference.length>0&&paymentReference(row.reference)===row.reference))&&new Set(ticket.payments.map(row=>row.method)).size===ticket.payments.length&&ticket.payments.reduce((sum,row)=>sum+row.amountCents,0)===ticket.totalCents,'Los importes o referencias del ticket local no son válidos.');
+   need(ticket.payments.every(row=>fields(row,['method','amountCents','receivedCents','reference'])&&['cash','card','bizum','transfer','cheque'].includes(row.method)&&(ticket.totalCents===0?Number.isSafeInteger(row.amountCents)&&row.amountCents===0:positive(row.amountCents))&&(row.method!=='cheque'||typeof row.reference==='string'&&row.reference.length>0)&&(row.receivedCents===undefined||row.method==='cash'&&Number.isSafeInteger(row.receivedCents)&&row.receivedCents>=row.amountCents)&&(row.reference===undefined||row.method!=='cash'&&typeof row.reference==='string'&&row.reference.length>0&&paymentReference(row.reference)===row.reference))&&new Set(ticket.payments.map(row=>row.method)).size===ticket.payments.length&&ticket.payments.reduce((sum,row)=>sum+row.amountCents,0)===ticket.totalCents,'Los importes o referencias del ticket local no son válidos.');
    need(['customerId','addressId'].every(key=>ticket[key]===undefined||positive(ticket[key]))&&(ticket.cashSessionId===undefined||uuid(ticket.cashSessionId))&&(ticket.catalogueRevision===undefined||typeof ticket.catalogueRevision==='string'&&/^[a-f0-9]{64}$/.test(ticket.catalogueRevision)),'La identificación del ticket local no es válida.');
 }
 export function createOfflineJournal({scope,indexedDB=globalThis.indexedDB,name='totus-tpv-offline-v1',now=Date.now}={}){
