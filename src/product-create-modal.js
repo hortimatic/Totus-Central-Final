@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612061100000000000000000000000000000011';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612061100000000000000000000000000000011';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612061100000000000000000000000000000011';
+import {esc} from './utils.js?v=2612061200000000000000000000000000000012';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612061200000000000000000000000000000012';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612061200000000000000000000000000000012';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -294,7 +294,11 @@ function mountOdooCard(container, {
     location: initDetails.location || '',
     redirectType: initDetails.redirectType || '404',
     redirectTargetId: String(initDetails.redirectTargetId || '0'),
-    notes: initialProduct?.notes || ''
+    notes: initialProduct?.notes || '',
+    importHintCost: '',
+    importHintPrice: '',
+    importNotes: '',
+    removeBackground: true
   };
 
   const dialog = container;
@@ -392,6 +396,7 @@ function mountOdooCard(container, {
 
   function renderTabs() {
     const tabs = [
+      ...(typeof importSupplierUrl === 'function' ? [['import', 'Importar IA / URL']] : []),
       ['general', 'Información General'],
       ['variants', `Atributos y Variaciones (${state.variants.length})`],
       ['seo', 'Descripciones & SEO'],
@@ -403,6 +408,38 @@ function mountOdooCard(container, {
     return `<nav class="odoo-tabs" role="tablist">${tabs.map(([id, label]) =>
       `<button type="button" class="odoo-tab-btn" role="tab" aria-selected="${state.tab === id}" data-odoo-tab="${id}">${h(label)}</button>`
     ).join('')}</nav>`;
+  }
+
+  function renderImportTab() {
+    return `<div class="odoo-grid-2">
+      <div class="odoo-col">
+        <div class="odoo-field">
+          <span>URL pública del proveedor</span>
+          <input type="url" data-odoo-field="importUrl" value="${h(state.importUrl)}" placeholder="https://proveedor.com/producto.html" ${state.busy ? 'disabled' : ''}>
+        </div>
+        <div class="odoo-field">
+          <span>Coste neto proveedor (€ sin IVA, opcional)</span>
+          <input type="number" step="0.01" min="0" data-odoo-field="importHintCost" value="${h(state.importHintCost)}" placeholder="Ej. 3.20 (si la web no lo muestra)">
+        </div>
+        <div class="odoo-field">
+          <span>PVP deseado (€ IVA incl., opcional)</span>
+          <input type="number" step="0.01" min="0" data-odoo-field="importHintPrice" value="${h(state.importHintPrice)}" placeholder="Ej. 6.95 (si quieres fijar el PVP)">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0">
+          <input type="checkbox" data-odoo-check="removeBackground" ${state.removeBackground ? 'checked' : ''}>
+          Quitar fondo blanco de las fotos automáticamente (PNG transparente)
+        </label>
+        <div style="margin-top:12px">
+          <button type="button" class="odoo-btn accent" data-odoo-action="import-url" ${state.busy ? 'disabled' : ''}>Importar ficha y completar con IA Gemini</button>
+        </div>
+      </div>
+      <div class="odoo-col">
+        <div class="odoo-field stack">
+          <span>Detalles e indicaciones para la IA antes de importar</span>
+          <textarea rows="8" data-odoo-field="importNotes" placeholder="Añade aquí datos que no aparezcan en la web del proveedor o instrucciones concretas para este producto (ej.: formato 10ml con nicotina 5/10/15/20mg, peso 0.03 kg, medidas 3x3x8 cm, marca Bombo, destacar envío 24h...).">${h(state.importNotes)}</textarea>
+        </div>
+      </div>
+    </div>`;
   }
 
   function renderGeneralTab() {
@@ -862,6 +899,7 @@ function mountOdooCard(container, {
   function render() {
     const coverImg = state.images.find(i => i.isCover) || state.images[0] || null;
     const bodyByTab = {
+      import: renderImportTab,
       general: renderGeneralTab,
       variants: renderVariantsTab,
       seo: renderSeoTab,
@@ -1294,7 +1332,12 @@ function mountOdooCard(container, {
             suppliers: (meta.suppliers || []).map(s => ({ id: String(s.id), name: String(s.name || '') })),
             categories: (meta.categories || []).map(c => ({ id: String(c.id), name: String(c.name || '') }))
           };
-          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext);
+          const userHints = {
+            costNet: toNum(state.importHintCost) > 0 ? toNum(state.importHintCost) : null,
+            priceGross: toNum(state.importHintPrice) > 0 ? toNum(state.importHintPrice) : null,
+            notes: String(state.importNotes || '').trim()
+          };
+          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints);
           const p = res?.product || {};
           const ai = res?.ai || null;
           if (ai?.name || p.title) {
@@ -1318,16 +1361,18 @@ function mountOdooCard(container, {
           if ((ai?.width != null || p.width != null) && !state.width) state.width = toNum(ai?.width ?? p.width);
           if ((ai?.height != null || p.height != null) && !state.height) state.height = toNum(ai?.height ?? p.height);
           if ((ai?.depth != null || p.depth != null) && !state.depth) state.depth = toNum(ai?.depth ?? p.depth);
-          const rawGross = p.price ?? ai?.priceGross ?? null;
-          if (rawGross != null && !state.priceGross) {
+          const rawGross = toNum(state.importHintPrice) > 0 ? toNum(state.importHintPrice) : (p.price ?? ai?.priceGross ?? null);
+          if (rawGross != null && (toNum(state.importHintPrice) > 0 || !state.priceGross)) {
             const gross = round2(toNum(rawGross));
             if (gross > 0) {
               state.priceGross = gross;
               state.priceNet = round2(gross / (1 + toNum(state.taxPct) / 100));
             }
           }
-          const importedCost = toNum(p.wholesale_price) > 0 ? toNum(p.wholesale_price) : toNum(ai?.costNet ?? 0);
-          if (importedCost > 0 && !toNum(state.costNet)) {
+          const importedCost = toNum(state.importHintCost) > 0
+            ? toNum(state.importHintCost)
+            : (toNum(p.wholesale_price) > 0 ? toNum(p.wholesale_price) : toNum(ai?.costNet ?? 0));
+          if (importedCost > 0) {
             state.costNet = round2(importedCost);
           } else if (!toNum(state.costNet) && toNum(state.priceNet) > 0) {
             state.costNet = round2(toNum(state.priceNet) * 0.52);
