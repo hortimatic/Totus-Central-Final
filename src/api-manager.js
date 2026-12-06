@@ -1,14 +1,14 @@
-import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000004';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=17e61a3920000000000000000000000000000004';
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000004';
+import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000005';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=17e61a3920000000000000000000000000000005';
+import {esc} from './utils.js?v=17e61a3920000000000000000000000000000005';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
-export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{},onWebsites=async()=>{},onChat=async()=>{},stores=()=>[],drawers=()=>[],createStore=null,onOpenPrestashop=async()=>{},onOpenTpv=async()=>{}}){
+export function createApiManager({rpc,invoke,checkGeminiStatus=null,actor,allowed,confirm,onUsers=()=>{},onWebsites=async()=>{},onChat=async()=>{},stores=()=>[],drawers=()=>[],createStore=null,onOpenPrestashop=async()=>{},onOpenTpv=async()=>{}}){
  let baseline='';
  const formState=()=>{const form=host?.querySelector('[data-api-form]');return form?JSON.stringify([...form.elements].filter(el=>el.name&&el.name!=='api_preset'&&!['button','submit'].includes(el.type)).map(el=>[el.name,el.type==='checkbox'?el.checked:el.name==='api_secret'?!!el.value:String(el.value)])):null;};
  const changed=()=>{const form=host?.querySelector('[data-api-form]');return !!host&&!host.hidden&&formState()!==null&&form?.dataset.touched==='1'&&formState()!==baseline;};
- let host=null,epoch=0,busy=false,dirty=false,editing=null,userDialog=null,storeDialog=null,connectorDialog=null,goLive=null,data={connections:[],actors:[],websites:[],businesses:[]};
+ let host=null,epoch=0,busy=false,dirty=false,editing=null,userDialog=null,storeDialog=null,connectorDialog=null,goLive=null,geminiStatus=null,data={connections:[],actors:[],websites:[],businesses:[]};
  const goLivePanel=()=>{if(!goLive)return '';const on=goLive.enabled,webs=(goLive.webs||[]).filter(w=>w.status==='active').map(w=>esc(w.name)+(w.includeInTotals?' · suma en totales':' · no suma en totales')).join('<br>');return '<section class="note '+(on?'':'warn')+'" data-go-live><h3>Modo producción: '+(on?'ENCENDIDO':'apagado')+'</h3><p class="small">'+(on?'Las webs activas cuentan en los totales y el TPV las acepta como destino.':'Las webs están en modo pruebas: no suman en totales de Inicio y Fiscalidad.')+'</p><p class="small">'+webs+'</p>'+((goLive.problems||[]).length&&!on?'<p class="small danger-text"><b>Antes de activar:</b><br>'+goLive.problems.map(esc).join('<br>')+'</p>':'')+'<div class="inline-actions"><button type="button" class="btn '+(on?'danger':'primary')+'" data-api="go-live-'+(on?'disable':'enable')+'" '+(!on&&!goLive.ready?'disabled data-keep-disabled':'')+'>'+(on?'Apagar modo producción':'Activar modo producción')+'</button></div></section>';};
  const dispose=()=>{epoch++;userDialog?.close();userDialog?.remove();userDialog=null;storeDialog?.close();storeDialog?.remove();storeDialog=null;connectorDialog?.close();connectorDialog?.remove();connectorDialog=null;const key=host?.querySelector('[name=api_secret]');if(key)key.value='';host=null;editing=null;dirty=false;busy=false;};
  const active=(el,generation,owner)=>host===el&&epoch===generation&&actor()===owner&&allowed()&&el.isConnected;
@@ -181,12 +181,12 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         if(ca==='prepare-native'){
-         void import('./website-native-catalogue-ui.js?v=17e61a3920000000000000000000000000000004').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         void import('./website-native-catalogue-ui.js?v=17e61a3920000000000000000000000000000005').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
          return;
         }
         if(ca==='open-import'){
          void run(async()=>{
-          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=17e61a3920000000000000000000000000000004')]);
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=17e61a3920000000000000000000000000000005')]);
           if(!d.isConnected)return;
           const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
           sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});
