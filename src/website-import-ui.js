@@ -1,10 +1,10 @@
-import {sb} from './api.js?v=2612063800000000000000000000000000000026';
-import {esc} from './utils.js?v=2612063800000000000000000000000000000026';
-import {fieldHelp} from './components.js?v=2612063800000000000000000000000000000026';
-import {WEBSITE_IMPORT_GROUPS} from './website-import-contract.js?v=2612063800000000000000000000000000000026';
-import {openWebsiteDirectories} from './website-directory-adoption.js?v=2612063800000000000000000000000000000026';
-import {openNativeWebsiteCatalogue} from './website-native-catalogue-ui.js?v=2612063800000000000000000000000000000026';
-import {openWebsiteProducts} from './website-product-adoption.js?v=2612063800000000000000000000000000000026';
+import {sb} from './api.js?v=2612063900000000000000000000000000000027';
+import {esc} from './utils.js?v=2612063900000000000000000000000000000027';
+import {fieldHelp} from './components.js?v=2612063900000000000000000000000000000027';
+import {WEBSITE_IMPORT_GROUPS} from './website-import-contract.js?v=2612063900000000000000000000000000000027';
+import {openWebsiteDirectories} from './website-directory-adoption.js?v=2612063900000000000000000000000000000027';
+import {openNativeWebsiteCatalogue} from './website-native-catalogue-ui.js?v=2612063900000000000000000000000000000027';
+import {openWebsiteProducts} from './website-product-adoption.js?v=2612063900000000000000000000000000000027';
 export async function openWebsiteImport({rpc,website,name,resources,current=()=>true,onCreateStore=null}){
  const readable=new Set(resources.filter(r=>r.readable).map(r=>r.name));
  const dialog=document.createElement('dialog');dialog.className='api-user-dialog';

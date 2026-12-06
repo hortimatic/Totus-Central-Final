@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=2612063800000000000000000000000000000026';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=2612063800000000000000000000000000000026';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=2612063900000000000000000000000000000027';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=2612063900000000000000000000000000000027';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -1128,7 +1128,12 @@ export function createStockWorkspace({
       return;
     }
     if (btn.hasAttribute('data-stock-variant-back')) { variantProduct = 0; variantProductName = ''; variantItems = []; render(); return; }
-    if (btn.hasAttribute('data-stock-new-product') && onNewProduct) return work(() => onNewProduct({ storeId: selectedStoreId }));
+    if (btn.hasAttribute('data-stock-new-product') && onNewProduct) return work(async () => {
+      const modal = await onNewProduct({ storeId: selectedStoreId });
+      if (modal && typeof modal.addEventListener === 'function') {
+        modal.addEventListener('close', () => { void reloadCatalogue(); }, { once: true });
+      }
+    });
     if (btn.hasAttribute('data-stock-refresh')) return work(() => intake.load());
     if (btn.dataset.stockReceipt) return work(async () => {
       const receipt = await intake.select(btn.dataset.stockReceipt);

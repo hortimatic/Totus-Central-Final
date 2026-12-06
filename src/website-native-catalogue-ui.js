@@ -1,6 +1,6 @@
-import {sb} from './api.js?v=2612063800000000000000000000000000000026';
-import {esc} from './utils.js?v=2612063800000000000000000000000000000026';
-import {fieldHelp} from './components.js?v=2612063800000000000000000000000000000026';
+import {sb} from './api.js?v=2612063900000000000000000000000000000027';
+import {esc} from './utils.js?v=2612063900000000000000000000000000000027';
+import {fieldHelp} from './components.js?v=2612063900000000000000000000000000000027';
 export async function openNativeWebsiteCatalogue({rpc,website,name}){
  const dialog=document.createElement('dialog');dialog.className='api-user-dialog';
  let state=null,busy=false,stop=false,message='Consultando la preparación guardada…',requestId=crypto.randomUUID();
