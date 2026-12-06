@@ -1,5 +1,5 @@
-import {sb} from './api.js?v=2612063700000000000000000000000000000025';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=2612063700000000000000000000000000000025';
+import {sb} from './api.js?v=2612063800000000000000000000000000000026';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=2612063800000000000000000000000000000026';
 export async function requestChatFile(action,values={}){
  const session=(await sb.auth.getSession()).data.session;
  if(!session)throw new Error('Vuelve a iniciar sesión para trabajar con los adjuntos.');
@@ -16,4 +16,4 @@ export function subscribeChat(channelId,onChange){
  channel.subscribe();
  return ()=>{sb.removeChannel(channel).catch(()=>{});};
 }
-export {createChatNotifier} from './chat-alerts.js?v=2612063700000000000000000000000000000025';
+export {createChatNotifier} from './chat-alerts.js?v=2612063800000000000000000000000000000026';
