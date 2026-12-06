@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062300000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062300000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062300000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062400000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062400000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062400000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1441,14 +1441,21 @@ function mountOdooCard(container, {
           }
           const importedPhotos = (Array.isArray(res?.photos) ? res.photos : []).filter(ph => ph?.pngUrl);
           if (importedPhotos.length) {
+            const existingUrls = new Set(state.images.flatMap(img => [img.sourceUrl, img.url].filter(Boolean)));
+            const existingHashes = new Set(state.images.map(img => img.sha256).filter(Boolean));
             const hasCover = state.images.some(img => img.isCover);
             for (let pi = 0; pi < importedPhotos.length; pi++) {
               const ph = importedPhotos[pi];
+              if ((ph.url && existingUrls.has(ph.url)) || (ph.sha256 && existingHashes.has(ph.sha256)) || existingUrls.has(ph.pngUrl)) continue;
+              if (ph.url) existingUrls.add(ph.url);
+              if (ph.sha256) existingHashes.add(ph.sha256);
               state.images.push({
                 url: ph.pngUrl,
+                sourceUrl: ph.url || '',
+                sha256: ph.sha256 || '',
                 name: ph.name || `producto-${pi + 1}.png`,
                 legend: (state.name || 'Producto').slice(0, 128),
-                isCover: !hasCover && pi === 0
+                isCover: !hasCover && state.images.length === 0
               });
             }
           }
