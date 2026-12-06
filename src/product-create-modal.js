@@ -301,6 +301,8 @@ function mountOdooCard(container, {
     impactAttrValue: '',
     impactAttrAmount: '',
     importHintPrice: '',
+    importHintAmount: '',
+    importRefUsed: null,
     importNotes: '',
     removeBackground: true
   };
@@ -493,9 +495,11 @@ function mountOdooCard(container, {
           <input type="checkbox" data-odoo-check="removeBackground" ${state.removeBackground ? 'checked' : ''}>
           Quitar fondo blanco de las fotos automáticamente (PNG transparente)
         </label>
-        <div style="margin-top:12px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px">
           <button type="button" class="odoo-btn accent" data-odoo-action="import-url" ${state.busy ? 'disabled' : ''}>Importar ficha y completar con IA Gemini</button>
+          <button type="button" class="odoo-btn" data-odoo-action="reset-import-hints" ${state.busy ? 'disabled' : ''}>Limpiar campos</button>
         </div>
+        ${state.importRefUsed ? `<p class="odoo-inline-note" style="margin:8px 0 0;color:#0369a1">Referencia usada de tu catálogo: <strong>${h(state.importRefUsed.name)}</strong>${state.importRefUsed.pvp > 0 ? ` · PVP ${h(state.importRefUsed.pvp.toFixed(2))} €` : ''}${state.importRefUsed.cost > 0 ? ` · Coste ${h(state.importRefUsed.cost.toFixed(2))} €` : ''}</p>` : ''}
       </div>
       <div class="odoo-col">
         <div class="odoo-field stack">
@@ -1307,6 +1311,19 @@ function mountOdooCard(container, {
         render();
         return;
       }
+      if (action === 'reset-import-hints') {
+        state.importUrl = '';
+        state.importHintCost = '';
+        state.importHintPrice = '';
+        state.importHintImpacts = '';
+        state.impactAttrAmount = '';
+        state.importNotes = '';
+        state.importRefUsed = null;
+        state.status = 'Campos de importación limpiados.';
+        state.statusKind = '';
+        render();
+        return;
+      }
       if (action === 'add-impact-hint') {
         const meta = currentStoreMeta();
         const attrGroups = Array.isArray(meta.attributes) ? meta.attributes : [];
@@ -1434,6 +1451,7 @@ function mountOdooCard(container, {
             notes: String(state.importNotes || '').trim()
           };
           const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints);
+          state.importRefUsed = res?.ref_used || null;
           const p = res?.product || {};
           const ai = res?.ai || null;
           if (ai?.name || p.title) {

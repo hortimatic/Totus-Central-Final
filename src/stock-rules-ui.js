@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=2612063300000000000000000000000000000021';
-import {readStockRuleSource,stockRuleQuantity,stockRuleResult} from './stock-rules.js?v=2612063300000000000000000000000000000021';
-import {STOCK_STATES,stockLineResult} from './stock-core.js?v=2612063300000000000000000000000000000021';
-import {fieldHelp} from './components.js?v=2612063300000000000000000000000000000021';
+import {esc} from './utils.js?v=2612063400000000000000000000000000000022';
+import {readStockRuleSource,stockRuleQuantity,stockRuleResult} from './stock-rules.js?v=2612063400000000000000000000000000000022';
+import {STOCK_STATES,stockLineResult} from './stock-core.js?v=2612063400000000000000000000000000000022';
+import {fieldHelp} from './components.js?v=2612063400000000000000000000000000000022';
 const qty=v=>v==null?'Pendiente':Number(v).toLocaleString('es-ES',{maximumFractionDigits:6});
 // All work remains in this receipt-scoped editor until its explicit save.
 export function mountStockRuleEditor(host,context,{save,preview,valid=()=>true}){
