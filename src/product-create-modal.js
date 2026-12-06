@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612060800000000000000000000000000000008';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612060800000000000000000000000000000008';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612060800000000000000000000000000000008';
+import {esc} from './utils.js?v=2612060900000000000000000000000000000009';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612060900000000000000000000000000000009';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612060900000000000000000000000000000009';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
