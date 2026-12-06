@@ -53,12 +53,14 @@ export function createNativeRequestService({rpc,transport,scope}){
     await journal('uncertain',record.id);
     return {operationId:record.id,status:'preserved',preserved:{...proof},retryCommandForbidden:true};
    }
+   if(read?.status!=='verified'||read.operation_id!==record.id){console.error('NATIVE_READ_NOT_VERIFIED',record.id,record.command,JSON.stringify(read));}
    need(read?.status==='verified'&&read.operation_id===record.id,'TPV_NATIVE_RESULT_UNCERTAIN');
    verify(record,read.result);
    const saved=await journal('complete',record.id,{result:read.result});
    need(saved?.status==='verified','TPV_NATIVE_STORAGE_UNAVAILABLE');
    return {operationId:record.id,status:'verified',result:saved.result,retryCommandForbidden:true};
-  }catch{
+  }catch(err){
+   console.error('NATIVE_RECOVER_ERR',record.id,record.command,err?.message||err);
    try{await journal('uncertain',record.id);}catch{}
    return {operationId:record.id,status:'uncertain',retryCommandForbidden:true};
   }
@@ -67,7 +69,7 @@ export function createNativeRequestService({rpc,transport,scope}){
   async execute({operationId,command,payload}){
    const record=await journal('claim',operationId,{command,payload});
    need(record,'TPV_NATIVE_REQUEST_NOT_FOUND');
-   if(record.won===true){try{await transport.nativeCommand({operationId,command,payload});}catch{}}
+   if(record.won===true){try{await transport.nativeCommand({operationId,command,payload});}catch(err){console.error('NATIVE_CMD_ERR',operationId,command,err?.message||err);}}
    return recoverRecord(record);
   },async recover(operationId){return recoverRecord(await journal('get',operationId));}
  });

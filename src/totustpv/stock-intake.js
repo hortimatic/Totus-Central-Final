@@ -1,5 +1,5 @@
-import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
-import {printTpvMarkup} from './documents.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
+import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=1a8c71fa87fe899de3b7ed46657058a1e2698573';
+import {printTpvMarkup} from './documents.js?v=1a8c71fa87fe899de3b7ed46657058a1e2698573';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel=status=>({pending:'Preparada',processing:'En curso',verified:'Verificada',uncertain:'Pendiente de recuperar',dispatched:'Consultando resultado',cancelled:'Cancelada'}[status]||status);
 export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>false,canReadCost=()=>false,saveProduct=null}){
@@ -64,7 +64,7 @@ export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>
   ${active.lines.map(line=>`<div class="tpv-stock-result"><span>${esc(line.label)} · ${line.quantity} ud.</span><strong>${esc(statusLabel(line.status))}</strong>${line.result?`<small>Existencias: ${line.result.before} → ${line.result.after}</small>`:''}</div>`).join('')}
   <div class="inline-actions">${['pending','processing'].includes(active.status)?`<button type="button" class="btn primary" data-tpv-stock-run="${esc(active.id)}">${active.status==='pending'?'Confirmar y registrar mercancía':'Recuperar y continuar entrada'}</button>`:''}${active.status==='processing'&&active.lines.some(l=>l.status==='uncertain')?`<button type="button" class="btn secondary" data-tpv-stock-retry-uncertain="${esc(active.id)}">Reintentar líneas pendientes</button>`:''}${active.status==='pending'?`<button type="button" class="btn secondary" data-tpv-stock-cancel="${esc(active.id)}">Cancelar entrada sin registrar</button>`:''}<button type="button" class="btn secondary" data-tpv-stock-download="${esc(active.id)}">Descargar albarán (CSV)</button><button type="button" class="btn secondary" data-tpv-stock-print="${esc(active.id)}">Imprimir albarán</button></div></section>`:''}
   ${labelsHtml()}
-  <details class="tpv-stock-history" ${pending()?'open':''}><summary>Entradas guardadas · esta caja</summary><button class="btn secondary" type="button" data-tpv-stock-refresh>Actualizar entradas</button>${receipts.map(row=>`<button class="btn secondary" type="button" data-tpv-stock-receipt="${esc(row.id)}">${esc(row.reason)} · ${esc(statusLabel(row.status))}</button>`).join('')||'<p>No hay entradas guardadas en esta sesión.</p>'}</details></section>`;}
+  <details class="tpv-stock-history" ${pending()?'open':''}><summary>Entradas guardadas · esta tienda</summary><button class="btn secondary" type="button" data-tpv-stock-refresh>Actualizar entradas</button>${receipts.map(row=>`<button class="btn secondary" type="button" data-tpv-stock-receipt="${esc(row.id)}">${esc(row.reason)} · ${esc(statusLabel(row.status))}</button>`).join('')||'<p>No hay entradas guardadas en esta tienda.</p>'}</details></section>`;}
  async function load(){labels=null;receipts=await adapter().stockReceipts();if(active)active=receipts.find(row=>row.id===active.id)||active;}
  async function save(){
   if(!canEdit()||!rows.length||!reason.trim())throw Error('Añade artículos e indica el albarán o motivo.');
@@ -83,9 +83,12 @@ export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>
   if(!canEdit())throw Error('No tienes permiso para registrar mercancía.');
   active=await adapter().getStockReceipt(id);
   for(let step=0;step<200&&['pending','processing'].includes(active.status);step++){
-   const before=active.lines.filter(line=>line.status==='verified').length;
+   const beforePending=active.lines.filter(line=>line.status==='pending').length;
+   const beforeVerified=active.lines.filter(line=>line.status==='verified').length;
    active=await adapter().advanceStockReceipt(id);
-   if(active.lines.filter(line=>line.status==='verified').length<=before)break;
+   const afterPending=active.lines.filter(line=>line.status==='pending').length;
+   const afterVerified=active.lines.filter(line=>line.status==='verified').length;
+   if(afterPending>=beforePending&&afterVerified<=beforeVerified)break;
   }
   await load();
   if(['pending','processing'].includes(active.status))throw Error('Hay una línea pendiente de recuperar. Pulsa Recuperar y continuar entrada; las líneas verificadas se conservan.');
