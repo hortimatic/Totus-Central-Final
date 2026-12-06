@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062000000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062000000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062000000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062100000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062100000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062100000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1389,11 +1389,9 @@ function mountOdooCard(container, {
           }
           const importedCost = toNum(state.importHintCost) > 0
             ? toNum(state.importHintCost)
-            : (toNum(p.wholesale_price) > 0 ? toNum(p.wholesale_price) : toNum(ai?.costNet ?? 0));
+            : (toNum(p.wholesale_price) > 0 ? toNum(p.wholesale_price) : 0);
           if (importedCost > 0) {
             state.costNet = round2(importedCost);
-          } else if (!toNum(state.costNet) && toNum(state.priceNet) > 0) {
-            state.costNet = round2(toNum(state.priceNet) * 0.52);
           }
           const brands = meta.brands || [];
           if (ai?.brandId && brands.some(b => String(b.id) === String(ai.brandId))) {
@@ -1493,7 +1491,9 @@ function mountOdooCard(container, {
           const aiNote = res?.ai_status === 'ok'
             ? 'Completado con IA Gemini.'
             : (res?.ai_status === 'no_key' ? 'Falta clave de Gemini en APIs.' : (res?.ai_error ? `IA Gemini falló: ${res.ai_error}` : ''));
-          const b2bNote = p.b2b_logged_in ? 'Sesión B2B activa.' : '';
+          const b2bNote = p.b2b_logged_in
+            ? 'Sesión B2B activa.'
+            : (p.b2b_reason === 'captcha' ? 'Login B2B bloqueado por CAPTCHA: introduce el coste neto manualmente.' : '');
           state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es). ${b2bNote} ${aiNote}`.replace(/\s+/g, ' ').trim();
           state.statusKind = res?.ai_status === 'error' ? 'error' : 'ok';
         } catch (err) {
