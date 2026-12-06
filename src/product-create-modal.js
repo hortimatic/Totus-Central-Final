@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612061400000000000000000000000000000014';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612061400000000000000000000000000000014';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612061400000000000000000000000000000014';
+import {esc} from './utils.js?v=2612061500000000000000000000000000000015';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612061500000000000000000000000000000015';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612061500000000000000000000000000000015';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -411,6 +411,7 @@ function mountOdooCard(container, {
   }
 
   function renderImportTab() {
+    const meta = currentStoreMeta();
     return `<div class="odoo-grid-2">
       <div class="odoo-col">
         <div class="odoo-field">
@@ -418,12 +419,34 @@ function mountOdooCard(container, {
           <input type="url" data-odoo-field="importUrl" value="${h(state.importUrl)}" placeholder="https://proveedor.com/producto.html" ${state.busy ? 'disabled' : ''}>
         </div>
         <div class="odoo-field">
-          <span>Coste neto proveedor (€ sin IVA, opcional)</span>
-          <input type="number" step="0.01" min="0" data-odoo-field="importHintCost" value="${h(state.importHintCost)}" placeholder="Ej. 3.20 (si la web no lo muestra)">
+          <span>Marca (opcional, la IA la detecta si se deja vacío)</span>
+          <select data-odoo-field="brandId">
+            <option value="">Auto-detectar con IA</option>
+            ${(meta.brands || []).map(b => `<option value="${h(b.id)}" ${String(b.id) === String(state.brandId) ? 'selected' : ''}>${h(b.name)}</option>`).join('')}
+          </select>
         </div>
         <div class="odoo-field">
-          <span>PVP deseado (€ IVA incl., opcional)</span>
-          <input type="number" step="0.01" min="0" data-odoo-field="importHintPrice" value="${h(state.importHintPrice)}" placeholder="Ej. 6.95 (si quieres fijar el PVP)">
+          <span>Proveedor (opcional, se detecta por la URL)</span>
+          <select data-odoo-field="supplierId">
+            <option value="">Auto-detectar por URL</option>
+            ${(meta.suppliers || []).map(s => `<option value="${h(s.id)}" ${String(s.id) === String(state.supplierId) ? 'selected' : ''}>${h(s.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="odoo-field">
+          <span>Categoría principal (opcional)</span>
+          <select data-odoo-field="defaultCategory">
+            <option value="">Auto-detectar con IA</option>
+            ${(meta.categories || []).map(c => `<option value="${h(c.id)}" ${String(c.id) === String(state.defaultCategory) ? 'selected' : ''}>${h(c.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="odoo-field">
+          <span>Peso (kg) y medidas (cm: ancho × alto × fondo)</span>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+            <input type="number" step="0.001" min="0" data-odoo-field="weight" value="${h(state.weight || '')}" placeholder="kg">
+            <input type="number" step="0.1" min="0" data-odoo-field="width" value="${h(state.width || '')}" placeholder="Ancho">
+            <input type="number" step="0.1" min="0" data-odoo-field="height" value="${h(state.height || '')}" placeholder="Alto">
+            <input type="number" step="0.1" min="0" data-odoo-field="depth" value="${h(state.depth || '')}" placeholder="Fondo">
+          </div>
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0">
           <input type="checkbox" data-odoo-check="removeBackground" ${state.removeBackground ? 'checked' : ''}>
@@ -436,7 +459,7 @@ function mountOdooCard(container, {
       <div class="odoo-col">
         <div class="odoo-field stack">
           <span>Detalles e indicaciones para la IA antes de importar</span>
-          <textarea rows="8" data-odoo-field="importNotes" placeholder="Añade aquí datos que no aparezcan en la web del proveedor o instrucciones concretas para este producto (ej.: formato 10ml con nicotina 5/10/15/20mg, peso 0.03 kg, medidas 3x3x8 cm, marca Bombo, destacar envío 24h...).">${h(state.importNotes)}</textarea>
+          <textarea rows="10" data-odoo-field="importNotes" placeholder="Añade aquí datos que no aparezcan en la web del proveedor o instrucciones concretas para este producto (ej.: formato 10ml con nicotina 5/10/15/20mg, compatibilidades, material, advertencias TPD, enfoque SEO...).">${h(state.importNotes)}</textarea>
         </div>
       </div>
     </div>`;

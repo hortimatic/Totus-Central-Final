@@ -1,8 +1,8 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061400000000000000000000000000000014';
-import {approximateOrderGain} from './prestashop-margin.js?v=2612061400000000000000000000000000000014';
-import {esc,money} from './utils.js?v=2612061400000000000000000000000000000014';
-import {homeMarginTotal} from './home-order-enrichment.js?v=2612061400000000000000000000000000000014';
-import {sourceCents} from './prestashop-insights.js?v=2612061400000000000000000000000000000014';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061500000000000000000000000000000015';
+import {approximateOrderGain} from './prestashop-margin.js?v=2612061500000000000000000000000000000015';
+import {esc,money} from './utils.js?v=2612061500000000000000000000000000000015';
+import {homeMarginTotal} from './home-order-enrichment.js?v=2612061500000000000000000000000000000015';
+import {sourceCents} from './prestashop-insights.js?v=2612061500000000000000000000000000000015';
 const signedCents=value=>{if(!Number.isFinite(value))return null;const cents=sourceCents(Math.abs(value).toFixed(6));return cents===null?null:(value<0?-1:1)*cents;};
 
 export function commercialMarginSummary(data,{from,to}={}){

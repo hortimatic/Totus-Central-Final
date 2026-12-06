@@ -1,5 +1,5 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061400000000000000000000000000000014';
-import {esc} from './utils.js?v=2612061400000000000000000000000000000014';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061500000000000000000000000000000015';
+import {esc} from './utils.js?v=2612061500000000000000000000000000000015';
 
 const shops=()=>WEBSITE_CHOICES.map(s=>[s.key,s.name]);
 const offline=['tpvtienda','bo_order','totuscentralconnector'];
