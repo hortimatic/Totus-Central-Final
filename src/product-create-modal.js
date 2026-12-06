@@ -96,6 +96,54 @@ function mountOdooCard(container, {
     : initFallbackGross;
   const initCost = toNum(initDetails.wholesalePrice ?? initDetails.suppliers?.[0]?.costNet ?? initialProduct?.wholesale_price ?? initRaw.wholesale_price ?? 0);
 
+  const resolveModalImages = (detailsObj, fallbackName, storeKey, websiteKey) => {
+    const det = detailsObj || {};
+    const siteObj = WEBSITE_CHOICES.find(s =>
+      s.key === storeKey || s.business_id === storeKey || s.key === websiteKey
+    ) || availableStores.find(s =>
+      s.key === storeKey || s.business_id === storeKey || s.key === websiteKey
+    );
+    const origin = siteObj?.origin || '';
+    const coverId = String(det.sourceData?.id_default_image || '');
+    const fromDetails = Array.isArray(det.images) ? det.images : [];
+    const fromAssoc = Array.isArray(det.sourceData?.associations?.images) ? det.sourceData.associations.images : [];
+    const mergedList = [...fromDetails];
+    const knownIds = new Set(fromDetails.map(x => String(x?.id || '')).filter(Boolean));
+    for (const a of fromAssoc) {
+      const aid = String(a?.id || '');
+      if (aid && !knownIds.has(aid)) {
+        knownIds.add(aid);
+        mergedList.push(a);
+      }
+    }
+    const rawList = mergedList.length ? mergedList : fromAssoc;
+    const mapped = rawList.map((img, i) => {
+      if (typeof img === 'string') {
+        return { url: img, name: `imagen-${i + 1}.png`, legend: String(fallbackName || '').slice(0, 128), isCover: i === 0 };
+      }
+      const directUrl = img.url || img.src || '';
+      const iid = String(img.id || '');
+      const resolvedUrl = directUrl || (/^[1-9]\d{0,14}$/.test(iid) && origin ? `${origin}/${iid}-home_default/product.jpg` : '');
+      return {
+        id: iid || undefined,
+        url: resolvedUrl,
+        name: img.name || (iid ? `prestashop-${iid}.jpg` : `imagen-${i + 1}.png`),
+        legend: img.legend || img.alt || String(fallbackName || '').slice(0, 128),
+        isCover: coverId ? iid === coverId : (img.isCover ?? i === 0)
+      };
+    }).filter(item => item.url);
+    if (mapped.length) return mapped;
+    if (Array.isArray(det.imageUrls) && det.imageUrls.length) {
+      return det.imageUrls.map((u, i) => ({
+        url: String(u),
+        name: `imagen-${i + 1}.png`,
+        legend: String(fallbackName || '').slice(0, 128),
+        isCover: i === 0
+      }));
+    }
+    return [];
+  };
+
   const state = {
     tab: 'general',
     editingVariantIndex: null,
@@ -217,50 +265,7 @@ function mountOdooCard(container, {
       if (Array.isArray(pendingImgs) && pendingImgs.length) {
         return pendingImgs.map(x => ({ ...x }));
       }
-      const siteObj = WEBSITE_CHOICES.find(s =>
-        s.key === firstStore || s.business_id === firstStore || s.key === initialProduct?.source_website
-      ) || availableStores.find(s =>
-        s.key === firstStore || s.business_id === firstStore || s.key === initialProduct?.source_website
-      );
-      const origin = siteObj?.origin || '';
-      const coverId = String(initDetails.sourceData?.id_default_image || '');
-      const fromDetails = Array.isArray(initDetails.images) ? initDetails.images : [];
-      const fromAssoc = Array.isArray(initDetails.sourceData?.associations?.images) ? initDetails.sourceData.associations.images : [];
-      const mergedList = [...fromDetails];
-      const knownIds = new Set(fromDetails.map(x => String(x?.id || '')).filter(Boolean));
-      for (const a of fromAssoc) {
-        const aid = String(a?.id || '');
-        if (aid && !knownIds.has(aid)) {
-          knownIds.add(aid);
-          mergedList.push(a);
-        }
-      }
-      const rawList = mergedList.length ? mergedList : fromAssoc;
-      const mapped = rawList.map((img, i) => {
-        if (typeof img === 'string') {
-          return { url: img, name: `imagen-${i + 1}.png`, legend: initName.slice(0, 128), isCover: i === 0 };
-        }
-        const directUrl = img.url || img.src || '';
-        const iid = String(img.id || '');
-        const resolvedUrl = directUrl || (/^[1-9]\d{0,14}$/.test(iid) && origin ? `${origin}/${iid}-home_default/product.jpg` : '');
-        return {
-          id: iid || undefined,
-          url: resolvedUrl,
-          name: img.name || (iid ? `prestashop-${iid}.jpg` : `imagen-${i + 1}.png`),
-          legend: img.legend || img.alt || initName.slice(0, 128),
-          isCover: coverId ? iid === coverId : (img.isCover ?? i === 0)
-        };
-      }).filter(item => item.url);
-      if (mapped.length) return mapped;
-      if (Array.isArray(initDetails.imageUrls) && initDetails.imageUrls.length) {
-        return initDetails.imageUrls.map((u, i) => ({
-          url: String(u),
-          name: `imagen-${i + 1}.png`,
-          legend: initName.slice(0, 128),
-          isCover: i === 0
-        }));
-      }
-      return [];
+      return resolveModalImages(initDetails, initName, firstStore, initialProduct?.source_website);
     })(),
     imageUrlDraft: '',
 
@@ -1385,7 +1390,9 @@ function mountOdooCard(container, {
             if (fd.metaTitle !== undefined) state.metaTitle = fd.metaTitle || '';
             if (fd.metaDescription !== undefined) state.metaDescription = fd.metaDescription || '';
             if (fd.metaKeywords !== undefined) state.metaKeywords = fd.metaKeywords || '';
-            if (Array.isArray(fd.images)) state.images = fd.images.map(img => ({ ...img }));
+            if (Array.isArray(fd.images) || Array.isArray(fd.sourceData?.associations?.images)) {
+              state.images = resolveModalImages(fd, fresh.name || state.name, pullStoreId, fresh.source_website);
+            }
             if (fd.variantImages && typeof fd.variantImages === 'object') state.variantImages = { ...fd.variantImages };
             // Tras releer la ficha se conservan categoría principal, categorías y precio reales de la tienda.
             if (fd.defaultCategory) state.defaultCategory = String(fd.defaultCategory);

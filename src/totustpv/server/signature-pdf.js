@@ -1,7 +1,7 @@
-import {signatureInk} from '../signature-capture.js?v=2612063500000000000000000000000000000023';
+import {signatureInk} from '../signature-capture.js?v=2612063600000000000000000000000000000024';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
-export {signatureHash} from '../signature-document.js?v=2612063500000000000000000000000000000023';
-import {signatureHash,signatureDocumentBytes,signatureBase64 as base64} from '../signature-document.js?v=2612063500000000000000000000000000000023';
+export {signatureHash} from '../signature-document.js?v=2612063600000000000000000000000000000024';
+import {signatureHash,signatureDocumentBytes,signatureBase64 as base64} from '../signature-document.js?v=2612063600000000000000000000000000000024';
 export const signatureOriginal=document=>signatureDocumentBytes(document);
 /** Dependency injected: Deno uses pinned npm:pdf-lib; tests use the same pinned package. */
 export function createSignaturePdfRenderer({PDFDocument,StandardFonts,rgb}){
