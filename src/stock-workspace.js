@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=1a8c71fa87fe899de3b7ed46657058a1e2698573';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=1a8c71fa87fe899de3b7ed46657058a1e2698573';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=f53d35c3475e93552f0f3afc5f3daf3bf85e3712';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=f53d35c3475e93552f0f3afc5f3daf3bf85e3712';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -741,7 +741,7 @@ export function createStockWorkspace({
     if (!stores.length) {
       body = `<section class="tpv-activation" aria-busy="${busy}"><header class="tpv-entry-heading"><div><span class="tpv-entry-eyebrow">GESTIÓN DE STOCK</span><h3>${busy ? 'Cargando Stock…' : 'Stock'}</h3></div></header>${busy ? '<p class="tpv-entry-loading" role="status">Consultando tiendas y catálogo…</p>' : '<p class="note" role="status">No hay tiendas conectadas disponibles.</p>'}</section>`;
     } else if (tab === 'inventory') {
-      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, gunMatches });
+      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, canCreate: canCreateProduct() && !!onNewProduct, gunMatches });
     } else {
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
@@ -1220,8 +1220,9 @@ export function createStockWorkspace({
           name: p.name
         });
         inventory.remove(p.id);
-        products = products.filter(r => r.nativeProductId !== p.nativeProductId);
-        gunMatches = gunMatches.filter(r => r.nativeProductId !== p.nativeProductId);
+        const sameDeleted = r => (p.productId && r.productId === p.productId) || (p.nativeProductId && r.nativeProductId === p.nativeProductId) || r.id === p.id;
+        products = products.filter(r => !sameDeleted(r));
+        gunMatches = gunMatches.filter(r => !sameDeleted(r));
         totalProducts = Math.max(0, totalProducts - 1);
         variantsCache.delete(`${selectedStoreId}:${p.nativeProductId}`);
         notice = `Producto «${p.name}» eliminado de Totus Central y de ${storeName}.`;

@@ -1,4 +1,4 @@
-import {textValue} from './productos-core.js?v=1a8c71fa87fe899de3b7ed46657058a1e2698573';
+import {textValue} from './productos-core.js?v=f53d35c3475e93552f0f3afc5f3daf3bf85e3712';
 export const MOVEMENT_COLUMNS=Object.freeze({date:'Fecha y hora',kind:'Movimiento',quantity:'Unidades',reference:'Referencia',variant:'Variación',employee:'Empleado',order:'Pedido',reason:'Motivo',cost:'Coste unit.',id:'ID'});
 export const DEFAULT_MOVEMENT_COLUMNS=Object.freeze(['date','kind','quantity','reference','variant','employee','order','id']);
 const id=value=>/^[1-9]\d{0,14}$/.test(String(value));
@@ -9,6 +9,21 @@ export function movementRow(row,{product,stocks,reasons=[],variants=[]}){
  if(!Number.isSafeInteger(quantity)||quantity<0||![1,-1].includes(sign))throw Error('El movimiento no contiene una cantidad firmada válida.');
  const variant=variants.find(v=>String(v.id)===String(stock.id_product_attribute)),reason=reasons.find(r=>String(r.id)===String(row.id_stock_mvt_reason));
  return {id:String(row.id),date:String(row.date_add||''),kind:sign>0?'Entrada':'Salida',quantity:sign*quantity,reference:textValue(variant?.reference||product.reference),variant:variant?textValue(variant.reference)||'#'+variant.id:String(stock.id_product_attribute)==='0'?'Producto simple':'#'+stock.id_product_attribute,employee:[row.employee_firstname,row.employee_lastname].filter(Boolean).join(' ')|| (id(row.id_employee)?'Empleado #'+row.id_employee:'Automático / no informado'),order:id(row.id_order)?String(row.id_order):'—',reason:textValue(reason?.name)||'Motivo #'+row.id_stock_mvt_reason,cost:row.price_te==null?'—':String(row.price_te),stock_id:String(stock.id)};
+}
+export function summarizeProductMovements(rows=[]){
+ const orders=new Set();
+ let entries=0,sold=0,adjustments=0,net=0;
+ for(const row of Array.isArray(rows)?rows:[]){
+  const qty=Number(row?.quantity||0);
+  if(!Number.isFinite(qty))continue;
+  net+=qty;
+  const hasOrder=/^[1-9]\d{0,14}$/.test(String(row?.order||''));
+  if(hasOrder)orders.add(String(row.order));
+  if(qty>0)entries+=qty;
+  else if(qty<0&&hasOrder)sold+=Math.abs(qty);
+  else if(qty<0)adjustments+=Math.abs(qty);
+ }
+ return {entries,sold,orders:orders.size,adjustments,net,total:Array.isArray(rows)?rows.length:0};
 }
 export function movementLayout(input={}){
  const columns=Array.isArray(input.columns)?[...new Set(input.columns.filter(k=>MOVEMENT_COLUMNS[k]))]:[...DEFAULT_MOVEMENT_COLUMNS];
