@@ -1,4 +1,4 @@
-import {appearanceValues,APPEARANCE_PRESETS} from './appearance-core.js?v=17e61a3920000000000000000000000000000002';
+import {appearanceValues,APPEARANCE_PRESETS} from './appearance-core.js?v=17e61a3920000000000000000000000000000003';
 
 // Initial styles replace the visual settings instead of inheriting a previous
 // style's glow, dimensions or image background. Personal identity/order remain.

@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000002';
-import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000002';
-import {normalizeProductImage} from './productos-image-editor.js?v=17e61a3920000000000000000000000000000002';
+import {esc} from './utils.js?v=17e61a3920000000000000000000000000000003';
+import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000003';
+import {normalizeProductImage} from './productos-image-editor.js?v=17e61a3920000000000000000000000000000003';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1302,11 +1302,12 @@ function mountOdooCard(container, {
           if (ai?.descriptionShort || p.short_description) state.descriptionShort = String(ai?.descriptionShort || p.short_description);
           if (ai?.description || p.description) state.description = String(ai?.description || p.description);
           if (ai?.metaDescription || p.short_description) state.metaDescription = String(ai?.metaDescription || p.short_description).slice(0, 512);
+          if (ai?.shortIndexTitle) state.shortIndexTitle = String(ai.shortIndexTitle).slice(0, 128);
           if (Array.isArray(ai?.tags) && ai.tags.length) state.tags = ai.tags.map(t => String(t).trim()).filter(Boolean).slice(0, 12);
           if ((ai?.weight != null || p.weight != null) && !state.weight) state.weight = toNum(ai?.weight ?? p.weight);
-          if (p.width != null && !state.width) state.width = toNum(p.width);
-          if (p.height != null && !state.height) state.height = toNum(p.height);
-          if (p.depth != null && !state.depth) state.depth = toNum(p.depth);
+          if ((ai?.width != null || p.width != null) && !state.width) state.width = toNum(ai?.width ?? p.width);
+          if ((ai?.height != null || p.height != null) && !state.height) state.height = toNum(ai?.height ?? p.height);
+          if ((ai?.depth != null || p.depth != null) && !state.depth) state.depth = toNum(ai?.depth ?? p.depth);
           if (p.price != null && !state.priceGross) {
             const gross = round2(toNum(p.price));
             if (gross > 0) {
