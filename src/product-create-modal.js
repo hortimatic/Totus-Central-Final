@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000001';
-import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000001';
-import {normalizeProductImage} from './productos-image-editor.js?v=17e61a3920000000000000000000000000000001';
+import {esc} from './utils.js?v=17e61a3920000000000000000000000000000002';
+import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000002';
+import {normalizeProductImage} from './productos-image-editor.js?v=17e61a3920000000000000000000000000000002';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1277,24 +1277,33 @@ function mountOdooCard(container, {
           return;
         }
         state.busy = true;
-        state.status = 'Importando datos, variaciones y fotos desde el proveedor...';
+        state.status = 'Importando ficha, fotos y completando datos con IA Gemini...';
         state.statusKind = '';
         render();
         try {
-          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false');
+          if (state.activeStoreTab) await loadStoreMeta(state.activeStoreTab);
+          const meta = currentStoreMeta();
+          const catalogContext = {
+            brands: (meta.brands || []).map(b => ({ id: String(b.id), name: String(b.name || '') })),
+            suppliers: (meta.suppliers || []).map(s => ({ id: String(s.id), name: String(s.name || '') })),
+            categories: (meta.categories || []).map(c => ({ id: String(c.id), name: String(c.name || '') }))
+          };
+          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext);
           const p = res?.product || {};
-          if (p.title) {
-            state.name = String(p.title).slice(0, 128);
-            if (!state.slug) state.slug = slugify(state.name);
-            if (!state.metaTitle) state.metaTitle = state.name.slice(0, 255);
+          const ai = res?.ai || null;
+          if (ai?.name || p.title) {
+            state.name = String(ai?.name || p.title).slice(0, 128);
+            state.slug = String(ai?.slug || slugify(state.name)).slice(0, 128);
+            state.metaTitle = String(ai?.metaTitle || state.name).slice(0, 255);
           }
-          if (p.reference && !state.reference) state.reference = String(p.reference).slice(0, 64);
+          if ((ai?.reference || p.reference) && !state.reference) state.reference = String(ai?.reference || p.reference).slice(0, 64);
           if (p.ean && !state.ean) state.ean = String(p.ean);
           if (p.mpn && !state.mpn) state.mpn = String(p.mpn);
-          if (p.short_description && !state.descriptionShort) state.descriptionShort = String(p.short_description);
-          if (p.description && !state.description) state.description = String(p.description);
-          if (p.short_description && !state.metaDescription) state.metaDescription = String(p.short_description).slice(0, 512);
-          if (p.weight != null && !state.weight) state.weight = toNum(p.weight);
+          if (ai?.descriptionShort || p.short_description) state.descriptionShort = String(ai?.descriptionShort || p.short_description);
+          if (ai?.description || p.description) state.description = String(ai?.description || p.description);
+          if (ai?.metaDescription || p.short_description) state.metaDescription = String(ai?.metaDescription || p.short_description).slice(0, 512);
+          if (Array.isArray(ai?.tags) && ai.tags.length) state.tags = ai.tags.map(t => String(t).trim()).filter(Boolean).slice(0, 12);
+          if ((ai?.weight != null || p.weight != null) && !state.weight) state.weight = toNum(ai?.weight ?? p.weight);
           if (p.width != null && !state.width) state.width = toNum(p.width);
           if (p.height != null && !state.height) state.height = toNum(p.height);
           if (p.depth != null && !state.depth) state.depth = toNum(p.depth);
@@ -1305,10 +1314,33 @@ function mountOdooCard(container, {
               state.priceNet = round2(gross / (1 + toNum(state.taxPct) / 100));
             }
           }
-          if (p.brand && !state.brandId) {
-            const brands = currentStoreMeta().brands || [];
-            const matchedBrand = brands.find(b => String(b.name || '').trim().toLowerCase() === String(p.brand).trim().toLowerCase());
+          const brands = meta.brands || [];
+          if (ai?.brandId && brands.some(b => String(b.id) === String(ai.brandId))) {
+            state.brandId = String(ai.brandId);
+          } else if (!state.brandId) {
+            const titleLow = String(state.name || p.title || '').toLowerCase();
+            const brandLow = String(p.brand || '').trim().toLowerCase();
+            const matchedBrand = brands.find(b => String(b.name || '').trim().toLowerCase() === brandLow)
+              || brands.find(b => { const bn = String(b.name || '').trim().toLowerCase(); return bn.length >= 3 && titleLow.includes(bn); });
             if (matchedBrand) state.brandId = String(matchedBrand.id);
+          }
+          const suppliersList = meta.suppliers || [];
+          if (ai?.supplierId && suppliersList.some(s => String(s.id) === String(ai.supplierId))) {
+            state.supplierId = String(ai.supplierId);
+          } else if (!state.supplierId) {
+            const hostBase = new URL(url).hostname.replace(/^www\./, '').split('.')[0].toLowerCase();
+            const matchedSup = suppliersList.find(s => String(s.name || '').toLowerCase().includes(hostBase));
+            if (matchedSup) state.supplierId = String(matchedSup.id);
+          }
+          if (state.supplierId && !state.suppliers.some(s => String(s.supplierId) === state.supplierId)) {
+            state.suppliers.push({ supplierId: state.supplierId, reference: state.reference || '', costNet: state.costNet || 0 });
+          }
+          if (ai?.defaultCategory && (meta.categories || []).some(c => String(c.id) === String(ai.defaultCategory))) {
+            state.defaultCategory = String(ai.defaultCategory);
+          }
+          if (Array.isArray(ai?.categoryIds) && ai.categoryIds.length) {
+            const validCats = ai.categoryIds.map(String).filter(cid => (meta.categories || []).some(c => String(c.id) === cid));
+            if (validCats.length) state.categories = [...new Set([state.defaultCategory, ...validCats].filter(Boolean))];
           }
           const importedPhotos = (Array.isArray(res?.photos) ? res.photos : []).filter(ph => ph?.pngUrl);
           if (importedPhotos.length) {
@@ -1339,17 +1371,18 @@ function mountOdooCard(container, {
               }
               combos = next;
             }
-            const baseRef = (state.reference || slugify(state.name).toUpperCase() || 'PROD').slice(0, 48);
+            const baseRef = (state.reference || slugify(state.name).toUpperCase() || 'PROD').slice(0, 44);
             const hasDef = state.variants.some(v => v.isDefault);
             combos.forEach((attrs, ci) => {
               const attrText = Object.entries(attrs).map(([k, v]) => `${k}: ${v}`).join('; ');
               if (!attrText || state.variants.some(v => v.attributesText === attrText)) return;
+              const suffix = Object.values(attrs).map(v => String(v).replace(/[^a-z0-9]/gi, '').toUpperCase()).filter(Boolean).join('-').slice(0, 16) || `V${state.variants.length + 1}`;
               state.variants.push({
                 id: null,
                 sourceId: '',
                 isDefault: !hasDef && state.variants.length === 0 && ci === 0,
                 attributesText: attrText,
-                reference: `${baseRef}-V${state.variants.length + 1}`,
+                reference: `${baseRef}-${suffix}`.slice(0, 64),
                 ean: '',
                 costNet: state.costNet || 0,
                 impactNet: 0,
@@ -1367,7 +1400,10 @@ function mountOdooCard(container, {
             });
             if (state.variants.length) state.productType = 'variants';
           }
-          state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es) cargadas.`;
+          const aiNote = res?.ai_status === 'ok'
+            ? 'Completado con IA Gemini.'
+            : (res?.ai_status === 'no_key' ? 'Falta GEMINI_API_KEY en Supabase para textos/SEO con IA.' : (res?.ai_error ? `IA: ${res.ai_error}` : ''));
+          state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es). ${aiNote}`.trim();
           state.statusKind = 'ok';
         } catch (err) {
           state.status = err?.message || 'No se pudo importar la ficha del proveedor.';

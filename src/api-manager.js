@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000001';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=17e61a3920000000000000000000000000000001';
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000001';
+import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000002';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=17e61a3920000000000000000000000000000002';
+import {esc} from './utils.js?v=17e61a3920000000000000000000000000000002';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -169,12 +169,12 @@ export function createApiManager({rpc,invoke,actor,allowed,confirm,onUsers=()=>{
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         if(ca==='prepare-native'){
-         void import('./website-native-catalogue-ui.js?v=17e61a3920000000000000000000000000000001').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         void import('./website-native-catalogue-ui.js?v=17e61a3920000000000000000000000000000002').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
          return;
         }
         if(ca==='open-import'){
          void run(async()=>{
-          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=17e61a3920000000000000000000000000000001')]);
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=17e61a3920000000000000000000000000000002')]);
           if(!d.isConnected)return;
           const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
           sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});
