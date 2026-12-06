@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612061300000000000000000000000000000013';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612061300000000000000000000000000000013';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612061300000000000000000000000000000013';
+import {esc} from './utils.js?v=2612061400000000000000000000000000000014';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612061400000000000000000000000000000014';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612061400000000000000000000000000000014';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -927,11 +927,6 @@ function mountOdooCard(container, {
       </header>
 
       <div class="odoo-scroll">
-        ${typeof importSupplierUrl === 'function' ? `<div class="odoo-import-bar" style="display:flex;gap:8px;align-items:center;margin-bottom:12px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;flex-wrap:wrap">
-          <span style="font-size:12px;font-weight:600;white-space:nowrap">Importar URL proveedor:</span>
-          <input type="url" data-odoo-field="importUrl" value="${h(state.importUrl)}" placeholder="https://proveedor.es/producto.html" style="flex:1;min-width:200px">
-          <button type="button" class="odoo-btn primary" data-odoo-action="import-url" ${state.busy ? 'disabled' : ''}>Importar ficha</button>
-        </div>` : ''}
         <section class="odoo-header">
           <div>
             <span class="odoo-title-label">Nombre del producto</span>

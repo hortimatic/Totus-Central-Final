@@ -1,27 +1,27 @@
-import {fieldHelp} from './components.js?v=2612061300000000000000000000000000000013';
-import {productDisplayId} from './record-identifiers.js?v=2612061300000000000000000000000000000013';
-import {inicio as renderHomeSources} from './pages/main.js?v=2612061300000000000000000000000000000013';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=2612061300000000000000000000000000000013';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=2612061300000000000000000000000000000013';
-import {readPool} from './read-pool.js?v=2612061300000000000000000000000000000013';
+import {fieldHelp} from './components.js?v=2612061400000000000000000000000000000014';
+import {productDisplayId} from './record-identifiers.js?v=2612061400000000000000000000000000000014';
+import {inicio as renderHomeSources} from './pages/main.js?v=2612061400000000000000000000000000000014';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=2612061400000000000000000000000000000014';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=2612061400000000000000000000000000000014';
+import {readPool} from './read-pool.js?v=2612061400000000000000000000000000000014';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=2612061300000000000000000000000000000013';
-import {nextOpeningSummary} from './home-openings-view.js?v=2612061300000000000000000000000000000013';
-import {state,getFilters} from './state.js?v=2612061300000000000000000000000000000013';
-import {esc,money} from './utils.js?v=2612061300000000000000000000000000000013';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=2612061300000000000000000000000000000013';
-import {storeConnection} from './prestashop-readonly.js?v=2612061300000000000000000000000000000013';
-import {prestashopReadiness} from './prestashop-ui.js?v=2612061300000000000000000000000000000013';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=2612061300000000000000000000000000000013';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=2612061300000000000000000000000000000013';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=2612061300000000000000000000000000000013';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=2612061300000000000000000000000000000013';
-import {productPhoto} from './productos-catalog.js?v=2612061300000000000000000000000000000013';
-import {centralProductRecord} from './central-product-adapter.js?v=2612061300000000000000000000000000000013';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=2612061300000000000000000000000000000013';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=2612061300000000000000000000000000000013';
-import {archiveAccepted} from './historical-acceptance.js?v=2612061300000000000000000000000000000013';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=2612061400000000000000000000000000000014';
+import {nextOpeningSummary} from './home-openings-view.js?v=2612061400000000000000000000000000000014';
+import {state,getFilters} from './state.js?v=2612061400000000000000000000000000000014';
+import {esc,money} from './utils.js?v=2612061400000000000000000000000000000014';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=2612061400000000000000000000000000000014';
+import {storeConnection} from './prestashop-readonly.js?v=2612061400000000000000000000000000000014';
+import {prestashopReadiness} from './prestashop-ui.js?v=2612061400000000000000000000000000000014';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=2612061400000000000000000000000000000014';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=2612061400000000000000000000000000000014';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=2612061400000000000000000000000000000014';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=2612061400000000000000000000000000000014';
+import {productPhoto} from './productos-catalog.js?v=2612061400000000000000000000000000000014';
+import {centralProductRecord} from './central-product-adapter.js?v=2612061400000000000000000000000000000014';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=2612061400000000000000000000000000000014';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=2612061400000000000000000000000000000014';
+import {archiveAccepted} from './historical-acceptance.js?v=2612061400000000000000000000000000000014';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],

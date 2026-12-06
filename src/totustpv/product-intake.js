@@ -1,9 +1,9 @@
-import {productIntakeDraft,productIntakeTaxPrice} from './product-intake-contract.js?v=2612061300000000000000000000000000000013';
-import {categoryCreationDraft} from '../category-create-contract.js?v=2612061300000000000000000000000000000013';
-import {normalizeProductImage} from '../productos-image-editor.js?v=2612061300000000000000000000000000000013';
-import {productCountryTaxRate,productDisplayAmounts} from '../productos-tax.js?v=2612061300000000000000000000000000000013';
-import {directoryText} from '../contact-directory-core.js?v=2612061300000000000000000000000000000013';
-import {enhanceSearchableSelects} from '../productos-controls.js?v=2612061300000000000000000000000000000013';
+import {productIntakeDraft,productIntakeTaxPrice} from './product-intake-contract.js?v=2612061400000000000000000000000000000014';
+import {categoryCreationDraft} from '../category-create-contract.js?v=2612061400000000000000000000000000000014';
+import {normalizeProductImage} from '../productos-image-editor.js?v=2612061400000000000000000000000000000014';
+import {productCountryTaxRate,productDisplayAmounts} from '../productos-tax.js?v=2612061400000000000000000000000000000014';
+import {directoryText} from '../contact-directory-core.js?v=2612061400000000000000000000000000000014';
+import {enhanceSearchableSelects} from '../productos-controls.js?v=2612061400000000000000000000000000000014';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses={ready:'Lista para continuar',processing:'Comprobando resultado',attention:'Necesita comprobar el resultado',completed:'Alta terminada',cancelled:'Cancelada'};
 const categoryStatus=status=>status==='completed'?'Categoría creada':statuses[status]||status;
