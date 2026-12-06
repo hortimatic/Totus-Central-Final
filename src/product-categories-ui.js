@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=2612061900000000000000000000000000000018';
-import {directoryText} from './contact-directory-core.js?v=2612061900000000000000000000000000000018';
-import {confirmProductDialog} from './productos-dialogs.js?v=2612061900000000000000000000000000000018';
-import {createCategorySession} from './product-categories-session.js?v=2612061900000000000000000000000000000018';
-import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=2612061900000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062000000000000000000000000000000018';
+import {directoryText} from './contact-directory-core.js?v=2612062000000000000000000000000000000018';
+import {confirmProductDialog} from './productos-dialogs.js?v=2612062000000000000000000000000000000018';
+import {createCategorySession} from './product-categories-session.js?v=2612062000000000000000000000000000000018';
+import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=2612062000000000000000000000000000000018';
 
 export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChanged=()=>{},onState=()=>{}}){
  const session=createCategorySession({rpc,invoke,actor,can}),cache=new Map();
