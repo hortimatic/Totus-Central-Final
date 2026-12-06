@@ -1,7 +1,7 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061200000000000000000000000000000012';
-import {concurrentRead} from './concurrent-read.js?v=2612061200000000000000000000000000000012';
-import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=2612061200000000000000000000000000000012';
-import {createDirectorySession} from './contact-directory-session.js?v=2612061200000000000000000000000000000012';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061300000000000000000000000000000013';
+import {concurrentRead} from './concurrent-read.js?v=2612061300000000000000000000000000000013';
+import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=2612061300000000000000000000000000000013';
+import {createDirectorySession} from './contact-directory-session.js?v=2612061300000000000000000000000000000013';
 
 // One read path for individual and combined directories; never merges native IDs.
 export async function readDirectorySnapshot(session,kind,{languageTask=null,current=()=>true,onRows=()=>{}}={}){
