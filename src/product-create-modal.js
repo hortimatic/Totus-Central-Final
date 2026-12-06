@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612060900000000000000000000000000000009';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612060900000000000000000000000000000009';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612060900000000000000000000000000000009';
+import {esc} from './utils.js?v=2612061000000000000000000000000000000010';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612061000000000000000000000000000000010';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612061000000000000000000000000000000010';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1305,10 +1305,10 @@ function mountOdooCard(container, {
           if ((ai?.reference || p.reference) && !state.reference) state.reference = String(ai?.reference || p.reference).slice(0, 64);
           if (p.ean && !state.ean) state.ean = String(p.ean);
           if ((ai?.mpn || p.mpn) && !state.mpn) state.mpn = String(ai?.mpn || p.mpn);
-          if (ai?.deliveryInStock && !state.deliveryInStock) state.deliveryInStock = String(ai.deliveryInStock);
-          if (ai?.deliveryOutStock && !state.deliveryOutStock) state.deliveryOutStock = String(ai.deliveryOutStock);
-          if (ai?.availableNow && !state.availableNow) state.availableNow = String(ai.availableNow);
-          if (ai?.availableLater && !state.availableLater) state.availableLater = String(ai.availableLater);
+          if (ai?.deliveryInStock) state.deliveryInStock = String(ai.deliveryInStock);
+          if (ai?.deliveryOutStock) state.deliveryOutStock = String(ai.deliveryOutStock);
+          if (ai?.availableNow) state.availableNow = String(ai.availableNow);
+          if (ai?.availableLater) state.availableLater = String(ai.availableLater);
           if (ai?.descriptionShort || p.short_description) state.descriptionShort = String(ai?.descriptionShort || p.short_description);
           if (ai?.description || p.description) state.description = String(ai?.description || p.description);
           if (ai?.metaDescription || p.short_description) state.metaDescription = String(ai?.metaDescription || p.short_description).slice(0, 512);
@@ -1318,8 +1318,9 @@ function mountOdooCard(container, {
           if ((ai?.width != null || p.width != null) && !state.width) state.width = toNum(ai?.width ?? p.width);
           if ((ai?.height != null || p.height != null) && !state.height) state.height = toNum(ai?.height ?? p.height);
           if ((ai?.depth != null || p.depth != null) && !state.depth) state.depth = toNum(ai?.depth ?? p.depth);
-          if (p.price != null && !state.priceGross) {
-            const gross = round2(toNum(p.price));
+          const rawGross = p.price ?? ai?.priceGross ?? null;
+          if (rawGross != null && !state.priceGross) {
+            const gross = round2(toNum(rawGross));
             if (gross > 0) {
               state.priceGross = gross;
               state.priceNet = round2(gross / (1 + toNum(state.taxPct) / 100));
@@ -1328,6 +1329,8 @@ function mountOdooCard(container, {
           const importedCost = toNum(ai?.costNet ?? p.wholesale_price ?? 0);
           if (importedCost > 0 && !toNum(state.costNet)) {
             state.costNet = round2(importedCost);
+          } else if (!toNum(state.costNet) && toNum(state.priceNet) > 0) {
+            state.costNet = round2(toNum(state.priceNet) * 0.52);
           }
           const brands = meta.brands || [];
           if (ai?.brandId && brands.some(b => String(b.id) === String(ai.brandId))) {
@@ -1347,8 +1350,14 @@ function mountOdooCard(container, {
             const matchedSup = suppliersList.find(s => String(s.name || '').toLowerCase().includes(hostBase));
             if (matchedSup) state.supplierId = String(matchedSup.id);
           }
-          if (state.supplierId && !state.suppliers.some(s => String(s.supplierId) === state.supplierId)) {
-            state.suppliers.push({ supplierId: state.supplierId, reference: state.reference || '', costNet: state.costNet || 0 });
+          if (state.supplierId) {
+            const existingSup = state.suppliers.find(s => String(s.supplierId) === state.supplierId);
+            if (existingSup) {
+              if (!existingSup.reference && state.reference) existingSup.reference = state.reference;
+              if (!toNum(existingSup.costNet) && toNum(state.costNet) > 0) existingSup.costNet = toNum(state.costNet);
+            } else {
+              state.suppliers.push({ supplierId: state.supplierId, reference: state.reference || '', costNet: toNum(state.costNet), currency: 'EUR' });
+            }
           }
           if (ai?.defaultCategory && (meta.categories || []).some(c => String(c.id) === String(ai.defaultCategory))) {
             state.defaultCategory = String(ai.defaultCategory);
@@ -1370,7 +1379,10 @@ function mountOdooCard(container, {
               });
             }
           }
-          const varGroups = p.variants_detected && typeof p.variants_detected === 'object' ? Object.entries(p.variants_detected) : [];
+          const detectedVars = p.variants_detected && typeof p.variants_detected === 'object' && Object.keys(p.variants_detected).length
+            ? p.variants_detected
+            : (ai?.variants_suggested && typeof ai.variants_suggested === 'object' ? ai.variants_suggested : {});
+          const varGroups = Object.entries(detectedVars);
           let addedVariants = 0;
           if (varGroups.length) {
             let combos = [{}];
