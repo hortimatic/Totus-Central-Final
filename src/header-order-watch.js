@@ -1,5 +1,5 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
-import {esc} from './utils.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
+import {esc} from './utils.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
 
 const shops=()=>WEBSITE_CHOICES.map(s=>[s.key,s.name]);
 const offline=['tpvtienda','bo_order','totuscentralconnector'];

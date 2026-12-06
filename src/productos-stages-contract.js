@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {websiteKey} from './website-registry.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const id=/^[1-9]\d{0,14}$/;
 const unsigned=/^\d{1,15}$/;
@@ -13,7 +13,7 @@ const fields=Object.freeze({feature:['name'],feature_value:['id_feature','custom
  special_price:['id_product_attribute','id_shop','id_shop_group','id_currency','id_country','id_group','id_customer','id_cart','price','from_quantity','reduction','reduction_tax','reduction_type','from','to'],
  finish:['active','available_for_order','visibility','id_default_image','id_default_combination','id_category_default','id_manufacturer','id_supplier','id_tax_rules_group','description','description_short']
 });
-const required=Object.freeze({feature:['name'],feature_value:['id_feature','custom','value'],manufacturer:['name','active'],supplier:['name','active'],attribute_group:['name','public_name','group_type'],attribute_value:['name','id_attribute_group','color'],image_metadata:['position'],remove_product:[],remove_variation:[],remove_image:[],remove_special_price:[],remove_supplier_price:[],variation_edit:[],variation:['reference','minimal_quantity','default_on'],stock:['id_product_attribute','quantity','out_of_stock','depends_on_stock'],supplier_price:['id_product_attribute','id_supplier','id_currency','product_supplier_reference','product_supplier_price_te'],special_price:['id_product_attribute','id_shop','id_shop_group','id_currency','id_country','id_group','id_customer','id_cart','price','from_quantity','reduction','reduction_tax','reduction_type','from','to'],finish:['active','available_for_order']});
+const required=Object.freeze({feature:['name'],feature_value:['id_feature','custom','value'],manufacturer:['name','active'],supplier:['name','active'],attribute_group:['name','public_name','group_type'],attribute_value:['name','id_attribute_group','color'],image_metadata:[],remove_product:[],remove_variation:[],remove_image:[],remove_special_price:[],remove_supplier_price:[],variation_edit:[],variation:['reference','minimal_quantity','default_on'],stock:['id_product_attribute','quantity','out_of_stock','depends_on_stock'],supplier_price:['id_product_attribute','id_supplier','id_currency','product_supplier_reference','product_supplier_price_te'],special_price:['id_product_attribute','id_shop','id_shop_group','id_currency','id_country','id_group','id_customer','id_cart','price','from_quantity','reduction','reduction_tax','reduction_type','from','to'],finish:['active','available_for_order']});
 function fail(message){throw Error(message);}
 export function validateProductStage(input){
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['action','id','call_id','revision','store','parent_request_id','product_id','kind','step_key','fields','associations','image','record_id','expected_fingerprint','confirmed','existing_product'].includes(k)))fail('Solicitud de etapa no válida.');
@@ -35,6 +35,7 @@ export function validateProductStage(input){
   out.image={...image};return out;
  }
  if(!input.fields||typeof input.fields!=='object'||Array.isArray(input.fields)||Object.keys(input.fields).some(k=>!fields[input.kind].includes(k))||required[input.kind].some(k=>!(input.kind==='finish'&&out.existing_product)&&!Object.hasOwn(input.fields,k)))fail('Completa los campos obligatorios de esta etapa.');
+ if(input.kind==='image_metadata'&&!Object.keys(input.fields).length)fail('Indica la leyenda o la posición de la imagen.');
  for(const [field,value] of Object.entries(input.fields)){
   if(['description','description_short','legend'].includes(field)||['attribute_group','attribute_value','feature','feature_value'].includes(input.kind)&&['name','public_name','value'].includes(field)){
    if(!Array.isArray(value)||!value.length||value.some(t=>!t||Object.keys(t).some(k=>!['language_id','value'].includes(k))||!id.test(String(t.language_id))||typeof t.value!=='string'||t.value.length>(field==='value'?255:field==='public_name'?64:['name','legend'].includes(field)?128:250000))||new Set(value.map(t=>String(t.language_id))).size!==value.length)fail('Traducciones de etapa no válidas.');

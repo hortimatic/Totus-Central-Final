@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
-import {WEBSITE_CHOICES} from './website-registry.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
-import {normalizeProductImage} from './productos-image-editor.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {esc} from './utils.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
+import {WEBSITE_CHOICES} from './website-registry.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
+import {normalizeProductImage} from './productos-image-editor.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -74,22 +74,25 @@ function mountOdooCard(container, {
   const initRaw = initDetails.sourceData || {};
   const initName = locStr(initialProduct?.name || initRaw.name || '');
   const initRef = initialProduct?.sku || initialProduct?.reference || '';
-  const initTaxPct = initialProduct?.__taxBasisPoints != null ? initialProduct.__taxBasisPoints / 100 : 21;
+  const initCatalogue = Array.isArray(initialProduct?.catalogue) ? initialProduct.catalogue : [];
+  const initCatBase = initCatalogue.find(c => !c.variant_id && Number(c.price_cents) > 0) || initCatalogue.find(c => Number(c.price_cents) > 0) || null;
+  const initTaxPct = initialProduct?.__taxBasisPoints != null
+    ? initialProduct.__taxBasisPoints / 100
+    : (initCatBase && Number.isFinite(Number(initCatBase.tax_basis_points)) && Number(initCatBase.tax_basis_points) > 0 ? Number(initCatBase.tax_basis_points) / 100 : 21);
   const rawBaseNet = initDetails.basePriceNet ?? initRaw.price;
-  const hasRawBaseNet = rawBaseNet !== undefined && rawBaseNet !== null && rawBaseNet !== '' && Number.isFinite(Number(rawBaseNet));
+  const hasRawBaseNet = rawBaseNet !== undefined && rawBaseNet !== null && rawBaseNet !== '' && Number.isFinite(Number(rawBaseNet)) && Number(rawBaseNet) > 0;
+  // El precio nunca debe quedar a 0 por no haber leído la ficha: se recurre al PVP de Central y, si falta, al del catálogo.
+  const initFallbackGross = initialProduct?.current_pvp != null && Number(initialProduct.current_pvp) > 0
+    ? round2(initialProduct.current_pvp)
+    : (initialProduct?.__grossCents != null && Number(initialProduct.__grossCents) > 0
+      ? round2(initialProduct.__grossCents / 100)
+      : (initCatBase ? round2(Number(initCatBase.price_cents) / 100) : 0));
   const initNet = hasRawBaseNet
     ? Number(Number(rawBaseNet).toFixed(6))
-    : (() => {
-        const g = initialProduct?.current_pvp != null
-          ? round2(initialProduct.current_pvp)
-          : (initialProduct?.__grossCents != null ? round2(initialProduct.__grossCents / 100) : 0);
-        return g > 0 ? round2(g / (1 + initTaxPct / 100)) : 0;
-      })();
+    : (initFallbackGross > 0 ? round2(initFallbackGross / (1 + initTaxPct / 100)) : 0);
   const initGross = hasRawBaseNet
     ? round2(initNet * (1 + initTaxPct / 100))
-    : (initialProduct?.current_pvp != null
-        ? round2(initialProduct.current_pvp)
-        : (initialProduct?.__grossCents != null ? round2(initialProduct.__grossCents / 100) : 0));
+    : initFallbackGross;
   const initCost = toNum(initDetails.wholesalePrice ?? initDetails.suppliers?.[0]?.costNet ?? initialProduct?.wholesale_price ?? initRaw.wholesale_price ?? 0);
 
   const state = {
@@ -100,6 +103,8 @@ function mountOdooCard(container, {
     statusKind: '',
     selectedStores: new Set(firstStore ? [firstStore] : []),
     activeStoreTab: firstStore,
+    initialStore: initialProduct?.id ? firstStore : '',
+    variantIdByStore: {},
     metaByStore: new Map(),
     relatedCatalogByStore: new Map(),
     relatedQuery: '',
@@ -112,12 +117,16 @@ function mountOdooCard(container, {
     // Campos comunes / base
     name: initName,
     reference: initRef,
-    ean: initDetails.ean || '',
+    ean: initDetails.productEan || initDetails.ean || '',
     mpn: initDetails.mpn || '',
     upc: initDetails.upc || '',
     isbn: initDetails.isbn || '',
     productType: (initialProduct?.variants?.length || 0) > 0 ? 'variants' : 'simple',
-    active: initialProduct ? Boolean(initialProduct.catalogue?.some(c => c.active)) : false,
+    active: initialProduct
+      ? (initCatalogue.length
+        ? initCatalogue.some(c => c.active)
+        : (initDetails.active !== false && String(initRaw.active ?? '1') !== '0'))
+      : false,
     availableForOrder: initDetails.availableForOrder !== false,
     showPrice: initDetails.showPrice !== false,
     onlineOnly: Boolean(initDetails.onlineOnly),
@@ -290,19 +299,31 @@ function mountOdooCard(container, {
 
   const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [] };
 
-  async function loadStoreMeta(storeId) {
-    if (!storeId || state.metaByStore.has(storeId) || typeof rpc !== 'function') return;
+  async function loadStoreMeta(storeId, force = false) {
+    if (!storeId || (!force && state.metaByStore.has(storeId)) || typeof rpc !== 'function') return;
     try {
       const meta = await rpc('totus_central_product_workspace_meta', { p_store: storeId });
+      const rawCategories = Array.isArray(meta?.categories) ? meta.categories : [];
+      // "Inicio" (categoría raíz de la tienda, id 2) debe poder elegirse siempre.
+      const hasInicio = rawCategories.some(c => /^inicio$/i.test(String(c?.name || '').trim()));
+      const categories = hasInicio || !meta?.website ? rawCategories : [{ id: '2', name: 'Inicio' }, ...rawCategories];
       state.metaByStore.set(storeId, {
         brands: Array.isArray(meta?.brands) ? meta.brands : [],
         suppliers: Array.isArray(meta?.suppliers) ? meta.suppliers : [],
-        categories: Array.isArray(meta?.categories) ? meta.categories : [],
+        categories,
         taxGroups: Array.isArray(meta?.taxGroups) ? meta.taxGroups : []
       });
+      state.metaLoadedAt = Date.now();
       if (!state.taxGroupId && meta?.taxGroups?.length) {
         const es21 = meta.taxGroups.find(t => /21/.test(String(t.name || '')));
         if (es21) state.taxGroupId = String(es21.id);
+      }
+      if (!state.defaultCategory && storeId === state.activeStoreTab) {
+        const inicio = categories.find(c => /^inicio$/i.test(String(c?.name || '').trim()));
+        if (inicio) {
+          state.defaultCategory = String(inicio.id);
+          if (!state.categories.length) state.categories = [String(inicio.id)];
+        }
       }
       render();
     } catch (err) {
@@ -407,7 +428,7 @@ function mountOdooCard(container, {
           <span>Categoría principal</span>
           <select data-odoo-field="defaultCategory">
             <option value="">Seleccionar categoría</option>
-            ${meta.categories.map(c => `<option value="${h(c.id)}" ${String(c.id) === String(state.defaultCategory) ? 'selected' : ''}>${h(c.name)}</option>`).join('')}
+            ${meta.categories.map(c => `<option value="${h(c.id)}" ${String(c.id) === String(state.defaultCategory) || (!state.defaultCategory && /^inicio$/i.test(String(c?.name || '').trim())) ? 'selected' : ''}>${h(c.name)}</option>`).join('')}
           </select>
         </div>
         <div class="odoo-field">
@@ -921,6 +942,32 @@ function mountOdooCard(container, {
           ? (storeMeta.suppliers.find(s => String(s.name).trim().toLowerCase() === String(activeSupName).trim().toLowerCase())?.id || '')
           : '';
       }
+      // Cada tienda tiene sus propios IDs de categoría, impuesto y combinación: nunca se reutilizan los de otra tienda.
+      const isActiveStore = storeId === state.activeStoreTab || state.selectedStores.size <= 1;
+      const mapByName = (rows, id) => {
+        if (!id) return '';
+        if (isActiveStore) return String(id);
+        const name = String((activeMeta.categories || []).find(c => String(c.id) === String(id))?.name || '').trim().toLowerCase();
+        return name ? String((rows || []).find(c => String(c.name || '').trim().toLowerCase() === name)?.id || '') : '';
+      };
+      const inicioId = String((storeMeta.categories || []).find(c => /^inicio$/i.test(String(c.name || '').trim()))?.id || '');
+      const storeCategories = [...new Set((state.categories.length ? state.categories : (state.defaultCategory ? [state.defaultCategory] : []))
+        .map(id => mapByName(storeMeta.categories, id)).filter(Boolean))];
+      let storeDefaultCategory = mapByName(storeMeta.categories, state.defaultCategory);
+      if (!storeDefaultCategory) storeDefaultCategory = storeCategories[0] || inicioId || '';
+      if (storeDefaultCategory && !storeCategories.includes(storeDefaultCategory)) storeCategories.unshift(storeDefaultCategory);
+      const storeTaxGroups = storeMeta.taxGroups || [];
+      const activeTaxName = String((activeMeta.taxGroups || []).find(t => String(t.id) === String(state.taxGroupId))?.name || '').trim().toLowerCase();
+      const storeTaxGroupId = String(
+        (isActiveStore ? storeTaxGroups.find(t => String(t.id) === String(state.taxGroupId)) : null)?.id
+        || (activeTaxName ? storeTaxGroups.find(t => String(t.name || '').trim().toLowerCase() === activeTaxName)?.id : '')
+        || (Math.round(toNum(state.taxPct)) === 21 ? storeTaxGroups.find(t => /21/.test(String(t.name || '')))?.id : '')
+        || ''
+      );
+      const variantRef = (v, idx) => (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim();
+      const ownsVariantIds = storeId === state.initialStore;
+      const knownVariantIds = state.variantIdByStore[storeId] || {};
+      const variantIdFor = (v, idx) => (ownsVariantIds && v.id) ? v.id : (knownVariantIds[variantRef(v, idx)] || null);
       const priceCents = Math.max(0, Math.round(toNum(state.priceGross) * 100));
       const taxBasisPoints = Math.round(toNum(state.taxPct) * 100);
       const payload = {
@@ -931,6 +978,7 @@ function mountOdooCard(container, {
         stock: Math.round(toNum(state.stock)),
         unit: 'unit',
         ean: state.variants.length ? '' : state.ean.trim(),
+        productEan: state.ean.trim(),
         brandId: resolvedBrandId,
         supplierId: resolvedSupplierId,
         active: state.active,
@@ -967,8 +1015,9 @@ function mountOdooCard(container, {
         slug: sv.slug || slugify(sv.name),
         shortIndexTitle: sv.shortIndexTitle,
         tags: sv.tags,
-        defaultCategory: state.defaultCategory,
-        categories: state.categories.length ? state.categories : (state.defaultCategory ? [state.defaultCategory] : []),
+        defaultCategory: storeDefaultCategory,
+        categories: storeCategories,
+        taxRulesGroupId: storeTaxGroupId,
         relatedProductIds: state.relatedProductIds,
         images: state.images.map(img => ({
           ...(img.id ? { id: img.id } : {}),
@@ -983,10 +1032,10 @@ function mountOdooCard(container, {
           ...sp,
           reduction: sp.reductionType !== 'amount' && Number(sp.reduction || 0) > 1 ? Number(sp.reduction) / 100 : toNum(sp.reduction)
         })),
-        defaultVariantId: state.variants.find(v => v.isDefault)?.id || '',
+        defaultVariantId: (() => { const i = state.variants.findIndex(v => v.isDefault); return i >= 0 ? (variantIdFor(state.variants[i], i) || '') : ''; })(),
         variantMeta: {
           ...Object.fromEntries(
-            state.variants.filter(v => v.id).map(v => [v.id, { priceImpact: toNum(v.impactNet), weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
+            state.variants.map((v, idx) => [variantIdFor(v, idx), v]).filter(([vid]) => vid).map(([vid, v]) => [vid, { priceImpact: toNum(v.impactNet), weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
           ),
           ...Object.fromEntries(
             state.variants.map((v, idx) => [(v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(), { priceImpact: toNum(v.impactNet), weightImpact: toNum(v.weight), isDefault: Boolean(v.isDefault), minimalQuantity: Math.max(1, Math.round(toNum(v.minimalQuantity || 1))), upc: String(v.upc || ''), isbn: String(v.isbn || ''), mpn: String(v.mpn || ''), ecotax: toNum(v.ecotax || 0) }])
@@ -1012,7 +1061,7 @@ function mountOdooCard(container, {
           )
         },
         variants: state.variants.map((v, idx) => ({
-          ...(v.id ? { id: v.id } : {}),
+          ...(variantIdFor(v, idx) ? { id: variantIdFor(v, idx) } : {}),
           reference: (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(),
           attributes: parseAttributes(v.attributesText),
           priceCents: Math.max(0, Math.round((toNum(state.priceNet) + toNum(v.impactNet)) * (1 + toNum(state.taxPct) / 100) * 100)),
@@ -1049,10 +1098,11 @@ function mountOdooCard(container, {
           if (Array.isArray(fresh?.variants)) {
             for (let vi = 0; vi < state.variants.length; vi++) {
               const sv = state.variants[vi];
-              if (sv.id) continue;
               const vRef = (sv.reference || `${state.reference.trim()}-V${vi + 1}`).trim();
               const matched = fresh.variants.find(fv => fv.active !== false && String(fv.sku || '').trim() === vRef);
-              if (matched?.id) sv.id = matched.id;
+              // Los ids de combinación son propios de cada tienda: se guardan por tienda y nunca se comparten.
+              if (matched?.id) (state.variantIdByStore[storeId] ||= {})[vRef] = matched.id;
+              if (matched?.id && !sv.id && !state.initialStore && state.selectedStores.size <= 1) sv.id = matched.id;
             }
           }
         } catch {}
@@ -1067,6 +1117,8 @@ function mountOdooCard(container, {
     if (tabBtn) {
       state.tab = tabBtn.dataset.odooTab;
       render();
+      // Refresca marcas, proveedores y categorías para que aparezcan los elementos recién creados.
+      if (Date.now() - (state.metaLoadedAt || 0) > 8000) loadStoreMeta(state.activeStoreTab, true);
       return;
     }
     const actionBtn = e.target.closest('[data-odoo-action]');
@@ -1179,6 +1231,24 @@ function mountOdooCard(container, {
             if (fd.metaKeywords !== undefined) state.metaKeywords = fd.metaKeywords || '';
             if (Array.isArray(fd.images)) state.images = fd.images.map(img => ({ ...img }));
             if (fd.variantImages && typeof fd.variantImages === 'object') state.variantImages = { ...fd.variantImages };
+            // Tras releer la ficha se conservan categoría principal, categorías y precio reales de la tienda.
+            if (fd.defaultCategory) state.defaultCategory = String(fd.defaultCategory);
+            if (Array.isArray(fd.categories) && fd.categories.length) state.categories = fd.categories.map(String);
+            if (fd.basePriceNet !== undefined && Number.isFinite(Number(fd.basePriceNet)) && Number(fd.basePriceNet) > 0) {
+              state.priceNet = Number(Number(fd.basePriceNet).toFixed(6));
+              state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
+            }
+            if (fd.taxRulesGroupId) state.taxGroupId = String(fd.taxRulesGroupId);
+            // Tras Sincronizar se conserva (o se actualiza) todo lo demás: nunca se vacía Activo, Marca, Proveedor, peso ni medidas.
+            if (fresh.brand_id) state.brandId = String(fresh.brand_id);
+            if (fresh.supplier_id) state.supplierId = String(fresh.supplier_id);
+            if (fd.active !== undefined && fd.active !== null) state.active = fd.active !== false && String(fd.active) !== '0';
+            for (const k of ['weight', 'width', 'height', 'depth']) {
+              if (fd[k] !== undefined && fd[k] !== null && fd[k] !== '') state[k] = fd[k];
+            }
+            if (Array.isArray(fd.suppliers) && fd.suppliers.length) state.suppliers = fd.suppliers.map(s => ({ ...s }));
+            // La revisión esperada se renueva para que el siguiente guardado no falle con "La ficha ha cambiado".
+            if (fresh.updated_at) state.expectedRevisionByStore[pullStoreId] = fresh.updated_at;
           }
           state.status = 'Ficha sincronizada al momento desde PrestaShop.';
           state.statusKind = 'ok';

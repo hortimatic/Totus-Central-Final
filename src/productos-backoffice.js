@@ -1,5 +1,5 @@
-import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
-import {WEBSITE_CHOICES} from './website-registry.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {PRESTASHOP_STORES} from './prestashop-readonly.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
+import {WEBSITE_CHOICES} from './website-registry.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
 
 // Back-office CSRF navigation tokens are not Webservice keys. The native API
 // cannot generate them. Keep an explicitly supplied link in this tab's session,
@@ -21,7 +21,7 @@ export function productBackofficeUrl(record,store,owner,storage=sessionStorage){
  if(!/^[1-9]\d*$/.test(String(record?.id||'')))return '';
  try{const saved=storage.getItem(storageKey(owner,store));if(!saved)return '';const url=new URL(normalizeBackofficeLink(saved,store));url.pathname+='/'+record.id;return url.href;}catch{return '';}
 }
-const DEFAULT_ADMIN_PATH={'https://newoldsmok.com':'/admin777'};
+const DEFAULT_ADMIN_PATH={'https://newoldsmok.com':'/admin777','https://hortimatic.com':'/admin420'};
 export function saveAdminBasePath(value,store){
  const origin=resolveStoreOrigin(store);
  let url;try{url=new URL(String(value||'').trim());}catch{throw Error('Pega la URL de acceso al administrador de PrestaShop (ej. '+origin+'/admin123).');}

@@ -1,4 +1,4 @@
-import {textValue} from './productos-core.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {textValue} from './productos-core.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
 
 // Selection, filters and durable local gallery preferences are not unsaved writes.
 export function productHasUnpublishedChanges({record,overrides={},variants=[],variantOverrides=new Map(),mode='',targetRaw=new Map(),targets=null,tableEdits=[],wizard={},draftPhotos=[]}={}){

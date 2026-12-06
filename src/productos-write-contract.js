@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=ed48d0cbf12f9ba522db6fc58ada3c1aa69756a2';
+import {websiteKey} from './website-registry.js?v=d6e6599a82bbaedb5ffa7336dccf3ce90e774915';
 // Productos / PrestaShop 1.7: restrictive write contract.
 // Never accept XML, URLs, arbitrary paths, numeric relationships or shop IDs from the client.
 // The source XML comes exclusively from a freshly validated server-side GET.
@@ -606,7 +606,7 @@ export function inspectReconciledNewProduct(xml,expected,expectedId=null){
 
 
 export function readPrestashopXmlField(xml,resource,field){
- if(!['product','category','combination','manufacturer','supplier','tax_rule_group','product_feature','product_feature_value','tag'].includes(resource)||!['id','id_feature','reference'].includes(field))invalid('Recurso o campo no admitido.');
+ if(!['product','category','combination','manufacturer','supplier','tax_rule_group','product_feature','product_feature_value','tag'].includes(resource)||!['id','id_feature','reference','id_category_default','redirect_type','id_type_redirected'].includes(field))invalid('Recurso o campo no admitido.');
  return fieldText(xml,direct(tree(xml),resource),field);
 }
 export function parsePrestashopResourceId(xml,resource){
@@ -695,14 +695,18 @@ export function productRedirectTarget(type,id,currentId=null){
  return {resource:product?'products':'categories',node:product?'product':'category',id:String(id)};
 }
 
-// PrestaShop serializes HTML void elements as XHTML. Accept only that syntactic
-// difference: preserve every text, attribute, URL, image and table cell exactly.
+// PrestaShop can serialize XHTML void elements and escape query separators.
+// Preserve the destination, other attributes, and visible content.
 export function equivalentProductHTML(left,right){
  if(typeof left!=='string'||typeof right!=='string')return false;
  if(left===right)return true;
  const normalize=value=>{
   if(/<(?:script|style|textarea|title|xmp|plaintext|noscript)(?:\s|>)/i.test(value))return value;
   return value.replace(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<(?:[^"'<>]|"[^"]*"|'[^']*')*>/g,token=>{
+   if(/^<a(?=[\s>])/i.test(token)){
+    return token.replace(/(\s+href\s*=\s*)(["'])([^"']*)\2/i,(_,attribute,quote,url)=>
+     attribute+quote+url.replace(/&amp;(?=[\w.%~+-]+=)/gi,'&')+quote);
+   }
    const tag=token.match(/^<(br|img|hr|wbr|col)(?=[\s/>])/i);if(!tag)return token;
    const ending=token.match(/\s*\/?>$/);if(!ending)return token;
    const body=token.slice(tag[0].length,token.length-ending[0].length);let remaining=body;
