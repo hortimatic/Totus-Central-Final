@@ -17,6 +17,8 @@ export function backupFailureSummary(message=''){
  if(/CPUTime|compresi[oó]n/i.test(message))return 'El servidor interrumpió la preparación por su límite de procesamiento.';
  if(/429|connections/i.test(message))return 'Supabase limitó temporalmente la lectura de archivos.';
  if(/plazo|confirmaci[oó]n/i.test(message))return 'La copia no llegó a confirmarse dentro del tiempo disponible.';
+ if(/^\s*<!doctype|520|Web server is returning an unknown error/i.test(message))return 'Error temporal de red con Supabase al transferir la copia. Reintenta en unos minutos.';
+ if(/c[oó]digo publicado|Versi[oó]n de c[oó]digo/i.test(message))return 'No se pudo comprobar la versión publicada de la web para incluir el código en la copia.';
  return 'No se completó la copia. Consulta el detalle para conocer el motivo.';
 }
 export function oldestBackupCandidates(runs,protectedPaths=[],keep=DEFAULT_SAVED_BACKUPS){

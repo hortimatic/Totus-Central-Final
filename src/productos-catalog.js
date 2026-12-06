@@ -1,8 +1,8 @@
-import {productDisplayId} from './record-identifiers.js?v=2612063900000000000000000000000000000027';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612063900000000000000000000000000000027';
-import {textValue,associationIds} from './productos-core.js?v=2612063900000000000000000000000000000027';
-import {csvCell} from './utils.js?v=2612063900000000000000000000000000000027';
-import {compareTableValues} from './table-sort.js?v=2612063900000000000000000000000000000027';
+import {productDisplayId} from './record-identifiers.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {textValue,associationIds} from './productos-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {csvCell} from './utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {compareTableValues} from './table-sort.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 export const PRODUCT_COLUMNS=Object.freeze([
  ['image','Foto'],['name','Producto'],['id','ID'],['reference','Ref.'],['ean13','EAN'],['brand','Marca'],['supplier','Proveedor'],['category','Categoría'],['store','Tienda'],['cost','Coste neto'],['costVat','Coste +IVA'],['costTotal','Coste total'],['price','PVP neto'],['gross','PVP final'],['margin','Margen %'],['marginTotal','Margen €'],['stock','Stock'],['variants','Variantes'],['active','Estado'],['weight','Peso'],['width','Ancho'],['height','Alto'],['depth','Fondo'],['date_add','Creado'],['creator','Autor'],['date_upd','Actualizado']
 ]);
@@ -15,9 +15,18 @@ export function productColumns(value){const valid=new Set(PRODUCT_COLUMNS.map(c=
 export function catalogProductKey(product,fallbackStore=''){
  return (product.__store||fallbackStore)+'|'+String(product.id);
 }
+const validImageUrl=value=>typeof value==='string'&&/^(?:https?:|data:image\/|\/)/i.test(value.trim())?value.trim():null;
+const firstImageEntryUrl=list=>{
+ if(!Array.isArray(list)||!list.length)return null;
+ const read=entry=>typeof entry==='string'?validImageUrl(entry):validImageUrl(entry?.url||entry?.src);
+ const cover=list.find(entry=>entry&&typeof entry==='object'&&entry.isCover&&read(entry));
+ if(cover)return read(cover);
+ for(const entry of list){const url=read(entry);if(url)return url;}
+ return null;
+};
 export function productPhoto(item,store){
- const direct=item?.image_url||item?.photo_url||item?.image_preview||item?.details?.imageUrls?.[0]||item?.__native?.details?.imageUrls?.[0]||item?.images?.[0]?.url;
- if(typeof direct==='string'&&/^(?:https?:|data:image\/|\/)/i.test(direct.trim()))return direct.trim();
+ const direct=validImageUrl(item?.image_url)||validImageUrl(item?.photo_url)||validImageUrl(item?.image_preview)||validImageUrl(item?.details?.imageUrls?.[0])||validImageUrl(item?.__native?.details?.imageUrls?.[0])||firstImageEntryUrl(item?.images)||firstImageEntryUrl(item?.details?.images)||firstImageEntryUrl(item?.__native?.details?.images);
+ if(direct)return direct;
  if(item?.__central){if(!item.__sourceWebsite)return null;store=item.__sourceWebsite;}
 
  const id=String(item?.id_default_image||associationIds(item,'images')[0]||'');

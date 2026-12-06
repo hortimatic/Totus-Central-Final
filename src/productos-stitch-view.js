@@ -1,14 +1,14 @@
-import {productDisplayId} from './record-identifiers.js?v=2612063900000000000000000000000000000027';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612063900000000000000000000000000000027';
-import {columnSettingsRow} from './column-settings.js?v=2612063900000000000000000000000000000027';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=2612063900000000000000000000000000000027';
-import {productGallery} from './productos-gallery.js?v=2612063900000000000000000000000000000027';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=2612063900000000000000000000000000000027';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=2612063900000000000000000000000000000027';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=2612063900000000000000000000000000000027';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=2612063900000000000000000000000000000027';
-import {esc} from './utils.js?v=2612063900000000000000000000000000000027';
-import {fieldHelp} from './components.js?v=2612063900000000000000000000000000000027';
+import {productDisplayId} from './record-identifiers.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {columnSettingsRow} from './column-settings.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {productGallery} from './productos-gallery.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {STITCH_VIEWS} from './productos-stitch-template.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {esc} from './utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {fieldHelp} from './components.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.
@@ -230,7 +230,8 @@ export function stitchFiche({galleryDraft={},record,backendUrl='',store,central=
  photoCard.lastElementChild?.remove();
  thumb?.classList.add('prd-product-photo');thumb?.parentElement.classList.add('prd-fiche-header-photo');
  const blank='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#eff4ff"/><text x="200" y="205" text-anchor="middle" fill="#6e7881" font-family="sans-serif" font-size="16">Sin imagen</text></svg>');
- if(main&&url){main.dataset.prAction='photo-zoom';main.dataset.prImage=String(record.id_default_image||associationIds(record,'images')[0]);main.tabIndex=0;main.setAttribute('role','button');main.setAttribute('aria-label','Ampliar imagen del producto');}
+ const mainImageId=String(record.id_default_image||associationIds(record,'images')[0]||'');
+ if(main&&url&&mainImageId){main.dataset.prAction='photo-zoom';main.dataset.prImage=mainImageId;main.tabIndex=0;main.setAttribute('role','button');main.setAttribute('aria-label','Ampliar imagen del producto');}
  for(const img of [main,thumb])if(img){img.removeAttribute('data-alt');img.alt=textValue(record.name)||'Producto';img.src=(img===main&&url?url.replace('-home_default/','-large_default/'):url)||blank;img.classList.replace('object-cover','object-contain');}
  const thumbnailButtons=[...f.querySelectorAll('.sticky-thumb-btn')];
  const localGallery=productGallery(associationIds(record,'images'),galleryDraft),images=localGallery.order;

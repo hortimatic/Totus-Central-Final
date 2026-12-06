@@ -1,8 +1,8 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612063900000000000000000000000000000027';
-import {esc} from './utils.js?v=2612063900000000000000000000000000000027';
-import {confirmProductDialog} from './productos-dialogs.js?v=2612063900000000000000000000000000000027';
-import {createDirectorySession} from './contact-directory-session.js?v=2612063900000000000000000000000000000027';
-import {directoryFields,directoryDiff,directoryText,DIRECTORY_LABELS} from './contact-directory-core.js?v=2612063900000000000000000000000000000027';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {esc} from './utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {confirmProductDialog} from './productos-dialogs.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {createDirectorySession} from './contact-directory-session.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {directoryFields,directoryDiff,directoryText,DIRECTORY_LABELS} from './contact-directory-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 const titles={product_options:'atributo',product_option_values:'valor de atributo',product_features:'característica',product_feature_values:'valor de característica'};
 export async function openAttributeRecord({root,store,resource,recordId=null,parentId=null,actor,can,rpc,invoke,current=()=>root.isConnected,onState=()=>{},onChanged=()=>{},onNotice=()=>{},trigger,sessionFactory=null,storeName=websiteName,native=false}){
  if(!titles[resource])throw Error('Tipo de atributo no válido.');

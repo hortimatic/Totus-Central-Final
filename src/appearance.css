@@ -355,3 +355,34 @@ html[data-appearance] #app :is(.module-tabs:not(.tpv-main-nav)>.tab.active,#prod
 html[data-appearance] #app .totus-tpv .tpv-main-nav>.tab.active,html[data-appearance] #app #content .totus-tpv .tpv-main-nav>.tab.active{color:#fff!important}
 html[data-appearance] #app :is(.kpi,.ps-kpi,.metric-box){background:var(--appearance-kpi-bg,var(--panel))}
 html[data-appearance] #app .badge:not(.warn):not(.bad):not(.ok){background:var(--appearance-badge-bg,#edf4ff);color:var(--appearance-badge-ink,#1d4ed8)}
+
+/* Fase 5 · Administración, Configuración y APIs */
+.admin-user-store-tabs{margin-bottom:4px}
+.business-store-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.business-store-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.business-store-title h3{margin:0}
+.business-drawer-row{gap:10px}
+.business-drawer-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fiscal-subhead{margin:14px 0 8px;font-size:13px;font-weight:700;color:var(--muted,#64748b);text-transform:uppercase;letter-spacing:.03em}
+.backup-attempts-details>summary{cursor:pointer;font-weight:700}
+.appearance-styles-zone{margin-top:14px;padding:14px;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--bg,#f8fafc)}
+.appearance-styles-zone .appearance-presets{margin-top:0}
+.appearance-demo-header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.appearance-demo-clock{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--appearance-badge-bg,#edf4ff);color:var(--appearance-badge-ink,#1d4ed8);font-variant-numeric:tabular-nums}
+.appearance-preview.navigation-compact .appearance-demo{grid-template-columns:72px minmax(0,1fr)}
+.appearance-preview.navigation-compact .appearance-demo-brand>div,.appearance-preview.navigation-compact .appearance-demo-section{display:none}
+.api-golive-banner{margin-bottom:16px}
+.api-golive-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.api-golive-head h3{margin:0 0 4px}
+.api-inline-form{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.api-inline-form input{flex:1;min-width:180px}
+.api-inline-block{margin:10px 0}
+.api-inline-block label{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+.api-inline-block textarea{width:100%}
+.api-inline-actions{margin-top:6px}
+.api-b2b-list{margin:8px 0}
+.api-b2b-list>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none}
+.api-b2b-scroll{margin-top:8px;max-height:280px;overflow-y:auto;padding-right:4px}
+.api-b2b-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line,#cbd5e1);border-radius:8px;margin-bottom:6px}
+.api-b2b-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+@media(max-width:600px){.api-b2b-form{grid-template-columns:1fr}}

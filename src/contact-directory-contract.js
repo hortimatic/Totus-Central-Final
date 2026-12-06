@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=2612063900000000000000000000000000000027';
+import {websiteKey} from './website-registry.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 // Business fields only. Authentication/password/reset tokens are never returned.
 export const DIRECTORY_KINDS=Object.freeze({
  clientes:{title:'Clientes',module:'facturacion',resource:'customers',resources:['customers','addresses','orders','order_details','products','combinations','currencies','countries','states','groups','languages']},
@@ -74,7 +74,6 @@ export function directoryMutation(input){
  }
  if(resource==='addresses')for(const [kind,field]of [['clientes','id_customer'],['proveedores','id_supplier'],['marcas','id_manufacturer']])if(kind!==input.kind&&Number(fields[field]||0)!==0)throw Error('Una dirección no puede trasladarse a otro directorio.');
  if(resource==='addresses'&&input.operation==='create'&&!id.test(fields[{clientes:'id_customer',proveedores:'id_supplier',marcas:'id_manufacturer'}[input.kind]]||''))throw Error('Selecciona el titular de la dirección.');
- if(resource==='categories'&&input.operation==='delete')throw Error('La retirada de categorías exige revisar primero sus productos y subcategorías.');
  if(resource==='categories'&&fields.link_rewrite!==undefined&&!/^[\p{L}\p{N}_-]+$/u.test(fields.link_rewrite))throw Error('Dirección amigable de categoría no válida.');
  if(input.operation==='delete'&&Object.keys(fields).length)throw Error('Una eliminación no admite cambios de campos.');
  if(input.operation!=='delete'&&!Object.keys(fields).length)throw Error('No hay campos para guardar.');

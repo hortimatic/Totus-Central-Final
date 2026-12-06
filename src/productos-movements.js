@@ -1,4 +1,4 @@
-import {textValue} from './productos-core.js?v=2612063900000000000000000000000000000027';
+import {textValue} from './productos-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 export const MOVEMENT_COLUMNS=Object.freeze({date:'Fecha y hora',kind:'Movimiento',quantity:'Unidades',reference:'Referencia',variant:'Variación',employee:'Empleado',order:'Pedido',reason:'Motivo',cost:'Coste unit.',id:'ID'});
 export const DEFAULT_MOVEMENT_COLUMNS=Object.freeze(['date','kind','quantity','reference','variant','employee','order','id']);
 const id=value=>/^[1-9]\d{0,14}$/.test(String(value));
@@ -24,6 +24,36 @@ export function summarizeProductMovements(rows=[]){
   else if(qty<0)adjustments+=Math.abs(qty);
  }
  return {entries,sold,orders:orders.size,adjustments,net,total:Array.isArray(rows)?rows.length:0};
+}
+export function summarizeAssociatedOrders(rows=[]){
+ const map=new Map();
+ for(const row of Array.isArray(rows)?rows:[]){
+  const orderId=String(row?.order||'');
+  if(!/^[1-9]\d{0,14}$/.test(orderId))continue;
+  const qty=Number(row?.quantity||0);
+  const entry=map.get(orderId)||{orderId,unitsSold:0,entries:0,movementsCount:0,lastDate:'',employee:'',reason:''};
+  entry.movementsCount++;
+  if(Number.isFinite(qty)){if(qty<0)entry.unitsSold+=Math.abs(qty);else if(qty>0)entry.entries+=qty;}
+  const d=String(row?.date||'');
+  if(d&&(!entry.lastDate||d>entry.lastDate)){entry.lastDate=d;entry.employee=row.employee||'';entry.reason=row.reason||'';}
+  map.set(orderId,entry);
+ }
+ return [...map.values()].sort((a,b)=>String(b.lastDate).localeCompare(String(a.lastDate))||Number(b.orderId)-Number(a.orderId));
+}
+export function filterProductMovements(rows=[],{query='',kind='all',from='',to=''}={}){
+ const q=String(query||'').trim().toLocaleLowerCase('es');
+ return (Array.isArray(rows)?rows:[]).filter(row=>{
+  const qty=Number(row?.quantity||0),hasOrder=/^[1-9]\d{0,14}$/.test(String(row?.order||''));
+  if(kind==='sold'&&!(qty<0&&hasOrder))return false;
+  if(kind==='entries'&&!(qty>0))return false;
+  if(kind==='orders'&&!hasOrder)return false;
+  if(kind==='adjustments'&&!(qty<0&&!hasOrder))return false;
+  const day=String(row?.date||'').slice(0,10);
+  if(from&&day&&day<from)return false;
+  if(to&&day&&day>to)return false;
+  if(q&&!Object.values(row).join(' ').toLocaleLowerCase('es').includes(q))return false;
+  return true;
+ });
 }
 export function movementLayout(input={}){
  const columns=Array.isArray(input.columns)?[...new Set(input.columns.filter(k=>MOVEMENT_COLUMNS[k]))]:[...DEFAULT_MOVEMENT_COLUMNS];

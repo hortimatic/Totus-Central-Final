@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=2612063900000000000000000000000000000027';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=2612063900000000000000000000000000000027';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=2612063900000000000000000000000000000027';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -108,7 +108,8 @@ function deriveCentralProductIntent(before,desired,config={}){
   const key=field+'|'+(loc?primaryLang:'');
   if(seen.has(key))return;
   const prev=loc?localized(beforeRec.__localized?.[field]??beforeRec[field],primaryLang):beforeRec[field];
-  if(prev===undefined||prev===null)return;
+  // An explicit switch off is safe for this binary field even on older imports.
+  if((prev===undefined||prev===null)&&!(field==='available_for_order'&&val==='0'))return;
   seen.add(key);
   changes.push({field,value:String(val),...(loc?{language_id:primaryLang}:{})});
  };
@@ -142,7 +143,8 @@ function deriveCentralProductIntent(before,desired,config={}){
   if(dDet[key]!==undefined&&dDet[key]!==null&&dDet[key]!==''&&String(bDet[key]??'')!==String(dDet[key]??''))push(field,String(dDet[key]));
  }
  for(const [key,field] of [['availableForOrder','available_for_order'],['showPrice','show_price'],['onlineOnly','online_only'],['onSale','on_sale'],['showCondition','show_condition'],['lowStockAlert','low_stock_alert']]){
-  if(dDet[key]!==undefined&&Boolean(bDet[key])!==Boolean(dDet[key]))push(field,dDet[key]?'1':'0');
+  if(dDet[key]!==undefined&&(Boolean(bDet[key])!==Boolean(dDet[key])
+   ||(key==='availableForOrder'&&dDet[key]===false&&bDet[key]==null)))push(field,dDet[key]?'1':'0');
  }
  return changes.length?{resource:'products',recordId:before.id,changes}:null;
 }
@@ -302,6 +304,9 @@ export function centralProductSyncPlan(job){
  const record=intent.resource==='products'?centralProductRecord(before):centralCombinationRecord(before,variant,{...(job.source_combinations?.[variant.id]||{}),...(before.details?.copyVariantMetadata?.[variant.id]||{})});
  const expected=changes.map(change=>{
   const value=LOCALIZED_PRODUCT_FIELDS.includes(change.field)&&intent.resource==='products'?localized(record.__localized?.[change.field]??record[change.field],change.language_id):record[change.field];
+  if(value==null&&intent.resource==='products'&&change.field==='available_for_order'&&change.value==='0'){
+   return {...change,before:'1'};
+  }
   if(value===undefined||value===null)throw Error('Falta el valor anterior de '+change.field+'; no se sobrescribirá la web a ciegas.');
   return {...change,before:String(value)};
  });

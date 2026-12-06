@@ -1,16 +1,16 @@
-import {credentialLifetime} from './connection-maintenance.js?v=2612063900000000000000000000000000000027';
-import {backupRetentionCount} from './backup-retention.js?v=2612063900000000000000000000000000000027';
+import {credentialLifetime} from './connection-maintenance.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {backupRetentionCount} from './backup-retention.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 
-import {state,isAdmin} from './state.js?v=2612063900000000000000000000000000000027';
-import {esc} from './utils.js?v=2612063900000000000000000000000000000027';
-import {btn,kpi} from './components.js?v=2612063900000000000000000000000000000027';
+import {state,isAdmin} from './state.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {esc} from './utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {btn,kpi} from './components.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 
 let connectionStatus=null,connectionOwner='',maintenanceStatus=null,maintenanceOwner='';
 export function setOneDriveMaintenance(value){maintenanceStatus=value;maintenanceOwner=state.user?.email||'';}
 export function setOneDriveStatus(value){connectionStatus=value?{...value,fetched_at:new Date().toISOString()}:value;connectionOwner=state.user?.email||'';if(value&&Object.hasOwn(value,'credential_expires_at'))setOneDriveMaintenance(value);}
 export async function oneDriveRequest(action,values={}){
  if(!isAdmin())throw new Error('Solo administración puede configurar OneDrive.');
- const {sb}=await import('./api.js?v=2612063900000000000000000000000000000027');
+ const {sb}=await import('./api.js?v=966f148286c279d23d08c84aa09eb65591d2e66b');
  const {data,error}=await sb.functions.invoke('totus-onedrive',{body:{action,...values}});
  if(error){
   let message='No se pudo contactar con la conexión de OneDrive.';
@@ -54,7 +54,7 @@ export function oneDrivePanel(){
  <div class="inline-actions">${btn('Preparar autorización de Microsoft','onedrive-begin','secondary',s.configured?'':'disabled')}</div>`}
  `}
  ${s?.connected&&s?.mirror?`<div class="note"><b>Documentos con copia verificada: ${Number(s.mirror.verified)||0} de ${Number(s.mirror.total)||0}</b><p>${Number(s.mirror.pending)||0} pendientes. La copia por lotes se ejecuta en Supabase cada dos minutos y se detiene cuando no queda nada pendiente. Las vistas previas y descargas utilizan OneDrive cuando el documento está verificado. Las nuevas subidas siguen disponibles desde Supabase mientras se completa su traslado.</p><progress aria-label="Documentos copiados y comprobados en OneDrive" max="${Math.max(1,Number(s.mirror.total)||0)}" value="${Number(s.mirror.verified)||0}" style="width:100%"></progress></div>${s.mirror.last_error?'<p class="note warn">Último lote: '+esc(s.mirror.last_error)+'</p>':''}${s.mirror.running?'<p role="status">Copia en curso en el servidor.</p>':''}${btn('Copiar siguiente lote de documentos','onedrive-mirror','secondary',s.tested_at&&s.mirror.pending&&!s.mirror.running?'':'disabled')}`:''}
-${s?.connected&&s?.backups?`<div class="note"><b>Copias completas verificadas en OneDrive: ${Number(s.backups.verified)||0} de ${Number(s.backups.maximum)||backupRetentionCount(state.data.backupConfig?.retention_days)} como máximo</b><p>${Number(s.backups.pending)||0} en preparación. La copia nocturna de las 00:35 se guarda y verifica directamente aquí. En Supabase solo queda su índice pequeño.</p>${s.backups.last_error?'<p class="warn-text">'+esc(s.backups.last_error)+'</p>':''}${s.backups.running?'<p role="status">Copiando la seguridad en el servidor.</p>':''}</div>${btn('Actualizar copia en OneDrive','onedrive-backup-mirror','secondary',s.tested_at&&!s.backups.running?'':'disabled')}`:''}
+${s?.connected&&s?.backups?(()=>{const bc=state.data.backupConfig||{},bt=String(bc.run_hour??3).padStart(2,'0')+':'+String(bc.run_minute??0).padStart(2,'0');return `<div class="note"><b>Copias completas verificadas en OneDrive: ${Number(s.backups.verified)||0} de ${Number(s.backups.maximum)||backupRetentionCount(bc.retention_days)} como máximo</b><p>${Number(s.backups.pending)||0} en preparación. ${bc.enabled?'La copia programada ('+bt+' Madrid) se guarda y verifica directamente aquí.':'Cuando actives las copias programadas, se guardarán y verificarán aquí.'} En Supabase solo queda su índice pequeño.</p>${s.backups.last_error?'<p class="warn-text">'+esc(s.backups.last_error)+'</p>':''}${s.backups.running?'<p role="status">Copiando la seguridad en el servidor.</p>':''}</div>${btn('Actualizar copia en OneDrive','onedrive-backup-mirror','secondary',s.tested_at&&!s.backups.running?'':'disabled')}`;})():''}
  ${s?.quota?.available?`<div class="note"><b>Espacio de tu cuenta OneDrive</b><p>${(Number(s.quota.used)/1073741824).toLocaleString('es-ES',{maximumFractionDigits:2})} GB usados · ${(Number(s.quota.remaining)/1073741824).toLocaleString('es-ES',{maximumFractionDigits:2})} GB libres · ${(Number(s.quota.total)/1073741824).toLocaleString('es-ES',{maximumFractionDigits:2})} GB de capacidad.</p></div>`:''}
  <p class="note">Solo se utiliza la carpeta exclusiva de TotusCentral. Los documentos sustituidos o retirados se conservan en «99 Archivo de documentos retirados». La contabilidad, los usuarios y los permisos permanecen en Supabase.</p>
  </section></div>`;
@@ -68,7 +68,7 @@ export function oneDriveStorageCard(monthlyGrowth=0){
  const gb=v=>(Number(v)/1073741824).toLocaleString('es-ES',{maximumFractionDigits:1})+' GB';
  const years=known&&monthlyGrowth>0?Number(q.remaining)/(monthlyGrowth*(keep+1)*12):null;
  return `<article class="storage-provider-card storage-provider-onedrive"><header class="storage-service-heading"><h3>OneDrive</h3><p>Facturas, documentos y copias de seguridad</p></header>
- <div class="storage-capacity-row"><div class="storage-capacity-label"><b>Cuenta completa</b><span>${known?gb(q.used)+' de '+gb(q.total):'Capacidad pendiente de consultar'}</span></div><div class="storage-capacity-meter">${known?'<progress aria-label="Espacio ocupado de la cuenta OneDrive" max="'+Number(q.total)+'" value="'+Number(q.used)+'"></progress><span><b>'+gb(q.remaining)+'</b> libres</span>':'<span>'+(!s?'Consultando conexión…':s.connected?'Microsoft no ha facilitado la capacidad.':'Conexión pendiente')+'</span>'}</div><div class="storage-capacity-duration"><span>Duración estimada para Totus</span><b>${years!==null?(years>10?'Más de 10 años':years.toLocaleString('es-ES',{maximumFractionDigits:1})+' años'):'Sin estimación'}</b></div></div>
- <p class="storage-service-footnote">${s?.mirror?'Totus: '+size(s.mirror.verified_bytes)+' en documentos':'Documentos: consultando…'} · ${s?.backups?size(s.backups.bytes)+' en copias':'copias: consultando…'}. La barra incluye tus otros archivos. Estimación con ${keep} copias y 9 meses de actividad de Totus, sin prever otros usos de la cuenta.</p>
- <span class="storage-connection-label">${s?.connected?'Conectado':s?'Conexión pendiente':'Consultando…'}${s?.mirror?' · '+Number(s.mirror.verified||0)+' documentos verificados':''}</span></article>`;
+ <div class="storage-capacity-row"><div class="storage-capacity-label"><b>Cuenta completa</b><span>${known?gb(q.used)+' de '+gb(q.total):s?.error?'No se pudo consultar':'Capacidad pendiente de consultar'}</span></div><div class="storage-capacity-meter">${known?'<progress aria-label="Espacio ocupado de la cuenta OneDrive" max="'+Number(q.total)+'" value="'+Number(q.used)+'"></progress><span><b>'+gb(q.remaining)+'</b> libres</span>':'<span>'+(!s?'Consultando conexión…':s.error?'Error al consultar OneDrive (pulsa Actualizar)':s.connected?'Microsoft no ha facilitado la capacidad.':'Conexión pendiente')+'</span>'}</div><div class="storage-capacity-duration"><span>Duración estimada para Totus</span><b>${years!==null?(years>10?'Más de 10 años':years.toLocaleString('es-ES',{maximumFractionDigits:1})+' años'):'Sin estimación'}</b></div></div>
+ <p class="storage-service-footnote">${s?.mirror?'Totus: '+size(s.mirror.verified_bytes)+' en documentos':s?.error?'Documentos: error de lectura':'Documentos: consultando…'} · ${s?.backups?size(s.backups.bytes)+' en copias':s?.error?'copias: error de lectura':'copias: consultando…'}. La barra incluye tus otros archivos. Estimación con ${keep} copias y 9 meses de actividad de Totus, sin prever otros usos de la cuenta.</p>
+ <span class="storage-connection-label">${s?.error?'Error de conexión':s?.connected?'Conectado':s?'Conexión pendiente':'Consultando…'}${s?.mirror?' · '+Number(s.mirror.verified||0)+' documentos verificados':''}</span></article>`;
 }

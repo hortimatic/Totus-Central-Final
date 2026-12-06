@@ -1,37 +1,69 @@
-import {esc} from './utils.js?v=2612063900000000000000000000000000000027';
-import {directoryText} from './contact-directory-core.js?v=2612063900000000000000000000000000000027';
-import {confirmProductDialog} from './productos-dialogs.js?v=2612063900000000000000000000000000000027';
-import {createCategorySession} from './product-categories-session.js?v=2612063900000000000000000000000000000027';
-import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=2612063900000000000000000000000000000027';
+import {esc} from './utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {directoryText} from './contact-directory-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {confirmProductDialog} from './productos-dialogs.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {createCategorySession} from './product-categories-session.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 
 export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChanged=()=>{},onState=()=>{}}){
  const session=createCategorySession({rpc,invoke,actor,can}),cache=new Map();
- let host=null,shop=null,owner=null,epoch=0,busy=false,message='',query='',direction='asc',sortField='name',data=null,editor=null;
+ let host=null,shop=null,owner=null,epoch=0,busy=false,message='',query='',statusFilter='all',direction='asc',sortField='name',data=null,editor=null;
  const valid=(el,n,who)=>host===el&&el?.isConnected&&epoch===n&&owner===who&&actor()===who;
  const language=()=>String((data?.languages.find(l=>l.iso_code==='es'&&String(l.active)==='1')||data?.languages.find(l=>String(l.active)==='1'))?.id||'');
- const localized=()=>categoryHierarchy((data?.items||[]).map(row=>({...row,__label:directoryText(row.name,language())})),{query,direction,sortField});
+ const localized=()=>{
+  const tree=categoryHierarchy((data?.items||[]).map(row=>({...row,__label:directoryText(row.name,language())})),{query,direction,sortField});
+  if(statusFilter==='active')return tree.filter(r=>['1',1].includes(r.active));
+  if(statusFilter==='inactive')return tree.filter(r=>!['1',1].includes(r.active));
+  return tree;
+ };
  function renderTableBody(rows,editable,name){
   const tbody=host?.querySelector('.prd-category-table tbody');
   const countEl=host?.querySelector('[data-category-count]');
   const noticeEl=host?.querySelector('.prd-category-notice');
   if(!tbody)return false;
-  if(countEl)countEl.textContent=rows.length+' categorías'+(data?.checkedAt?' · '+new Date(data.checkedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'');
+  const allItems=data?.items||[];
+  const childCounts=new Map();for(const r of allItems){const p=String(r.id_parent||'0');childCounts.set(p,(childCounts.get(p)||0)+1);}
+  if(countEl)countEl.textContent=rows.length+' de '+allItems.length+' categorías'+(data?.checkedAt?' · '+new Date(data.checkedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'');
   if(noticeEl)noticeEl.textContent=busy?'Sincronizando las categorías de '+name+'…':message;
-  tbody.innerHTML=rows.map(row=>'<tr><td><span class="prd-category-name" style="--category-depth:'+Math.min(row.depth,12)+'" title="'+esc(row.path)+'">'+(row.depth?'<span aria-hidden="true">↳ </span>':'')+'<strong>'+esc(row.label)+'</strong></span></td><td>'+esc(row.id)+'</td><td>'+(['1',1].includes(row.active)?'Activa':'Inactiva')+'</td><td><div class="inline-actions"><button class="btn secondary" type="button" data-category-action="edit" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('edit')?'disabled':'')+' aria-label="Editar '+esc(row.label)+'">Editar</button><button class="btn secondary" type="button" data-category-action="child" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('create')?'disabled':'')+' aria-label="Crear subcategoría de '+esc(row.label)+'">Subcategoría</button></div></td></tr>').join('')+(rows.length?'':'<tr><td colspan="4">'+(query?'No hay categorías para esta búsqueda.':'Todavía no hay categorías en esta tienda.')+'</td></tr>');
+  const canDelete=!!data?.website&&editable&&(can('delete')||can('edit'));
+  tbody.innerHTML=rows.map(row=>{
+   const isRoot=String(row.id_parent)==='0'||String(row.is_root_category)==='1'||String(row.id)==='1'||String(row.id)==='2';
+   const children=childCounts.get(String(row.id))||0;
+   const active=['1',1].includes(row.active);
+   const badges=(isRoot?'<span class="prd-cat-tag prd-cat-tag--root">Principal</span>':'')+(children?'<span class="prd-cat-tag">'+children+' subcat.</span>':'');
+   const deleteBtn=canDelete&&!isRoot&&!children?'<button class="btn secondary" type="button" data-category-action="delete" data-id="'+esc(row.id)+'" '+(busy?'disabled':'')+' aria-label="Eliminar '+esc(row.label)+'">Eliminar</button>':'';
+   return '<tr><td><span class="prd-category-name" style="--category-depth:'+Math.min(row.depth,12)+'" title="'+esc(row.path)+'">'+(row.depth?'<span class="prd-cat-branch" aria-hidden="true">↳ </span>':'')+'<strong>'+esc(row.label)+'</strong>'+badges+'</span></td><td>'+esc(row.id)+'</td><td><span class="prd-cat-status '+(active?'prd-cat-status--on':'prd-cat-status--off')+'">'+(active?'Activa':'Inactiva')+'</span></td><td><div class="inline-actions"><button class="btn secondary" type="button" data-category-action="edit" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('edit')?'disabled':'')+' aria-label="Editar '+esc(row.label)+'">Editar</button><button class="btn secondary" type="button" data-category-action="child" data-id="'+esc(row.id)+'" '+(busy||!editable||!can('create')?'disabled':'')+' aria-label="Crear subcategoría de '+esc(row.label)+'">Subcategoría</button>'+deleteBtn+'</div></td></tr>';
+  }).join('')+(rows.length?'':'<tr><td colspan="4">'+(query||statusFilter!=='all'?'No hay categorías para este filtro.':'Todavía no hay categorías en esta tienda.')+'</td></tr>');
   return true;
  }
  function render(partial=false){
   if(!host)return;
-  const rows=localized(),editable=!!data&&(!data.website||data.connected),name=storeName(shop);
+  const rows=localized(),allItems=data?.items||[],editable=!!data&&(!data.website||data.connected),name=storeName(shop);
   if(partial&&renderTableBody(rows,editable,name))return;
+  const activeCount=allItems.filter(r=>['1',1].includes(r.active)).length,inactiveCount=allItems.length-activeCount,subCount=allItems.filter(r=>!['0','1','2'].includes(String(r.id_parent||'0'))).length;
   const heading=(field,label)=>'<th aria-sort="'+(sortField===field?(direction==='asc'?'ascending':'descending'):'none')+'"><button type="button" class="tc-sort-button" data-category-action="sort" data-field="'+field+'" aria-label="Ordenar categorías por '+label+'">'+label+' <span class="tc-sort-arrow" aria-hidden="true">'+(sortField===field?(direction==='asc'?'↑':'↓'):'↕')+'</span></button></th>';
-  host.innerHTML='<section class="prd-categories" aria-label="Categorías y subcategorías"><header class="prd-category-heading"><div><h3>Categorías y subcategorías</h3><p>'+esc(name)+(data?.website?' · Web vinculada':' · Tienda física')+'</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-category-action="refresh" '+(busy?'disabled':'')+'>'+(data?.website?'Sincronizar con la web':'Actualizar')+'</button><button type="button" class="btn primary" data-category-action="create" '+(busy||!editable||!can('create')?'disabled':'')+'>Crear categoría</button></div></header><div class="prd-category-tools"><label>Buscar categoría<input type="search" data-category-query placeholder="Nombre, ID o ruta" value="'+esc(query)+'" '+(busy?'disabled':'')+'></label><span data-category-count>'+rows.length+' categorías'+(data?.checkedAt?' · '+new Date(data.checkedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'')+'</span></div><p role="status" class="prd-category-notice">'+esc(busy?'Sincronizando las categorías de '+name+'…':message)+'</p><div class="prd-category-table"><table><thead><tr>'+heading('name','Nombre')+heading('id','ID')+heading('active','Estado')+'<th>Acciones</th></tr></thead><tbody></tbody></table></div><p class="small muted">'+(data?.website?'Los cambios se publican únicamente en la web vinculada a '+esc(name)+'. Sincronizar recoge también los cambios hechos en esa web.':'Estas categorías se guardan en '+esc(name)+' y están disponibles en sus productos.')+'</p></section>';
+  host.innerHTML='<section class="prd-categories" aria-label="Categorías y subcategorías"><header class="prd-category-heading"><div><h3>Categorías y subcategorías</h3><p>'+esc(name)+(data?.website?' · Web vinculada (sincronización bidireccional)':' · Tienda física')+'</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-category-action="refresh" '+(busy?'disabled':'')+'>'+(data?.website?'Sincronizar con la web':'Actualizar')+'</button><button type="button" class="btn primary" data-category-action="create" '+(busy||!editable||!can('create')?'disabled':'')+'>Crear categoría</button></div></header><div class="prd-category-summary" aria-label="Resumen de categorías"><span>Total: <b>'+allItems.length+'</b></span><span>Activas: <b>'+activeCount+'</b></span><span>Inactivas: <b>'+inactiveCount+'</b></span><span>Subcategorías: <b>'+subCount+'</b></span></div><div class="prd-category-tools"><label>Buscar categoría<input type="search" data-category-query placeholder="Nombre, ID o ruta" value="'+esc(query)+'" '+(busy?'disabled':'')+'></label><label>Estado<select data-category-status '+(busy?'disabled':'')+'>'+[['all','Todas'],['active','Solo activas'],['inactive','Solo inactivas']].map(([v,l])=>'<option value="'+v+'" '+(statusFilter===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label><span data-category-count>'+rows.length+' de '+allItems.length+' categorías'+(data?.checkedAt?' · '+new Date(data.checkedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'')+'</span></div><p role="status" class="prd-category-notice">'+esc(busy?'Sincronizando las categorías de '+name+'…':message)+'</p><div class="prd-category-table"><table><thead><tr>'+heading('name','Nombre')+heading('id','ID')+heading('active','Estado')+'<th>Acciones</th></tr></thead><tbody></tbody></table></div><p class="small muted">'+(data?.website?'Los cambios se publican en '+esc(name)+' y se reflejan automáticamente aquí. Pulsa «Sincronizar con la web» para traer cambios hechos en PrestaShop.':'Estas categorías se guardan en '+esc(name)+' y están disponibles en sus productos.')+'</p></section>';
   renderTableBody(rows,editable,name);
  }
- async function refresh(sync=false){
+ async function refresh(sync=false,{autoSync=false}={}){
   if(busy||!host)return;const el=host,n=epoch,who=owner;busy=true;message='';render();
-  try{let next=await session.load(shop);if(!valid(el,n,who))return;data=next;render();if(sync&&next.website){next=await session.synchronize();if(!valid(el,n,who))return;data=next;await onChanged(shop);}cache.set(shop,data);message=sync&&data.website?'Categorías de la web verificadas y guardadas en '+storeName(shop)+'.':'';}
+  try{let next=await session.load(shop);if(!valid(el,n,who))return;data=next;render();if((sync||autoSync)&&next.website&&next.connected){next=await session.synchronize();if(!valid(el,n,who))return;data=next;await onChanged(shop);}cache.set(shop,data);message=(sync||autoSync)&&data.website?'Categorías de la web verificadas y guardadas en '+storeName(shop)+'.':'';}
   catch(e){if(valid(el,n,who))message=e.message;}
+  finally{if(valid(el,n,who)){busy=false;render();}}
+ }
+ async function removeCategory(id){
+  if(busy||editor||!data)return;
+  const el=host,n=epoch,who=owner,target=shop,row=data.items.find(r=>String(r.id)===String(id));
+  if(!row)return;
+  const label=directoryText(row.name,language())||'#'+id;
+  if(!await confirmProductDialog(el,'¿Eliminar definitivamente la categoría «'+label+'» de '+storeName(target)+'? Solo se eliminará si no tiene subcategorías ni productos asociados.',{title:'Eliminar categoría',acceptLabel:'Eliminar'}))return;
+  if(!valid(el,n,who)||shop!==target)return;
+  busy=true;message='Eliminando categoría en '+storeName(target)+'…';render();
+  try{
+   await session.remove(id);if(!valid(el,n,who))return;
+   data=await session.synchronize();if(!valid(el,n,who))return;
+   cache.set(target,data);await onChanged(target);
+   message='Categoría «'+label+'» eliminada y sincronizada en '+storeName(target)+'.';
+  }catch(e){if(valid(el,n,who))message=e.message;}
   finally{if(valid(el,n,who)){busy=false;render();}}
  }
  async function edit(id=null,parentId=null){
@@ -62,11 +94,11 @@ export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChan
   el.append(dialog);dialog.showModal();form.elements.name.focus();
  }
  function mount(el,store){
-  unmount();host=el;shop=store;owner=actor();data=cache.get(store)||null;busy=false;message='';query='';render();
-  host.onclick=e=>{const b=e.target.closest('[data-category-action]');if(!b||b.disabled)return;e.stopPropagation();const a=b.dataset.categoryAction;if(a==='refresh')void refresh(true);if(a==='create')void edit();if(a==='edit')void edit(b.dataset.id);if(a==='child')void edit(null,b.dataset.id);if(a==='sort'){const next=b.dataset.field;if(!['name','id','active'].includes(next))return;direction=sortField===next&&direction==='asc'?'desc':'asc';sortField=next;render();}};
-  host.onchange=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render(true);}};
+  unmount();host=el;shop=store;owner=actor();data=cache.get(store)||null;busy=false;message='';query='';statusFilter='all';render();
+  host.onclick=e=>{const b=e.target.closest('[data-category-action]');if(!b||b.disabled)return;e.stopPropagation();const a=b.dataset.categoryAction;if(a==='refresh')void refresh(true);if(a==='create')void edit();if(a==='edit')void edit(b.dataset.id);if(a==='child')void edit(null,b.dataset.id);if(a==='delete')void removeCategory(b.dataset.id);if(a==='sort'){const next=b.dataset.field;if(!['name','id','active'].includes(next))return;direction=sortField===next&&direction==='asc'?'desc':'asc';sortField=next;render();}};
+  host.onchange=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render(true);}if(e.target.matches('[data-category-status]')){e.stopPropagation();statusFilter=e.target.value;render(true);}};
   host.oninput=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render(true);}};
-  void refresh(false);
+  void refresh(false,{autoSync:!cache.has(store)});
  }
  function unmount(){epoch++;if(host){host.onclick=null;host.onchange=null;host.oninput=null;}host=null;busy=false;}
  function dispose(){unmount();editor?.close();editor=null;session.dispose();cache.clear();}

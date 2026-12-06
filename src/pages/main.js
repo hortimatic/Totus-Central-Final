@@ -1,38 +1,38 @@
-import {localStoreHost} from '../local-store-workspace.js?v=2612063900000000000000000000000000000027';
-import {WEBSITE_CHOICES} from '../website-registry.js?v=2612063900000000000000000000000000000027';
-import {directoryPageHtml} from '../contact-directory-ui.js?v=2612063900000000000000000000000000000027';
-import {apiManagerHtml} from '../api-manager.js?v=2612063900000000000000000000000000000027';
-import {automationsPage} from '../automations-ui.js?v=2612063900000000000000000000000000000027';
-import {prestashopWorkspacePage} from '../prestashop-ui.js?v=2612063900000000000000000000000000000027';
-import {productosWorkspacePage} from '../productos-ui.js?v=2612063900000000000000000000000000000027';
-import {appearancePage} from '../appearance-ui.js?v=2612063900000000000000000000000000000027';
-import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=2612063900000000000000000000000000000027';
-import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=2612063900000000000000000000000000000027';
-import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=2612063900000000000000000000000000000027';
-import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=2612063900000000000000000000000000000027';
-import {discountScenarios} from '../pricing-discounts.js?v=2612063900000000000000000000000000000027';
-import {draftVariantRow} from '../pricing-drafts.js?v=2612063900000000000000000000000000000027';
-import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=2612063900000000000000000000000000000027';
-import {stockPage} from '../stock-ui.js?v=2612063900000000000000000000000000000027';
-import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=2612063900000000000000000000000000000027';
-import {normalizeReportOrder} from '../report-layout.js?v=2612063900000000000000000000000000000027';
-import {taxExpenseRecord} from '../tax-expense.js?v=2612063900000000000000000000000000000027';
-import {incomeBreakdown} from '../income-breakdown.js?v=2612063900000000000000000000000000000027';
-import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=2612063900000000000000000000000000000027';
-import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=2612063900000000000000000000000000000027';
-import {planStorage} from '../storage-planning.js?v=2612063900000000000000000000000000000027';
-import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=2612063900000000000000000000000000000027';
-import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=2612063900000000000000000000000000000027';
-import {SUPABASE_URL} from '../config.js?v=2612063900000000000000000000000000000027';
-import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=2612063900000000000000000000000000000027';
-import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=2612063900000000000000000000000000000027';
-import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=2612063900000000000000000000000000000027';
-import {sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=2612063900000000000000000000000000000027';
-import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=2612063900000000000000000000000000000027';
-import {expenseAttachedInvoices} from '../expense-register.js?v=2612063900000000000000000000000000000027';
-import {selectExpenses} from '../expense-selection.js?v=2612063900000000000000000000000000000027';
-import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=2612063900000000000000000000000000000027';
-import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=2612063900000000000000000000000000000027';
+import {localStoreHost} from '../local-store-workspace.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {WEBSITE_CHOICES} from '../website-registry.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {directoryPageHtml} from '../contact-directory-ui.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {apiManagerHtml} from '../api-manager.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {automationsPage} from '../automations-ui.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {prestashopWorkspacePage} from '../prestashop-ui.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {productosWorkspacePage} from '../productos-ui.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {appearancePage} from '../appearance-ui.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {discountScenarios} from '../pricing-discounts.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {draftVariantRow} from '../pricing-drafts.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {stockPage} from '../stock-ui.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {normalizeReportOrder} from '../report-layout.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {taxExpenseRecord} from '../tax-expense.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {incomeBreakdown} from '../income-breakdown.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {planStorage} from '../storage-planning.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {SUPABASE_URL} from '../config.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {expenseAttachedInvoices} from '../expense-register.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {selectExpenses} from '../expense-selection.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 
 const stores=()=>state.data.stores.filter(x=>x.active!==false);
 const storeName=id=>state.data.stores.find(x=>x.id===id)?.name||'—';
@@ -649,10 +649,39 @@ export function administracion(){
 }
 function adminUsersHtml(){
  if(!isAdmin())return '<section class="card card-pad"><h2>Usuarios</h2><div class="note">Solo el administrador gestiona usuarios.</div></section>';
- const showDeleted=!!getView('administracion').showDeleted;const rows=state.data.team.filter(r=>!r.purged_at&&(showDeleted?!!r.deleted_at:!r.deleted_at));
+ const view=getView('administracion');
+ const storeFilter=view.userStoreFilter||'all';
+ const knownStores=WEBSITE_CHOICES.length?WEBSITE_CHOICES:[{key:'hortimatic',name:'Hortimatic'},{key:'newoldsmok',name:'NewOldSmok'}];
+ const selectedSite=storeFilter==='all'?null:knownStores.find(s=>s.key===storeFilter)||null;
+ const storeTabs=`<div class="tabs admin-user-store-tabs" role="tablist" aria-label="Filtrar por tienda">${[['all','Todos'],...knownStores.map(s=>[s.key,s.name])].map(([key,label])=>`<button type="button" class="tab ${storeFilter===key?'active':''}" data-action="admin-user-store-filter" data-store="${esc(key)}" role="tab" aria-selected="${storeFilter===key}">${esc(label)}</button>`).join('')}</div>`;
+ const showDeleted=!!view.showDeleted;
+ const matchesStore=(r)=>{
+  if(!selectedSite)return true;
+  const val=String(r.store||'').trim().toLowerCase();
+  return val===selectedSite.key.toLowerCase()||val===selectedSite.name.toLowerCase();
+ };
+ const rows=state.data.team.filter(r=>!r.purged_at&&(showDeleted?!!r.deleted_at:!r.deleted_at)&&matchesStore(r));
  const userAvatar=r=>{const p=(state.data.profiles||[]).find(x=>x.id===r.user_id||String(x.email||'').toLowerCase()===String(r.email||'').toLowerCase());const photoUrl=p?.avatar_url||p?.photo_url||p?.preferences?.account_profile?.photo||'';const ini=String(r.full_name||r.email||'U').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();return photoUrl&&/^(?:https?:|data:image\/)/i.test(photoUrl)?`<img class="tc-user-avatar" src="${esc(photoUrl)}" alt="${esc(r.full_name)}" loading="lazy" onerror="this.outerHTML='<span class=\\'tc-user-avatar\\'>${esc(ini)}</span>'">`:`<span class="tc-user-avatar" aria-hidden="true">${esc(ini)}</span>`;};
- const headers=[{label:'Usuario',html:r=>`<div class="tc-user-cell">${userAvatar(r)}<div><b>${esc(r.full_name)}</b><div class="small muted">${esc(r.email)}</div></div></div>`},{label:'Rol',html:r=>esc(state.data.roles.find(role=>role.code===r.role)?.name||r.role)},{label:'Puesto',html:r=>esc(r.job_title||'—')},{label:'Estado',html:r=>stateBadge(r.active?'activo':'inactivo')},{label:'Acciones',html:r=>r.deleted_at?`<div class="inline-actions">${btn('Recuperar usuario','user-restore','secondary',`data-email="${esc(r.email)}"`)}${btn('Eliminar definitivamente','user-purge','danger',`data-email="${esc(r.email)}"`)}${r.auth_cleanup_pending?btn('Completar retirada','user-delete','danger',`data-email="${esc(r.email)}"`):''}</div>`:`<div class="inline-actions">${btn('Editar','user-edit','secondary',`data-email="${esc(r.email)}"`)}${r.role!=='admin'?btn('Permisos','user-permissions','secondary',`data-email="${esc(r.email)}"`):''}</div>`}];
- return `<section class="card table-card"><div class="section-head card-pad"><div><h2>Usuarios</h2><p>Los permisos generales se configuran en Roles y permisos. Las excepciones se editan en la fila de cada usuario. Administración siempre mantiene control total.</p></div><div class="inline-actions">${btn(showDeleted?'Ver usuarios':'Usuarios eliminados','user-show-deleted','secondary')}${btn('Configurar roles','admin-section','secondary','data-section="roles"')}${btn('+ Nuevo usuario','user-new','primary')}</div></div>${table(headers,rows,{emptyTitle:'Sin usuarios'})}</section>`;
+ const headers=[{label:'Usuario',html:r=>`<div class="tc-user-cell">${userAvatar(r)}<div><b>${esc(r.full_name)}</b><div class="small muted">${esc(r.email)}</div></div></div>`},{label:'Rol',html:r=>esc(state.data.roles.find(role=>role.code===r.role)?.name||r.role)},{label:'Tienda / centro',html:r=>esc(r.store||'General')},{label:'Puesto',html:r=>esc(r.job_title||'—')},{label:'Estado',html:r=>stateBadge(r.active?'activo':'inactivo')},{label:'Acciones',html:r=>r.deleted_at?`<div class="inline-actions">${btn('Recuperar usuario','user-restore','secondary',`data-email="${esc(r.email)}"`)}${btn('Eliminar definitivamente','user-purge','danger',`data-email="${esc(r.email)}"`)}${r.auth_cleanup_pending?btn('Completar retirada','user-delete','danger',`data-email="${esc(r.email)}"`):''}</div>`:`<div class="inline-actions">${btn('Editar','user-edit','secondary',`data-email="${esc(r.email)}"`)}${r.role!=='admin'?btn('Permisos','user-permissions','secondary',`data-email="${esc(r.email)}"`):''}</div>`}];
+ const centralSection=`<section class="card table-card"><div class="section-head card-pad"><div><h2>Usuarios de Totus Central${selectedSite?' · '+esc(selectedSite.name):''}</h2><p>Cuentas de acceso a Totus Central y TotusTPV. Los permisos generales se configuran en Roles y permisos y las excepciones en cada usuario.</p></div><div class="inline-actions">${btn(showDeleted?'Ver usuarios':'Usuarios eliminados','user-show-deleted','secondary')}${btn('Configurar roles','admin-section','secondary','data-section="roles"')}${btn('+ Nuevo usuario','user-new','primary')}</div></div>${table(headers,rows,{emptyTitle:selectedSite?'Sin usuarios asignados a '+selectedSite.name:'Sin usuarios'})}</section>`;
+ const psState=state.data.prestashopUsers||{};
+ const targetStores=selectedSite?[selectedSite]:knownStores;
+ const psRows=targetStores.flatMap(site=>{
+  const entry=psState[site.key];
+  return (entry?.employees||[]).map(emp=>({...emp,_storeKey:site.key,_storeName:site.name}));
+ });
+ const psErrors=targetStores.map(site=>psState[site.key]?.error?`${site.name}: ${psState[site.key].error}`:'').filter(Boolean);
+ const psLoading=targetStores.some(site=>psState[site.key]?.loading);
+ const psLoaded=targetStores.some(site=>psState[site.key]?.loaded);
+ const psHeaders=[
+  {label:'Empleado PrestaShop',html:r=>`<b>${esc((r.firstname+' '+r.lastname).trim()||'Sin nombre')}</b><div class="small muted">${esc(r.email||'—')}</div>`},
+  {label:'Tienda',html:r=>`<span class="badge info">${esc(r._storeName)}</span>`},
+  {label:'Perfil PrestaShop',html:r=>esc(r.profile_name||('Perfil '+(r.id_profile||'1')))},
+  {label:'Estado',html:r=>stateBadge(r.active?'activo':'inactivo')},
+  {label:'Acciones',html:r=>`<div class="inline-actions">${btn('Editar','ps-user-edit','secondary',`data-store="${esc(r._storeKey)}" data-id="${esc(r.id)}"`)}${btn(r.active?'Desactivar':'Activar','ps-user-toggle','secondary',`data-store="${esc(r._storeKey)}" data-id="${esc(r.id)}" data-active="${r.active?'false':'true'}"`)}</div>`}
+ ];
+ const psSection=`<section class="card table-card" data-prestashop-users><div class="section-head card-pad"><div><h2>Usuarios de PrestaShop (Empleados de tienda)${selectedSite?' · '+esc(selectedSite.name):''}</h2><p>Empleados con acceso al Backoffice de cada tienda PrestaShop. Se gestionan de forma independiente y nunca se mezclan con Totus Central.</p></div><div class="inline-actions">${btn('Actualizar empleados','ps-users-refresh','secondary')}${btn('+ Nuevo empleado PrestaShop','ps-user-new','primary',selectedSite?`data-store="${esc(selectedSite.key)}"`:'')}</div></div>${psLoading?'<div class="card-pad"><p class="note" role="status">Consultando empleados de PrestaShop…</p></div>':''}${psErrors.length?`<div class="card-pad"><div class="note warn" role="alert">${psErrors.map(esc).join('<br>')}</div></div>`:''}${!psLoading&&!psLoaded&&!psErrors.length?'<div class="card-pad"><p class="note">Pulsa «Actualizar empleados» para cargar los empleados de las tiendas conectadas.</p></div>':''}${table(psHeaders,psRows,{emptyTitle:'Sin empleados de PrestaShop cargados'})}</section>`;
+ return `<div class="stack admin-users-page">${storeTabs}${centralSection}${psSection}</div>`;
 }
 function adminRolesHtml(){
  if(!isAdmin())return '<section class="card card-pad"><h2>Roles y permisos</h2><p>Solo el administrador puede gestionar roles.</p></section>';
@@ -685,30 +714,63 @@ function adminRolesHtml(){
 }
 function adminBusinessHtml(){
  const s=state.data.settings||{}; const locked=isAdmin()?'':'disabled';
- const storeRows=state.data.stores.map(st=>{const drawers=state.data.drawers.filter(d=>d.store_id===st.id);const webs=WEBSITE_CHOICES.filter(w=>w.business_id===st.id);const typeLabel=drawers.length?`Tienda física · ${drawers.length} ${drawers.length===1?'caja':'cajas'}`:'Solo online · Sin cajas físicas';return `<article class="admin-entity business-store-card"><header><div><h3>${esc(st.name)}</h3><div class="small muted">${esc(st.code||'')} · ${st.active?'Activo':'Inactivo'} · ${typeLabel}${webs.length?' · Web: '+webs.map(w=>esc(w.name)).join(', '):''}</div></div></header><div class="inline-actions">${isAdmin()?btn('Editar establecimiento','store-edit','secondary',`data-id="${st.id}"`)+btn('Limpiar o eliminar','admin-business-cleanup','secondary',`data-store="${st.id}"`):''}</div><div class="entity-children"><h4>Cajas del establecimiento</h4>${drawers.map(d=>`<div class="summary-row"><span><strong>${esc(d.name)}</strong><small class="muted"> · ${esc(d.code)}${d.active?'':' · Inactiva'}</small></span><div class="inline-actions">${isAdmin()?btn('Editar caja','drawer-edit','secondary',`data-id="${d.id}" data-store="${st.id}"`)+btn('Limpiar o eliminar caja','admin-business-cleanup','secondary',`data-store="${st.id}" data-drawer="${d.id}"`):''}</div></div>`).join('')||'<p class="small muted">Sin cajas físicas. Si este establecimiento solo vende online (PrestaShop), no necesita cajas; si tiene mostrador, añade una caja aquí.</p>'}${isAdmin()?btn('+ Añadir caja','drawer-new','secondary',`data-store="${st.id}"`):''}</div></article>`;}).join('');
- return `<div class="split business-layout">
-  <section class="card card-pad"><div class="section-head"><div><h2>Titular y datos fiscales</h2><p>Identidad que figura en los documentos del negocio. Cada establecimiento conserva sus cajas y su configuración.</p></div></div><div class="form-grid" style="margin-top:14px">${formField('Nombre y apellidos del titular','cfgBusiness',s.business_name||'','text',locked)}${formField('NIF','cfgTax',s.tax_id||'','text',locked)}${formField('Domicilio fiscal','cfgAddress',s.business_address||'','text',locked)}${formField('Email','cfgEmail',s.business_email||'','email',locked)}${formField('Teléfono','cfgPhone',s.business_phone||'','text',locked)}</div>${isAdmin()?`<div class="form-actions">${btn('Guardar datos','config-save','primary')}</div>`:''}</section>
-  <section class="card card-pad business-stores"><div class="section-head business-stores-head"><div><h2>Establecimientos y cajas</h2><p>Crea un establecimiento, añade sus cajas y asigna los usuarios desde Configuración → Caja del TPV. No necesitas conectar una web.</p></div>${isAdmin()?btn('+ Establecimiento','store-new','primary'):''}</div><div class="stack" style="margin-top:14px">${storeRows||'<div class="empty"><strong>Tu primer establecimiento</strong><p>Usa + Establecimiento para empezar. Después añade una caja y autoriza los usuarios que van a trabajar con ella.</p></div>'}</div></section>
+ const stores=state.data.stores||[],allDrawers=state.data.drawers||[];
+ const activeStores=stores.filter(st=>st.active!==false).length;
+ const activeDrawers=allDrawers.filter(d=>d.active!==false).length;
+ const linkedWebs=WEBSITE_CHOICES.filter(w=>w.status==='active').length;
+ const storeRows=stores.map(st=>{
+  const drawers=allDrawers.filter(d=>d.store_id===st.id);
+  const activeCount=drawers.filter(d=>d.active!==false).length;
+  const webs=WEBSITE_CHOICES.filter(w=>w.business_id===st.id);
+  const typeLabel=drawers.length?`Tienda física · ${activeCount}/${drawers.length} ${drawers.length===1?'caja activa':'cajas activas'}`:'Solo online · Sin cajas físicas';
+  return `<article class="admin-entity business-store-card"><header class="business-store-header"><div><div class="business-store-title"><h3>${esc(st.name)}</h3><span class="badge ${st.active?'ok':'warn'}">${st.active?'Activo':'Inactivo'}</span>${webs.map(w=>`<span class="badge info">${esc(w.name)}</span>`).join('')}</div><div class="small muted">${esc(st.code||'Sin código')} · ${typeLabel}</div></div><div class="inline-actions">${isAdmin()?btn('+ Añadir caja','drawer-new','primary',`data-store="${st.id}"`)+btn('Editar establecimiento','store-edit','secondary',`data-id="${st.id}"`)+btn('Limpiar o eliminar','admin-business-cleanup','secondary',`data-store="${st.id}"`):''}</div></header><div class="entity-children"><h4>Cajas del establecimiento (TotusTPV)</h4>${drawers.map(d=>`<div class="summary-row business-drawer-row"><div class="business-drawer-info"><strong>${esc(d.name)}</strong><span class="small muted">Código: ${esc(d.code||'—')}</span>${stateBadge(d.active?'activa':'inactiva')}</div><div class="inline-actions">${isAdmin()?btn('Editar caja','drawer-edit','secondary',`data-id="${d.id}" data-store="${st.id}"`)+btn('Limpiar o eliminar caja','admin-business-cleanup','secondary',`data-store="${st.id}" data-drawer="${d.id}"`):''}</div></div>`).join('')||'<p class="small muted">Sin cajas físicas. Si este establecimiento solo vende online (PrestaShop), no necesita cajas; si tiene mostrador, añade una caja aquí para operar en TotusTPV.</p>'}</div></article>`;
+ }).join('');
+ return `<div class="stack business-page">
+  <div class="kpis">${kpi('Establecimientos activos',activeStores+' de '+stores.length)}${kpi('Cajas TPV activas',activeDrawers+' de '+allDrawers.length)}${kpi('Tiendas web conectadas',String(linkedWebs))}${kpi('Operativa TPV',activeDrawers?'Listo para caja':'Sin cajas físicas')}</div>
+  <div class="split business-layout">
+   <section class="card card-pad"><div class="section-head"><div><h2>Titular y datos fiscales</h2><p>Identidad que figura en los tickets del TPV, facturas y documentos del negocio.</p></div></div><div class="form-grid" style="margin-top:14px">${formField('Nombre y apellidos del titular','cfgBusiness',s.business_name||'','text',locked)}${formField('NIF','cfgTax',s.tax_id||'','text',locked)}${formField('Domicilio fiscal','cfgAddress',s.business_address||'','text',locked)}${formField('Email','cfgEmail',s.business_email||'','email',locked)}${formField('Teléfono','cfgPhone',s.business_phone||'','text',locked)}</div>${isAdmin()?`<div class="form-actions">${btn('Guardar datos','config-save','primary')}</div>`:''}</section>
+   <section class="card card-pad business-stores"><div class="section-head business-stores-head"><div><h2>Establecimientos y cajas TPV</h2><p>Organiza tus tiendas físicas y cajas registradoras. Cada caja puede asignarse a operadores desde Configuración o TotusTPV.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-route="totustpv">Abrir TotusTPV</button>${isAdmin()?btn('+ Establecimiento','store-new','primary'):''}</div></div><div class="stack" style="margin-top:14px">${storeRows||'<div class="empty"><strong>Tu primer establecimiento</strong><p>Usa + Establecimiento para empezar. Después añade una caja y autoriza los usuarios que van a trabajar con ella.</p></div>'}</div></section>
+  </div>
  </div>`;
 }
 function adminFiscalHtml(){
  const s=state.data.settings||{}; const locked=isAdmin()?'':'disabled';
- return `<section class="card card-pad"><h2>Cierre de periodos</h2><p>Protege importes, fechas y clasificaciones históricas. El cierre operativo conserva los asuntos pendientes y no confirma la presentación fiscal.</p><p><b>${s.closed_through?'Protegido hasta '+fmtDate(s.closed_through):'Sin periodo protegido'}</b></p><p class="note">${esc(s.period_close_notes||'Sin anotaciones de cierre.')}</p>${isAdmin()?`<div class="form-grid">${formField('Último día del trimestre','periodCloseDate',s.closed_through||'','date')}<label class="wide">Motivo y pendientes<textarea id="periodCloseReason" rows="3">${esc(s.period_close_notes||'')}</textarea></label></div><div class="form-actions">${btn('Cerrar periodo','admin-period-close','primary')}${s.closed_through?btn('Reabrir periodos','admin-period-reopen','secondary'):''}</div>`:''}</section><section class="card card-pad"><div class="section-head"><div><h2>Configuración fiscal</h2><p>IVA y recargo se utilizan en Precio y como valores propuestos en facturas de venta nuevas. Los parámetros de IRPF actualizan la previsión de Fiscalidad. Guardar aquí no recalcula ni modifica facturas o gastos ya registrados.</p></div></div><div class="form-grid" style="margin-top:14px">
- ${formField('IVA venta (%)','cfgVat',s.default_sales_vat_rate??21,'number',locked+' step="0.1"')}${formField('Recargo equivalencia compra (%)','cfgPurchaseRe',s.purchase_re_rate??5.2,'number',locked+' step="0.1"')}${formField('Pago fraccionado IRPF (%)','cfgIrpf',s.irpf_prepayment_rate??20,'number',locked+' step="0.1"')}${formField('Difícil justificación (%)','cfgDifficultPct',s.difficult_expense_pct??5,'number',locked+' step="0.1"')}${formField('Tope anual difícil justificación','cfgDifficultCap',s.difficult_expense_annual_cap??2000,'number',locked+' step="0.01"')}
- <label class="check-field wide"><input id="cfgDifficultEnabled" type="checkbox" ${s.difficult_expense_enabled===false?'':'checked'} ${locked}> Aplicar difícil justificación en previsión</label>
- <p class="note wide">Las cuotas de autónomos se registran en Gastos, con la categoría Seguridad Social de autónomos. La previsión fiscal utiliza los gastos registrados y revisados.</p><label class="wide">Notas fiscales<textarea id="cfgFiscalNotes" rows="4" ${locked}>${esc(s.fiscal_notes||'')}</textarea></label>
- </div>${isAdmin()?`<div class="form-actions">${btn('Guardar configuración fiscal','config-save','primary')}</div>`:''}</section>
- <section class="card card-pad"><div class="section-head"><div><h2>Categorías de gastos</h2><p>Códigos usados por Gastos, fiscalidad y los libros Excel.</p></div>${isAdmin()?btn('+ Nueva categoría','expense-category-new','primary'):''}</div>
- <div class="stack" style="margin-top:12px">${state.data.categories.length?state.data.categories.slice().sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0)||String(a.name).localeCompare(String(b.name),'es')).map(c=>`<div class="summary-row"><div><b>${esc(c.name)}</b><div class="small muted">${esc(c.code)}${c.aeat_group?' · '+esc(c.aeat_group):''}${c.manager_code?' · gestor '+esc(c.manager_code):''}</div><div class="small"><span class="brand-swatch" style="background:#${EXPENSE_REPORT_COLORS[categoryReportGroup(c)]}"></span> Excel: ${esc(EXPENSE_REPORT_GROUPS.find(g=>g.value===categoryReportGroup(c))?.label||'Gastos fijos')}${c.report_group?'':' · automático; conserva colores originales'}</div></div><div>${stateBadge(c.active?'activo':'inactivo')}</div><div class="inline-actions">${isAdmin()?btn('Editar','expense-category-edit','secondary',`data-id="${c.id}"`):''}</div></div>`).join(''):'<div class="empty"><strong>Sin categorías</strong><span>Crea categorías antes de registrar gastos.</span></div>'}</div></section>`;
+ const cats=(state.data.categories||[]).slice().sort((a,b)=>Number(a.sort_order||0)-Number(b.sort_order||0)||String(a.name).localeCompare(String(b.name),'es'));
+ const activeCats=cats.filter(c=>c.active!==false).length;
+ return `<div class="stack fiscal-admin-page">
+  <div class="kpis">${kpi('Periodo protegido',s.closed_through?fmtDate(s.closed_through):'Sin cierre')}${kpi('IVA venta por defecto',(s.default_sales_vat_rate??21)+' %')}${kpi('Pago fraccionado IRPF',(s.irpf_prepayment_rate??20)+' %')}${kpi('Categorías de gastos',activeCats+' activas de '+cats.length)}</div>
+  <div class="split fiscal-admin-grid">
+   <section class="card card-pad"><div class="section-head"><div><h2>Parámetros fiscales por defecto</h2><p>Valores propuestos en Precio, facturas nuevas y previsión de Fiscalidad. Guardar aquí no recalcula documentos anteriores.</p></div></div>
+    <h3 class="fiscal-subhead">Impuestos de venta y compra</h3>
+    <div class="form-grid">${formField('IVA venta (%)','cfgVat',s.default_sales_vat_rate??21,'number',locked+' step="0.1"')}${formField('Recargo equivalencia compra (%)','cfgPurchaseRe',s.purchase_re_rate??5.2,'number',locked+' step="0.1"')}</div>
+    <h3 class="fiscal-subhead">IRPF y difícil justificación</h3>
+    <div class="form-grid">${formField('Pago fraccionado IRPF (%)','cfgIrpf',s.irpf_prepayment_rate??20,'number',locked+' step="0.1"')}${formField('Difícil justificación (%)','cfgDifficultPct',s.difficult_expense_pct??5,'number',locked+' step="0.1"')}${formField('Tope anual difícil justificación','cfgDifficultCap',s.difficult_expense_annual_cap??2000,'number',locked+' step="0.01"')}<label class="check-field wide"><input id="cfgDifficultEnabled" type="checkbox" ${s.difficult_expense_enabled===false?'':'checked'} ${locked}> Aplicar difícil justificación en previsión</label><label class="wide">Notas fiscales<textarea id="cfgFiscalNotes" rows="3" ${locked}>${esc(s.fiscal_notes||'')}</textarea></label></div>
+    <p class="note">Las cuotas de autónomos se registran en Gastos con la categoría «Seguridad Social de autónomos».</p>
+    ${isAdmin()?`<div class="form-actions">${btn('Guardar configuración fiscal','config-save','primary')}</div>`:''}
+   </section>
+   <section class="card card-pad"><div class="section-head"><div><h2>Cierre de periodos</h2><p>Bloquea importes, fechas y clasificaciones históricas para evitar cambios accidentales.</p></div><span class="badge ${s.closed_through?'ok':'info'}">${s.closed_through?'Protegido hasta '+fmtDate(s.closed_through):'Abierto'}</span></div>
+    <p class="note">${esc(s.period_close_notes||'Sin anotaciones de cierre.')}</p>
+    ${isAdmin()?`<div class="form-grid">${formField('Último día del trimestre','periodCloseDate',s.closed_through||'','date')}<label class="wide">Motivo y pendientes<textarea id="periodCloseReason" rows="3">${esc(s.period_close_notes||'')}</textarea></label></div><div class="form-actions">${btn('Cerrar periodo','admin-period-close','primary')}${s.closed_through?btn('Reabrir periodos','admin-period-reopen','secondary'):''}</div>`:''}
+   </section>
+  </div>
+  <section class="card card-pad"><div class="section-head"><div><h2>Categorías de gastos</h2><p>Códigos y agrupación AEAT utilizados por Gastos, Fiscalidad y libros Excel.</p></div>${isAdmin()?btn('+ Nueva categoría','expense-category-new','primary'):''}</div>
+   <div class="stack" style="margin-top:12px">${cats.length?cats.map(c=>`<div class="summary-row"><div><b>${esc(c.name)}</b><div class="small muted">${esc(c.code)}${c.aeat_group?' · '+esc(c.aeat_group):''}${c.manager_code?' · gestor '+esc(c.manager_code):''}</div><div class="small"><span class="brand-swatch" style="background:#${EXPENSE_REPORT_COLORS[categoryReportGroup(c)]}"></span> Excel: ${esc(EXPENSE_REPORT_GROUPS.find(g=>g.value===categoryReportGroup(c))?.label||'Gastos fijos')}${c.report_group?'':' · automático'}</div></div><div class="inline-actions">${stateBadge(c.active?'activo':'inactivo')}${isAdmin()?btn('Editar','expense-category-edit','secondary',`data-id="${c.id}"`):''}</div></div>`).join(''):'<div class="empty"><strong>Sin categorías</strong><span>Crea categorías antes de registrar gastos.</span></div>'}</div>
+  </section>
+ </div>`;
 }
 function adminStorageHtml(){
  const u=state.data.storageUsage||{},keep=backupRetentionCount(state.data.backupConfig?.retention_days);
  const bytes=v=>Number(v||0),mb=v=>(bytes(v)/1048576).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' MB';
  const healthy=u.status==='ok';
- if(!healthy)return `<section class="card card-pad storage-dashboard" role="status">
-  <div class="section-head"><div><h2>Almacenamiento · Supabase</h2><p>La lectura de almacenamiento no se ha podido verificar. No mostramos 0 MB porque podría ser incorrecto.</p></div>${btn('Reintentar conexión','storage-refresh','primary')}</div>
-  <div class="note ${u.status==='error'?'warn':''}"><b>${u.status==='pending'?'Consultando almacenamiento':u.status==='stale'?'Medición desactualizada':'Datos no disponibles'}</b> · ${esc(u.message||(u.status==='pending'?'Esperando medición de Supabase.':u.status==='stale'?'Hay cambios pendientes de comprobar.':'Comprueba la conexión a Supabase y los permisos de la sesión.'))}</div>
- </section>${oneDrivePanel()}`;
+ if(!healthy)return `<div class="stack storage-dashboard storage-organized storage-compact">
+  <header class="storage-page-heading"><div><h2>Almacenamiento</h2><p id="storageMeasuredAt">Medición de Supabase pendiente o con error</p></div><div class="inline-actions">${btn('Actualizar','storage-refresh','primary')}</div></header>
+  ${oneDriveCredentialNotice()}
+  <section class="card card-pad" role="status">
+   <div class="section-head"><div><h3>Almacenamiento · Supabase</h3><p>La lectura de almacenamiento no se ha podido verificar. No mostramos 0 MB porque podría ser incorrecto.</p></div></div>
+   <div class="note ${u.status==='error'?'warn':''}"><b>${u.status==='pending'?'Consultando almacenamiento':u.status==='stale'?'Medición desactualizada':'Datos no disponibles'}</b> · ${esc(u.message||(u.status==='pending'?'Esperando medición de Supabase.':u.status==='stale'?'Hay cambios pendientes de comprobar.':'Comprueba la conexión a Supabase y los permisos de la sesión.'))}</div>
+  </section>
+  <details class="storage-detail-panel" open data-storage-detail="onedrive"><summary>Conexión y comprobaciones de OneDrive</summary>${oneDrivePanel()}</details>
+ </div>`;
  const total=bytes(u.total_bytes),limit=Math.max(1,bytes(u.limit_bytes)),backups=bytes(u.backup_bytes);
  const dbSize=Number(u.database_bytes),measuredTotal=Number(u.observed_total_bytes);
  const measuredOk=Number.isFinite(dbSize)&&dbSize>=0&&Number.isFinite(measuredTotal)&&measuredTotal>=total+backups+dbSize-1;
@@ -738,16 +800,15 @@ function adminStorageHtml(){
  <p>Estimación al ritmo de vuestros 9 meses de datos.</p>
  <div class="kpis">
  ${kpi('Archivos de Supabase · duración',spacePlanning.available?duration(spacePlanning.days):'Sin estimación','Simulación conservadora sin trasladar nuevos archivos a OneDrive')}
- ${kpi('GitHub · tiempo restante','No depende de los meses cargados','Vuestra contabilidad se guarda en Supabase')}
+ ${kpi('Código publicado','Separado de los datos','El código fuente y la web no consumen espacio de facturas ni base de datos')}
  </div>
  <p id="storageForecastResult" class="note ${spacePlanning.available&&spacePlanning.days!=null&&spacePlanning.days<365?'warn':''}">${!spacePlanning.available?'Faltan datos para estimar la duración.':spacePlanning.days!=null&&spacePlanning.days<365?'Con las copias actuales, el espacio no alcanza para un año.':'Previsión de archivos. El crecimiento de la base de datos se consulta por separado.'}</p>
  ${planning.available&&planning.reason==='archive'&&!(state.data.backupRuns||[]).some(r=>r.status==='success'&&r.archive_manifest?.bundle_version===4)?'<p class="note warn">Copias de seguridad: hay que ampliar su límite técnico antes de '+duration(planning.days).toLowerCase()+'.</p>':''}
- <div class="storage-forecast-method"><p>Base de datos: Plazo aún no calculable. Falta medir su crecimiento. GitHub: Sin plazo por cargar datos; repositorio 9,68 MB aproximados, consultado el 20/10/2026.</p>
+ <div class="storage-forecast-method"><p>Base de datos: se consulta por separado en Supabase. Código web: desplegado en Totus Central Final de forma independiente a vuestra contabilidad.</p>
  <p>${planning.available?mb(planning.monthlyOriginalBytes)+'/mes de documentos y logos. Una copia completa ocupa aproximadamente '+mb(planning.currentCopyBytes)+'.':'Falta la referencia de crecimiento.'} Las ${keep} copias configuradas se guardan en OneDrive cuando está conectado. Se reserva espacio para terminar la nueva antes de borrar la más vieja. Es una simulación; otros proyectos pueden consumir el espacio compartido.</p>
  <h3>Qué puedes descargar y eliminar para liberar espacio</h3>
  <p>Copias antiguas: <b>${planning.available?planning.downloadableOlderCount+' copias · '+mb(planning.downloadableOlderBytes):'Consultar en Copias'}</b>. Descargar no libera espacio: después tendrías que eliminar las que decidas retirar. Las copias diarias volverán a generarse hasta ${keep}.</p>
  <p>Conserva los originales de las facturas en OneDrive. Solo se retiran de Supabase sus duplicados comprobados y protegidos por una copia completa. La limpieza no borra vuestra contabilidad.</p>
- <p class="small muted">GitHub no tiene una caducidad calculable por vuestra actividad contable. Los cambios de código y su historial crecen por separado. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener noreferrer">Límites de GitHub Pages</a>: web publicada hasta 1 GB; recomendación de 1 GB para su repositorio fuente. No son una misma cuota.</p>
  </div>
  <div class="inline-actions">${btn('Ver copias: descargar o eliminar','admin-section','primary','data-section="backups"')}<button class="btn secondary" data-route="documentos">Abrir documentos</button></div>
  </section>`;
@@ -797,28 +858,28 @@ function adminStorageHtml(){
     <div class="summary-row"><span>Facturas y justificantes originales</span><strong>OneDrive · originales verificados</strong></div>
     <div class="summary-row"><span>Logos de las tiendas</span><strong>Supabase · recursos</strong></div>
     <div class="summary-row"><span>Archivos de copias en la nube</span><strong>OneDrive · copias completas; Supabase · índices y recuperación</strong></div>
-    <p class="small muted">La web se publica en GitHub Pages. Los datos de trabajo se guardan en Supabase; el navegador conserva la sesión de acceso. Las descargas y copias locales que decidas guardar quedan fuera de estas cifras.</p>
+    <p class="small muted">La aplicación se sirve desde Totus Central Final. Los datos de trabajo se guardan en Supabase; el navegador conserva la sesión de acceso. Las descargas y copias locales que decidas guardar quedan fuera de estas cifras.</p>
     <p class="small muted">Supabase → Usage puede mostrar un promedio del periodo y tardar en actualizarse. No es lo mismo que el tamaño actual de los archivos.</p>
     <p class="small muted"><a href="https://supabase.com/pricing" target="_blank" rel="noopener noreferrer">Condiciones y cuotas de Supabase</a>. Las capacidades incluidas no son un límite técnico ni autorizan sobrecostes. Consulta el consumo y el control de gasto en Supabase; Totus no contrata ampliaciones.</p>
    </section>
   </div>
  </div>`;
  const capacityRow=(label,used,capacity,forecast,shared=false)=>`<div class="storage-capacity-row"><div class="storage-capacity-label"><b>${label}</b><span>${mb(used)} de ${mb(capacity)}</span></div><div class="storage-capacity-meter"><progress aria-label="${esc(label)} · espacio ocupado" max="${capacity}" value="${used}"></progress><span><b>${mb(Math.max(0,capacity-used))}</b> ${shared?"de margen antes de otros proyectos":"de margen sobre el disco incluido"}</span></div><div class="storage-capacity-duration"><span>Duración estimada</span><b>${forecast}</b></div></div>`;
- const savedRuns=(state.data.backupRuns||[]).filter(r=>r.status==='success'&&r.storage_path),bc=state.data.backupConfig||{},backupTime=String(bc.run_hour??0).padStart(2,'0')+':'+String(bc.run_minute??35).padStart(2,'0');
+ const savedRuns=(state.data.backupRuns||[]).filter(r=>r.status==='success'&&r.storage_path),bc=state.data.backupConfig||{},backupTime=String(bc.run_hour??3).padStart(2,'0')+':'+String(bc.run_minute??0).padStart(2,'0');
  const locationsHtml=`<section class="storage-locations" aria-labelledby="storageLocationsTitle"><h2 id="storageLocationsTitle" class="sr-only">Espacio por servicio</h2><div class="storage-provider-grid">
  <article class="storage-provider-card storage-provider-supabase"><header class="storage-service-heading"><h3>Supabase</h3><p>Contabilidad, cajas, gastos y acceso de usuarios</p></header>${verifiedReference?capacityRow('Base de datos',dbSize,Number(reference.database_limit_bytes),'Sin estimación fiable'):'<p>Capacidad de la base de datos pendiente de verificar.</p>'}${verifiedReference&&fileTotalOk?capacityRow('Archivos auxiliares',fileTotal,Number(reference.files_limit_bytes),spacePlanning.available?duration(spacePlanning.days):'Sin estimación',true):'<p>Capacidad de archivos pendiente de verificar.</p>'}<p class="storage-service-footnote">Los archivos auxiliares incluyen logos, índices y el relevo privado. Su duración simula nuevos archivos sin trasladarlos a OneDrive; no estima la duración de la base de datos. La cuota de archivos se comparte con otros proyectos.</p></article>
  ${oneDriveStorageCard(planning.available?planning.monthlyOriginalBytes:0)}
- <article class="storage-provider-card storage-provider-github"><header class="storage-service-heading"><h3>GitHub</h3><p>Código, web, versiones y manuales</p></header><div class="storage-capacity-row storage-github-row"><div class="storage-capacity-label"><b>9,68 MB aprox.</b><span>Repositorio · referencia 20/10/2026</span></div><div class="storage-capacity-meter"><b>No depende de los meses cargados</b><span>Las facturas y la contabilidad se guardan fuera de GitHub.</span></div><div class="storage-capacity-duration"><span>Capacidad restante</span><b>No medida</b></div></div></article>
+ <article class="storage-provider-card storage-provider-github"><header class="storage-service-heading"><h3>Totus Central Final</h3><p>Aplicación web, módulos y TPV</p></header><div class="storage-capacity-row storage-github-row"><div class="storage-capacity-label"><b>Código separado</b><span>Despliegue independiente de datos</span></div><div class="storage-capacity-meter"><b>No consume espacio de facturas</b><span>Las facturas, productos y contabilidad se guardan en Supabase y OneDrive.</span></div><div class="storage-capacity-duration"><span>Estado</span><b>Activo</b></div></div></article>
  </div></section>`;
  return `<div class="stack storage-dashboard storage-organized storage-compact">
  <header class="storage-page-heading"><div><h2>Almacenamiento</h2><p id="storageMeasuredAt">Actualizado: ${esc(stamp)}</p></div><div class="inline-actions">${btn('Actualizar','storage-refresh','secondary')}</div></header>
- ${locationsHtml}
  ${oneDriveCredentialNotice()}
+ ${locationsHtml}
  <section class="storage-backup-strip" aria-label="Resumen de copias"><div><h3>Copias de seguridad</h3><p><b>${savedRuns.length} guardadas</b> · máximo ${keep} · ${bc.enabled?({daily:'diaria',weekly:'semanal',monthly:'mensual'}[bc.frequency]||'programada')+' a las '+backupTime+' (Madrid)':'programación desactivada'}</p></div>${btn('Gestionar copias','admin-section','secondary','data-section="backups"')}</section>
  ${planning.available&&planning.reason==='archive'&&!savedRuns.some(r=>r.archive_manifest?.bundle_version===4)?`<aside class="storage-backup-limit" role="note"><b>Mantenimiento de las copias · no es falta de espacio</b><p>El formato actual admite copias de 120 MB. Al ritmo observado, habrá que ampliarlo en ${duration(planning.days).replace(/^Unos /,'unos ')}. OneDrive seguirá teniendo espacio disponible.</p></aside>`:''}
+ <details class="storage-detail-panel" data-storage-detail="onedrive"><summary>Conexión y comprobaciones de OneDrive</summary>${oneDrivePanel()}</details>
  <details class="storage-detail-panel" data-storage-detail="capacity"><summary>Desglose de archivos de Supabase</summary><p>La base de datos tiene capacidad propia. Las categorías de archivos comparten su cuota; no son espacios independientes.</p>${spaceBars}</details>
  <details class="storage-detail-panel" data-storage-detail="forecast"><summary>Cómo se calcula y qué puedes limpiar</summary>${forecastHtml}</details>
- <details class="storage-detail-panel" data-storage-detail="onedrive"><summary>Conexión y comprobaciones de OneDrive</summary>${oneDrivePanel()}</details>
  <details class="storage-detail-panel" data-storage-detail="cleaning"><summary>Revisar archivos que ya no se utilizan</summary><p>Descargar no libera espacio. Conserva las facturas y los documentos contables; solo retira duplicados comprobados y copias antiguas que no necesites.</p><div class="inline-actions">${btn('Ver copias: descargar o eliminar','admin-section','primary','data-section="backups"')}<button class="btn secondary" data-route="documentos">Abrir documentos</button>${isAdmin()?btn('Revisar logos sin uso','admin-unused-logos','secondary'):''}</div></details>
  <details class="storage-detail-panel storage-technical" data-storage-detail="technical"><summary>Información técnica y ubicación de los datos</summary>${technicalHtml}</details>
  </div>`;
@@ -846,36 +907,36 @@ function adminBackupHtml(){
   {label:'Incidencias',html:r=>r.error_message?`<span>${esc(r.status==='running'?r.error_message:backupFailureSummary(r.error_message))}</span><details><summary>Detalle técnico</summary><p class="small">${esc(r.error_message)}</p></details>`:backupRunState(r)==='unfinished'?'No hay confirmación de que haya terminado. No cuenta como copia guardada.':'—'},
   {label:'',html:r=>r.status==='success'&&r.storage_path?`<div class="inline-actions">${btn('Descargar','backup-history-download','secondary',`data-id="${r.id}"`)}${btn('Verificar','backup-history-verify','secondary',`data-id="${r.id}"`)}${btn('Restaurar esta copia','backup-history-restore','primary',`data-id="${r.id}"`)}${btn('Eliminar','backup-history-delete','danger',`data-id="${r.id}" ${paths.length<=1?'disabled title="Conserva al menos una copia"':''}`)}</div>`:''}
  ];
+ const recentAttempts=runs.filter(x=>['failed','unfinished','running'].includes(backupRunState(x))).slice(0,10);
  return `<div class="stack backup-page">
-  <div class="kpis">${kpi('Programación',active?'Activada':'Desactivada')}${kpi('Copias guardadas',paths.length+' de '+keep)}${kpi('Archivos de copias en Supabase',backupBytes==null?'Sin medición':(backupBytes/1048576).toLocaleString('es-ES',{maximumFractionDigits:2})+' MB','Incluye copias, fragmentos y puntos de recuperación')}${kpi('Conservación',keep+' copias más recientes')}</div>
-  <section class="card card-pad backup-health"><h2>Estado de las copias</h2>
-   <p>${recent?'Última copia guardada: <b>'+esc(new Date(recent.started_at).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}))+'</b> · '+Number(recent.files_count||0)+' archivos incluidos.':'Todavía no hay una copia completa guardada.'}</p>
+  <div class="kpis">${kpi('Programación',active?'Activada ('+hh+':'+mm+')':'Desactivada')}${kpi('Copias guardadas',paths.length+' de '+keep)}${kpi('Última copia válida',recent?new Date(recent.started_at).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'}):'Ninguna')}${kpi('Espacio en Supabase',backupBytes==null?'Sin medición':(backupBytes/1048576).toLocaleString('es-ES',{maximumFractionDigits:2})+' MB','Índices y puntos de recuperación')}</div>
+  <section class="card card-pad backup-health"><div class="section-head"><div><h2>Estado de las copias de seguridad</h2><p>${recent?'Última copia guardada: <b>'+esc(new Date(recent.started_at).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}))+'</b> · '+Number(recent.files_count||0)+' archivos incluidos ('+(recent.storage_provider==='onedrive'?'OneDrive':'Supabase')+').':'Todavía no hay una copia completa guardada.'}</p></div><div class="inline-actions">${btn('Actualizar historial','backup-refresh','secondary')}${btn('+ Crear copia ahora','backup-run-now','primary')}</div></div>
    ${lastAttempt?`<p>Último intento: <b>${labels[lastState]}</b> · ${esc(new Date(lastAttempt.started_at).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}))}.</p>`:''}
    ${lastState==='running'&&lastAttempt?.error_message?'<p class="note" role="status">'+esc(lastAttempt.error_message)+'</p>':''}
-   ${['failed','unfinished'].includes(lastState)?`<p class="note warn">${esc(backupFailureSummary(lastAttempt?.error_message||''))} Las copias guardadas anteriores se conservan.</p>`:''}
-   ${outdated?`<p class="note warn"><b>Falta una copia actualizada.</b> La última guardada contiene ${Number(recent.files_count)} archivos y ahora hay ${currentFiles} documentos con archivo adjunto. No contiene todos los documentos actuales.</p>`:''}
-   <p class="note">${active?'La programación está activada.':'Las copias automáticas están desactivadas.'} Un intento fallido no es una copia guardada y no sustituye a las anteriores. Se conserva un máximo de ${keep} copias completadas.</p>
+   ${['failed','unfinished'].includes(lastState)?`<p class="note warn">${esc(backupFailureSummary(lastAttempt?.error_message||''))} Las copias guardadas anteriores se conservan intactas.</p>`:''}
+   ${outdated?`<p class="note warn"><b>Falta una copia actualizada.</b> La última guardada contiene ${Number(recent.files_count)} archivos y ahora hay ${currentFiles} documentos con archivo adjunto.</p>`:''}
+   <p class="note">${active?'Las copias automáticas están activadas.':'Las copias automáticas están desactivadas.'} Se conserva un máximo de ${keep} copias completadas; un intento fallido nunca borra ni sustituye las copias válidas.</p>
   </section>
-  <section class="card card-pad backup-schedule-card"><div class="section-head"><div><h2>Copias automáticas</h2><p>Programa copias completas en el servidor: datos, facturas y otros archivos. Funciona aunque cierres el navegador.</p></div></div>
+  <section class="card table-card"><div class="section-head card-pad"><div><h2>Copias guardadas · descargar o restaurar</h2><p>Elige una copia para descargarla, comprobar su integridad o restaurar tus datos (siempre con confirmación previa).</p></div>${btn('Actualizar historial','backup-refresh','secondary')}</div>
+   ${table(columns.filter(c=>c.label!=='Incidencias'),paths,{emptyTitle:'Sin copias guardadas',emptyText:'Pulsa «+ Crear copia ahora» para generar tu primera copia de seguridad.'})}
+  </section>
+  ${recentAttempts.length?`<details class="card card-pad backup-attempts-details"><summary>Intentos recientes no completados (${recentAttempts.length})</summary><p class="small muted" style="margin:8px 0 12px">Los intentos fallidos o interrumpidos no afectan a tus copias guardadas.</p>${table(columns.slice(0,6),recentAttempts,{emptyTitle:'Sin incidencias'})}</details>`:''}
+  <section class="card card-pad backup-schedule-card"><div class="section-head"><div><h2>Programación automática</h2><p>Configura cuándo se crean copias completas en el servidor de forma automática (aunque cierres el navegador).</p></div></div>
    <div class="form-grid backup-schedule-grid">
     <label class="check-field wide emphasis-check"><input type="checkbox" id="backupEnabled" ${active?'checked':''}> Activar copias programadas</label>
     <div class="field"><label for="backupFrequency">Frecuencia</label><select id="backupFrequency">${frequencyOptions}</select></div>
     <div class="field"><label for="backupTime">Hora en España (Madrid)</label><input id="backupTime" type="time" value="${hh}:${mm}"></div>
     <div class="field" id="backupWeekdayWrapper" ${frequency!=='weekly'?'hidden':''}><label for="backupWeekday">Día de la semana</label><select id="backupWeekday">${weekOptions}</select></div>
     <div class="field" id="backupMonthdayWrapper" ${frequency!=='monthly'?'hidden':''}><label for="backupMonthday">Día de cada mes</label><select id="backupMonthday">${days}</select></div>
-    <div class="field"><label for="backupRetention">Máximo de copias guardadas</label><input id="backupRetention" type="number" value="${keep}" min="1" max="${MAX_SAVED_BACKUPS}" step="1" required aria-describedby="backupRetentionHelp"><p id="backupRetentionHelp" class="small muted">Elige de 1 a 10 y pulsa Guardar programación. Solo se retira una antigua después de verificar una nueva; las copias de recuperación protegidas se conservan.</p></div>
+    <div class="field"><label for="backupRetention">Máximo de copias guardadas</label><input id="backupRetention" type="number" value="${keep}" min="1" max="${MAX_SAVED_BACKUPS}" step="1" required aria-describedby="backupRetentionHelp"><p id="backupRetentionHelp" class="small muted">Elige entre 1 y ${MAX_SAVED_BACKUPS} copias. Solo se retira la más antigua tras verificar la nueva.</p></div>
     <div class="field"><label for="backupFolder">Carpeta de destino (nube privada)</label><input id="backupFolder" value="${esc(config.destination_folder||'automaticas')}" maxlength="48" pattern="(?:[a-zA-Z0-9_]|-){3,48}" placeholder="automaticas"></div>
    </div>
-   <div class="note">Destino: <b>OneDrive → Apps → Totus Central → 02 Copias de seguridad</b> cuando la conexión está comprobada. El servidor envía y verifica cada fragmento directamente en OneDrive. En Supabase solo queda el índice pequeño. Si falla la transferencia, se muestra el intento fallido y se conservan las copias anteriores. Si OneDrive no está conectado, el respaldo se guarda en Supabase. Se conservan las ${keep} copias más recientes. Después de completar y verificar una nueva, se elimina la más antigua junto con sus fragmentos. El proceso no incorpora contraseñas.</div>
-   <div class="form-actions backup-control-actions">${btn('Guardar programación','backup-settings-save','primary')}${btn('Crear copia privada ahora','backup-run-now','secondary')}</div>
-   <div class="note">Las copias nuevas conservan autores, datos y permisos. La recuperación prepara archivos nuevos y guarda antes el estado actual. Las cuentas de acceso mantienen sus contraseñas. Las copias por componentes separan los datos, los documentos en ZIP numerados y el código. Se comprueban por partes, sin juntar todos los documentos en memoria. Para recuperarlas, selecciona su índice .totusbackup y todos sus ZIP. Las copias anteriores siguen siendo compatibles.</div>
+   <div class="note">Destino principal: <b>OneDrive → Apps → Totus Central → 02 Copias de seguridad</b> cuando está conectado (si no, Supabase). Las contraseñas de usuario se conservan aparte por seguridad.</div>
+   <div class="form-actions backup-control-actions">${btn('Guardar programación','backup-settings-save','primary')}</div>
   </section>
-  <section class="card table-card"><div class="section-head card-pad"><div><h2>Copias guardadas · descargas</h2><p>Elige la fecha que quieres recuperar y pulsa «Restaurar esta copia». Primero verás un resumen; nada se sustituye sin tu confirmación. «Descargar» permite guardar una copia fuera de la herramienta.</p></div>${btn('Actualizar historial','backup-refresh','secondary')}</div>
-   ${table(columns.filter(c=>c.label!=='Incidencias'),paths,{emptyTitle:'Sin copias guardadas',emptyText:'Los intentos fallidos aparecen por separado y no cuentan como copia.'})}
-  </section>
-  <section class="card card-pad"><div class="section-head"><div><h2>Copia local y comprobación</h2><p>Las copias nuevas se descargan por partes desde su fila. Para comprobar un juego, selecciona su índice y todos sus ZIP. También se conserva la descarga en un ZIP único para copias de hasta 120 MB.</p></div>${btn('Descargar copia local','backup-create','primary')}</div>
-  <div class="form-grid" style="margin-top:12px"><label class="wide">Seleccionar copia para comprobar
-   <span class="backup-file-control"><span class="file-picker backup-file-picker">Elegir copia de seguridad<input id="backupFile" data-draft-ignore multiple type="file" accept=".totusbackup,.zip,application/zip"></span>
+  <section class="card card-pad"><div class="section-head"><div><h2>Copia en tu ordenador y comprobación</h2><p>Descarga una copia directa a tu ordenador o selecciona un archivo <code>.totusbackup</code> y sus <code>.zip</code> para verificarlo o restaurarlo.</p></div>${btn('Descargar copia local','backup-create','secondary')}</div>
+  <div class="form-grid" style="margin-top:12px"><label class="wide">Seleccionar copia para comprobar o restaurar
+   <span class="backup-file-control"><span class="file-picker backup-file-picker">Elegir archivo de copia<input id="backupFile" data-draft-ignore multiple type="file" accept=".totusbackup,.zip,application/zip"></span>
    <span id="backupSelectedFile" role="status" class="small muted">Ningún archivo seleccionado</span></span>
   </label></div>
   <div class="form-actions">${btn('Verificar integridad','backup-verify','secondary')}${btn('Revisar para recuperar','recovery-review','primary')}</div>

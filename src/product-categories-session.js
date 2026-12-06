@@ -1,5 +1,5 @@
-import {createDirectorySession} from './contact-directory-session.js?v=2612063900000000000000000000000000000027';
-import {categoryFields,categoryHierarchy} from './product-categories-core.js?v=2612063900000000000000000000000000000027';
+import {createDirectorySession} from './contact-directory-session.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {categoryFields,categoryHierarchy} from './product-categories-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 export function createCategorySession({rpc,invoke,actor,can}){
  let owner=null,store=null,context=null,generation=0,busy=false;
  const intents=new Map(),directory=createDirectorySession({kind:'categorias',rpc,invoke,actor,can});
@@ -36,5 +36,18 @@ export function createCategorySession({rpc,invoke,actor,can}){
    return {...result,webPublished:!!website};
   }finally{busy=false;}
  }
- return {load,synchronize,save,get context(){return context?structuredClone(context):null;},get busy(){return busy;},dispose(){generation++;owner=null;store=null;context=null;directory.dispose();}};
+ async function remove(id){
+  if(busy||!context)throw Error('Espera a que termine la lectura.');
+  if(!can('delete')&&!can('edit'))throw Error('No tienes permiso para eliminar categorías.');
+  const who=owner,n=generation,shop=store,website=context.website;
+  if(!website)throw Error('En tienda física desactiva la categoría desde Editar.');
+  if(!context.connected)throw Error('Reconecta y verifica la web antes de eliminar categorías.');
+  busy=true;
+  try{
+   await directory.enter(website);ensure(who,n);
+   const result=await directory.publish('categories',id,{},'delete');ensure(who,n);
+   return {...result,webPublished:true};
+  }finally{busy=false;}
+ }
+ return {load,synchronize,save,remove,get context(){return context?structuredClone(context):null;},get busy(){return busy;},dispose(){generation++;owner=null;store=null;context=null;directory.dispose();}};
 }

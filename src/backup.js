@@ -1,10 +1,10 @@
-import {readSelectedBackupSet,SET_FORMAT,SET_INDEX_BYTES} from './backup-set.js?v=2612063900000000000000000000000000000027';
-import {rpc,downloadFile} from './api.js?v=2612063900000000000000000000000000000027';
-import {SUPABASE_URL} from './config.js?v=2612063900000000000000000000000000000027';
-import {RECOVERY_TABLES,buildRecoveryArchive,readRecoveryArchive,loadBoundedRecoveryZip} from './recovery-core.js?v=2612063900000000000000000000000000000027';
-import {download} from './utils.js?v=2612063900000000000000000000000000000027';
-import {ensureZip} from './office-libs.js?v=2612063900000000000000000000000000000027';
-import {state} from './state.js?v=2612063900000000000000000000000000000027';
+import {readSelectedBackupSet,SET_FORMAT,SET_INDEX_BYTES} from './backup-set.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {rpc,downloadFile} from './api.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {SUPABASE_URL} from './config.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {RECOVERY_TABLES,buildRecoveryArchive,readRecoveryArchive,loadBoundedRecoveryZip} from './recovery-core.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {download} from './utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {ensureZip} from './office-libs.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {state} from './state.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
 
 // ZIP is resolved when each backup action starts, not when this module loads.
 export const BACKUP_TABLES=RECOVERY_TABLES;

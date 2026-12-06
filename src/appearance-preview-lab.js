@@ -31,17 +31,27 @@ function documents(module){
 export function renderAppearancePreview(){
  return '<div class="appearance-demo"><aside><div class="appearance-demo-brand"><img data-brand-logo alt="" width="38" height="38"><div><b data-brand-name></b><small data-brand-subtitle></small></div></div><small class="appearance-demo-section">MÓDULOS DE MUESTRA</small>'+
  APPEARANCE_PREVIEW_MODULES.map(([id,label])=>'<button type="button" class="appearance-demo-nav" data-demo-module="'+id+'" aria-pressed="false">'+safe(label)+'</button>').join('')+'</aside>'+
- '<div class="appearance-demo-main"><header><span data-demo-heading></span><span class="appearance-demo-user">Cuenta simulada · Vista de ejemplo</span></header><section>'+
+ '<div class="appearance-demo-main"><header><span data-demo-heading></span><span class="appearance-demo-header-right"><span class="appearance-demo-clock" data-demo-clock>12:30</span><span class="appearance-demo-user">Cuenta simulada</span></span></header><section>'+
  '<nav class="appearance-demo-tabs" aria-label="Tipos de pantalla de ejemplo">'+APPEARANCE_PREVIEW_TABS.map(([id,label])=>'<button class="appearance-demo-tab" type="button" data-demo-tab="'+id+'" aria-pressed="false">'+label+'</button>').join('')+'</nav>'+
  APPEARANCE_PREVIEW_MODULES.map(([id])=>'<div class="appearance-demo-content" data-demo-view="'+id+'" hidden>'+
  '<div data-demo-panel="resumen">'+overview(id)+'</div><div data-demo-panel="detalle" hidden>'+detail(id)+'</div><div data-demo-panel="documentos" hidden>'+documents(id)+'</div></div>').join('')+
  '<div class="appearance-demo-samples"><div class="filters">Filtros · fondo configurable</div><div class="note">Aviso de información · texto y fondo propios</div><div class="appearance-demo-modal-sample">Ventana · color de superficie</div></div>'+
  '</section></div><div class="appearance-demo-dialog" data-demo-dialog hidden role="dialog" aria-modal="false" aria-label="Ventana simulada"><div class="appearance-demo-dialog-content"><h4>Ventana de ejemplo</h4><p>Esta ventana no guarda ni crea ningún registro.</p><div class="appearance-demo-fields"><label>Descripción<input value="Documento ficticio" readonly></label></div><button class="btn secondary" type="button" data-demo-close-dialog>Cerrar simulación</button></div></div></div>';
 }
-export function updateAppearancePreview(pane,{module='inicio',tab='resumen'}={}){
+export function updateAppearancePreview(pane,{module='inicio',tab='resumen',values=null}={}){
  if(!rows[module])module='inicio';
  if(!APPEARANCE_PREVIEW_TABS.some(([id])=>id===tab))tab='resumen';
  pane.querySelector('[data-demo-heading]').textContent=moduleNames[module];
+ const clock=pane.querySelector('[data-demo-clock]');
+ if(clock&&values){
+  const showClock=values.clockLayout!=='off';
+  clock.hidden=!showClock;
+  if(showClock){
+   const time=values.clockFormat==='12h'?(values.clockSeconds==='on'?'02:30:45 PM':'02:30 PM'):(values.clockSeconds==='on'?'14:30:45':'14:30');
+   const date=values.clockDate==='on'?' · 06/12/2026':'';
+   clock.textContent=time+date;
+  }
+ }
  pane.querySelectorAll('[data-demo-module]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.demoModule===module)));
  pane.querySelectorAll('[data-demo-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.demoTab===tab)));
  pane.querySelectorAll('[data-demo-view]').forEach(view=>{

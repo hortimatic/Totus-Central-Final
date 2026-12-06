@@ -1,14 +1,14 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=2612063900000000000000000000000000000027';
-import {moduleReads} from './module-navigation.js?v=2612063900000000000000000000000000000027';
-import {readProfileDirectory} from './profile-directory.js?v=2612063900000000000000000000000000000027';
-import {documentMimeType} from './file-utils.js?v=2612063900000000000000000000000000000027';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=2612063900000000000000000000000000000027';
-import {state} from './state.js?v=2612063900000000000000000000000000000027';
-import {timedStartup} from './startup-timing.js?v=2612063900000000000000000000000000000027';
-import {setRolePermissions} from './permissions.js?v=2612063900000000000000000000000000000027';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=2612063900000000000000000000000000000027';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=2612063900000000000000000000000000000027';
-export const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+import {readAccountDocumentPage} from './account-document-page.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {moduleReads} from './module-navigation.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {readProfileDirectory} from './profile-directory.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {documentMimeType} from './file-utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {state} from './state.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {timedStartup} from './startup-timing.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {setRolePermissions} from './permissions.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
 export async function login(email,password){const r=await sb.auth.signInWithPassword({email,password});assert(r,'Acceso');return r.data.session}
