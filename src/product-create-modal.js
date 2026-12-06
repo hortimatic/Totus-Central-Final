@@ -297,6 +297,9 @@ function mountOdooCard(container, {
     notes: initialProduct?.notes || '',
     importHintCost: '',
     importHintImpacts: '',
+    impactAttrGroup: '',
+    impactAttrValue: '',
+    impactAttrAmount: '',
     importHintPrice: '',
     importNotes: '',
     removeBackground: true
@@ -304,7 +307,7 @@ function mountOdooCard(container, {
 
   const dialog = container;
 
-  const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [] };
+  const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [], attributes: [] };
 
   async function loadStoreMeta(storeId, force = false) {
     if (!storeId || (!force && state.metaByStore.has(storeId)) || typeof rpc !== 'function') return;
@@ -318,7 +321,8 @@ function mountOdooCard(container, {
         brands: Array.isArray(meta?.brands) ? meta.brands : [],
         suppliers: Array.isArray(meta?.suppliers) ? meta.suppliers : [],
         categories,
-        taxGroups: Array.isArray(meta?.taxGroups) ? meta.taxGroups : []
+        taxGroups: Array.isArray(meta?.taxGroups) ? meta.taxGroups : [],
+        attributes: Array.isArray(meta?.attributes) ? meta.attributes : []
       });
       state.metaLoadedAt = Date.now();
       if (!state.taxGroupId && meta?.taxGroups?.length) {
@@ -448,8 +452,32 @@ function mountOdooCard(container, {
           </div>
         </div>
         <div class="odoo-field">
-          <span>Impactos de precio por variación (opcional)</span>
-          <input type="text" data-odoo-field="importHintImpacts" value="${h(state.importHintImpacts || '')}" placeholder="Ej.: 0mg: 0, 10mg: 0, 20mg: 0.50">
+          <span>Impactos de precio por variación (neto sin IVA €, opcional)</span>
+          ${(() => {
+            const attrGroups = Array.isArray(meta.attributes) ? meta.attributes : [];
+            const activeGroup = attrGroups.find(g => g.group === state.impactAttrGroup) || attrGroups[0] || null;
+            const groupValues = activeGroup?.values || [];
+            const activeValue = groupValues.includes(state.impactAttrValue) ? state.impactAttrValue : (groupValues[0] || '');
+            const impactPairs = String(state.importHintImpacts || '').split(/[,;\n]+/).map(s => {
+              const idx = s.indexOf(':');
+              if (idx <= 0) return null;
+              return { key: s.slice(0, idx).trim(), val: s.slice(idx + 1).trim() };
+            }).filter(x => x && x.key);
+            return `
+            <div style="display:grid;grid-template-columns:1fr 1fr 110px auto;gap:6px;margin-bottom:6px">
+              <select data-odoo-field="impactAttrGroup">
+                ${attrGroups.length ? attrGroups.map(g => `<option value="${h(g.group)}" ${activeGroup && g.group === activeGroup.group ? 'selected' : ''}>${h(g.group)}</option>`).join('') : '<option value="">Sin atributos</option>'}
+              </select>
+              <select data-odoo-field="impactAttrValue">
+                ${groupValues.length ? groupValues.map(v => `<option value="${h(v)}" ${v === activeValue ? 'selected' : ''}>${h(v)}</option>`).join('') : '<option value="">—</option>'}
+              </select>
+              <input type="number" step="0.01" data-odoo-field="impactAttrAmount" value="${h(state.impactAttrAmount || '')}" placeholder="Ej. 1.50">
+              <button type="button" class="odoo-btn" data-odoo-action="add-impact-hint" ${!activeValue ? 'disabled' : ''}>+ Añadir</button>
+            </div>
+            ${impactPairs.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${impactPairs.map(p => `<span style="display:inline-flex;align-items:center;gap:4px;background:#eef2ff;color:#1e293b;border:1px solid #c7d2fe;border-radius:999px;padding:2px 10px;font-size:12px"><strong>${h(p.key)}</strong>: ${h(p.val)} € <button type="button" data-odoo-remove-impact="${h(p.key)}" style="border:none;background:none;cursor:pointer;color:#64748b;font-weight:700;padding:0 2px" title="Quitar">×</button></span>`).join('')}</div>` : ''}
+            <input type="text" data-odoo-field="importHintImpacts" value="${h(state.importHintImpacts || '')}" placeholder="Ej.: 10 mg: 1.50, 20 mg: 2.00 (o usa los selectores de arriba)">
+            <p class="odoo-inline-note">Ejemplo: elige <strong>Nicotina → 10 mg → 1.50</strong> (+ Añadir) y <strong>20 mg → 2.00</strong> (+ Añadir). Si todas las variantes valen igual, déjalo vacío.</p>`;
+          })()}
         </div>
         <div class="odoo-field">
           <span>Peso (kg) y medidas (cm: ancho × alto × fondo)</span>
@@ -1277,6 +1305,29 @@ function mountOdooCard(container, {
         render();
         return;
       }
+      if (action === 'add-impact-hint') {
+        const meta = currentStoreMeta();
+        const attrGroups = Array.isArray(meta.attributes) ? meta.attributes : [];
+        const activeGroup = attrGroups.find(g => g.group === state.impactAttrGroup) || attrGroups[0] || null;
+        const groupValues = activeGroup?.values || [];
+        const attrVal = groupValues.includes(state.impactAttrValue) ? state.impactAttrValue : (groupValues[0] || '');
+        const amt = toNum(state.impactAttrAmount);
+        if (!attrVal) return;
+        const pairs = new Map();
+        for (const part of String(state.importHintImpacts || '').split(/[,;\n]+/)) {
+          const idx = part.indexOf(':');
+          if (idx > 0) {
+            const k = part.slice(0, idx).trim();
+            const v = part.slice(idx + 1).trim();
+            if (k) pairs.set(k, v);
+          }
+        }
+        pairs.set(attrVal, String(round2(amt)));
+        state.importHintImpacts = [...pairs.entries()].map(([k, v]) => `${k}: ${v}`).join(', ');
+        state.impactAttrAmount = '';
+        render();
+        return;
+      }
       if (action === 'add-supplier') {
         state.suppliers.push({ supplierId: '', reference: '', costNet: state.costNet, currency: 'EUR' });
         render();
@@ -1683,6 +1734,17 @@ function mountOdooCard(container, {
     }
     const delSup = e.target.closest('[data-odoo-remove-sup]');
     if (delSup) { state.suppliers.splice(Number(delSup.dataset.odooRemoveSup), 1); render(); return; }
+    const delImpact = e.target.closest('[data-odoo-remove-impact]');
+    if (delImpact) {
+      const targetKey = String(delImpact.dataset.odooRemoveImpact || '').trim().toLowerCase();
+      const kept = String(state.importHintImpacts || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).filter(part => {
+        const idx = part.indexOf(':');
+        return idx <= 0 || part.slice(0, idx).trim().toLowerCase() !== targetKey;
+      });
+      state.importHintImpacts = kept.join(', ');
+      render();
+      return;
+    }
     const delOffer = e.target.closest('[data-odoo-remove-offer]');
     if (delOffer) { state.specificPrices.splice(Number(delOffer.dataset.odooRemoveOffer), 1); render(); }
   });
@@ -1741,6 +1803,13 @@ function mountOdooCard(container, {
           if (emptyRow) emptyRow.supplierId = String(t.value);
           else state.suppliers.push({ supplierId: String(t.value), reference: '', costNet: toNum(state.costNet), currency: 'EUR' });
         }
+      }
+      if (t.dataset.odooField === 'impactAttrGroup') {
+        const meta = currentStoreMeta();
+        const grp = (meta.attributes || []).find(g => g.group === t.value);
+        state.impactAttrValue = grp?.values?.[0] || '';
+        render();
+        return;
       }
       if (t.dataset.odooField === 'taxPct') {
         state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
