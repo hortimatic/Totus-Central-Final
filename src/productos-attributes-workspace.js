@@ -1,9 +1,9 @@
-import {productPhoto} from './productos-catalog.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {esc} from './utils.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {textValue} from './productos-core.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {prestashopProductImage} from './prestashop-readonly.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {fieldHelp} from './components.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
+import {productPhoto} from './productos-catalog.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {esc} from './utils.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {textValue} from './productos-core.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {prestashopProductImage} from './prestashop-readonly.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {fieldHelp} from './components.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
 
 const types={attributes:{label:'Atributos',group:'product_options',values:'product_option_values',parent:'id_attribute_group',description:'Opciones de compra que distinguen combinaciones: color, talla, nicotina…'},features:{label:'Características',group:'product_features',values:'product_feature_values',parent:'id_feature',description:'Información del producto completo: material, capacidad, composición… No crea combinaciones.'}};
 export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCreate,onEdit,onCreate,onProduct,hasProduct,native=false,storeName=websiteName,readAssociations=null}){
@@ -47,7 +47,7 @@ export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCr
  }
  async function refresh(){
   if(!host?.isConnected||busy)return;busy=true;error='';render();const el=host,generation=epoch,who=owner,key=contextKey(shop)+'|'+who;
-  try{const resources=[...new Set(Object.values(types).flatMap(t=>[t.group,t.values]))],next={};for(const resource of resources)next[resource]=await all(resource,el,generation,who);if(!current(el,generation,who))return;datasets=next;checked=new Date().toISOString();associations=null;associated=null;cache.set(key,{datasets,checked});}
+  try{const resources=[...new Set(Object.values(types).flatMap(t=>[t.group,t.values]))],entries=await Promise.all(resources.map(async resource=>[resource,await all(resource,el,generation,who)])),next=Object.fromEntries(entries);if(!current(el,generation,who))return;datasets=next;checked=new Date().toISOString();associations=null;associated=null;cache.set(key,{datasets,checked,checkedAt:Date.now()});}
   catch(e){if(current(el,generation,who))error=e.message;}
   finally{if(current(el,generation,who)){busy=false;render();host?.querySelector('.prd-attribute-associated')?.scrollIntoView({behavior:'smooth',block:'nearest'});}}
  }
@@ -56,8 +56,8 @@ export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCr
   host.onchange=e=>{if(e.target.matches('[data-attr-query]')){if(e.target.dataset.attrQuery==='groups')query=e.target.value;else valueQuery=e.target.value;page=0;render(true);}if(e.target.matches('[data-attr-size]')){size=Number(e.target.value);page=0;render();}if(e.target.matches('[data-attr-page]')){page=Math.max(0,(Number(e.target.value)||1)-1);render();}};
   host.oninput=e=>{if(e.target.matches('[data-attr-query]')){e.stopPropagation();if(e.target.dataset.attrQuery==='groups')query=e.target.value;else valueQuery=e.target.value;page=0;render(true);}};
   host.onclick=event=>{const b=event.target.closest('[data-attr-action]');if(!b||b.disabled)return;event.stopPropagation();const action=b.dataset.attrAction,t=types[type];if(action==='refresh'){void refresh();return;}if(action==='type'){if(!Object.hasOwn(types,b.dataset.type))return;type=b.dataset.type;selected='';query='';valueQuery='';page=0;associated=null;render();return;}if(action==='select'){selected=b.dataset.id;valueQuery='';page=0;associated=null;render();return;}if(action==='edit-group'||action==='edit-value'){if(!canEdit())return;onEdit(action==='edit-group'?t.group:t.values,action==='edit-group'?selected:b.dataset.id,b);return;}if(action==='new-group'||action==='new-value'){if(canCreate())onCreate(action==='new-group'?t.group:t.values,action==='new-value'?selected:null);return;}if(action==='product'){if(associated?.products.some(p=>String(p.id)===b.dataset.id))onProduct(b.dataset.id);return;}if(action==='associated'){void loadAssociations();}};
-  // Refresh on entry instead of relying on a timer. Cached rows remain visible.
-  void refresh();
+  // Refresh on entry only when uncached or stale (>2 min); cached rows remain instant.
+  if(!cached||!cached.checkedAt||(Date.now()-cached.checkedAt)>120000)void refresh();
  }
  async function loadAssociations(){
   if(busy)return;busy=true;error='';render();const el=host,generation=epoch,who=owner,t=types[type],groupId=selected;

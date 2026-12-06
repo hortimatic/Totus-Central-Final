@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {directoryText} from './contact-directory-core.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {confirmProductDialog} from './productos-dialogs.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {createCategorySession} from './product-categories-session.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
-import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=99835958f8e960a3ebcd9b4cbe161bab37814506';
+import {esc} from './utils.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {directoryText} from './contact-directory-core.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {confirmProductDialog} from './productos-dialogs.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {createCategorySession} from './product-categories-session.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
 
 export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChanged=()=>{},onState=()=>{}}){
  const session=createCategorySession({rpc,invoke,actor,can}),cache=new Map();
@@ -46,7 +46,7 @@ export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChan
  }
  async function refresh(sync=false,{autoSync=false}={}){
   if(busy||!host)return;const el=host,n=epoch,who=owner;busy=true;message='';render();
-  try{let next=await session.load(shop);if(!valid(el,n,who))return;data=next;render();if((sync||autoSync)&&next.website&&next.connected){next=await session.synchronize();if(!valid(el,n,who))return;data=next;await onChanged(shop);}cache.set(shop,data);message=(sync||autoSync)&&data.website?'Categorías de la web verificadas y guardadas en '+storeName(shop)+'.':'';}
+  try{let next=await session.load(shop);if(!valid(el,n,who))return;data=next;render();if((sync||autoSync)&&next.website&&next.connected){next=await session.synchronize();if(!valid(el,n,who))return;data=next;await onChanged(shop);}cache.set(shop,{...data,cachedAt:Date.now()});message=(sync||autoSync)&&data.website?'Categorías de la web verificadas y guardadas en '+storeName(shop)+'.':'';}
   catch(e){if(valid(el,n,who))message=e.message;}
   finally{if(valid(el,n,who)){busy=false;render();}}
  }
@@ -98,7 +98,8 @@ export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChan
   host.onclick=e=>{const b=e.target.closest('[data-category-action]');if(!b||b.disabled)return;e.stopPropagation();const a=b.dataset.categoryAction;if(a==='refresh')void refresh(true);if(a==='create')void edit();if(a==='edit')void edit(b.dataset.id);if(a==='child')void edit(null,b.dataset.id);if(a==='delete')void removeCategory(b.dataset.id);if(a==='sort'){const next=b.dataset.field;if(!['name','id','active'].includes(next))return;direction=sortField===next&&direction==='asc'?'desc':'asc';sortField=next;render();}};
   host.onchange=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render(true);}if(e.target.matches('[data-category-status]')){e.stopPropagation();statusFilter=e.target.value;render(true);}};
   host.oninput=e=>{if(e.target.matches('[data-category-query]')){e.stopPropagation();query=e.target.value;render(true);}};
-  void refresh(false,{autoSync:!cache.has(store)});
+  const cached=cache.get(store);
+  if(!cached||!cached.cachedAt||(Date.now()-cached.cachedAt)>120000)void refresh(false,{autoSync:!cached});
  }
  function unmount(){epoch++;if(host){host.onclick=null;host.onchange=null;host.oninput=null;}host=null;busy=false;}
  function dispose(){unmount();editor?.close();editor=null;session.dispose();cache.clear();}
