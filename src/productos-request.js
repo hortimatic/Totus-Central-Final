@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=f53d35c3475e93552f0f3afc5f3daf3bf85e3712';
-import {fieldHelp} from './components.js?v=f53d35c3475e93552f0f3afc5f3daf3bf85e3712';
-import {WEBSITE_CHOICES} from './website-registry.js?v=f53d35c3475e93552f0f3afc5f3daf3bf85e3712';
+import {esc} from './utils.js?v=17e61a3920000000000000000000000000000001';
+import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000001';
+import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000001';
 const legacyStores={hortimatic:'Hortimatic',newoldsmok:'NewOldSmok',ambas:'Hortimatic y NewOldSmok'};
 const availableStores=()=>WEBSITE_CHOICES.length?{...Object.fromEntries(WEBSITE_CHOICES.map(w=>[w.key,w.name])),...(WEBSITE_CHOICES.length>1?{ambas:'Todas las tiendas'}:{})}:legacyStores;
 const labels={url:'URL del proveedor',product_id:'ID del producto existente',reference:'Referencia interna (SKU)',brand:'Marca',supplier:'Proveedor',supplierReference:'Referencia del proveedor',supplierPrice:'Precio del proveedor sin impuestos (€)',ean:'EAN del producto o de cada variación',name:'Nombre del producto',cost:'Coste sin impuestos (€)',sale:'Precio de venta con impuestos (€)',weight:'Peso (kg)',width:'Anchura (cm)',height:'Altura (cm)',depth:'Profundidad (cm)',variants:'Variaciones y atributos',related:'Productos asociados o «sin asociados»',images:'URLs de imágenes proporcionadas',notes:'Indicaciones adicionales'};
