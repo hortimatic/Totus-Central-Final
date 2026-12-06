@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062500000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062500000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062500000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062600000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062600000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062600000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1512,16 +1512,15 @@ function mountOdooCard(container, {
             const aiImpacts = ai?.variantImpacts && typeof ai.variantImpacts === 'object'
               ? Object.fromEntries(Object.entries(ai.variantImpacts).map(([k, v]) => [String(k).trim().toLowerCase(), round2(toNum(v))]))
               : {};
+            const normTok = s => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
             const lookupImpact = attrs => {
-              const vals = Object.values(attrs).map(v => String(v).trim().toLowerCase());
+              const vals = Object.values(attrs).map(v => normTok(v)).filter(Boolean);
               for (const val of vals) {
-                if (val in manualImpacts) return manualImpacts[val];
-                const mKey = Object.keys(manualImpacts).find(k => val.includes(k) || k.includes(val));
+                const mKey = Object.keys(manualImpacts).find(k => normTok(k) === val);
                 if (mKey) return manualImpacts[mKey];
               }
               for (const val of vals) {
-                if (val in aiImpacts) return aiImpacts[val];
-                const aKey = Object.keys(aiImpacts).find(k => val.includes(k) || k.includes(val));
+                const aKey = Object.keys(aiImpacts).find(k => normTok(k) === val);
                 if (aKey) return aiImpacts[aKey];
               }
               return 0;
