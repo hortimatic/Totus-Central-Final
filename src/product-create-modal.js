@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062600000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062600000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062600000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062700000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062700000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062700000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1460,12 +1460,18 @@ function mountOdooCard(container, {
             if (validCats.length) state.categories = [...new Set([state.defaultCategory, ...validCats].filter(Boolean))];
           }
           const importedPhotos = (Array.isArray(res?.photos) ? res.photos : []).filter(ph => ph?.pngUrl);
+          const importedIdxToStateIdx = {};
           if (importedPhotos.length) {
             const existingUrls = new Set(state.images.flatMap(img => [img.sourceUrl, img.url].filter(Boolean)));
             const existingHashes = new Set(state.images.map(img => img.sha256).filter(Boolean));
             const hasCover = state.images.some(img => img.isCover);
             for (let pi = 0; pi < importedPhotos.length; pi++) {
               const ph = importedPhotos[pi];
+              const existingIdx = state.images.findIndex(img => (ph.url && (img.sourceUrl === ph.url || img.url === ph.url)) || (ph.sha256 && img.sha256 === ph.sha256) || img.url === ph.pngUrl);
+              if (existingIdx >= 0) {
+                importedIdxToStateIdx[pi] = existingIdx;
+                continue;
+              }
               if ((ph.url && existingUrls.has(ph.url)) || (ph.sha256 && existingHashes.has(ph.sha256)) || existingUrls.has(ph.pngUrl)) continue;
               if (ph.url) existingUrls.add(ph.url);
               if (ph.sha256) existingHashes.add(ph.sha256);
@@ -1477,6 +1483,7 @@ function mountOdooCard(container, {
                 legend: (state.name || 'Producto').slice(0, 128),
                 isCover: !hasCover && state.images.length === 0
               });
+              importedIdxToStateIdx[pi] = state.images.length - 1;
             }
           }
           const detectedVars = p.variants_detected && typeof p.variants_detected === 'object' && Object.keys(p.variants_detected).length
@@ -1525,6 +1532,24 @@ function mountOdooCard(container, {
               }
               return 0;
             };
+            const aiImageMap = ai?.variantImageMap && typeof ai.variantImageMap === 'object' ? ai.variantImageMap : {};
+            const lookupImageIndex = attrs => {
+              const vals = Object.values(attrs).map(v => normTok(v)).filter(Boolean);
+              for (const val of vals) {
+                const iKey = Object.keys(aiImageMap).find(k => normTok(k) === val);
+                if (iKey !== undefined) {
+                  const rawIdx = Number(aiImageMap[iKey]);
+                  const mapped = importedIdxToStateIdx[rawIdx];
+                  if (Number.isInteger(mapped) && state.images[mapped]) return String(mapped);
+                }
+              }
+              for (const val of vals) {
+                if (val.length < 3) continue;
+                const pi = importedPhotos.findIndex(ph => `${ph.name || ''} ${ph.url || ''}`.toLowerCase().replace(/\s+/g, '').includes(val));
+                if (pi >= 0 && importedIdxToStateIdx[pi] !== undefined) return String(importedIdxToStateIdx[pi]);
+              }
+              return '';
+            };
             combos.forEach((attrs, ci) => {
               const attrText = Object.entries(attrs).map(([k, v]) => `${k}: ${v}`).join('; ');
               if (!attrText || state.variants.some(v => v.attributesText === attrText)) return;
@@ -1546,7 +1571,7 @@ function mountOdooCard(container, {
                 ecotax: 0,
                 stock: 0,
                 imageId: '',
-                imageIndex: ''
+                imageIndex: lookupImageIndex(attrs)
               });
               addedVariants++;
             });
