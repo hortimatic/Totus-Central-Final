@@ -1,9 +1,9 @@
-import {saleDisplayReference} from './record-identifiers.js?v=17e61a3920000000000000000000000000000006';
-import {esc,money} from './utils.js?v=17e61a3920000000000000000000000000000006';
-import {expenseCostAmount} from './calculations.js?v=17e61a3920000000000000000000000000000006';
-import {activityChartHtml} from './dashboard-activity.js?v=17e61a3920000000000000000000000000000006';
-import {homeDateRange} from './home-period.js?v=17e61a3920000000000000000000000000000006';
-import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000006';
+import {saleDisplayReference} from './record-identifiers.js?v=17e61a3920000000000000000000000000000007';
+import {esc,money} from './utils.js?v=17e61a3920000000000000000000000000000007';
+import {expenseCostAmount} from './calculations.js?v=17e61a3920000000000000000000000000000007';
+import {activityChartHtml} from './dashboard-activity.js?v=17e61a3920000000000000000000000000000007';
+import {homeDateRange} from './home-period.js?v=17e61a3920000000000000000000000000000007';
+import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000007';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map();

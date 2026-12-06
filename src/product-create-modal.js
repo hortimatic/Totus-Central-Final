@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000006';
-import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000006';
-import {normalizeProductImage} from './productos-image-editor.js?v=17e61a3920000000000000000000000000000006';
+import {esc} from './utils.js?v=17e61a3920000000000000000000000000000007';
+import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000007';
+import {normalizeProductImage} from './productos-image-editor.js?v=17e61a3920000000000000000000000000000007';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1298,7 +1298,11 @@ function mountOdooCard(container, {
           }
           if ((ai?.reference || p.reference) && !state.reference) state.reference = String(ai?.reference || p.reference).slice(0, 64);
           if (p.ean && !state.ean) state.ean = String(p.ean);
-          if (p.mpn && !state.mpn) state.mpn = String(p.mpn);
+          if ((ai?.mpn || p.mpn) && !state.mpn) state.mpn = String(ai?.mpn || p.mpn);
+          if (ai?.deliveryInStock && !state.deliveryInStock) state.deliveryInStock = String(ai.deliveryInStock);
+          if (ai?.deliveryOutStock && !state.deliveryOutStock) state.deliveryOutStock = String(ai.deliveryOutStock);
+          if (ai?.availableNow && !state.availableNow) state.availableNow = String(ai.availableNow);
+          if (ai?.availableLater && !state.availableLater) state.availableLater = String(ai.availableLater);
           if (ai?.descriptionShort || p.short_description) state.descriptionShort = String(ai?.descriptionShort || p.short_description);
           if (ai?.description || p.description) state.description = String(ai?.description || p.description);
           if (ai?.metaDescription || p.short_description) state.metaDescription = String(ai?.metaDescription || p.short_description).slice(0, 512);
