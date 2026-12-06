@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062700000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062700000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062700000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062800000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062800000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062800000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1399,7 +1399,7 @@ function mountOdooCard(container, {
           if ((ai?.width != null || p.width != null) && !state.width) state.width = toNum(ai?.width ?? p.width);
           if ((ai?.height != null || p.height != null) && !state.height) state.height = toNum(ai?.height ?? p.height);
           if ((ai?.depth != null || p.depth != null) && !state.depth) state.depth = toNum(ai?.depth ?? p.depth);
-          const rawGross = toNum(state.importHintPrice) > 0 ? toNum(state.importHintPrice) : (p.price ?? ai?.priceGross ?? null);
+          const rawGross = toNum(state.importHintPrice) > 0 ? toNum(state.importHintPrice) : (ai?.priceGross ?? p.price ?? null);
           if (rawGross != null && (toNum(state.importHintPrice) > 0 || !state.priceGross)) {
             const gross = round2(toNum(rawGross));
             if (gross > 0) {
