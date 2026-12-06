@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062900000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062900000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062900000000000000000000000000000018';
+import {esc} from './utils.js?v=2612063000000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612063000000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612063000000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -479,8 +479,13 @@ function mountOdooCard(container, {
 
   function renderGeneralTab() {
     const meta = currentStoreMeta();
-    const marginEur = round2(state.priceNet - state.costNet);
-    const marginPct = state.priceNet > 0 ? round2((marginEur / state.priceNet) * 100) : 0;
+    const defVar = state.productType === 'variants' && state.variants.length
+      ? (state.variants.find(v => v.isDefault) || state.variants[0])
+      : null;
+    const effectiveSellNet = round2(toNum(state.priceNet) + (defVar ? toNum(defVar.impactNet) : 0));
+    const effectiveCostNet = toNum(defVar?.costNet) > 0 ? toNum(defVar.costNet) : toNum(state.costNet);
+    const marginEur = round2(effectiveSellNet - effectiveCostNet);
+    const marginPct = effectiveSellNet > 0 ? round2((marginEur / effectiveSellNet) * 100) : 0;
 
     return `<div class="odoo-grid-2">
       <div class="odoo-col">
