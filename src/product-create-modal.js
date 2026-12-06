@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062200000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062200000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062200000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062300000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062300000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062300000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1394,14 +1394,26 @@ function mountOdooCard(container, {
             state.costNet = round2(importedCost);
           }
           const brands = meta.brands || [];
-          if (ai?.brandId && brands.some(b => String(b.id) === String(ai.brandId))) {
-            state.brandId = String(ai.brandId);
-          } else if (!state.brandId) {
-            const titleLow = String(state.name || p.title || '').toLowerCase();
+          const titleUrlLow = `${state.name || ''} ${p.title || ''} ${p.brand || ''} ${url}`.toLowerCase();
+          const brandStop = new Set(['by', 'de', 'del', 'the', 'and', 'con', 'sin']);
+          const scoreBrand = b => {
+            const bn = String(b?.name || '').trim().toLowerCase();
             const brandLow = String(p.brand || '').trim().toLowerCase();
-            const matchedBrand = brands.find(b => String(b.name || '').trim().toLowerCase() === brandLow)
-              || brands.find(b => { const bn = String(b.name || '').trim().toLowerCase(); return bn.length >= 3 && titleLow.includes(bn); });
-            if (matchedBrand) state.brandId = String(matchedBrand.id);
+            if (bn.length < 3) return 0;
+            if (brandLow && bn === brandLow) return 1000 + bn.length;
+            if (titleUrlLow.includes(bn)) return 500 + bn.length;
+            const words = bn.split(/[\s\-_./]+/).filter(w => w.length >= 3 && !brandStop.has(w));
+            if (words.length >= 2 && words.every(w => titleUrlLow.includes(w))) return 200 + words.length * 50 + bn.length;
+            return 0;
+          };
+          const bestLocalBrand = [...brands].map(b => ({ b, s: scoreBrand(b) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s)[0];
+          const aiBrand = ai?.brandId ? brands.find(b => String(b.id) === String(ai.brandId)) : null;
+          if (bestLocalBrand && (!aiBrand || bestLocalBrand.s > scoreBrand(aiBrand))) {
+            state.brandId = String(bestLocalBrand.b.id);
+          } else if (aiBrand) {
+            state.brandId = String(aiBrand.id);
+          } else if (!state.brandId && bestLocalBrand) {
+            state.brandId = String(bestLocalBrand.b.id);
           }
           const suppliersList = meta.suppliers || [];
           if (ai?.supplierId && suppliersList.some(s => String(s.id) === String(ai.supplierId))) {
