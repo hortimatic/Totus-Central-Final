@@ -1,9 +1,9 @@
-import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook} from './account-profile.js?v=17e61a3920000000000000000000000000000003';
-import {mountAccountNotebook} from './account-notebook-ui.js?v=17e61a3920000000000000000000000000000003';
-import {taskToday,TASK_STATES} from './tasks-core.js?v=17e61a3920000000000000000000000000000003';
-import {esc,fmtDate} from './utils.js?v=17e61a3920000000000000000000000000000003';
-import {modal,closeModal,btn} from './components.js?v=17e61a3920000000000000000000000000000003';
-import {prepareChatBackground} from './chat-preferences.js?v=17e61a3920000000000000000000000000000003';
+import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook} from './account-profile.js?v=17e61a3920000000000000000000000000000004';
+import {mountAccountNotebook} from './account-notebook-ui.js?v=17e61a3920000000000000000000000000000004';
+import {taskToday,TASK_STATES} from './tasks-core.js?v=17e61a3920000000000000000000000000000004';
+import {esc,fmtDate} from './utils.js?v=17e61a3920000000000000000000000000000004';
+import {modal,closeModal,btn} from './components.js?v=17e61a3920000000000000000000000000000004';
+import {prepareChatBackground} from './chat-preferences.js?v=17e61a3920000000000000000000000000000004';
 
 export function accountValues(input={}){
  const photo=typeof input.photo==='string'&&input.photo.length<=350000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(input.photo)?input.photo:'';

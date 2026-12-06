@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000003';
-import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000003';
+import {esc} from './utils.js?v=17e61a3920000000000000000000000000000004';
+import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000004';
 export async function openWebsiteProducts({rpc,website,name}){
  const dialog=document.createElement('dialog');dialog.className='api-user-dialog';
  let state=null,busy=false,stop=false,cursor=0,message='Consultando el catálogo guardado…';
