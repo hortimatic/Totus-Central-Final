@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=2612063600000000000000000000000000000024';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=2612063600000000000000000000000000000024';
+import { createStockIntakePanel } from './stock-intake-panel.js';
+import { createStockInventoryPanel } from './stock-inventory-panel.js';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -1248,7 +1248,12 @@ export function createStockWorkspace({
     }
     if (btn.dataset.stockAction === 'inventory-discard') {
       return work(async () => {
-        if (!await confirmAction('¿Descartar el recuento guardado sin aplicar?')) return;
+        const wasSummaryOpen = !!host.querySelector('.tpv-inv-summary-dialog')?.open;
+        if (wasSummaryOpen) { inventory.setSummaryOpen(false); render(); }
+        if (!await confirmAction('¿Descartar el recuento guardado sin aplicar?')) {
+          if (wasSummaryOpen) inventory.setSummaryOpen(true);
+          return;
+        }
         inventory.discard();
         await reloadCatalogue();
         notice = 'Recuento descartado.';

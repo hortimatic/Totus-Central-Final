@@ -1,9 +1,9 @@
-import {createOfflineJournal} from './offline-journal.js?v=2612063600000000000000000000000000000024';
-import {createOfflineSync} from './offline-sync.js?v=2612063600000000000000000000000000000024';
+import {createOfflineJournal} from './offline-journal.js?v=2612063700000000000000000000000000000025';
+import {createOfflineSync} from './offline-sync.js?v=2612063700000000000000000000000000000025';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
-import {offlineDevice} from './offline-device.js?v=2612063600000000000000000000000000000024';
-export {offlineDevice} from './offline-device.js?v=2612063600000000000000000000000000000024';
+import {offlineDevice} from './offline-device.js?v=2612063700000000000000000000000000000025';
+export {offlineDevice} from './offline-device.js?v=2612063700000000000000000000000000000025';
 export function createOfflinePanel({getScope,getAdapter,isCurrent,storage,getOperatorAcknowledgement=async()=>undefined,getActionApproval=null}){
  let rows=[],journal=null,sync=null,scope=null,version=0;
  const current=()=>scope&&isCurrent()&&JSON.stringify(getScope())===JSON.stringify(scope);

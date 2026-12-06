@@ -131,6 +131,7 @@ export function createStockInventoryPanel({ storage, actor = () => '', can = () 
             <button class="btn secondary" type="button" data-stock-action="inventory-save" ${!rows.length || !can() ? 'disabled' : ''}>Guardar</button>
             <button class="btn secondary" type="button" data-stock-action="inventory-export" ${!rows.length ? 'disabled' : ''}>CSV</button>
             <button class="btn secondary" type="button" data-stock-action="inventory-discard" ${!rows.length || applied || !can() ? 'disabled' : ''}>Descartar</button>
+            ${applied && can() ? '<button class="btn secondary" type="button" data-stock-action="inventory-new">Nuevo recuento</button>' : ''}
             <button class="btn secondary" type="button" data-stock-inventory-summary-close>Cerrar</button>
           </div>
         </footer>
@@ -177,13 +178,22 @@ export function createStockInventoryPanel({ storage, actor = () => '', can = () 
     getMode: () => mode,
     setSummaryOpen(next) { summaryOpen = !!next; },
     inventoryId: () => inventoryId,
-    remove(id) { if (!can() || applied || owner !== actor()) return; rows = rows.filter(r => r.id !== id); saved = false; },
+    remove(id) {
+      if (!can() || applied || owner !== actor()) return;
+      rows = rows.filter(r => r.id !== id);
+      saved = false;
+      if (!rows.length && key) {
+        if (typeof storage.removeItem === 'function') storage.removeItem(key);
+        else storage.setItem(key, '');
+      }
+    },
     discard() {
       if (!can() || !key || owner !== actor()) throw Error('No tienes permiso para descartar este recuento.');
       rows = [];
       inventoryId = crypto.randomUUID();
       applied = false;
       saved = false;
+      summaryOpen = false;
       if (typeof storage.removeItem === 'function') storage.removeItem(key);
       else storage.setItem(key, '');
     },
@@ -193,6 +203,7 @@ export function createStockInventoryPanel({ storage, actor = () => '', can = () 
       rows = [];
       inventoryId = crypto.randomUUID();
       applied = false;
+      summaryOpen = false;
       save();
     },
     hasDraft: () => rows.length > 0 && !saved,
