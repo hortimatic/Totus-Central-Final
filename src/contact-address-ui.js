@@ -1,7 +1,7 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061500000000000000000000000000000015';
-import {esc} from './utils.js?v=2612061500000000000000000000000000000015';
-import {DIRECTORY_LABELS as labels,directoryText,directoryDiff} from './contact-directory-core.js?v=2612061500000000000000000000000000000015';
-import {confirmProductDialog} from './productos-dialogs.js?v=2612061500000000000000000000000000000015';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2612061600000000000000000000000000000016';
+import {esc} from './utils.js?v=2612061600000000000000000000000000000016';
+import {DIRECTORY_LABELS as labels,directoryText,directoryDiff} from './contact-directory-core.js?v=2612061600000000000000000000000000000016';
+import {confirmProductDialog} from './productos-dialogs.js?v=2612061600000000000000000000000000000016';
 
 /** Addresses remain native shop records. Historical order addresses are never overwritten by copying. */
 export async function openContactAddresses({root,trigger,session,kind,record,languageId,can,current,onDirty=()=>{},onSaved=async()=>{}}){

@@ -1,9 +1,9 @@
-import {orderNoticeOptions} from './order-notices.js?v=2612061500000000000000000000000000000015';
-import {signatureOptions} from './signature-options.js?v=2612061500000000000000000000000000000015';
-import {createGeneralSetup} from './general-setup.js?v=2612061500000000000000000000000000000015';
-import {returnPolicy} from './return-policy.js?v=2612061500000000000000000000000000000015';
-import {barcodeOptions,BARCODE_FIELDS} from './barcode-options.js?v=2612061500000000000000000000000000000015';
-import {budgetOptions} from './budget-options.js?v=2612061500000000000000000000000000000015';
+import {orderNoticeOptions} from './order-notices.js?v=2612061600000000000000000000000000000016';
+import {signatureOptions} from './signature-options.js?v=2612061600000000000000000000000000000016';
+import {createGeneralSetup} from './general-setup.js?v=2612061600000000000000000000000000000016';
+import {returnPolicy} from './return-policy.js?v=2612061600000000000000000000000000000016';
+import {barcodeOptions,BARCODE_FIELDS} from './barcode-options.js?v=2612061600000000000000000000000000000016';
+import {budgetOptions} from './budget-options.js?v=2612061600000000000000000000000000000016';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const help=(label,text)=>'<details class="tpv-info-help" name="tpv-settings-help"><summary aria-label="Ayuda: '+esc(label)+'">i</summary><div role="note">'+esc(text)+'</div></details>';
 const definitions={
