@@ -55,6 +55,7 @@ function mountOdooCard(container, {
   defaultStore = '',
   initialProduct = null,
   rpc,
+  importSupplierUrl = null,
   catalogLookup = null,
   onSaved = async () => {},
   onPublish = null,
@@ -99,6 +100,7 @@ function mountOdooCard(container, {
     tab: 'general',
     editingVariantIndex: null,
     busy: false,
+    importUrl: '',
     status: '',
     statusKind: '',
     selectedStores: new Set(firstStore ? [firstStore] : []),
@@ -887,6 +889,11 @@ function mountOdooCard(container, {
       </header>
 
       <div class="odoo-scroll">
+        ${typeof importSupplierUrl === 'function' ? `<div class="odoo-import-bar" style="display:flex;gap:8px;align-items:center;margin-bottom:12px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;flex-wrap:wrap">
+          <span style="font-size:12px;font-weight:600;white-space:nowrap">Importar URL proveedor:</span>
+          <input type="url" data-odoo-field="importUrl" value="${h(state.importUrl)}" placeholder="https://proveedor.es/producto.html" style="flex:1;min-width:200px">
+          <button type="button" class="odoo-btn primary" data-odoo-action="import-url" ${state.busy ? 'disabled' : ''}>Importar ficha</button>
+        </div>` : ''}
         <section class="odoo-header">
           <div>
             <span class="odoo-title-label">Nombre del producto</span>
@@ -1254,6 +1261,116 @@ function mountOdooCard(container, {
           state.statusKind = 'ok';
         } catch (err) {
           state.status = err?.message || 'No se pudo sincronizar desde PrestaShop.';
+          state.statusKind = 'error';
+        } finally {
+          state.busy = false;
+          render();
+        }
+        return;
+      }
+      if (action === 'import-url' && typeof importSupplierUrl === 'function') {
+        const url = String(state.importUrl || '').trim();
+        if (!/^https:\/\/.+/i.test(url)) {
+          state.status = 'Introduce una URL HTTPS pública válida del proveedor.';
+          state.statusKind = 'error';
+          render();
+          return;
+        }
+        state.busy = true;
+        state.status = 'Importando datos, variaciones y fotos desde el proveedor...';
+        state.statusKind = '';
+        render();
+        try {
+          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false');
+          const p = res?.product || {};
+          if (p.title) {
+            state.name = String(p.title).slice(0, 128);
+            if (!state.slug) state.slug = slugify(state.name);
+            if (!state.metaTitle) state.metaTitle = state.name.slice(0, 255);
+          }
+          if (p.reference && !state.reference) state.reference = String(p.reference).slice(0, 64);
+          if (p.ean && !state.ean) state.ean = String(p.ean);
+          if (p.mpn && !state.mpn) state.mpn = String(p.mpn);
+          if (p.short_description && !state.descriptionShort) state.descriptionShort = String(p.short_description);
+          if (p.description && !state.description) state.description = String(p.description);
+          if (p.short_description && !state.metaDescription) state.metaDescription = String(p.short_description).slice(0, 512);
+          if (p.weight != null && !state.weight) state.weight = toNum(p.weight);
+          if (p.width != null && !state.width) state.width = toNum(p.width);
+          if (p.height != null && !state.height) state.height = toNum(p.height);
+          if (p.depth != null && !state.depth) state.depth = toNum(p.depth);
+          if (p.price != null && !state.priceGross) {
+            const gross = round2(toNum(p.price));
+            if (gross > 0) {
+              state.priceGross = gross;
+              state.priceNet = round2(gross / (1 + toNum(state.taxPct) / 100));
+            }
+          }
+          if (p.brand && !state.brandId) {
+            const brands = currentStoreMeta().brands || [];
+            const matchedBrand = brands.find(b => String(b.name || '').trim().toLowerCase() === String(p.brand).trim().toLowerCase());
+            if (matchedBrand) state.brandId = String(matchedBrand.id);
+          }
+          const importedPhotos = (Array.isArray(res?.photos) ? res.photos : []).filter(ph => ph?.pngUrl);
+          if (importedPhotos.length) {
+            const hasCover = state.images.some(img => img.isCover);
+            for (let pi = 0; pi < importedPhotos.length; pi++) {
+              const ph = importedPhotos[pi];
+              state.images.push({
+                url: ph.pngUrl,
+                name: ph.name || `producto-${pi + 1}.png`,
+                legend: (state.name || 'Producto').slice(0, 128),
+                isCover: !hasCover && pi === 0
+              });
+            }
+          }
+          const varGroups = p.variants_detected && typeof p.variants_detected === 'object' ? Object.entries(p.variants_detected) : [];
+          let addedVariants = 0;
+          if (varGroups.length) {
+            let combos = [{}];
+            for (const [group, values] of varGroups) {
+              if (!Array.isArray(values) || !values.length) continue;
+              const next = [];
+              for (const baseCombo of combos) {
+                for (const val of values) {
+                  next.push({ ...baseCombo, [group]: String(val) });
+                  if (next.length >= 50) break;
+                }
+                if (next.length >= 50) break;
+              }
+              combos = next;
+            }
+            const baseRef = (state.reference || slugify(state.name).toUpperCase() || 'PROD').slice(0, 48);
+            const hasDef = state.variants.some(v => v.isDefault);
+            combos.forEach((attrs, ci) => {
+              const attrText = Object.entries(attrs).map(([k, v]) => `${k}: ${v}`).join('; ');
+              if (!attrText || state.variants.some(v => v.attributesText === attrText)) return;
+              state.variants.push({
+                id: null,
+                sourceId: '',
+                isDefault: !hasDef && state.variants.length === 0 && ci === 0,
+                attributesText: attrText,
+                reference: `${baseRef}-V${state.variants.length + 1}`,
+                ean: '',
+                costNet: state.costNet || 0,
+                impactNet: 0,
+                weight: 0,
+                minimalQuantity: 1,
+                upc: '',
+                isbn: '',
+                mpn: '',
+                ecotax: 0,
+                stock: 0,
+                imageId: '',
+                imageIndex: ''
+              });
+              addedVariants++;
+            });
+            if (state.variants.length) state.productType = 'variants';
+          }
+          state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es) cargadas.`;
+          state.statusKind = 'ok';
+        } catch (err) {
+          state.status = err?.message || 'No se pudo importar la ficha del proveedor.';
           state.statusKind = 'error';
         } finally {
           state.busy = false;

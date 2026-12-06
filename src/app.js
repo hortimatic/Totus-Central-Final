@@ -377,7 +377,12 @@ async function deleteIntakeProduct({storeId,productId}){
  if(deleted?.destination?.key)await intakeProductSync.run(storeId);
  intakeProductData.invalidate(storeId);
 }
-const productosUI=createProductosUI({rpc,centralData:createCentralProductAdapter({rpc,actor:()=>state.user?.id,fastCatalogue:true}),openCentralEditor:args=>localStoreUI.openEditor(args),tableLayout:{load:owner=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:null}),save:(layout,owner)=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:layout})},actor:()=>state.user?.id,allowed:()=>can('productos','view'),canEdit:()=>can('productos','edit'),canCreate:()=>can('productos','create'),canDelete:()=>can('productos','delete'),canExport:()=>can('productos','export'),invoke:async body=>{
+const productosUI=createProductosUI({rpc,centralData:createCentralProductAdapter({rpc,actor:()=>state.user?.id,fastCatalogue:true}),openCentralEditor:args=>localStoreUI.openEditor(args),tableLayout:{load:owner=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:null}),save:(layout,owner)=>rpc('totus_products_table_layout',{p_owner:owner,p_layout:layout})},actor:()=>state.user?.id,allowed:()=>can('productos','view'),canEdit:()=>can('productos','edit'),canCreate:()=>can('productos','create'),canDelete:()=>can('productos','delete'),canExport:()=>can('productos','export'),importSupplierUrl:async(source_url,remove_background='auto')=>{
+ const result=await sb.functions.invoke('totus-product-vision',{body:{action:'import_supplier_url',source_url,remove_background}});
+ if(result.error){let detail;try{detail=await result.error.context?.json?.();}catch{}throw Error(detail?.error||result.error.message);}
+ if(result.data?.error)throw Error(result.data.error);
+ return result.data;
+},invoke:async body=>{
  const result=await sb.functions.invoke('totus-connections',{body});
  if(result.error){let detail;try{detail=await result.error.context?.json?.();}catch{}throw Error(detail?.error||result.error.message);}
  if(result.data?.error)throw Error(result.data.error);
