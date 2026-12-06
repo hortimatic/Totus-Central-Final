@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062800000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062800000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062800000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062900000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062900000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062900000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1576,6 +1576,18 @@ function mountOdooCard(container, {
               addedVariants++;
             });
             if (state.variants.length) state.productType = 'variants';
+          }
+          if (!toNum(state.importHintCost) && toNum(state.costNet) > 0) state.importHintCost = String(state.costNet);
+          if (!toNum(state.importHintPrice) && toNum(state.priceGross) > 0) state.importHintPrice = String(state.priceGross);
+          if (!state.importHintBrandId && state.brandId) state.importHintBrandId = state.brandId;
+          if (!state.importHintSupplierId && state.supplierId) state.importHintSupplierId = state.supplierId;
+          if (!state.importHintCategory && state.defaultCategory && state.defaultCategory !== '2') state.importHintCategory = state.defaultCategory;
+          if (!toNum(state.importHintWeight) && toNum(state.weight) > 0) state.importHintWeight = String(state.weight);
+          if (!toNum(state.importHintWidth) && toNum(state.width) > 0) state.importHintWidth = String(state.width);
+          if (!toNum(state.importHintHeight) && toNum(state.height) > 0) state.importHintHeight = String(state.height);
+          if (!toNum(state.importHintDepth) && toNum(state.depth) > 0) state.importHintDepth = String(state.depth);
+          if (!state.importHintImpacts && ai?.variantImpacts && typeof ai.variantImpacts === 'object' && Object.keys(ai.variantImpacts).length) {
+            state.importHintImpacts = Object.entries(ai.variantImpacts).map(([k, v]) => `${k}: ${v}`).join(', ');
           }
           const aiNote = res?.ai_status === 'ok'
             ? 'Completado con IA Gemini.'
