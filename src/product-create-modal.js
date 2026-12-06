@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062400000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062400000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062400000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062500000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062500000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062500000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -296,6 +296,7 @@ function mountOdooCard(container, {
     redirectTargetId: String(initDetails.redirectTargetId || '0'),
     notes: initialProduct?.notes || '',
     importHintCost: '',
+    importHintImpacts: '',
     importHintPrice: '',
     importNotes: '',
     removeBackground: true
@@ -438,6 +439,17 @@ function mountOdooCard(container, {
             <option value="">Auto-detectar con IA</option>
             ${(meta.categories || []).map(c => `<option value="${h(c.id)}" ${String(c.id) === String(state.defaultCategory) ? 'selected' : ''}>${h(c.name)}</option>`).join('')}
           </select>
+        </div>
+        <div class="odoo-field">
+          <span>Coste neto (€) y PVP (IVA incl. €) (opcional)</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            <input type="number" step="0.01" min="0" data-odoo-field="importHintCost" value="${h(state.importHintCost || '')}" placeholder="Coste neto € (ej. 3.70)">
+            <input type="number" step="0.01" min="0" data-odoo-field="importHintPrice" value="${h(state.importHintPrice || '')}" placeholder="PVP € (ej. 7.27)">
+          </div>
+        </div>
+        <div class="odoo-field">
+          <span>Impactos de precio por variación (opcional)</span>
+          <input type="text" data-odoo-field="importHintImpacts" value="${h(state.importHintImpacts || '')}" placeholder="Ej.: 0mg: 0, 10mg: 0, 20mg: 0.50">
         </div>
         <div class="odoo-field">
           <span>Peso (kg) y medidas (cm: ancho × alto × fondo)</span>
@@ -1353,6 +1365,14 @@ function mountOdooCard(container, {
           const userHints = {
             costNet: toNum(state.importHintCost) > 0 ? toNum(state.importHintCost) : null,
             priceGross: toNum(state.importHintPrice) > 0 ? toNum(state.importHintPrice) : null,
+            variantImpacts: String(state.importHintImpacts || '').trim() || null,
+            brandId: state.brandId || null,
+            supplierId: state.supplierId || null,
+            defaultCategory: state.defaultCategory || null,
+            weight: toNum(state.weight) > 0 ? toNum(state.weight) : null,
+            width: toNum(state.width) > 0 ? toNum(state.width) : null,
+            height: toNum(state.height) > 0 ? toNum(state.height) : null,
+            depth: toNum(state.depth) > 0 ? toNum(state.depth) : null,
             notes: String(state.importNotes || '').trim()
           };
           const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints);
@@ -1480,6 +1500,32 @@ function mountOdooCard(container, {
             }
             const baseRef = (state.reference || slugify(state.name).toUpperCase() || 'PROD').slice(0, 44);
             const hasDef = state.variants.some(v => v.isDefault);
+            const manualImpacts = {};
+            for (const part of String(state.importHintImpacts || '').split(/[,;\n]+/)) {
+              const idx = part.indexOf(':');
+              if (idx > 0) {
+                const k = part.slice(0, idx).trim().toLowerCase();
+                const v = Number(part.slice(idx + 1).trim().replace(',', '.'));
+                if (k && Number.isFinite(v)) manualImpacts[k] = round2(v);
+              }
+            }
+            const aiImpacts = ai?.variantImpacts && typeof ai.variantImpacts === 'object'
+              ? Object.fromEntries(Object.entries(ai.variantImpacts).map(([k, v]) => [String(k).trim().toLowerCase(), round2(toNum(v))]))
+              : {};
+            const lookupImpact = attrs => {
+              const vals = Object.values(attrs).map(v => String(v).trim().toLowerCase());
+              for (const val of vals) {
+                if (val in manualImpacts) return manualImpacts[val];
+                const mKey = Object.keys(manualImpacts).find(k => val.includes(k) || k.includes(val));
+                if (mKey) return manualImpacts[mKey];
+              }
+              for (const val of vals) {
+                if (val in aiImpacts) return aiImpacts[val];
+                const aKey = Object.keys(aiImpacts).find(k => val.includes(k) || k.includes(val));
+                if (aKey) return aiImpacts[aKey];
+              }
+              return 0;
+            };
             combos.forEach((attrs, ci) => {
               const attrText = Object.entries(attrs).map(([k, v]) => `${k}: ${v}`).join('; ');
               if (!attrText || state.variants.some(v => v.attributesText === attrText)) return;
@@ -1492,7 +1538,7 @@ function mountOdooCard(container, {
                 reference: `${baseRef}-${suffix}`.slice(0, 64),
                 ean: '',
                 costNet: state.costNet || 0,
-                impactNet: 0,
+                impactNet: lookupImpact(attrs),
                 weight: 0,
                 minimalQuantity: 1,
                 upc: '',
