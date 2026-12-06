@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612063000000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612063000000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612063000000000000000000000000000000018';
+import {esc} from './utils.js';
+import {WEBSITE_CHOICES} from './website-registry.js';
+import {normalizeProductImage} from './productos-image-editor.js';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1404,12 +1404,13 @@ function mountOdooCard(container, {
           if ((ai?.width != null || p.width != null) && !state.width) state.width = toNum(ai?.width ?? p.width);
           if ((ai?.height != null || p.height != null) && !state.height) state.height = toNum(ai?.height ?? p.height);
           if ((ai?.depth != null || p.depth != null) && !state.depth) state.depth = toNum(ai?.depth ?? p.depth);
-          const rawGross = toNum(state.importHintPrice) > 0 ? toNum(state.importHintPrice) : (ai?.priceGross ?? p.price ?? null);
-          if (rawGross != null && (toNum(state.importHintPrice) > 0 || !state.priceGross)) {
+          const safeScraperPrice = p.b2b_logged_in ? null : p.price;
+          const rawGross = ai?.priceGross ?? (toNum(state.importHintPrice) > 0 ? toNum(state.importHintPrice) : safeScraperPrice);
+          if (rawGross != null && (toNum(state.importHintPrice) > 0 || !state.priceGross || Number(ai?.priceGross) > 0)) {
             const gross = round2(toNum(rawGross));
             if (gross > 0) {
               state.priceGross = gross;
-              state.priceNet = round2(gross / (1 + toNum(state.taxPct) / 100));
+              state.priceNet = Number(ai?.priceNet) > 0 ? Number(Number(ai.priceNet).toFixed(6)) : Number((gross / (1 + toNum(state.taxPct) / 100)).toFixed(6));
             }
           }
           const importedCost = toNum(state.importHintCost) > 0
@@ -1583,7 +1584,11 @@ function mountOdooCard(container, {
             if (state.variants.length) state.productType = 'variants';
           }
           if (!toNum(state.importHintCost) && toNum(state.costNet) > 0) state.importHintCost = String(state.costNet);
-          if (!toNum(state.importHintPrice) && toNum(state.priceGross) > 0) state.importHintPrice = String(state.priceGross);
+          const maxVarImpact = state.variants.reduce((m, v) => Math.max(m, toNum(v.impactNet)), 0);
+          const effectiveHintPvp = maxVarImpact > 0
+            ? round2((toNum(state.priceNet) + maxVarImpact) * (1 + toNum(state.taxPct) / 100))
+            : toNum(state.priceGross);
+          if (!toNum(state.importHintPrice) && effectiveHintPvp > 0) state.importHintPrice = String(effectiveHintPvp);
           if (!state.importHintBrandId && state.brandId) state.importHintBrandId = state.brandId;
           if (!state.importHintSupplierId && state.supplierId) state.importHintSupplierId = state.supplierId;
           if (!state.importHintCategory && state.defaultCategory && state.defaultCategory !== '2') state.importHintCategory = state.defaultCategory;
