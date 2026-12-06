@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612061800000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612061800000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612061800000000000000000000000000000018';
+import {esc} from './utils.js?v=2612061900000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612061900000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612061900000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1493,7 +1493,8 @@ function mountOdooCard(container, {
           const aiNote = res?.ai_status === 'ok'
             ? 'Completado con IA Gemini.'
             : (res?.ai_status === 'no_key' ? 'Falta clave de Gemini en APIs.' : (res?.ai_error ? `IA Gemini falló: ${res.ai_error}` : ''));
-          state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es). ${aiNote}`.trim();
+          const b2bNote = p.b2b_logged_in ? 'Sesión B2B activa.' : '';
+          state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es). ${b2bNote} ${aiNote}`.replace(/\s+/g, ' ').trim();
           state.statusKind = res?.ai_status === 'error' ? 'error' : 'ok';
         } catch (err) {
           state.status = err?.message || 'No se pudo importar la ficha del proveedor.';
