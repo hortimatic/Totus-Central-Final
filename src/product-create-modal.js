@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612062100000000000000000000000000000018';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2612062100000000000000000000000000000018';
-import {normalizeProductImage} from './productos-image-editor.js?v=2612062100000000000000000000000000000018';
+import {esc} from './utils.js?v=2612062200000000000000000000000000000018';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612062200000000000000000000000000000018';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612062200000000000000000000000000000018';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1389,7 +1389,7 @@ function mountOdooCard(container, {
           }
           const importedCost = toNum(state.importHintCost) > 0
             ? toNum(state.importHintCost)
-            : (toNum(p.wholesale_price) > 0 ? toNum(p.wholesale_price) : 0);
+            : (toNum(p.wholesale_price) > 0 ? toNum(p.wholesale_price) : toNum(ai?.costNet ?? 0));
           if (importedCost > 0) {
             state.costNet = round2(importedCost);
           }
