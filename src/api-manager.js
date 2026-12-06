@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=2612061700000000000000000000000000000017';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=2612061700000000000000000000000000000017';
-import {esc} from './utils.js?v=2612061700000000000000000000000000000017';
+import {fieldHelp} from './components.js?v=2612061800000000000000000000000000000018';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=2612061800000000000000000000000000000018';
+import {esc} from './utils.js?v=2612061800000000000000000000000000000018';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -75,6 +75,45 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
   };
   const refresh=async()=>{const [next,meta]=await Promise.all([rpc('totus_api_manager',{}),loadWebMeta()]);if(!current())return;data={...next,websites:meta.websites,businesses:meta.businesses};paint();status.textContent=data.connections.length+' conexiones guardadas.';};
   element.onsubmit=e=>{if(!e.target.matches('[data-api-form]'))return;e.preventDefault();const form=e.target,values=new FormData(form),payload={};for(const k of ['name','protocol','endpoint','auth_kind','auth_header','model','account_id','actor_email'])payload[k]=String(values.get(k)||'').trim();payload.daily_limit=Number(values.get('daily_limit'));payload.max_output_tokens=Number(values.get('max_output_tokens'));for(const k of ['free_confirmed','real_data_authorized','allow_cloudflare_reader'])payload[k]=values.has(k);if(editing?.id){payload.id=editing.id;payload.expected_revision=editing.revision;}const secret=String(values.get('api_secret')||'')||null;void run(async()=>{if(['cloudflare','openai_compatible','anthropic'].includes(payload.protocol)&&payload.actor_email!=='__new__'&&data.actors.find(a=>a.email===payload.actor_email)?.technical_ready===false)throw Error('Para atención automática crea o selecciona un usuario técnico propio. La contraseña de una cuenta manual no se reutiliza.');if(payload.protocol==='cloudflare'&&!/^[a-f0-9]{32}$/.test(payload.account_id))throw Error('El Account ID de Cloudflare debe tener 32 caracteres hexadecimales.');if(payload.endpoint){const address=new URL(payload.endpoint);if(address.protocol!=='https:'||address.username||address.password||address.hash||[...address.searchParams.keys()].some(k=>/key|token|secret|password/i.test(k)))throw Error('Usa la dirección HTTPS de la API y guarda la clave únicamente en su campo privado.');if(managementApiPreset(payload.endpoint))throw Error('Has indicado una consola de claves. Aplica los datos del proveedor antes de guardar.');if(payload.protocol==='prestashop'){const basePath=address.pathname.replace(/\/+$/,'');if(!basePath)payload.endpoint=address.origin+'/api';else if(basePath==='/api')payload.endpoint=address.origin+'/api';else throw Error('Para PrestaShop indica la dirección raíz de la tienda o terminada en /api (ej. https://tutienda.com/api).');if(!/^https:\/\/[a-zA-Z0-9.-]+(:[0-9]+)?\/api$/.test(payload.endpoint))throw Error('La dirección de PrestaShop debe ser HTTPS válida y terminar en /api.');}}if(payload.protocol==='prestashop')payload.actor_email='';if(payload.actor_email==='__new__'){const prepared=await invoke({action:'create_actor',request_id:editing.id,name:payload.name,role:String(values.get('actor_role')||'admin')});if(!current())return;payload.actor_email=prepared.actor.email;data.actors.push({...prepared.actor,technical_ready:true});form.elements.actor_email.innerHTML=option('__new__','Crear usuario propio automáticamente','')+data.actors.map(a=>option(a.email,(a.name||a.email)+' · '+a.role,payload.actor_email)).join('');status.textContent='Usuario propio creado. Guardando su conexión…';}const next=await rpc('totus_api_manager',{p_action:'save',p_data:payload,p_secret:secret});if(!current())return;data=next;if(payload.protocol==='prestashop'){const saved=data.connections?.find(x=>x.id===(data.changed_id||editing?.id));if(saved)await syncWebsiteRegistration(saved);await loadWebMeta();await onWebsites();}if(!current())return;closeEditor();paint();status.textContent='Conexión guardada. Prueba el proveedor antes de activarlo.';});};
+  element.onchange=ev=>{
+   const fileInp=ev.target.closest('[data-b2b-csv]');
+   if(!fileInp||!fileInp.files?.[0])return;
+   const file=fileInp.files[0];
+   void run(async()=>{
+    const fb=host.querySelector('[data-b2b-result]');
+    if(fb){fb.hidden=false;fb.textContent='Analizando CSV y filtrando únicamente proveedores B2B…';}
+    const text=await file.text();
+    const lines=text.split(/\r?\n/).filter(Boolean);
+    const parseRow=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}else if(ch===','&&!q){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
+    const hdr=parseRow(lines[0]||'').map(s=>s.trim().toLowerCase());
+    const ui=hdr.indexOf('url'),ni=hdr.indexOf('name'),usi=hdr.indexOf('username'),pi=hdr.indexOf('password');
+    if(ui<0||usi<0||pi<0){if(fb){fb.hidden=false;fb.textContent='CSV no reconocido (faltan columnas url, username, password).';}return;}
+    const supRx=/vaperalia|hortitec|plantasur|hemptrading|gardenseed|1001cachimbas|chameleonhookah|coldsmoke|eciglogistica|fagon|fuzioncompany|inciensosalpormayor|lacapsula|leaflife|logistichookah|multi-i|naturalsystems|oil4vap|algarix|shishalogic|sweetseeds|tcisite|vaperdistribution|vapeodistro|zuloshishas|tiendasmayoristas/i;
+    const loginScore=u=>/autenticacion|iniciar-sesion|inicio-sesion|login|logon|my-account|acceso|user|cuenta/i.test(u)?2:(/registro|signup|reset/i.test(u)?-1:1);
+    const bestByDomain=new Map();
+    for(let r=1;r<lines.length;r++){
+     const cols=parseRow(lines[r]);
+     const rawUrl=(cols[ui]||'').trim(),user=(cols[usi]||'').trim(),pass=(cols[pi]||''),label=(cols[ni]||'').trim();
+     if(!/^https:\/\//i.test(rawUrl)||!user||!pass)continue;
+     let hostName='';try{hostName=new URL(rawUrl).hostname.replace(/^www\./,'').toLowerCase();}catch{continue;}
+     if(!supRx.test(hostName)&&!supRx.test(label))continue;
+     const score=loginScore(rawUrl);
+     if(score<0)continue;
+     const prev=bestByDomain.get(hostName);
+     if(!prev||score>prev.score)bestByDomain.set(hostName,{domain:hostName,login_url:rawUrl,label:hostName,username:user,password:pass,score});
+    }
+    let savedCount=0;
+    for(const item of bestByDomain.values()){
+     try{await rpc('totus_set_supplier_b2b_account',{p_domain:item.domain,p_login_url:item.login_url,p_label:item.label,p_username:item.username,p_password:item.password});savedCount++;}catch{}
+    }
+    const listRes=await rpc('totus_list_supplier_b2b_accounts',{});
+    b2bAccounts=listRes?.accounts||[];
+    if(!current())return;
+    paint();
+    const fb2=host.querySelector('[data-b2b-result]');
+    if(fb2){fb2.hidden=false;fb2.textContent='Importados '+savedCount+' accesos B2B de proveedores cifrados en Vault.';}
+   });
+  };
   element.onclick=e=>{const el=e.target.closest('[data-api]');if(!el||busy)return;const action=el.dataset.api,c=data.connections.find(c=>c.id===el.dataset.id);
    if(action==='apply-preset'){const form=element.querySelector('[data-api-form]'),preset=API_PRESETS.find(p=>p.id===form.elements.api_preset.value);if(!preset){status.textContent='Elige un proveedor para aplicar sus datos.';return;}form.elements.protocol.value='openai_compatible';form.elements.endpoint.value=preset.endpoint;form.elements.model.value=preset.model;form.elements.auth_kind.value='bearer';form.dispatchEvent(new Event('change',{bubbles:true}));dirty=true;status.textContent='Datos de '+preset.label+' preparados. Comprueba el modelo y guarda; no se ha activado la conexión.';return;}
    if(action==='create-user'||action==='resume-user'){
@@ -88,44 +127,7 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
     }
     if(action==='import-b2b-csv'){
      const fileInp=host.querySelector('[data-b2b-csv]');
-     if(!fileInp)return;
-     fileInp.onchange=async()=>{
-      const file=fileInp.files?.[0];
-      if(!file)return;
-      const fb=host.querySelector('[data-b2b-result]');
-      if(fb){fb.hidden=false;fb.textContent='Analizando CSV y filtrando únicamente proveedores B2B…';}
-      const text=await file.text();
-      const lines=text.split(/\r?\n/).filter(Boolean);
-      const parseRow=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else q=!q;}else if(ch===','&&!q){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
-      const hdr=parseRow(lines[0]||'').map(s=>s.trim().toLowerCase());
-      const ui=hdr.indexOf('url'),ni=hdr.indexOf('name'),usi=hdr.indexOf('username'),pi=hdr.indexOf('password');
-      if(ui<0||usi<0||pi<0){if(fb){fb.hidden=false;fb.textContent='CSV no reconocido (faltan columnas url, username, password).';}return;}
-      const supRx=/vaperalia|hortitec|plantasur|hemptrading|gardenseed|1001cachimbas|chameleonhookah|coldsmoke|eciglogistica|fagon|fuzioncompany|inciensosalpormayor|lacapsula|leaflife|logistichookah|multi-i|naturalsystems|oil4vap|algarix|shishalogic|sweetseeds|tcisite|vaperdistribution|vapeodistro|zuloshishas|tiendasmayoristas/i;
-      const loginScore=u=>/autenticacion|iniciar-sesion|inicio-sesion|login|logon|my-account|acceso|user|cuenta/i.test(u)?2:(/registro|signup|reset/i.test(u)?-1:1);
-      const bestByDomain=new Map();
-      for(let r=1;r<lines.length;r++){
-       const cols=parseRow(lines[r]);
-       const rawUrl=(cols[ui]||'').trim(),user=(cols[usi]||'').trim(),pass=(cols[pi]||''),label=(cols[ni]||'').trim();
-       if(!/^https:\/\//i.test(rawUrl)||!user||!pass)continue;
-       let hostName='';try{hostName=new URL(rawUrl).hostname.replace(/^www\./,'').toLowerCase();}catch{continue;}
-       if(!supRx.test(hostName)&&!supRx.test(label))continue;
-       const score=loginScore(rawUrl);
-       if(score<0)continue;
-       const prev=bestByDomain.get(hostName);
-       if(!prev||score>prev.score)bestByDomain.set(hostName,{domain:hostName,login_url:rawUrl,label:hostName,username:user,password:pass,score});
-      }
-      let savedCount=0;
-      for(const item of bestByDomain.values()){
-       try{await rpc('totus_set_supplier_b2b_account',{p_domain:item.domain,p_login_url:item.login_url,p_label:item.label,p_username:item.username,p_password:item.password});savedCount++;}catch{}
-      }
-      const listRes=await rpc('totus_list_supplier_b2b_accounts',{});
-      b2bAccounts=listRes?.accounts||[];
-      if(!current())return;
-      paint();
-      const fb2=host.querySelector('[data-b2b-result]');
-      if(fb2){fb2.hidden=false;fb2.textContent='Importados '+savedCount+' accesos B2B de proveedores cifrados en Vault.';}
-     };
-     fileInp.click();
+     if(fileInp){fileInp.value='';fileInp.click();}
      return;
     }
     if(action==='save-b2b-account'){
@@ -280,12 +282,12 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         if(ca==='prepare-native'){
-         void import('./website-native-catalogue-ui.js?v=2612061700000000000000000000000000000017').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         void import('./website-native-catalogue-ui.js?v=2612061800000000000000000000000000000018').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
          return;
         }
         if(ca==='open-import'){
          void run(async()=>{
-          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=2612061700000000000000000000000000000017')]);
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=2612061800000000000000000000000000000018')]);
           if(!d.isConnected)return;
           const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
           sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});
