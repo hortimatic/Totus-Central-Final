@@ -1,6 +1,6 @@
-import {fieldHelp} from './components.js?v=17e61a3920000000000000000000000000000007';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=17e61a3920000000000000000000000000000007';
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000007';
+import {fieldHelp} from './components.js?v=2612060800000000000000000000000000000008';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=2612060800000000000000000000000000000008';
+import {esc} from './utils.js?v=2612060800000000000000000000000000000008';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Mis conexiones</h2><p>Conecta tus tiendas y servicios. Las tiendas usan su API; solo los asistentes de IA necesitan una identidad propia.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Las claves se guardan cifradas en el servidor y no vuelven al navegador. Los duplicados se crean desactivados y sin copiar la clave. Los límites locales no representan el saldo del proveedor.</p></article>';
@@ -100,26 +100,26 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
     if(action==='save-gemini-key'&&saveGeminiKey){
      const inp=host.querySelector('[data-gemini-key-input]');
      const keyVal=String(inp?.value||'').trim();
-     if(keyVal.length<10){const fb=host.querySelector('[data-gemini-probe-result]');if(fb){fb.hidden=false;fb.textContent='Pega una clave válida de Google AI Studio (empieza por AIza...).';}return;}
+     if(keyVal.length<20||!/^AIza/i.test(keyVal)){const fb=host.querySelector('[data-gemini-probe-result]');if(fb){fb.hidden=false;fb.textContent='Pega una clave válida de Google AI Studio (empieza por AIza... y tiene ~39 caracteres).';}return;}
      const fb=host.querySelector('[data-gemini-probe-result]');
-     if(fb){fb.hidden=false;fb.textContent='Guardando clave en el servidor…';}
+     if(fb){fb.hidden=false;fb.textContent='Guardando y verificando clave en Google Gemini…';}
      await saveGeminiKey(keyVal);
      if(inp)inp.value='';
-     if(checkGeminiStatus)geminiStatus=await checkGeminiStatus();
+     if(checkGeminiStatus)geminiStatus=await checkGeminiStatus(true);
      if(!current())return;
      paint();
      const fb2=host.querySelector('[data-gemini-probe-result]');
-     if(fb2){fb2.hidden=false;fb2.textContent=geminiStatus?.configured?'Clave guardada y activada ('+String(geminiStatus.model||'gemini-2.5-flash')+').':'Clave guardada.';}
+     if(fb2){fb2.hidden=false;fb2.textContent=geminiStatus?.verified?'Clave guardada y verificada con '+String(geminiStatus.model||'gemini-2.5-flash')+'.':(geminiStatus?.error?'Clave guardada, pero Google la rechazó: '+geminiStatus.error:'Clave guardada.');}
      return;
     }
     if(action==='test-gemini'&&checkGeminiStatus){
      const fb=host.querySelector('[data-gemini-probe-result]');
-     if(fb){fb.hidden=false;fb.textContent='Comprobando clave de Gemini en Supabase…';}
-     geminiStatus=await checkGeminiStatus();
+     if(fb){fb.hidden=false;fb.textContent='Probando conexión real con Google Gemini…';}
+     geminiStatus=await checkGeminiStatus(true);
      if(!current())return;
      paint();
      const fb2=host.querySelector('[data-gemini-probe-result]');
-     if(fb2){fb2.hidden=false;fb2.textContent=geminiStatus?.configured?'Conexión activa con '+String(geminiStatus.model||'gemini-2.5-flash')+'.':'Falta GEMINI_API_KEY en Supabase Secrets.';}
+     if(fb2){fb2.hidden=false;fb2.textContent=!geminiStatus?.configured?'Falta la clave de Gemini. Pégala arriba.':(geminiStatus?.verified?'Conexión real verificada con '+String(geminiStatus.model||'gemini-2.5-flash')+'.':'Error en la clave de Gemini: '+String(geminiStatus?.error||'Google rechazó la clave. Pega una clave válida (AIza...).'));}
      return;
     }
     if(action==='go-live-enable'||action==='go-live-disable'){
@@ -209,12 +209,12 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         if(ca==='prepare-native'){
-         void import('./website-native-catalogue-ui.js?v=17e61a3920000000000000000000000000000007').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         void import('./website-native-catalogue-ui.js?v=2612060800000000000000000000000000000008').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
          return;
         }
         if(ca==='open-import'){
          void run(async()=>{
-          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=17e61a3920000000000000000000000000000007')]);
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=2612060800000000000000000000000000000008')]);
           if(!d.isConnected)return;
           const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
           sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});

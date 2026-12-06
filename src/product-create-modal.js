@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=17e61a3920000000000000000000000000000007';
-import {WEBSITE_CHOICES} from './website-registry.js?v=17e61a3920000000000000000000000000000007';
-import {normalizeProductImage} from './productos-image-editor.js?v=17e61a3920000000000000000000000000000007';
+import {esc} from './utils.js?v=2612060800000000000000000000000000000008';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2612060800000000000000000000000000000008';
+import {normalizeProductImage} from './productos-image-editor.js?v=2612060800000000000000000000000000000008';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -977,9 +977,11 @@ function mountOdooCard(container, {
       const variantIdFor = (v, idx) => (ownsVariantIds && v.id) ? v.id : (knownVariantIds[variantRef(v, idx)] || null);
       const priceCents = Math.max(0, Math.round(toNum(state.priceGross) * 100));
       const taxBasisPoints = Math.round(toNum(state.taxPct) * 100);
+      const effectiveCostNet = toNum(state.costNet) || toNum(state.suppliers.find(s => String(s.supplierId || '') === String(resolvedSupplierId || ''))?.costNet) || toNum(state.suppliers[0]?.costNet) || 0;
       const payload = {
         name: sv.name.trim(),
         reference: state.reference.trim(),
+        productType: state.variants.length ? 'variants' : (state.productType || 'simple'),
         priceCents,
         taxBasisPoints,
         stock: Math.round(toNum(state.stock)),
@@ -990,7 +992,7 @@ function mountOdooCard(container, {
         supplierId: resolvedSupplierId,
         active: state.active,
         notes: state.notes,
-        wholesalePrice: toNum(state.costNet),
+        wholesalePrice: effectiveCostNet,
         weight: toNum(state.weight),
         width: toNum(state.width),
         height: toNum(state.height),
@@ -1033,7 +1035,11 @@ function mountOdooCard(container, {
           legend: (img.legend || '').slice(0, 128),
           isCover: Boolean(img.isCover)
         })),
-        suppliers: state.suppliers,
+        suppliers: state.suppliers.map(s => ({
+          ...s,
+          reference: s.reference || state.reference.trim(),
+          costNet: toNum(s.costNet) || effectiveCostNet
+        })),
         basePriceNet: toNum(state.priceNet),
         specificPrices: state.specificPrices.map(sp => ({
           ...sp,
@@ -1072,10 +1078,10 @@ function mountOdooCard(container, {
           reference: (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(),
           attributes: parseAttributes(v.attributesText),
           priceCents: Math.max(0, Math.round((toNum(state.priceNet) + toNum(v.impactNet)) * (1 + toNum(state.taxPct) / 100) * 100)),
-          costNet: String(toNum(v.costNet)),
+          costNet: String(toNum(v.costNet) || effectiveCostNet),
           stock: Math.round(toNum(v.stock)),
           ean: (v.ean || '').trim(),
-          active: state.active
+          active: v.active !== false
         }))
       };
       const existingId = state.productIdByStore[storeId] || null;
@@ -1319,6 +1325,10 @@ function mountOdooCard(container, {
               state.priceNet = round2(gross / (1 + toNum(state.taxPct) / 100));
             }
           }
+          const importedCost = toNum(ai?.costNet ?? p.wholesale_price ?? 0);
+          if (importedCost > 0 && !toNum(state.costNet)) {
+            state.costNet = round2(importedCost);
+          }
           const brands = meta.brands || [];
           if (ai?.brandId && brands.some(b => String(b.id) === String(ai.brandId))) {
             state.brandId = String(ai.brandId);
@@ -1407,9 +1417,9 @@ function mountOdooCard(container, {
           }
           const aiNote = res?.ai_status === 'ok'
             ? 'Completado con IA Gemini.'
-            : (res?.ai_status === 'no_key' ? 'Falta GEMINI_API_KEY en Supabase para textos/SEO con IA.' : (res?.ai_error ? `IA: ${res.ai_error}` : ''));
+            : (res?.ai_status === 'no_key' ? 'Falta clave de Gemini en APIs.' : (res?.ai_error ? `IA Gemini falló: ${res.ai_error}` : ''));
           state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es). ${aiNote}`.trim();
-          state.statusKind = 'ok';
+          state.statusKind = res?.ai_status === 'error' ? 'error' : 'ok';
         } catch (err) {
           state.status = err?.message || 'No se pudo importar la ficha del proveedor.';
           state.statusKind = 'error';
@@ -1527,7 +1537,17 @@ function mountOdooCard(container, {
       return;
     }
     if (t.dataset.odooField) {
+      const prevCost = toNum(state.costNet);
       state[t.dataset.odooField] = t.value;
+      if (t.dataset.odooField === 'costNet') {
+        const nextCost = toNum(t.value);
+        state.suppliers.forEach(s => {
+          if (!toNum(s.costNet) || toNum(s.costNet) === prevCost) s.costNet = nextCost;
+        });
+        state.variants.forEach(v => {
+          if (!toNum(v.costNet) || toNum(v.costNet) === prevCost) v.costNet = nextCost;
+        });
+      }
       if (t.dataset.odooField === 'supplierId' && t.value) {
         if (!state.suppliers.some(s => String(s.supplierId || '') === String(t.value))) {
           const emptyRow = state.suppliers.find(s => !s.supplierId);
@@ -1551,7 +1571,20 @@ function mountOdooCard(container, {
       return;
     }
     if (t.dataset.odooSup !== undefined) {
-      state.suppliers[Number(t.dataset.odooSup)][t.dataset.key] = t.value;
+      const idx = Number(t.dataset.odooSup);
+      const prevSupCost = toNum(state.suppliers[idx]?.costNet);
+      state.suppliers[idx][t.dataset.key] = t.value;
+      if (t.dataset.key === 'costNet' && (idx === 0 || String(state.suppliers[idx]?.supplierId || '') === String(state.supplierId || ''))) {
+        const nextSupCost = toNum(t.value);
+        if (!toNum(state.costNet) || toNum(state.costNet) === prevSupCost) {
+          state.costNet = nextSupCost;
+          const costInp = dialog.querySelector('[data-odoo-field="costNet"]');
+          if (costInp) costInp.value = nextSupCost;
+          state.variants.forEach(v => {
+            if (!toNum(v.costNet) || toNum(v.costNet) === prevSupCost) v.costNet = nextSupCost;
+          });
+        }
+      }
       return;
     }
     if (t.dataset.odooOv) {

@@ -1,5 +1,5 @@
-import {positionColumnPanel} from './column-settings.js?v=17e61a3920000000000000000000000000000007';
-import {standardizeColumnPanels} from './column-settings.js?v=17e61a3920000000000000000000000000000007';
+import {positionColumnPanel} from './column-settings.js?v=2612060800000000000000000000000000000008';
+import {standardizeColumnPanels} from './column-settings.js?v=2612060800000000000000000000000000000008';
 // Preserve the select as the form's source of truth; stage multi-selection
 // inside one keyboard-accessible dialog before dispatching the form change.
 const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
