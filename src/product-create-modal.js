@@ -451,7 +451,7 @@ function mountOdooCard(container, {
             <input type="number" step="0.01" min="0" data-odoo-field="importHintPrice" value="${h(state.importHintPrice || '')}" placeholder="PVP € (ej. 7.27)">
           </div>
         </div>
-        <div class="odoo-field">
+        <div class="odoo-field stack" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px">
           <span>Impactos de precio por variación (neto sin IVA €, opcional)</span>
           ${(() => {
             const attrGroups = Array.isArray(meta.attributes) ? meta.attributes : [];
@@ -464,19 +464,20 @@ function mountOdooCard(container, {
               return { key: s.slice(0, idx).trim(), val: s.slice(idx + 1).trim() };
             }).filter(x => x && x.key);
             return `
-            <div style="display:grid;grid-template-columns:1fr 1fr 110px auto;gap:6px;margin-bottom:6px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
               <select data-odoo-field="impactAttrGroup">
                 ${attrGroups.length ? attrGroups.map(g => `<option value="${h(g.group)}" ${activeGroup && g.group === activeGroup.group ? 'selected' : ''}>${h(g.group)}</option>`).join('') : '<option value="">Sin atributos</option>'}
               </select>
               <select data-odoo-field="impactAttrValue">
                 ${groupValues.length ? groupValues.map(v => `<option value="${h(v)}" ${v === activeValue ? 'selected' : ''}>${h(v)}</option>`).join('') : '<option value="">—</option>'}
               </select>
-              <input type="number" step="0.01" data-odoo-field="impactAttrAmount" value="${h(state.impactAttrAmount || '')}" placeholder="Ej. 1.50">
-              <button type="button" class="odoo-btn" data-odoo-action="add-impact-hint" ${!activeValue ? 'disabled' : ''}>+ Añadir</button>
             </div>
-            ${impactPairs.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px">${impactPairs.map(p => `<span style="display:inline-flex;align-items:center;gap:4px;background:#eef2ff;color:#1e293b;border:1px solid #c7d2fe;border-radius:999px;padding:2px 10px;font-size:12px"><strong>${h(p.key)}</strong>: ${h(p.val)} € <button type="button" data-odoo-remove-impact="${h(p.key)}" style="border:none;background:none;cursor:pointer;color:#64748b;font-weight:700;padding:0 2px" title="Quitar">×</button></span>`).join('')}</div>` : ''}
-            <input type="text" data-odoo-field="importHintImpacts" value="${h(state.importHintImpacts || '')}" placeholder="Ej.: 10 mg: 1.50, 20 mg: 2.00 (o usa los selectores de arriba)">
-            <p class="odoo-inline-note">Ejemplo: elige <strong>Nicotina → 10 mg → 1.50</strong> (+ Añadir) y <strong>20 mg → 2.00</strong> (+ Añadir). Si todas las variantes valen igual, déjalo vacío.</p>`;
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px">
+              <input type="number" step="0.01" data-odoo-field="impactAttrAmount" value="${h(state.impactAttrAmount || '')}" placeholder="Impacto neto € sin IVA (ej. 1.50)">
+              <button type="button" class="odoo-btn" data-odoo-action="add-impact-hint" ${!activeValue ? 'disabled' : ''}>+ Añadir impacto</button>
+            </div>
+            ${impactPairs.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${impactPairs.map(p => `<span style="display:inline-flex;align-items:center;gap:6px;background:#e0f2fe;color:#0c4a6e;border:1px solid #bae6fd;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600">${h(p.key)}: ${Number(p.val) >= 0 ? '+' : ''}${h(p.val)} € <button type="button" data-odoo-remove-impact="${h(p.key)}" style="border:none;background:none;cursor:pointer;color:#0369a1;font-weight:700;padding:0 2px;line-height:1" title="Quitar">×</button></span>`).join('')}</div>` : ''}
+            <p class="odoo-inline-note" style="margin:6px 0 0">Ej.: elige <strong>Nicotina</strong> → <strong>10 mg</strong> → <code>1.50</code> y pulsa <strong>+ Añadir impacto</strong>. Si todas las variantes valen igual, déjalo vacío.</p>`;
           })()}
         </div>
         <div class="odoo-field">
@@ -678,7 +679,8 @@ function mountOdooCard(container, {
         </div>
         <div class="odoo-col">
           <div class="odoo-field"><span>Coste neto (€)</span><input type="number" step="0.01" data-odoo-var="${i}" data-key="costNet" value="${h(v.costNet)}"></div>
-          <div class="odoo-field"><span>Impacto precio (sin IVA €)</span><div><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}"><p class="odoo-inline-note">Precio final: <strong>${h(finalNet.toFixed(2))} €</strong> sin IVA (<strong>${h(finalGross.toFixed(2))} €</strong> IVA incl.)</p></div></div>
+          <div class="odoo-field"><span>Impacto precio (sin IVA €)</span><div><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}"><p class="odoo-inline-note">Precio final: <strong data-odoo-var-final-net="${i}">${h(finalNet.toFixed(2))} €</strong> sin IVA (<strong data-odoo-var-final-gross="${i}">${h(finalGross.toFixed(2))} €</strong> IVA incl.)</p></div></div>
+          <div class="odoo-field"><span>PVP final deseado (IVA incl. €)</span><input type="number" step="0.01" min="0" data-odoo-var-pvp="${i}" value="${h(finalGross.toFixed(2))}"></div>
           <div class="odoo-field"><span>Impacto peso (kg)</span><input type="number" step="0.001" data-odoo-var="${i}" data-key="weight" value="${h(v.weight)}"></div>
           <div class="odoo-field"><span>Ecotasa (€)</span><input type="number" step="0.01" min="0" data-odoo-var="${i}" data-key="ecotax" value="${h(v.ecotax || 0)}"></div>
           <div class="odoo-field"><span>Stock (Cantidad)</span><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}"></div>
@@ -708,8 +710,8 @@ function mountOdooCard(container, {
               <th>Foto</th>
               <th>Combinación</th>
               <th>Referencia / EAN</th>
-              <th>Impacto precio (sin IVA)</th>
-              <th>Precio final (sin IVA)</th>
+              <th>Impacto (sin IVA €)</th>
+              <th>PVP Final (IVA incl. €)</th>
               <th>Cantidad</th>
               <th>Pred.</th>
               <th>Acciones</th>
@@ -730,8 +732,8 @@ function mountOdooCard(container, {
                 <td style="text-align:center;width:54px">${thumbUrl ? `<img src="${h(thumbUrl)}" alt="" style="width:40px;height:40px;object-fit:contain;border-radius:6px;background:transparent" referrerpolicy="no-referrer">` : '—'}</td>
                 <td><button type="button" class="odoo-btn" data-odoo-edit-var="${i}" style="text-align:left;font-weight:600;background:transparent;border:none;padding:0;color:#0f172a;cursor:pointer">${h(v.attributesText || `Variación #${i + 1}`)}</button>${offerBadge ? `<div style="font-size:11px;color:#047857;font-weight:600">Oferta: ${h(offerBadge)}</div>` : ''}</td>
                 <td><div style="font-size:12px;font-weight:600">${h(v.reference || '—')}</div><div style="font-size:11px;color:#64748b">${h(v.ean || 'Sin EAN')}</div></td>
-                <td><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}" style="width:110px"></td>
-                <td style="font-weight:600">${h(finalNet.toFixed(6))} €<div style="font-size:11px;color:#64748b;font-weight:400">PVP: ${h(finalGross.toFixed(2))} €</div></td>
+                <td><input type="number" step="0.000001" data-odoo-var="${i}" data-key="impactNet" value="${h(v.impactNet)}" style="width:105px"><div style="font-size:11px;color:#64748b" data-odoo-var-final-net="${i}">${h(finalNet.toFixed(2))} € neto</div></td>
+                <td><input type="number" step="0.01" min="0" data-odoo-var-pvp="${i}" value="${h(finalGross.toFixed(2))}" style="width:95px;font-weight:600"></td>
                 <td><input type="number" step="1" data-odoo-var="${i}" data-key="stock" value="${h(v.stock)}" style="width:80px"></td>
                 <td style="text-align:center"><input type="radio" name="odooDefaultVar" data-odoo-var-default="${i}" ${v.isDefault ? 'checked' : ''}></td>
                 <td style="white-space:nowrap">
@@ -1817,8 +1819,36 @@ function mountOdooCard(container, {
       }
       return;
     }
+    if (t.dataset.odooVarPvp !== undefined) {
+      const idx = Number(t.dataset.odooVarPvp);
+      const v = state.variants[idx];
+      if (!v) return;
+      const targetPvp = toNum(t.value);
+      const taxFactor = 1 + toNum(state.taxPct) / 100;
+      const targetNet = targetPvp / taxFactor;
+      const nextImpact = Number((targetNet - toNum(state.priceNet)).toFixed(6));
+      v.impactNet = nextImpact;
+      const impInput = dialog.querySelector(`[data-odoo-var="${idx}"][data-key="impactNet"]`);
+      if (impInput) impInput.value = nextImpact;
+      const netLabel = dialog.querySelector(`[data-odoo-var-final-net="${idx}"]`);
+      if (netLabel) netLabel.textContent = `${targetNet.toFixed(2)} €` + (state.editingVariantIndex === idx ? '' : ' neto');
+      const grossLabel = dialog.querySelector(`[data-odoo-var-final-gross="${idx}"]`);
+      if (grossLabel) grossLabel.textContent = `${targetPvp.toFixed(2)} €`;
+      return;
+    }
     if (t.dataset.odooVar !== undefined) {
-      state.variants[Number(t.dataset.odooVar)][t.dataset.key] = t.value;
+      const idx = Number(t.dataset.odooVar);
+      state.variants[idx][t.dataset.key] = t.value;
+      if (t.dataset.key === 'impactNet') {
+        const finalNet = toNum(state.priceNet) + toNum(t.value);
+        const finalGross = round2(finalNet * (1 + toNum(state.taxPct) / 100));
+        const pvpInput = dialog.querySelector(`[data-odoo-var-pvp="${idx}"]`);
+        if (pvpInput) pvpInput.value = finalGross.toFixed(2);
+        const netLabel = dialog.querySelector(`[data-odoo-var-final-net="${idx}"]`);
+        if (netLabel) netLabel.textContent = `${finalNet.toFixed(2)} €` + (state.editingVariantIndex === idx ? '' : ' neto');
+        const grossLabel = dialog.querySelector(`[data-odoo-var-final-gross="${idx}"]`);
+        if (grossLabel) grossLabel.textContent = `${finalGross.toFixed(2)} €`;
+      }
       if (t.dataset.key === 'imageIndex') render();
       return;
     }

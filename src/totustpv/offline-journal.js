@@ -1,8 +1,8 @@
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=2612063200000000000000000000000000000020';
-import {saleModifiers} from './sale-modifiers.js?v=2612063200000000000000000000000000000020';
-import {saleNote} from './sale-note.js?v=2612063200000000000000000000000000000020';
-import {offlineCommercial} from './offline-commercial.js?v=2612063200000000000000000000000000000020';
-import {paymentReference} from './payment-reference.js?v=2612063200000000000000000000000000000020';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=2612063300000000000000000000000000000021';
+import {saleModifiers} from './sale-modifiers.js?v=2612063300000000000000000000000000000021';
+import {saleNote} from './sale-note.js?v=2612063300000000000000000000000000000021';
+import {offlineCommercial} from './offline-commercial.js?v=2612063300000000000000000000000000000021';
+import {paymentReference} from './payment-reference.js?v=2612063300000000000000000000000000000021';
 /** Local delivery journal. A saved entry is NOT a confirmed remote sale.
  * Dispatch claims never expire into a second POST. Reconcile by the same ID.
  * No authentication tokens or shop credentials belong in this store.

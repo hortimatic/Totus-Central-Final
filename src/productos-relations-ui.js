@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2612063200000000000000000000000000000020';
-import {textValue} from './productos-core.js?v=2612063200000000000000000000000000000020';
-import {fieldHelp} from './components.js?v=2612063200000000000000000000000000000020';
+import {esc} from './utils.js?v=2612063300000000000000000000000000000021';
+import {textValue} from './productos-core.js?v=2612063300000000000000000000000000000021';
+import {fieldHelp} from './components.js?v=2612063300000000000000000000000000000021';
 
 export function categoryPaths(categories){
  const byId=new Map(categories.map(row=>[String(row.id),row]));

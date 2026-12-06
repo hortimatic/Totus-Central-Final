@@ -1,8 +1,8 @@
-import {budgetDraft} from '../budget-contract.js?v=2612063200000000000000000000000000000020';
-import {saleNoteHash} from '../sale-note.js?v=2612063200000000000000000000000000000020';
-import {nativeQuoteFingerprint} from './quote-contract.js?v=2612063200000000000000000000000000000020';
-import {commercialFromNativeQuote} from './commercial-quote-contract.js?v=2612063200000000000000000000000000000020';
-import {createNativeRequestService,nativeStepId} from './native-request-service.js?v=2612063200000000000000000000000000000020';
+import {budgetDraft} from '../budget-contract.js?v=2612063300000000000000000000000000000021';
+import {saleNoteHash} from '../sale-note.js?v=2612063300000000000000000000000000000021';
+import {nativeQuoteFingerprint} from './quote-contract.js?v=2612063300000000000000000000000000000021';
+import {commercialFromNativeQuote} from './commercial-quote-contract.js?v=2612063300000000000000000000000000000021';
+import {createNativeRequestService,nativeStepId} from './native-request-service.js?v=2612063300000000000000000000000000000021';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const cleanText=(value,fallback='')=>{
