@@ -86,19 +86,32 @@
 [data-tpv-order-search]>label:first-child{flex:1 1 220px}
 [data-tpv-order-search] input[type="date"]{min-width:170px;width:100%;padding-right:8px;color-scheme:light}
 [data-tpv-order-search] input[type="date"]::-webkit-calendar-picker-indicator{opacity:1;display:block;cursor:pointer}
-.tpv-order-detail-body{display:grid;gap:14px;margin-top:12px}
-.tpv-order-detail-body>h4{margin:0;font-size:.95rem}
-.tpv-order-detail-body dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;margin:0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
-.tpv-order-detail-body dt{font-size:.78rem;color:var(--muted)}
+.tpv-order-detail-dialog{width:min(720px,calc(100vw - 24px))}
+.tpv-order-detail-dialog .tpv-product-heading{padding:16px 20px;align-items:center}
+.tpv-order-detail-dialog .tpv-product-heading small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--accent,#1773c9)}
+.tpv-order-detail-dialog .tpv-product-heading h3{margin:2px 0 0;font-size:1.2rem;line-height:1.25}
+.tpv-order-detail-dialog .tpv-product-heading>button{min-width:34px;min-height:34px;padding:4px 10px;line-height:1}
+.tpv-order-detail-body{display:grid;gap:14px;padding:18px 20px 20px}
+.tpv-order-detail-body>h4{margin:0;font-size:.92rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tpv-order-detail-body dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px;margin:0;padding:12px 14px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.tpv-order-detail-body dt{font-size:.76rem;color:var(--muted)}
 .tpv-order-detail-body dd{margin:2px 0 0;font-weight:600;font-size:.9rem}
-.tpv-order-detail-lines{display:grid;gap:10px;margin:0}
-.tpv-order-detail-line{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.tpv-order-detail-line img,.tpv-order-detail-thumb{width:48px;height:48px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.tpv-order-detail-lines{display:grid;gap:8px;margin:0}
+.tpv-order-detail-line{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.tpv-order-detail-line img,.tpv-order-detail-thumb{width:56px;height:56px;object-fit:contain;border-radius:10px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;flex-shrink:0}
 .tpv-order-detail-line>div{min-width:0}
-.tpv-order-detail-line strong{display:block;font-size:.92rem;overflow-wrap:anywhere}
-.tpv-order-detail-line small{display:block;color:var(--muted);font-size:.8rem}
-.tpv-order-detail-totals{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.tpv-order-detail-line strong{display:block;font-size:.94rem;line-height:1.3;overflow-wrap:anywhere}
+.tpv-order-detail-line small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.tpv-order-detail-line>b{font-size:.96rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tpv-order-detail-totals{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
 .tpv-order-detail-totals>div{display:flex;justify-content:space-between;gap:12px;font-size:.92rem}
+.tpv-order-detail-footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);background:var(--bg)}
+.tpv-history-info-btn{background:transparent;border:0;padding:4px 6px;margin:-4px -6px;text-align:left;cursor:pointer;border-radius:8px;display:grid;gap:2px;color:inherit;font:inherit;flex:1;min-width:180px}
+.tpv-history-info-btn:hover{background:var(--bg)}
+.tpv-history-info-btn .tpv-history-view-hint{font-size:.78rem;color:var(--accent,#1773c9);font-weight:600;margin-top:2px}
+.tpv-ticket-line.is-exchange-return{background:#fff8f1}
+.tpv-ticket-line.is-exchange-return td{color:#9a3412}
+.tpv-exchange-badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:.72rem;font-weight:600;background:#ffedd5;color:#9a3412;margin-left:4px}
 @container(max-width:680px){.tpv-sale-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.totus-tpv .card-pad{padding:12px}}
 @media(max-width:500px){.totus-tpv .tpv-context{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);align-items:end}.tpv-context>span{grid-column:1/-1}.tpv-context>label{margin:0}}
