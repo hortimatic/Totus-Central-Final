@@ -1,77 +1,77 @@
-import {discoverWorkstations} from './workstation-discovery.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {productInformationAmounts} from './product-information.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {localOrderLookupInput} from './local-adapter.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {chooseNativeCustomer} from './native-customer-picker.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createCreditCollections} from './credit-collections.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {openCentralCheckoutDialog,confirmCentralOperator} from './central-checkout-dialog.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createOrderNoticeWatcher,orderNoticeInbox,orderNoticeOptions,orderNoticeFields,orderNoticeFromForm,orderNoticePolicy} from './order-notices.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createOwnedTpvSetup} from './owned-configuration.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createCheckoutRulesPanel,CHECKOUT_DEFAULTS,checkoutRules,checkoutReceived} from './checkout-rules.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createCashSetup} from './cash-setup.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createPromotionPanel} from './promotions.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createLoyaltyPanel} from './loyalty.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createReceiptSetup} from './receipt-setup.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createGeneralSetup} from './general-setup.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {taxPreference,taxPreferenceHtml,createTaxGroupPicker} from './catalogue-tax.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {barcodeOptions,barcodeOptionsHtml,barcodeOptionsFromForm} from './barcode-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createTicketBranding} from './ticket-branding.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {workstationHeader,workstationDialog,workstationIcon} from './workstation-visual.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {referencePolicyPayload,confirmReferencePolicy} from './reference-policy-settings.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {applyReferencePreferences,normalizeReferencePreferences,REFERENCE_PREFERENCE_FIELDS} from './reference-preferences.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {referenceSettingsHtml,referenceActionsHtml,folderIcon,productIcon} from './reference-interface.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {customerSettings} from './customer-settings.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createInventoryPanel} from './inventory-panel.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {customerOptionsHtml,customerSettingsFormValues,customerSettingsFromForm,customerSettingsError,changeCustomerFieldPosition} from './customer-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {budgetOptions,budgetOptionsFromForm,budgetOptionsHtml,budgetSettingsError} from './budget-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {operatorSwitchPolicy,operatorSwitchPolicyHtml,saveOperatorSwitchPolicy} from './operator-switch-policy.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {sensitiveSettings,sensitiveSettingsHtml,createPasswordPrompt} from './sensitive-actions.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {loadGiftReceipt} from './gift-discounts.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {operatorSettings,operatorSettingsHtml} from './operator-settings.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {operatorAvailability,createOperatorPicker} from './operator-picker.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {cashVisibility,cashVisibilityHtml} from './cash-visibility.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createAccessBatchPanel} from './workstation-access-batch.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createSignaturePanel} from './signature-panel.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {signatureOptions,signatureOptionsFromForm,signatureOptionsHtml} from './signature-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {tenderSummaryHtml} from './tender-summary.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {returnPolicy,returnPolicyHtml} from './return-policy.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {menuLinks as normalizeMenuLinks,menuLinksFromForm,menuLinksHtml,menuLinksActions} from './menu-links.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createCatalogueBackground} from './catalogue-background.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {mountSettingsNavigation} from './settings-navigation.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {roundPriceMicros,roundPriceSubtotal} from './offline-rounding.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createOfflineSync} from './offline-sync.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createOfflineJournal} from './offline-journal.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {offlineDevice} from './offline-device.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {submitWithLocalReceipt} from './local-sale-submission.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createOfflinePanel} from './offline-panel.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {lineName,createLineNameEditor} from './line-name.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {budgetDocumentHtml,budgetStatus} from './budget-document.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {saleNote} from './sale-note.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {paymentFormMethods,paymentSettingsHtml,paymentSettingsFromForm} from './payment-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {paymentReferenceFields,referenceForTender} from './payment-reference.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {parkingOptions,parkingOptionsHtml,parkingOptionsFromForm,parkingExpiry} from './parking-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {lineOptions,lineOptionsHtml,lineOptionsFromForm,lineAdjustment} from './line-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {stockPolicy,stockPolicyFromForm,stockPolicyHtml,canExceedStock,canSellProduct,stockWarning} from './stock-policy.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createQuantityPicker} from './quantity-picker.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createTpvPracticeAdapter} from './practice-adapter.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {cashTenderPreview} from './model.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {taxSummaryHtml} from './tax-summary.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {receiptHtml as nativeReceiptHtml,receiptPreviewHtml,giftReceiptPreviewHtml,receiptPaperPreview,receiptPreviewSampleDocument,thermalReturnDocument,downloadNativePdf,printReceipt,printTpvMarkup} from './documents.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {receiptSeries,receiptSeriesFromForm,receiptSeriesHtml,receiptSeriesError,receiptNumber} from './receipt-series.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {receiptOptions,receiptOptionsHtml,receiptOptionsFromForm} from './receipt-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createReceiptDelivery} from './receipt-delivery.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {orderLookupInput} from './central-adapter.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createTpvCustomerPanel} from './customers.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createCashReportsPanel} from './cash-reports.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createStockIntake} from './stock-intake.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createBarcodePanel} from './barcode-panel.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createProductIntakePanel} from './product-intake.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {cashOptions,cashOptionsHtml,cashOptionsFromForm,cashCountHtml,updateCashCount,clearCashCount,mountCashOptions} from './cash-counting.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createWorkstationAccessPanel} from './workstation-access.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createCustomerDisplay,customerDisplayOptions,customerDisplayOptionsHtml,customerDisplayOptionsFromForm} from './customer-display.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {createCatalogueTable,priceBuildHtml} from './catalogue-table.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {displayPreferences,displayPreferencesHtml,displayPreferencesFromForm,cataloguePriceCents,variantOrder,TPV_VARIANT_ORDERS} from './display-preferences.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {searchPreferences,searchPreferencesFromForm,searchPreferencesHtml,TPV_SEARCH_FIELDS} from './search-preferences.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {cataloguePreferences,cataloguePreferencesFromForm,cataloguePreferencesHtml,visibleCatalogueCategories,catalogueDetails,variantDetails} from './catalogue-preferences.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
+import {discoverWorkstations} from './workstation-discovery.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {productInformationAmounts} from './product-information.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {localOrderLookupInput} from './local-adapter.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {chooseNativeCustomer} from './native-customer-picker.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createCreditCollections} from './credit-collections.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {openCentralCheckoutDialog,confirmCentralOperator} from './central-checkout-dialog.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createOrderNoticeWatcher,orderNoticeInbox,orderNoticeOptions,orderNoticeFields,orderNoticeFromForm,orderNoticePolicy} from './order-notices.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createOwnedTpvSetup} from './owned-configuration.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createCheckoutRulesPanel,CHECKOUT_DEFAULTS,checkoutRules,checkoutReceived} from './checkout-rules.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createCashSetup} from './cash-setup.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createPromotionPanel} from './promotions.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createLoyaltyPanel} from './loyalty.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createReceiptSetup} from './receipt-setup.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createGeneralSetup} from './general-setup.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {taxPreference,taxPreferenceHtml,createTaxGroupPicker} from './catalogue-tax.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {barcodeOptions,barcodeOptionsHtml,barcodeOptionsFromForm} from './barcode-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createTicketBranding} from './ticket-branding.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {workstationHeader,workstationDialog,workstationIcon} from './workstation-visual.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {referencePolicyPayload,confirmReferencePolicy} from './reference-policy-settings.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {applyReferencePreferences,normalizeReferencePreferences,REFERENCE_PREFERENCE_FIELDS} from './reference-preferences.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {referenceSettingsHtml,closeTicketSettingsHtml,referenceActionsHtml,folderIcon,productIcon} from './reference-interface.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {customerSettings} from './customer-settings.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createInventoryPanel} from './inventory-panel.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {customerOptionsHtml,customerSettingsFormValues,customerSettingsFromForm,customerSettingsError,changeCustomerFieldPosition} from './customer-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {budgetOptions,budgetOptionsFromForm,budgetOptionsHtml,budgetSettingsError} from './budget-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {operatorSwitchPolicy,operatorSwitchPolicyHtml,saveOperatorSwitchPolicy} from './operator-switch-policy.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {sensitiveSettings,sensitiveSettingsHtml,createPasswordPrompt} from './sensitive-actions.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {loadGiftReceipt} from './gift-discounts.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {operatorSettings,operatorSettingsHtml} from './operator-settings.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {operatorAvailability,createOperatorPicker} from './operator-picker.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {cashVisibility,cashVisibilityHtml} from './cash-visibility.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createAccessBatchPanel} from './workstation-access-batch.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createSignaturePanel} from './signature-panel.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {signatureOptions,signatureOptionsFromForm,signatureOptionsHtml} from './signature-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {tenderSummaryHtml} from './tender-summary.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {returnPolicy,returnPolicyHtml} from './return-policy.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {menuLinks as normalizeMenuLinks,menuLinksFromForm,menuLinksHtml,menuLinksActions} from './menu-links.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createCatalogueBackground} from './catalogue-background.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {mountSettingsNavigation} from './settings-navigation.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {roundPriceMicros,roundPriceSubtotal} from './offline-rounding.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createOfflineSync} from './offline-sync.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createOfflineJournal} from './offline-journal.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {offlineDevice} from './offline-device.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {submitWithLocalReceipt} from './local-sale-submission.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createOfflinePanel} from './offline-panel.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {lineName,createLineNameEditor} from './line-name.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {budgetDocumentHtml,budgetStatus} from './budget-document.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {saleNote} from './sale-note.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {paymentFormMethods,paymentSettingsHtml,paymentSettingsFromForm} from './payment-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {paymentReferenceFields,referenceForTender} from './payment-reference.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {parkingOptions,parkingOptionsHtml,parkingOptionsFromForm,parkingExpiry} from './parking-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {lineOptions,lineOptionsHtml,lineOptionsFromForm,lineAdjustment} from './line-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {stockPolicy,stockPolicyFromForm,stockPolicyHtml,canExceedStock,canSellProduct,stockWarning} from './stock-policy.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createQuantityPicker} from './quantity-picker.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createTpvPracticeAdapter} from './practice-adapter.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {cashTenderPreview} from './model.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {taxSummaryHtml} from './tax-summary.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {receiptHtml as nativeReceiptHtml,receiptPreviewHtml,giftReceiptPreviewHtml,receiptPaperPreview,receiptPreviewSampleDocument,thermalReturnDocument,downloadNativePdf,printReceipt,printTpvMarkup,closeTicketOptions,cashCloseTicketHtml,cashCloseSampleData,cashClosePaperPreview} from './documents.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {receiptSeries,receiptSeriesFromForm,receiptSeriesHtml,receiptSeriesError,receiptNumber} from './receipt-series.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {receiptOptions,receiptOptionsHtml,receiptOptionsFromForm} from './receipt-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createReceiptDelivery} from './receipt-delivery.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {orderLookupInput} from './central-adapter.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createTpvCustomerPanel} from './customers.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createCashReportsPanel} from './cash-reports.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createStockIntake} from './stock-intake.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createBarcodePanel} from './barcode-panel.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createProductIntakePanel} from './product-intake.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {cashOptions,cashOptionsHtml,cashOptionsFromForm,cashCountHtml,updateCashCount,clearCashCount,mountCashOptions} from './cash-counting.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createWorkstationAccessPanel} from './workstation-access.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createCustomerDisplay,customerDisplayOptions,customerDisplayOptionsHtml,customerDisplayOptionsFromForm} from './customer-display.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {createCatalogueTable,priceBuildHtml} from './catalogue-table.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {displayPreferences,displayPreferencesHtml,displayPreferencesFromForm,cataloguePriceCents,variantOrder,TPV_VARIANT_ORDERS} from './display-preferences.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {searchPreferences,searchPreferencesFromForm,searchPreferencesHtml,TPV_SEARCH_FIELDS} from './search-preferences.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {cataloguePreferences,cataloguePreferencesFromForm,cataloguePreferencesHtml,visibleCatalogueCategories,catalogueDetails,variantDetails} from './catalogue-preferences.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 export function inputCents(value) {
@@ -152,6 +152,8 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
  const TICKET_COLUMN_LABELS={image:'Imagen',name:'Artículo',qty:'Ctd.',discount:'Desc.',unit:'Precio ud.',total:'Total',net:'Base s/IVA',profit:'Beneficio',margin:'Margen %',actions:'Acciones'};
  function getTicketColumns(){try{const raw=(storage||globalThis.localStorage).getItem('totus:tpv:ticket-columns:v1:'+identity());const parsed=raw?JSON.parse(raw):null;if(Array.isArray(parsed)&&parsed.includes('name'))return ticketColumnOptions().filter(c=>parsed.includes(c));}catch{}return [...DEFAULT_TICKET_COLUMNS];}
  function saveTicketColumns(cols){try{(storage||globalThis.localStorage).setItem('totus:tpv:ticket-columns:v1:'+identity(),JSON.stringify(cols));}catch{}}
+ function getCloseTicketOptions(){try{const raw=(storage||globalThis.localStorage).getItem('totus:tpv:close-ticket:v1:'+identity());if(raw)return closeTicketOptions(JSON.parse(raw));}catch{}return closeTicketOptions({});}
+ function saveCloseTicketOptions(next){const normalized=closeTicketOptions(next);try{(storage||globalThis.localStorage).setItem('totus:tpv:close-ticket:v1:'+identity(),JSON.stringify(normalized));}catch{}return normalized;}
  function getCatalogueToggle(key,fallback=null){try{const raw=(storage||globalThis.localStorage).getItem(`totus:tpv:${key}:${identity()}`);return raw===null?fallback:raw==='1';}catch{return fallback;}}
  function saveCatalogueToggle(key,value){try{(storage||globalThis.localStorage).setItem(`totus:tpv:${key}:${identity()}`,value?'1':'0');}catch{}}
  function getCataloguePref(key,fallback=null){try{const raw=(storage||globalThis.localStorage).getItem(`totus:tpv:${key}:${identity()}`);return raw===null?fallback:raw;}catch{return fallback;}}
@@ -436,7 +438,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
    <button type="button" class="tab ${['reference-actions','stock','inventory','credits'].includes(tab)?'active':''}" data-tpv-action="reference-actions">Gestión diaria</button>
    <button type="button" class="tab ${tab==='history'?'active':''}" data-tpv-action="history">${wording('Tickets de práctica','Pedidos y devoluciones')}</button>
    <button type="button" class="tab ${tab==='session'?'active':''}" data-tpv-action="session">Caja</button><button type="button" class="tab ${tab==='settings'?'active':''}" data-tpv-action="settings">Configuración</button>${workspaceMenuHtml()}`}</nav><div class="tpv-workarea" aria-busy="${busy}">${status}${live()&&!canSell()?'<p class="note" role="status">'+((canOpenCash()||canReconcileCash())?'Puedes consultar y gestionar la caja. Tu acceso no permite registrar ventas.':'Acceso de consulta. No puedes registrar ventas ni movimientos de efectivo.')+'</p>':''}
-   ${(live()||central())&&session&&adapter.prepareOfflineCatalogue&&tab==='settings'?`<p class="small muted" data-tpv-catalogue-status>${esc(catalogueStatusText())}</p>`:''}${live()&&tab!=='settings'?customers.html()+reports.html():''}<div data-tpv-new-orders-status>${orderNoticeBanner()}</div><div data-tpv-body>${tab==='configuration'?configurationHtml():tab==='credits'?creditCollections.html():tab==='order-notices'?orderNoticeInbox(orderWatch.snapshot()):tab==='signature'?signaturePanel.html():tab==='offline-pending'?offlinePanel.html():tab==='barcodes'?barcodePanel.html():tab==='reference-actions'?referenceActionsHtml(live(),{hideStock:true,parking:central()&&!!session&&!!adapter?.drafts&&canSell(),credits:central()&&canCustomer('view'),stock:false,inventory:false,offlinePending:(live()||central())&&!!session&&!!adapter?.offlineDelivery,newProduct:false,newCustomer:!!session&&canCustomer('view')&&canCustomer('create')&&!payment,reports:live(),barcodes:live()&&canReadCost()&&stationPermission('canReconcile'),productHistory:(live()||central())&&(canReadCost()||canCreateProduct())}):tab==='settings'?referenceSettingsHtml(referenceSection,{values:{viewMode:catalogueView,initialCategoryId,display:displayOptions,receipt:receiptStyle,customerDisplay:customerScreenOptions,search:searchOptions,catalogue:catalogueOptions},soundHtml:soundSettingsHtml(),editable:(!live()&&!central())||!!workspacePreferences,draft:formValues['reference-preferences']||{},practice:!live()&&!central(),...(referenceSection==='Ticket'?receiptSettingsPreviews():{}),categories,connectedHtml:referenceConnectedSettingsHtml(),coveredIds:referenceConnectedCoverage(),onlineOrdersHtml:onOnlineOrders&&canOnlineOrders()?'<section class="tpv-settings-card"><h5>Avisos de pedidos online</h5>'+button('online-orders','Configurar avisos y detección de pedidos')+'</section>':'',scopeHtml:(referenceSection==='Personalización'||(['General','Ticket','Caja','Estados y formas de pago','Permisos','Funciones especiales','Devoluciones','Códigos barras','Presupuestos'].includes(referenceSection)&&!live()&&generalSetupInvoke&&canAssign()))?'':referenceSettingsScopeHtml(),generalSetupHtml:!live()&&generalSetupInvoke&&canAssign()?(referenceSection==='General'?'<div data-tpv-general-setup></div>':referenceSection==='Ticket'&&storeBrandingSetup?'<div data-tpv-receipt-setup></div>':referenceSection==='Caja'?'<div data-tpv-cash-setup></div>':referenceSection==='Estados y formas de pago'?'<div data-tpv-payment-setup></div>':referenceSection==='Permisos'?'<div data-tpv-permissions-setup></div>':referenceSection==='Funciones especiales'?'<div data-tpv-owned-special></div>':referenceSection==='Devoluciones'?'<div data-tpv-owned-returns></div>':referenceSection==='Códigos barras'?'<div data-tpv-owned-barcodes></div>':referenceSection==='Presupuestos'?'<div data-tpv-owned-budgets></div>':''):'',administrationHtml:canAssign()&&generalSetupInvoke?button('general-setup','Configurar General de la tienda'):canAssign()&&readConfiguration?button('assign','Configurar tiendas y cajas'): '',brandingHtml:(!live()||ticketBrandingStore)?ticketBranding.html():''}):tab==='settings-functional'?settingsHtml()+paymentSettingsHtml(drawerPayments,canAssign(),formValues['payment-settings']):tab==='configuration'&&configuration?`<section class="card card-pad"><h3>Configuración de TotusTPV</h3>${configurationHtml()}</section>`:reports.isOpen()?'':tab==='history'?historyHtml():tab==='budgets'?budgetsHtml():tab==='session'?sessionHtml():!session?openingHtml():tab==='drafts'?draftsHtml():tab==='stock'?stockHtml():tab==='inventory'?(variantProduct?variantDialogHtml():'')+inventoryPanel.html(products,search):receipt?receiptHtml():saleHtml()}</div></div>${live()?productIntake.html(failure):''}${ticketOptionsOpen?ticketOptionsDialogHtml():''}${lineDiscountTarget?lineDiscountDialogHtml():''}${ticketColumnsOpen?ticketColumnsDialogHtml():''}${actionsConfigOpen?actionsConfigDialogHtml():''}${stockAlertTarget?stockAlertDialogHtml():''}${paymentEditTarget?paymentEditDialogHtml():''}${businessInvoiceDoc?businessInvoiceDialogHtml(businessInvoiceDoc):''}${returnForm?returnHtml():''}${documentPreview?`<dialog class="tpv-document-dialog" aria-label="Documento de venta">${nativeReceiptHtml(documentPreview,documentPreviewOptions||effectiveReceiptStyle())}</dialog>`:''}${workstationOpen?(()=>{const scope=allConfigScope();return workstationDialog({pending:busy,stores:scope.stores,drawers:scope.drawers,storeId:workstationStore,drawerId:workstationDrawer,userName:actor()?.full_name||'Usuario de Central',open:!!session,canSwitchUser:!!onChangeOperator&&operatorRules.switchEnabled,canSwitchDrawer:(!session||central())&&!hasDraft(),sessions:context.sessions||[]});})():''}${productInfo?productInformationHtml(productInfo):''}`;
+   ${(live()||central())&&session&&adapter.prepareOfflineCatalogue&&tab==='settings'?`<p class="small muted" data-tpv-catalogue-status>${esc(catalogueStatusText())}</p>`:''}${live()&&tab!=='settings'?customers.html()+reports.html():''}<div data-tpv-new-orders-status>${orderNoticeBanner()}</div><div data-tpv-body>${tab==='configuration'?configurationHtml():tab==='credits'?creditCollections.html():tab==='order-notices'?orderNoticeInbox(orderWatch.snapshot()):tab==='signature'?signaturePanel.html():tab==='offline-pending'?offlinePanel.html():tab==='barcodes'?barcodePanel.html():tab==='reference-actions'?referenceActionsHtml(live(),{hideStock:true,parking:central()&&!!session&&!!adapter?.drafts&&canSell(),credits:central()&&canCustomer('view'),stock:false,inventory:false,offlinePending:(live()||central())&&!!session&&!!adapter?.offlineDelivery,newProduct:false,newCustomer:!!session&&canCustomer('view')&&canCustomer('create')&&!payment,reports:live(),barcodes:live()&&canReadCost()&&stationPermission('canReconcile'),productHistory:(live()||central())&&(canReadCost()||canCreateProduct())}):tab==='settings'?referenceSettingsHtml(referenceSection,{values:{viewMode:catalogueView,initialCategoryId,display:displayOptions,receipt:receiptStyle,customerDisplay:customerScreenOptions,search:searchOptions,catalogue:catalogueOptions},soundHtml:soundSettingsHtml(),editable:(!live()&&!central())||!!workspacePreferences,draft:formValues['reference-preferences']||{},practice:!live()&&!central(),...(referenceSection==='Ticket'?(()=>{const previews=receiptSettingsPreviews(),hasSetup=!live()&&generalSetupInvoke&&canAssign();return {...previews,closeTicketHtml:closeTicketSettingsHtml(getCloseTicketOptions(),hasSetup?previews.closePreview:'')};})():{}),categories,connectedHtml:referenceConnectedSettingsHtml(),coveredIds:referenceConnectedCoverage(),onlineOrdersHtml:onOnlineOrders&&canOnlineOrders()?'<section class="tpv-settings-card"><h5>Avisos de pedidos online</h5>'+button('online-orders','Configurar avisos y detección de pedidos')+'</section>':'',scopeHtml:(referenceSection==='Personalización'||(['General','Ticket','Caja','Estados y formas de pago','Permisos','Funciones especiales','Devoluciones','Códigos barras','Presupuestos'].includes(referenceSection)&&!live()&&generalSetupInvoke&&canAssign()))?'':referenceSettingsScopeHtml(),generalSetupHtml:!live()&&generalSetupInvoke&&canAssign()?(referenceSection==='General'?'<div data-tpv-general-setup></div>':referenceSection==='Ticket'&&storeBrandingSetup?'<div data-tpv-receipt-setup></div>':referenceSection==='Caja'?'<div data-tpv-cash-setup></div>':referenceSection==='Estados y formas de pago'?'<div data-tpv-payment-setup></div>':referenceSection==='Permisos'?'<div data-tpv-permissions-setup></div>':referenceSection==='Funciones especiales'?'<div data-tpv-owned-special></div>':referenceSection==='Devoluciones'?'<div data-tpv-owned-returns></div>':referenceSection==='Códigos barras'?'<div data-tpv-owned-barcodes></div>':referenceSection==='Presupuestos'?'<div data-tpv-owned-budgets></div>':''):'',administrationHtml:canAssign()&&generalSetupInvoke?button('general-setup','Configurar General de la tienda'):canAssign()&&readConfiguration?button('assign','Configurar tiendas y cajas'): '',brandingHtml:(!live()||ticketBrandingStore)?ticketBranding.html():''}):tab==='settings-functional'?settingsHtml()+paymentSettingsHtml(drawerPayments,canAssign(),formValues['payment-settings']):tab==='configuration'&&configuration?`<section class="card card-pad"><h3>Configuración de TotusTPV</h3>${configurationHtml()}</section>`:reports.isOpen()?'':tab==='history'?historyHtml():tab==='budgets'?budgetsHtml():tab==='session'?sessionHtml():!session?openingHtml():tab==='drafts'?draftsHtml():tab==='stock'?stockHtml():tab==='inventory'?(variantProduct?variantDialogHtml():'')+inventoryPanel.html(products,search):receipt?receiptHtml():saleHtml()}</div></div>${live()?productIntake.html(failure):''}${ticketOptionsOpen?ticketOptionsDialogHtml():''}${lineDiscountTarget?lineDiscountDialogHtml():''}${ticketColumnsOpen?ticketColumnsDialogHtml():''}${actionsConfigOpen?actionsConfigDialogHtml():''}${stockAlertTarget?stockAlertDialogHtml():''}${paymentEditTarget?paymentEditDialogHtml():''}${businessInvoiceDoc?businessInvoiceDialogHtml(businessInvoiceDoc):''}${returnForm?returnHtml():''}${documentPreview?`<dialog class="tpv-document-dialog" aria-label="${documentPreview.kind==='close-ticket'?'Ticket de cierre de caja':'Documento de venta'}">${documentPreview.kind==='close-ticket'?cashCloseTicketHtml(documentPreview.report,documentPreview.options||effectiveReceiptStyle(),documentPreview.closeOptions||getCloseTicketOptions()):nativeReceiptHtml(documentPreview,documentPreviewOptions||effectiveReceiptStyle())}</dialog>`:''}${workstationOpen?(()=>{const scope=allConfigScope();return workstationDialog({pending:busy,stores:scope.stores,drawers:scope.drawers,storeId:workstationStore,drawerId:workstationDrawer,userName:actor()?.full_name||'Usuario de Central',open:!!session,canSwitchUser:!!onChangeOperator&&operatorRules.switchEnabled,canSwitchDrawer:(!session||central())&&!hasDraft(),sessions:context.sessions||[]});})():''}${productInfo?productInformationHtml(productInfo):''}`;
   host.querySelectorAll('label').forEach(el=>el.classList.add('field'));
   reflectPaymentMethod();
   host.querySelectorAll('button,select,input').forEach(el=>{if(busy&&!(scanning&&el.matches('[data-tpv-search]')))el.disabled=true;});
@@ -580,7 +582,9 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
    realPreview:!!source,realGiftPreview:!!source?.gift,realReturnPreview:!!source?.refund,canRealPreview:!!settingsSource()?.orders&&typeof settingsSource()?.document==='function',
    preview:receiptPaperPreview(options,{document:source?.receipt,sampleProduct:true,merchant}),
    giftPreview:receiptPaperPreview(options,{kind:'gift',document:source?.gift,sampleProduct:true,merchant}),
-   returnPreview:receiptPaperPreview(options,{kind:'credit-note',document:source?.refund,sampleProduct:true,merchant})
+   returnPreview:receiptPaperPreview(options,{kind:'credit-note',document:source?.refund,sampleProduct:true,merchant}),
+   closePreview:cashClosePaperPreview(options,getCloseTicketOptions(),{merchant}),
+   previewOptions:options
   };
  }
  async function ticketDocument(source,args,drawerId){
@@ -604,9 +608,10 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
     const views=receiptSettingsPreviews({...next.receipt,showTaxBreakdown:next.display.showTaxBreakdown,logoData:ticketBranding.logoData()});
     const heading=host?.querySelector('.tpv-settings-ticket-preview h5');if(heading)heading.textContent=`Vista previa de impresión · ${next.receipt.paperMm} mm`;
     if(preview)preview.innerHTML=views.preview;
-    const gift=host.querySelector('[data-tpv-gift-preview]'),refund=host.querySelector('[data-tpv-return-preview]');
+    const gift=host.querySelector('[data-tpv-gift-preview]'),refund=host.querySelector('[data-tpv-return-preview]'),closePrev=host.querySelector('[data-tpv-close-preview]');
     if(gift)gift.innerHTML=views.giftPreview;
     if(refund)refund.innerHTML=views.returnPreview;
+    if(closePrev)closePrev.innerHTML=views.closePreview;
     if(feedback)feedback.textContent='Vista previa actualizada · guarda para conservar los cambios.';
    }catch(error){if(feedback)feedback.textContent=error.message;}return;
   }
@@ -1761,7 +1766,19 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
    }
    if(!current())return;
    if(doc.mime==='application/pdf'){await downloadNativePdf(doc);const number=receiptNumber(doc.ticket_number);notice=number?.kind==='return'?'Devolución '+number.label+' · abono nativo descargado.':'Documento nativo descargado.';}else {nativeReceiptHtml(doc,effectiveReceiptStyle());documentPreview=doc;}});
+  if(action==='close-ticket-preview-print'){
+   const merchant=allConfigScope().stores.find(row=>row.id===settingsDrawer()?.storeId)||{};
+   const opts=receiptSettingsPreviews().previewOptions||effectiveReceiptStyle();
+   const run=generation,owner=identity();
+   void printTpvMarkup(cashCloseTicketHtml(cashCloseSampleData(merchant),opts,getCloseTicketOptions()),'TotusTPV · prueba cierre de caja',{current:()=>run===generation&&owner===identity()&&allowed(),options:opts});
+   return;
+  }
   if(action==='close-document'){documentPreview=null;documentPreviewOptions=null;render();return;}
+  if(action==='print-document'&&documentPreview?.kind==='close-ticket'){
+   const run=generation,owner=identity(),opts=documentPreview.options||effectiveReceiptStyle(),co=documentPreview.closeOptions||getCloseTicketOptions();
+   void printTpvMarkup(cashCloseTicketHtml(documentPreview.report,opts,co),'TotusTPV · cierre de caja',{current:()=>run===generation&&owner===identity()&&allowed(),options:opts});
+   return;
+  }
   if(action==='print-document'&&documentPreview&&tab==='order-notices'){const id=documentPreview.order_id,row=orderWatch.snapshot().jobs.find(row=>row.orderId===id);if(!row)return;if(row.status!=='pending'&&!await askCurrent('Puede existir una copia de este pedido. ¿Solicitar otra impresión?',{acceptLabel:'Reimprimir copia'}))return;return orderWatch.requestPrint(id);}
   if(action==='print-document'&&documentPreview){if(documentPreview.external_order&&!receiptStyle.showOnlineTickets){failure='Los tickets de pedidos web están desactivados.';documentPreview=null;documentPreviewOptions=null;render();return;}const run=generation,operator=identity();printReceipt(documentPreview,documentPreviewOptions||effectiveReceiptStyle(),{current:()=>run===generation&&operator===identity()&&allowed()});return;}
   if(['return-all','return-clear'].includes(action)&&returnForm&&!returnForm.prepared){
@@ -2568,8 +2585,39 @@ if(target.dataset.tpvReturn)return work(async()=>{if(!session||!canSell())throw 
      ? `ATENCIÓN: No hay ninguna venta ni devolución registrada en esta sesión (0,00 €). ${summaryText} ¿Seguro que quieres cerrar la caja igualmente?`
      : `${summaryText} ¿Confirmas el cierre definitivo de esta caja?`;
     if(!await askCurrent(confirmMsg,{title:noSales?'Cerrar caja sin ventas registradas':'Confirmar cierre de caja',acceptLabel:'Sí, cerrar caja',acceptTone:'primary'}))return;
-    const closed=await adapter.closeSession({sessionId:session.id,countedCents,note:fields.get('note')||''});
+    const note=String(fields.get('note')||'').trim();
+    const closeSnapshot={
+     storeName:context?.stores?.find(row=>row.id===session.storeId)?.name||'',
+     drawerName:context?.drawers?.find(row=>row.id===session.drawerId)?.name||'',
+     openedAt:session.openedAt||summary?.openedAt||null,
+     closedAt:new Date().toISOString(),
+     openedByName:summary?.openedByName||session.openedByName||actor()?.full_name||'',
+     closedByName:actor()?.full_name||'',
+     openingCents:summary?.openingCents??session.openingCents??0,
+     salesCents:summary?.salesCents??0,
+     refundCents:summary?.refundCents??0,
+     cashCents:summary?.cashCents??0,
+     refundCashCents:summary?.refundCashCents??0,
+     cashInCents:summary?.cashInCents??0,
+     cashOutCents:summary?.cashOutCents??0,
+     expectedCashCents:summary?.expectedCashCents??countedCents,
+     countedCents,
+     orderCount:summary?.orderCount,
+     refundCount:summary?.refundCount,
+     payments:summary?.payments||{},
+     refunds:summary?.refunds||{},
+     marginRevenueCents:canReadCost()?summary?.marginRevenueCents:undefined,
+     marginCostCents:canReadCost()?summary?.marginCostCents:undefined,
+     cashSummaryHidden:summary?.cashSummaryHidden===true,
+     note,
+     merchant:context?.stores?.find(row=>row.id===session.storeId)||{}
+    };
+    const closed=await adapter.closeSession({sessionId:session.id,countedCents,note});
     lastClosingByDrawer.delete(session.drawerId);
+    const closeReport={...closeSnapshot,differenceCents:closed.differenceCents??(countedCents-(closeSnapshot.expectedCashCents||0)),closedAt:closed.closedAt||closeSnapshot.closedAt,cashSummaryHidden:closed.cashSummaryHidden===true||closeSnapshot.cashSummaryHidden};
+    const closeOpts=getCloseTicketOptions(),receiptOpts=effectiveReceiptStyle();
+    documentPreview={kind:'close-ticket',report:closeReport,options:receiptOpts,closeOptions:closeOpts};
+    if(closeOpts.autoPrintOnClose){const run=generation,owner=identity();void printTpvMarkup(cashCloseTicketHtml(closeReport,receiptOpts,closeOpts),'TotusTPV · cierre de caja',{current:()=>run===generation&&owner===identity()&&allowed(),options:receiptOpts});}
     notice=closed.cashSummaryHidden?'Caja cerrada. Tu recuento ha quedado registrado; los importes del resumen siguen ocultos.':wording('Caja de práctica cerrada. Diferencia: ','Caja cerrada. Diferencia: ')+money(closed.differenceCents);selectedStore=session.storeId;selectedDrawer=session.drawerId;session=null;receipt=null;payment=null;lines=[];tab='sale';formValues={};
    }
    delete formValues[kind];formDirty=Object.keys(formValues).length>0;
@@ -2618,6 +2666,18 @@ if(target.dataset.tpvReturn)return work(async()=>{if(!session||!canSell())throw 
   if(event.target.hasAttribute('data-tpv-product-images')){const files=[...event.target.files];return work(()=>productIntake.images(files));}
   if(productIntake.input(event.target))return;
   if(event.target.matches('[data-credit-method]')){creditCollections.capture(event.target.form);render();return;}
+  if(event.target.hasAttribute('data-tpv-close-ticket-field')){
+   const field=event.target.dataset.tpvCloseTicketField;
+   const next={...getCloseTicketOptions(),[field]:event.target.type==='checkbox'?event.target.checked:event.target.value};
+   const savedClose=saveCloseTicketOptions(next);
+   const previewWrap=host.querySelector('[data-tpv-close-preview]');
+   if(previewWrap){
+    const merchant=allConfigScope().stores.find(row=>row.id===settingsDrawer()?.storeId)||{};
+    const opts=effectiveReceiptStyle();
+    previewWrap.innerHTML=cashClosePaperPreview(opts,savedClose,{merchant});
+   }
+   return;
+  }
   if(event.target.matches('[data-tpv-order-search] [name=orderId]')){orderLookup=event.target.value;return;}
   if(event.target.matches('[data-tpv-order-search] [name=dateFrom],[data-tpv-order-search] [name=dateTo]')){
    const form=event.target.closest('[data-tpv-order-search]');

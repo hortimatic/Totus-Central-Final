@@ -1,7 +1,7 @@
-import {RECEIPT_DEFAULTS} from './receipt-options.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {workstationIcon} from './workstation-visual.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
-import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=c7ff0b5068f4019d171190d688607ff16e72ce86';
+import {RECEIPT_DEFAULTS} from './receipt-options.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {workstationIcon} from './workstation-visual.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
+import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=a6c188c7725328660fda0c38cc19d1a4b67f0bbd';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';
@@ -94,7 +94,29 @@ export function receiptSetupFieldsHtml(receipt,{disabled=false,preview='',number
  const pending=original.fields.filter(f=>(numbering?['CFG-02-17','CFG-02-36']:['CFG-02-03','CFG-02-06','CFG-02-07','CFG-02-08','CFG-02-17','CFG-02-36']).includes(f.id)&&!(loyalty&&f.id==='CFG-02-36')&&!(promotion&&f.id==='CFG-02-17'));
  return `<div class="tpv-receipt-setup-layout"><fieldset ${disabled?'disabled':''}>${preferenceGroupsHtml('Ticket',fields,settings,!disabled,draft,[])}${pending.length?`<details class="tpv-settings-group"><summary>Funciones aún pendientes de completar</summary><div>${pending.map(f=>`<div class="tpv-reference-option" data-setting-requirement="${f.id}"><span>${esc(f.label)}</span><span class="tpv-option-status">Pendiente</span></div>`).join('')}</div></details>`:''}</fieldset><aside class="tpv-settings-ticket-preview"><h5>Vista previa · ${settings.receipt.paperMm} mm</h5><div class="inline-actions"><button type="button" class="btn secondary" data-setup-ticket-print>Impresión de prueba</button></div><div data-receipt-setup-preview>${preview}</div></aside></div>`;
 }
-export function referenceSettingsHtml(section='General',{values={},editable=false,draft={},practice=false,preview='',giftPreview='',returnPreview='',realPreview=false,realGiftPreview=false,realReturnPreview=false,canRealPreview=false,categories=[],connectedHtml='',coveredIds=[],scopeHtml='',brandingHtml='',soundHtml='',administrationHtml='',generalSetupHtml='',onlineOrdersHtml=''}={}){
+export function closeTicketSettingsHtml(closeOpts={},previewHtml=''){
+ const o=closeOpts||{};
+ const check=(key,label)=>`<label class="tpv-check"><input type="checkbox" data-tpv-close-ticket-field="${key}" ${o[key]!==false?'checked':''}> ${esc(label)}</label>`;
+ const autoCheck=`<label class="tpv-check"><input type="checkbox" data-tpv-close-ticket-field="autoPrintOnClose" ${o.autoPrintOnClose===true?'checked':''}> Imprimir automáticamente al confirmar el cierre de caja</label>`;
+ return `<section class="tpv-settings-card tpv-close-ticket-settings" aria-label="Configuración del ticket de cierre">
+  <header><h5>Ticket de cierre de caja (Z)</h5><p class="small muted">Se guarda para tu usuario y hereda papel, logo, fuente y márgenes de la tienda.</p></header>
+  <label>Título del ticket de cierre<input type="text" maxlength="80" data-tpv-close-ticket-field="title" value="${esc(o.title||'Cierre de caja (Z)')}"></label>
+  <div class="tpv-settings-checks">
+   ${check('showLogo','Logo del establecimiento')}
+   ${check('showOperators','Operadores de apertura y cierre')}
+   ${check('showSalesSummary','Resumen de ventas y devoluciones')}
+   ${check('showPayments','Desglose por forma de pago')}
+   ${check('showMovements','Entradas y salidas de efectivo')}
+   ${check('showExpectedCounted','Arqueo completo (fondo, esperado, contado y diferencia)')}
+   ${check('showMargin','Margen de ganancia del día (venta, coste, beneficio y %)')}
+   ${check('showNote','Observaciones del arqueo')}
+   ${autoCheck}
+  </div>
+  <label>Texto al pie del cierre (opcional)<textarea rows="2" maxlength="500" data-tpv-close-ticket-field="footer" placeholder="Ej. Firma del cajero / Revisado por">${esc(o.footer||'')}</textarea></label>
+  ${previewHtml?`<details data-tpv-close-preview-shell open><summary>Vista previa del ticket de cierre</summary><div class="inline-actions" style="margin:6px 0"><button type="button" class="btn secondary" data-tpv-action="close-ticket-preview-print">Impresión de prueba cierre</button></div><div data-tpv-close-preview>${previewHtml}</div></details>`:''}
+ </section>`;
+}
+export function referenceSettingsHtml(section='General',{values={},editable=false,draft={},practice=false,preview='',giftPreview='',returnPreview='',closePreview='',closeTicketHtml='',realPreview=false,realGiftPreview=false,realReturnPreview=false,canRealPreview=false,categories=[],connectedHtml='',coveredIds=[],scopeHtml='',brandingHtml='',soundHtml='',administrationHtml='',generalSetupHtml='',onlineOrdersHtml=''}={}){
  const settings=normalizeReferencePreferences(values);
  const original=REFERENCE_SETTINGS.find(g=>g.name===section)||REFERENCE_SETTINGS[0];
  const fields=(section==='Interfaz'?[{id:'UI-VIEW-MODE',label:'Vista del catálogo al iniciar'},{id:'UI-SHOW-PRODUCT-PRICES',label:'Mostrar precios en las tarjetas de artículos'},{id:'UI-VARIANT-GROUPING',label:'Mostrar variaciones en el catálogo'},{id:'UI-ALLOW-FULL-DISCOUNT',label:'Permitir descuentos del 100 % (pérdida / regalo)'},...original.fields]:section==='Ticket'?[...original.fields,...RECEIPT_LAYOUT_FIELDS,{id:'UI-CUSTOMER-EXTRA-FIELD',label:'Dato adicional que se imprime'},{id:'UI-CUSTOMER-EXTRA-LABEL',label:'Título del dato adicional'}]:original.fields).filter(f=>!coveredIds.includes(f.id)&&(!connectedHtml||!f.id.startsWith('CFG-13-')));
@@ -108,8 +130,9 @@ export function referenceSettingsHtml(section='General',{values={},editable=fals
  ${supported.length?`<form data-tpv-form="reference-preferences" class="tpv-settings-card"><header><h5>${section==='Ticket'?'Diseño del ticket':'Presentación y uso'}</h5></header>${preferenceGroupsHtml(section,supported,settings,editable,draft,categories)}${section==='General'?soundHtml:''}<footer><button type="submit" class="btn primary" ${!editable?'disabled':''}>Guardar cambios</button></footer></form>`:''}
  ${connectedHtml?`<div class="tpv-reference-connected">${connectedHtml}</div>`:''}
  ${practice&&pending.length?`<details class="tpv-settings-card tpv-settings-pending" ${!supported.length&&!connectedHtml?'open':''}><summary>Ajustes administrativos de la tienda <span>${pending.length}</span></summary><p>La práctica no configura los permisos ni las reglas de una tienda real. Selecciona un puesto conectado para administrar sus ajustes.</p>${administrationHtml}</details>`:''}
-`}
- </div>${section==='Ticket'&&!generalSetupHtml&&preview?`<aside class="tpv-settings-ticket-preview"><h5>Vista previa de impresión · ${settings.receipt.paperMm} mm</h5><p>${realPreview?'Documentos guardados de este puesto':'Diseño con un artículo de muestra'}</p><div class="tpv-preview-actions"><button type="button" class="btn primary" data-tpv-action="receipt-preview-open">Vista previa</button><button type="button" class="btn secondary" data-tpv-action="receipt-preview-print">Impresión de prueba</button>${canRealPreview?`<button type="button" class="btn secondary" data-tpv-action="${realPreview?'receipt-preview-example':'receipt-preview-real'}">${realPreview?'Ver diseño de muestra':'Cargar último ticket real'}</button>`:''}</div><div data-tpv-reference-preview>${preview}</div><details data-tpv-gift-preview-shell><summary>Ticket regalo${realPreview&&!realGiftPreview?' · muestra':''}</summary><p class="small muted">Hereda papel, márgenes, anchura, tipografía y cabecera del ticket principal.</p><div data-tpv-gift-preview>${giftPreview}</div></details><details data-tpv-return-preview-shell><summary>Ticket de devolución${realPreview&&!realReturnPreview?' · muestra':''}</summary><p class="small muted">Hereda papel, márgenes, anchura, tipografía y cabecera del ticket principal.</p><div data-tpv-return-preview>${returnPreview}</div></details><p data-tpv-reference-preview-feedback role="status"></p></aside>`:''}</div></article></div></section>`;
+ `}
+ ${section==='Ticket'?closeTicketHtml:''}
+ </div>${section==='Ticket'&&!generalSetupHtml&&preview?`<aside class="tpv-settings-ticket-preview"><h5>Vista previa de impresión · ${settings.receipt.paperMm} mm</h5><p>${realPreview?'Documentos guardados de este puesto':'Diseño con un artículo de muestra'}</p><div class="tpv-preview-actions"><button type="button" class="btn primary" data-tpv-action="receipt-preview-open">Vista previa</button><button type="button" class="btn secondary" data-tpv-action="receipt-preview-print">Impresión de prueba</button>${canRealPreview?`<button type="button" class="btn secondary" data-tpv-action="${realPreview?'receipt-preview-example':'receipt-preview-real'}">${realPreview?'Ver diseño de muestra':'Cargar último ticket real'}</button>`:''}</div><div data-tpv-reference-preview>${preview}</div><details data-tpv-gift-preview-shell><summary>Ticket regalo${realPreview&&!realGiftPreview?' · muestra':''}</summary><p class="small muted">Hereda papel, márgenes, anchura, tipografía y cabecera del ticket principal.</p><div data-tpv-gift-preview>${giftPreview}</div></details><details data-tpv-return-preview-shell><summary>Ticket de devolución${realPreview&&!realReturnPreview?' · muestra':''}</summary><p class="small muted">Hereda papel, márgenes, anchura, tipografía y cabecera del ticket principal.</p><div data-tpv-return-preview>${returnPreview}</div></details>${closePreview?`<details data-tpv-close-preview-shell open><summary>Ticket de cierre de caja (Z)</summary><p class="small muted">Hereda papel, márgenes, anchura, tipografía y logo de la tienda.</p><div class="inline-actions" style="margin:6px 0"><button type="button" class="btn secondary" data-tpv-action="close-ticket-preview-print">Impresión de prueba cierre</button></div><div data-tpv-close-preview>${closePreview}</div></details>`:''}<p data-tpv-reference-preview-feedback role="status"></p></aside>`:''}</div></article></div></section>`;
 }
 
 export function referenceActionsHtml(live,available={}){
