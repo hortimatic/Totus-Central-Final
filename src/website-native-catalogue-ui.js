@@ -1,6 +1,6 @@
-import {sb} from './api.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
-import {esc} from './utils.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
-import {fieldHelp} from './components.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {sb} from './api.js?v=03e45e47f3f10492cb90a830bf7b15fed5910ea1';
+import {esc} from './utils.js?v=03e45e47f3f10492cb90a830bf7b15fed5910ea1';
+import {fieldHelp} from './components.js?v=03e45e47f3f10492cb90a830bf7b15fed5910ea1';
 export async function openNativeWebsiteCatalogue({rpc,website,name}){
  const dialog=document.createElement('dialog');dialog.className='api-user-dialog';
  let state=null,busy=false,stop=false,message='Consultando la preparación guardada…',requestId=crypto.randomUUID();

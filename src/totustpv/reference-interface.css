@@ -425,6 +425,8 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 :is(#content,main) .totus-tpv.tpv-active .tpv-product-list.tpv-view-compact{grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:7px;grid-auto-rows:max-content;align-items:start}
 :is(#content,main) .totus-tpv.tpv-active .tpv-view-compact .tpv-catalogue-card>.tpv-product{display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;gap:4px 8px;min-height:68px;height:auto;padding:8px 34px 8px 8px;text-align:left}
 :is(#content,main) .totus-tpv.tpv-active .tpv-view-compact .tpv-product>:is(img,.tpv-product-placeholder){grid-column:1;grid-row:1/span 2;width:44px;height:44px;object-fit:contain;margin:0}
+:is(#content,main) .totus-tpv.tpv-active :is(.tpv-view-compact,.tpv-view-list) .tpv-product-placeholder{display:grid;place-items:center;overflow:hidden}
+:is(#content,main) .totus-tpv.tpv-active :is(.tpv-view-compact,.tpv-view-list) .tpv-product-placeholder svg{width:34px;height:34px;max-width:100%;max-height:100%}
 :is(#content,main) .totus-tpv.tpv-active .tpv-view-compact .tpv-product>span{grid-column:2/-1;grid-row:1;min-width:0}
 :is(#content,main) .totus-tpv.tpv-active .tpv-view-compact .tpv-product strong{font-size:12px;line-height:1.25;-webkit-line-clamp:2}
 :is(#content,main) .totus-tpv.tpv-active .tpv-view-compact .tpv-product>.tpv-card-units{position:static;grid-column:3;grid-row:2;max-width:none;white-space:nowrap;padding:1px 6px;font-size:10.5px;text-align:center;background:var(--bg,#f1f5f9);border:1px solid var(--line,#e2e8f0);border-radius:999px;align-self:center}
