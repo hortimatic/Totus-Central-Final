@@ -160,7 +160,22 @@ export function ticketColumnsDialogHtml(cols, canReadCost) {
   );
 }
 
+const FIXED_MENU_ACTIONS = [
+  ['sale', 'Mostrador (fijo)'],
+  ['reference-actions', 'Gestión diaria (fijo)'],
+  ['history', 'Pedidos y devoluciones (fijo)'],
+  ['session', 'Caja (fijo)'],
+  ['settings', 'Configuración (fijo)'],
+  ['fullscreen', 'Pantalla completa (fijo)'],
+  ['change-operator', 'Cambiar operador (fijo)'],
+  ['exit', 'Salir del puesto (fijo)'],
+];
+
 export function actionsConfigDialogHtml(pinned) {
+  const fixedHtml = FIXED_MENU_ACTIONS.map(
+    ([, label]) =>
+      `<label class="check-field"><input type="checkbox" checked disabled> <span>${esc(label)}</span></label>`
+  ).join('');
   const optionsHtml = OPTIONAL_MENU_ACTIONS.map(
     ([id, label]) =>
       `<label class="check-field"><input type="checkbox" data-tpv-pinned-action="${id}" ${pinned.includes(id) ? 'checked' : ''}> ${esc(label)}</label>`
@@ -168,9 +183,9 @@ export function actionsConfigDialogHtml(pinned) {
   return (
     `<dialog class="tpv-actions-config-dialog" aria-labelledby="tpv-actions-cfg-title">` +
     `<header><div><h3 id="tpv-actions-cfg-title">Atajos del menú Acciones</h3>` +
-    `<p class="small muted">Los accesos principales permanecen fijos. Marca aquí los atajos adicionales de Gestión diaria o Configuración que quieras tener a mano en Acciones.</p></div>` +
+    `<p class="small muted">Todos los elementos del desplegable Acciones. Los principales permanecen fijos y puedes activar o desactivar los atajos adicionales.</p></div>` +
     `<button type="button" class="btn secondary" data-tpv-action="close-actions-config" aria-label="Cerrar">×</button></header>` +
-    `<div class="tpv-ticket-cols-list">${optionsHtml}</div>` +
+    `<div class="tpv-ticket-cols-list">${fixedHtml}${optionsHtml}</div>` +
     `<footer class="inline-actions"><button type="button" class="btn secondary" data-tpv-action="reset-actions-config">Solo fijos</button>` +
     `<button type="button" class="btn primary" data-tpv-action="close-actions-config">Listo</button></footer></dialog>`
   );

@@ -401,6 +401,8 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   const settingsScroll=tab==='settings'&&host.querySelector('.tpv-reference-settings')?host.querySelector('[data-tpv-body]')?.scrollTop:null;
   const ticketWrapPrev=tab==='sale'?host.querySelector('.tpv-ticket-table-wrap'):null,
    ticketWrapScroll=ticketWrapPrev?{top:ticketWrapPrev.scrollTop,left:ticketWrapPrev.scrollLeft}:null;
+  const catListPrev=tab==='sale'?host.querySelector('.tpv-product-list, .tpv-table-scroll'):null,
+   catListScroll=catListPrev?catListPrev.scrollTop:null;
   const scanningInput=scanning?host.querySelector('[data-tpv-search]'):null,
    scanInputState=scanningInput?{value:scanningInput.value,start:scanningInput.selectionStart,end:scanningInput.selectionEnd,focused:document.activeElement===scanningInput}:null;
   if(!adapter||!context){host.innerHTML=`<section class="tpv-activation" aria-busy="${busy}">
@@ -449,6 +451,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   if(catOptionsOpen&&tab==='sale'){const catOpt=host.querySelector('.tpv-catalogue-options');if(catOpt)catOpt.open=true;}
   if(settingsScroll!=null&&tab==='settings'){const body=host.querySelector('[data-tpv-body]');if(body)body.scrollTop=settingsScroll;}
   if(ticketWrapScroll&&tab==='sale'){const wrap=host.querySelector('.tpv-ticket-table-wrap');if(wrap){wrap.scrollTop=ticketWrapScroll.top;wrap.scrollLeft=ticketWrapScroll.left;}}
+  if(catListScroll!==null&&tab==='sale'){const catWrap=host.querySelector('.tpv-product-list, .tpv-table-scroll');if(catWrap)catWrap.scrollTop=catListScroll;}
   if(tab==='signature')void signaturePanel.mountPreview(host);
   host.querySelector('.tpv-actions')?.addEventListener('toggle',fitActionsMenu);
   if(!busy&&tab==='history'&&focusOrderLookup){const field=host.querySelector('[data-tpv-order-search] [name=orderId]');if(field){field.focus();field.select();focusOrderLookup=false;}}
@@ -920,8 +923,10 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
  }
  function actionsConfigDialogHtml(){
   const pinned=getPinnedActions();
-  return `<dialog class="tpv-actions-config-dialog" aria-labelledby="tpv-actions-cfg-title"><header><div><h3 id="tpv-actions-cfg-title">Atajos del menú Acciones</h3><p class="small muted">Los accesos principales permanecen fijos. Marca aquí los atajos adicionales de Gestión diaria o Configuración que quieras tener a mano en Acciones.</p></div><button type="button" class="btn secondary" data-tpv-action="close-actions-config" aria-label="Cerrar">×</button></header>
-  <div class="tpv-ticket-cols-list">${OPTIONAL_MENU_ACTIONS.map(([id,label])=>`<label class="check-field"><input type="checkbox" data-tpv-pinned-action="${id}" ${pinned.includes(id)?'checked':''}> ${esc(label)}</label>`).join('')}</div>
+  const fixedItems=[['sale','Mostrador (fijo)'],['reference-actions','Gestión diaria (fijo)'],['history','Pedidos y devoluciones (fijo)'],['session','Caja (fijo)'],['settings','Configuración (fijo)'],['fullscreen','Pantalla completa (fijo)'],['change-operator','Cambiar operador (fijo)'],['exit','Salir del puesto (fijo)']];
+  const fixedHtml=fixedItems.map(([,label])=>`<label class="check-field"><input type="checkbox" checked disabled> <span>${esc(label)}</span></label>`).join('');
+  return `<dialog class="tpv-actions-config-dialog" aria-labelledby="tpv-actions-cfg-title"><header><div><h3 id="tpv-actions-cfg-title">Atajos del menú Acciones</h3><p class="small muted">Todos los elementos del desplegable Acciones. Los principales permanecen fijos y puedes activar o desactivar los atajos adicionales.</p></div><button type="button" class="btn secondary" data-tpv-action="close-actions-config" aria-label="Cerrar">×</button></header>
+  <div class="tpv-ticket-cols-list">${fixedHtml}${OPTIONAL_MENU_ACTIONS.map(([id,label])=>`<label class="check-field"><input type="checkbox" data-tpv-pinned-action="${id}" ${pinned.includes(id)?'checked':''}> ${esc(label)}</label>`).join('')}</div>
   <footer class="inline-actions"><button type="button" class="btn secondary" data-tpv-action="reset-actions-config">Solo fijos</button><button type="button" class="btn primary" data-tpv-action="close-actions-config">Listo</button></footer></dialog>`;
  }
  function stockAlertDialogHtml(){
@@ -1427,7 +1432,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
     if(tab==='stock'){await addStockProduct(p);void playAddFeedback();notice='Unidad añadida a la entrada de mercancía.';}
     else if(tab==='inventory'){const previous=inventoryPanel.snapshot().find(r=>r.id===p.id);inventoryPanel.count(p,String((previous?.count||0)+1));void playAddFeedback();notice='Unidad añadida al recuento de inventario.';}
     else{added=await addProduct(p);notice=added?'Artículo añadido al ticket.':'Selección de cantidad cancelada.';}
-    if(added){search='';clearTimeout(searchTimer);searchRevision++;productPage=0;variantProduct=0;variantGroupId=0;if(hadSearch&&!scanQueue.length&&!displayOptions.returnToStart){void reloadProducts().catch(()=>{products=[];});}}
+    if(added){if(displayOptions.returnToStart||!hadSearch){search='';clearTimeout(searchTimer);searchRevision++;productPage=0;variantProduct=0;variantGroupId=0;if(hadSearch&&!scanQueue.length&&!displayOptions.returnToStart){void reloadProducts().catch(()=>{products=[];});}}}
     else{search=scan.value;products=found;}
    }else if(found.length){search=scan.value;products=found;notice='Selecciona el artículo y su variante entre las coincidencias.';}
    else{search='';clearTimeout(searchTimer);searchRevision++;productPage=0;variantProduct=0;variantGroupId=0;notice='No hay artículos con ese código.';if(hadSearch&&!scanQueue.length)await reloadProducts().catch(()=>{products=[];});}
@@ -1437,6 +1442,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   if(run===generation&&refocusSearch){const next=host?.querySelector('[data-tpv-search]');next?.focus();}
  }
  async function click(event){
+  hideZoom();
   if(!event.target.closest('.tpv-actions'))host?.querySelector('.tpv-actions[open]')?.removeAttribute('open');
   const target=event.target.closest('button');if(!target||!host?.contains(target)||busy)return;
   if(!allowed()||mountedActor!==identity()){const root=host;dispose();root.innerHTML='<p role="alert">La sesión ha cambiado. Vuelve a entrar en TotusTPV.</p>';return;}
@@ -1794,7 +1800,7 @@ export function createTpvWorkspace({actor,can,canRegisterSale=()=>can('create'),
   if(target.dataset.tpvAdd){if(displayOptions.beepOnAdd&&tab==='sale')void prepareAudio();if((tab!=='inventory'&&(!canSell()||payment||receipt))||(tab==='inventory'&&!canInventory()))return;const p=products.find(p=>p.id===target.dataset.tpvAdd);
    if(!p)return;if(p.chooseVariant)return work(async()=>{parentCatalogueSort={...catalogueSort};catalogueSort=variantOrder(displayOptions.variantOrder);variantProductName=p.name;variantGroupId=0;if(!variantView)variantView=window.matchMedia('(max-width:600px)').matches?'grid':'table';variantProduct=p.nativeProductId;productPage=0;products=[];await reloadProducts();});
    if(tab==='inventory')return work(async()=>{const previous=inventoryPanel.snapshot().find(r=>r.id===p.id);inventoryPanel.count(p,String((previous?.count||0)+1));if(displayOptions.beepOnAdd)void playAddFeedback();notice='Unidad añadida al recuento de inventario.';if(variantProduct||search.trim()){search='';clearTimeout(searchTimer);searchRevision++;variantProduct=0;variantGroupId=0;catalogueSort=parentCatalogueSort||catalogueSort;parentCatalogueSort=null;productPage=0;try{await reloadProducts();}catch{products=[];}}});
-   return work(async()=>{if(!await addProduct(p))return;if(variantProduct||(!displayOptions.returnToStart&&search.trim())){search='';clearTimeout(searchTimer);searchRevision++;variantProduct=0;variantGroupId=0;catalogueSort=parentCatalogueSort||catalogueSort;parentCatalogueSort=null;productPage=0;try{await reloadProducts();}catch{products=[];notice='Artículo añadido. Actualiza el catálogo para continuar.';}}});}
+   return work(async()=>{if(!await addProduct(p))return;if(displayOptions.returnToStart&&(variantProduct||search.trim())){search='';clearTimeout(searchTimer);searchRevision++;variantProduct=0;variantGroupId=0;catalogueSort=parentCatalogueSort||catalogueSort;parentCatalogueSort=null;productPage=0;try{await reloadProducts();}catch{products=[];notice='Artículo añadido. Actualiza el catálogo para continuar.';}}});}
   if(target.dataset.tpvRemove){if(payment||!canSell())return;lines=lines.filter(l=>l.productId!==target.dataset.tpvRemove);render();if(live())void refreshBasketPrices();return;}
   if(target.dataset.tpvRecover)return work(()=>recover(target.dataset.tpvRecover));
   if(target.dataset.tpvEditPayment){if(!session||!canSell())throw new Error('Necesitas una caja abierta y permiso de venta.');paymentEditTarget=history.find(r=>r.id===target.dataset.tpvEditPayment)||null;render();return;}
