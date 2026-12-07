@@ -1,29 +1,29 @@
-import {centralPromotionIntent} from './promotions.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {cashSummaryPresentation} from './cash-visibility.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {originalRefundPayments} from './refund-payments.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {offlineBasketCommercial} from './offline-basket-commercial.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {offlineBasketPrices} from './offline-basket-prices.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {createOfflineSourceStore} from './offline-source-store.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
+import {centralPromotionIntent} from './promotions.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {cashSummaryPresentation} from './cash-visibility.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {originalRefundPayments} from './refund-payments.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {offlineBasketCommercial} from './offline-basket-commercial.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {offlineBasketPrices} from './offline-basket-prices.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {createOfflineSourceStore} from './offline-source-store.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
 /** Browser adapter: only normal authenticated Central calls. No shop URL,
  * credentials, native commands or privileged client can enter this module.
  * Request IDs survive response loss; financial commands are never auto-retried.
  */
-import {lineName} from './line-name.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {budgetDraft} from './budget-contract.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {saleNote} from './sale-note.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {taxSummary} from './tax-summary.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {parkingExpiry} from './parking-options.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {quotePaymentMethods} from './payment-options.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
-import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=23e23b00087424a6e5cf5de71b091b5c480f575d';
+import {lineName} from './line-name.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {budgetDraft} from './budget-contract.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {saleNote} from './sale-note.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {taxSummary} from './tax-summary.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {parkingExpiry} from './parking-options.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {quotePaymentMethods} from './payment-options.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
+import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=6f0cb89dd01e606a9d0937908d70be9692381364';
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 const clone=value=>structuredClone(value);
 const ordered=value=>Array.isArray(value)?value.map(ordered):value&&typeof value==='object'?
@@ -303,7 +303,7 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
   localSaleTicket({operationId,payments,operatorAcknowledgement:acknowledgement}){
    const ack=operatorAcknowledgement(acknowledgement,actorId);
    const snapshot=localSnapshots.get(operationId);if(!snapshot)return null;
-   const local=prepared.get(operationId);need(!local?.localEstimate||!offlineAccessDenied&&Date.now()<local.quoteExpiresAt,'El cálculo sin conexión ha caducado. Vuelve al ticket y calcula de nuevo antes de cobrar.');
+   const local=prepared.get(operationId);need(!local?.localEstimate||!offlineAccessDenied,'El acceso sin conexión no está disponible.');
    need(snapshot.scope===scopeKey()&&session,'La caja del ticket ha cambiado.');
    need(payments.every(row=>row.method==='cash'||row.simulatedAccepted===true),'Confirma que has recibido el cobro externo.');
    const commercial=commercialFromExpected(snapshot.expected),intent=snapshot.intent;
