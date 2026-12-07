@@ -1,8 +1,8 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=6315a72dd25654260688f358e22aa13847f43dfc';
-import {esc} from './utils.js?v=6315a72dd25654260688f358e22aa13847f43dfc';
-import {confirmProductDialog} from './productos-dialogs.js?v=6315a72dd25654260688f358e22aa13847f43dfc';
-import {createDirectorySession} from './contact-directory-session.js?v=6315a72dd25654260688f358e22aa13847f43dfc';
-import {directoryFields,directoryDiff,directoryText,DIRECTORY_LABELS} from './contact-directory-core.js?v=6315a72dd25654260688f358e22aa13847f43dfc';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=3f8717e8b02a198d26a045aa2987a2ba6130801c';
+import {esc} from './utils.js?v=3f8717e8b02a198d26a045aa2987a2ba6130801c';
+import {confirmProductDialog} from './productos-dialogs.js?v=3f8717e8b02a198d26a045aa2987a2ba6130801c';
+import {createDirectorySession} from './contact-directory-session.js?v=3f8717e8b02a198d26a045aa2987a2ba6130801c';
+import {directoryFields,directoryDiff,directoryText,DIRECTORY_LABELS} from './contact-directory-core.js?v=3f8717e8b02a198d26a045aa2987a2ba6130801c';
 const titles={product_options:'atributo',product_option_values:'valor de atributo',product_features:'característica',product_feature_values:'valor de característica'};
 export async function openAttributeRecord({root,store,resource,recordId=null,parentId=null,actor,can,rpc,invoke,current=()=>root.isConnected,onState=()=>{},onChanged=()=>{},onNotice=()=>{},trigger,sessionFactory=null,storeName=websiteName,native=false}){
  if(!titles[resource])throw Error('Tipo de atributo no válido.');
