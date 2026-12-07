@@ -1,4 +1,4 @@
-import {receiptOptions} from './receipt-options.js?v=e6191326511256d225728dcd5ec3a27af75a2e94';
+import {receiptOptions} from './receipt-options.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
 /** Presentation after a confirmed sale only. It cannot submit or recover a
  * financial command. A failed print/read stays a document issue, not a sale. */
 export function createReceiptDelivery({getDocument,print}){
