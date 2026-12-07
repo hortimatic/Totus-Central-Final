@@ -1,8 +1,8 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
-import {recurringExpenseNotice} from './recurring-expenses.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
-import {esc} from './utils.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
-import {fieldHelp} from './components.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
-import {AUTOMATION_RECIPES,validatePrestaAutomation,orderOriginSamples,automationResult} from './prestashop-automation-core.js?v=bb8ae484467fcb4b6e21089b21f69d9f479c7d0b';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=edb5ec4656d938952fb0f37b84a223002637c23a';
+import {recurringExpenseNotice} from './recurring-expenses.js?v=edb5ec4656d938952fb0f37b84a223002637c23a';
+import {esc} from './utils.js?v=edb5ec4656d938952fb0f37b84a223002637c23a';
+import {fieldHelp} from './components.js?v=edb5ec4656d938952fb0f37b84a223002637c23a';
+import {AUTOMATION_RECIPES,validatePrestaAutomation,orderOriginSamples,automationResult} from './prestashop-automation-core.js?v=edb5ec4656d938952fb0f37b84a223002637c23a';
 
 const recipeChoices=AUTOMATION_RECIPES.filter((recipe,index,rows)=>rows.findIndex(row=>row.id===recipe.id)===index);
 const initial=()=>({name:'',message:'',recipe:'online_orders',stores:[],interval_hours:2,frequency:'interval',at_time:'09:00',weekdays:[1,2,3,4,5],period_days:1,min_count:1,daily_start:'00:00',daily_end:'23:59',online_modules:{},channel_id:'',enabled:false,sharing_confirmed:false});

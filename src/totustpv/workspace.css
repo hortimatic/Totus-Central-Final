@@ -398,6 +398,12 @@
 .tpv-inv-delete-btn:hover{background:#fef2f2!important}
 .tpv-catalogue-options>div{width:248px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:12px!important;display:grid;gap:10px}
 .tpv-catalogue-options>div label,.tpv-catalogue-options>div select,.tpv-catalogue-options>div button{width:100%;max-width:100%;box-sizing:border-box;margin:0}
+.tpv-catalogue-options>div label.tpv-check{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}
+.tpv-catalogue-options>div label.tpv-check input{width:auto;margin:0;flex:none}
+.tpv-cash-counter[data-tpv-count="counted"][open]>.tpv-cash-counter-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#101c3688;padding:16px}
+.tpv-cash-counter[data-tpv-count="counted"]>.tpv-cash-counter-modal>.tpv-cash-counter-panel{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel,#fff);border:1px solid var(--line,#d8e2ea);border-radius:12px;padding:18px;box-shadow:0 24px 60px #0b1c3638;display:grid;gap:12px}
+.tpv-cash-counter-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tpv-cash-counter-head h4{margin:0}
 .tpv-stock-sound-cfg{display:grid;gap:10px;padding-top:10px;border-top:1px solid var(--line,#e2e8f0);width:100%;box-sizing:border-box}
 .tpv-stock-sound-vol{display:grid;gap:6px;width:100%}
 .tpv-stock-sound-vol-head{display:flex;align-items:center;justify-content:space-between;font-size:.9rem}
