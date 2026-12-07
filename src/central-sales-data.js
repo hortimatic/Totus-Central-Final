@@ -1,4 +1,4 @@
-import {saleDisplayReference} from './record-identifiers.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
+import {saleDisplayReference} from './record-identifiers.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
 const methodNames={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 const decimal=cents=>(Number(cents)/100).toFixed(2);
 export const centralSalesDate=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));

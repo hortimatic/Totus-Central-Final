@@ -1,16 +1,16 @@
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow} from './central-directory-data.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {openContactAddresses} from './contact-address-ui.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {esc,csv,download} from './utils.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {createDirectorySession} from './contact-directory-session.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {attachProductTableLayout} from './productos-table-layout.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
-import {openTableViewProfiles} from './table-view-profiles.js?v=d703e954d19c519d9d97edd8cf691f6bb35e946f';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow} from './central-directory-data.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {openContactAddresses} from './contact-address-ui.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {esc,csv,download} from './utils.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {createDirectorySession} from './contact-directory-session.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {attachProductTableLayout} from './productos-table-layout.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
+import {openTableViewProfiles} from './table-view-profiles.js?v=b72aef62389039936eabe59df5ab73902c0b9fda';
 
 export function directoryPageHtml(kind,local){
  return '<section class="directory-workspace" data-directory-root data-directory-kind="'+kind+'"><nav class="directory-sources" aria-label="Origen del directorio">'+WEBSITE_CHOICES.map(s=>'<button type="button" data-directory-source="'+esc(s.key)+'" aria-pressed="false">'+esc(s.name)+'</button>').join('')+''+(kind==='clientes'?'<button type="button" data-directory-source="both" aria-pressed="false">Ambas tiendas</button>':'')+'</nav><details class="directory-internal-tools"><summary>Opciones del directorio</summary><button type="button" class="btn secondary" data-directory-source="local" aria-pressed="false">Referencias internas de Totus</button><p class="small muted">Datos internos utilizados por Gastos, Facturación y los estudios de Precio.</p></details><div data-directory-local>'+local+'</div><div data-directory-shop hidden></div></section>';
