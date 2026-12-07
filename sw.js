@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'totus-shell-e5f42698871f59188f0f258c7178a3484f526b3f';
+const CACHE_VERSION = 'totus-shell-338cbf1c7a8f9cbcb7dfeebb5ed22ed4ba1f9cd8';
 const CORE_SHELL = [
   './',
   './tpv/',
