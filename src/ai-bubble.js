@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
+import {esc} from './utils.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -627,6 +627,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    persistThread();
    renderMessages();
    void speak(reply);
+   if(res?.navigate&&typeof onNavigate==='function')setTimeout(()=>onNavigate(res.navigate),220);
    busy=false;
    fab?.classList.remove('is-working');
    if((config.bubble.mascot_style||'cat_real')==='chico_gafas'||(config.bubble.mascot_style||'cat_real')==='chica_rock'||(config.bubble.mascot_style||'cat_real')==='cat_real'){

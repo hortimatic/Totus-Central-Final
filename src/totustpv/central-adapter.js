@@ -1,29 +1,29 @@
-import {centralPromotionIntent} from './promotions.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {cashSummaryPresentation} from './cash-visibility.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {originalRefundPayments} from './refund-payments.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {offlineBasketCommercial} from './offline-basket-commercial.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {offlineBasketPrices} from './offline-basket-prices.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {createOfflineSourceStore} from './offline-source-store.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
+import {centralPromotionIntent} from './promotions.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {cashSummaryPresentation} from './cash-visibility.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {originalRefundPayments} from './refund-payments.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {offlineBasketCommercial} from './offline-basket-commercial.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {offlineBasketPrices} from './offline-basket-prices.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {createOfflineSourceStore} from './offline-source-store.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
 /** Browser adapter: only normal authenticated Central calls. No shop URL,
  * credentials, native commands or privileged client can enter this module.
  * Request IDs survive response loss; financial commands are never auto-retried.
  */
-import {lineName} from './line-name.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {budgetDraft} from './budget-contract.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {saleNote} from './sale-note.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {taxSummary} from './tax-summary.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {parkingExpiry} from './parking-options.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {quotePaymentMethods} from './payment-options.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
-import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
+import {lineName} from './line-name.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {budgetDraft} from './budget-contract.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {saleNote} from './sale-note.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {taxSummary} from './tax-summary.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {parkingExpiry} from './parking-options.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {quotePaymentMethods} from './payment-options.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 const clone=value=>structuredClone(value);
 const ordered=value=>Array.isArray(value)?value.map(ordered):value&&typeof value==='object'?
