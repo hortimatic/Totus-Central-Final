@@ -21,14 +21,20 @@ const object=(v:any)=>v&&typeof v==='object'&&!Array.isArray(v);
 const check=(r:any)=>{if(r.error)throw Error(r.error.message||'Totus rechazó la operación');return r.data;};
 const canon=(v:any):string=>JSON.stringify(Array.isArray(v)?v.map(x=>JSON.parse(canon(x))):object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,JSON.parse(canon(v[k]))])):v);
 export function createTools({client,admin,user,job,files,authorize,delivery=createDeliveryQueue(),readOriginal,request=fetch,activity={attemptedWrite:false},aiZoneConfig=null,geminiKey=null,loadExcel=async()=>{const library=await import('npm:xlsx-js-style@1.2.0');return library.default||library;}}:any){
- let uncertain=false;const seen=new Set<string>(),readDocuments=new Map<string,any>(),receiptDrafts=new Map<string,any>();
+ let uncertain=false;const seen=new Set<string>(),readDocuments=new Map<string,any>(),receiptDrafts=new Map<string,any>(),bubbleActions=new Map<string,any>();
  const capabilityEnabled=(key:string)=>!aiZoneConfig?.capabilities||aiZoneConfig.capabilities[key]!==false;
  const collect=(v:any)=>{if(Array.isArray(v))v.forEach(collect);else if(object(v)){if(typeof v.id==='string')seen.add(v.id);Object.values(v).forEach(x=>{if(typeof x==='object')collect(x);});}};
  const rpc=async(name:string,args:any)=>check(await client.rpc(name,args));
  async function mutation(name:string,args:any,run:()=>Promise<any>){
   const fail=(e:any)=>{uncertain=true;return Object.assign(e instanceof Error?e:Error('Resultado de escritura incierto.'),{uncertainWrite:true});};
   if(uncertain)throw fail(Error('Hay una escritura cuyo resultado debe revisarse. No se repetirá ni se ejecutarán más cambios.'));
-  const key=await hash(canon({name,args}));let prior;try{prior=check(await admin.rpc('totus_ai_action',{p_job:job.id,p_hash:key}));}catch(e){throw fail(e);}if(prior!==null)return prior;
+  const key=await hash(canon({name,args}));
+  if(job?.isBubble){
+   if(bubbleActions.has(key))return bubbleActions.get(key);
+   try{const result=await run();bubbleActions.set(key,result);return result;}
+   catch(e){throw fail(e);}
+  }
+  let prior;try{prior=check(await admin.rpc('totus_ai_action',{p_job:job.id,p_hash:key}));}catch(e){throw fail(e);}if(prior!==null)return prior;
   try{const result=await run();check(await admin.rpc('totus_ai_action',{p_job:job.id,p_hash:key,p_result:result}));return result;}
   catch(e){throw fail(e);}
  }

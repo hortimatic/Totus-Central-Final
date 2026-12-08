@@ -203,7 +203,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    const keyForGemini=(activeConn&&/generativelanguage\.googleapis\.com/i.test(activeConn.endpoint||''))?activeConn.secret:gemKey;
    const attachNote=originals.length?'\n\nArchivos adjuntos en este mensaje:\n'+originals.map(o=>`- [${o.id}] ${o.original_name} (${o.mime_type}):\n${o.text.slice(0,18000)}`).join('\n\n'):'';
    const userContent=prompt+attachNote;
-   const execute=createTools({client:authorized,admin,user:caller,job:{id:crypto.randomUUID()},files:originals,authorize:async()=>{},delivery:createDeliveryQueue(),readOriginal:async(bytes:Uint8Array,mime:string,name:string)=>{
+   const execute=createTools({client:authorized,admin,user:caller,job:{id:crypto.randomUUID(),isBubble:true},files:originals,authorize:async()=>{},delivery:createDeliveryQueue(),readOriginal:async(bytes:Uint8Array,mime:string,name:string)=>{
     if(['text/plain','text/csv','text/markdown'].includes(mime))return new TextDecoder().decode(bytes);
     const keyForExtract=(activeConn&&/generativelanguage\.googleapis\.com/i.test(activeConn.endpoint||''))?activeConn.secret:gemKey;
     if(keyForExtract)return (await extractWithGemini({secret:keyForExtract,model:'gemini-2.5-flash'},bytes,mime,name,request)).text;

@@ -74,7 +74,7 @@ export async function providerChat(connection,{messages,tools,toolChoice,request
   generationConfig:{
    maxOutputTokens:connectionOutputLimit(c),
    temperature:0.35,
-   ...((/gemini-(2\.5|3\.)/i.test(c.model||'')&&!/lite/i.test(c.model||''))?{thinkingConfig:{thinkingBudget:1024}}:{})
+   ...((/gemini-(2\.5|3\.)/i.test(c.model||'')&&!/lite/i.test(c.model||''))?{thinkingConfig:{thinkingBudget:256}}:{})
   }
  }:c.protocol==='anthropic'?{model:c.model,max_tokens:connectionOutputLimit(c),system:sysText,messages:anthropicMessages(messages),tools:tools.map(t=>({name:t.function.name,description:t.function.description,input_schema:t.function.parameters})),tool_choice:typeof toolChoice==='object'?{type:'tool',name:toolChoice.function.name}:{type:'auto'}}:{model:c.model,messages,tools,tool_choice:toolChoice,max_tokens:connectionOutputLimit(c),temperature:0,stream:false};
  if(!isNativeGemini&&c.protocol==='openai_compatible'&&endpoint.hostname==='generativelanguage.googleapis.com'&&Array.isArray(body.tools)){
