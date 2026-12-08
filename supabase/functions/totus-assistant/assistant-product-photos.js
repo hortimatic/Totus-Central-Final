@@ -92,15 +92,35 @@ function bytesToBase64(bytes){
  return btoa(binary);
 }
 
+// Límite de píxeles por foto. Decodificar fotos de 25 MP dentro de la Edge Function
+// agotaba la memoria del trabajador (respuestas 546 WORKER_LIMIT).
+export const maxDecodePixels=12000000;
+
+// Lee el tamaño de un JPEG en su cabecera SOF sin decodificarlo.
+export function jpegSize(bytes){
+ let p=2;
+ while(p+9<bytes.length){
+  if(bytes[p]!==255){p++;continue;}
+  const marker=bytes[p+1];
+  if(marker===216||marker===1||(marker>=208&&marker<=215)){p+=2;continue;}
+  const length=(bytes[p+2]<<8)|bytes[p+3];
+  if(marker>=192&&marker<=207&&![196,200,204].includes(marker))return {height:(bytes[p+5]<<8)|bytes[p+6],width:(bytes[p+7]<<8)|bytes[p+8]};
+  p+=2+length;
+ }
+ return null;
+}
+
 async function decodeSource(bytes,mime,decode){
  if(mime==='image/jpeg'&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255){
+  const size=jpegSize(bytes);
+  if(size&&size.width*size.height>maxDecodePixels)throw Error('La foto es demasiado grande ('+size.width+'×'+size.height+'); se omite.');
   const decoder=decode??(await import('npm:jpeg-js@0.4.4')).default.decode;
-  return decoder(bytes,{useTArray:true,maxResolutionInMP:25,maxMemoryUsageInMB:256,tolerantDecoding:true});
+  return decoder(bytes,{useTArray:true,maxResolutionInMP:12,maxMemoryUsageInMB:128,tolerantDecoding:true});
  }
  if(mime==='image/png'&&bytes.length>=24&&[137,80,78,71,13,10,26,10].every((value,i)=>value===bytes[i])){
   const header=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   const width=header.getUint32(16),height=header.getUint32(20);
-  if(!width||!height||width*height>25000000)throw Error('La foto PNG supera la resolución permitida.');
+  if(!width||!height||width*height>maxDecodePixels)throw Error('La foto PNG supera la resolución permitida.');
   const {PNG}=await import('npm:pngjs@7.0.0');
   const {Buffer}=await import('node:buffer');
   return PNG.sync.read(Buffer.from(bytes));
@@ -137,9 +157,11 @@ function isVisualDuplicate(sig,seenSigs){
  });
 }
 
-export async function collectProductSourcePhotos(sourceUrl,{request,decode,removeBackground='auto',limit=maxPhotos}={}){
+export async function collectProductSourcePhotos(sourceUrl,{request,decode,removeBackground='auto',limit=maxPhotos,gallery:preloaded=null}={}){
  const {readSupplierGallery,readSupplierPhoto,boundedBody}=await import('../totus-product-vision/index.ts');
- const gallery=await readSupplierGallery(sourceUrl,request,Math.min(maxPhotos,Math.max(1,Number(limit)||maxPhotos)));
+ const max=Math.min(maxPhotos,Math.max(1,Number(limit)||maxPhotos));
+ // Si ya se descargó la ficha, se reutiliza en vez de pedirla otra vez al proveedor.
+ const gallery=preloaded&&!preloaded.direct?{...preloaded,photos:preloaded.photos.slice(0,max)}:await readSupplierGallery(sourceUrl,request,max);
  if(!gallery.photos.length)throw Error('La ficha no anuncia fotos del producto. Prueba con la URL directa de una foto original.');
  const photos=[];
  const seenSigs=[];

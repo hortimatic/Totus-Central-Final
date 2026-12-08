@@ -2,6 +2,9 @@ import {lookup} from 'node:dns/promises';
 import ipaddr from 'npm:ipaddr.js@2.2.0';
 import {buildConnector,Client} from 'npm:undici@6.27.0';
 import {collectProductSourcePhotos} from '../totus-assistant/assistant-product-photos.js';
+import {buildPrompt,parseGeminiText,PROMPT_VERSION,responseSchema,validateAiResponse} from './ai-contract.js';
+import {buildPricePlan,canonValue,normalizeVariantGroups,num} from '../../../src/product-import-rules.js';
+import {cleanName,sanitizeHtml,slugify,validateProductDraft,variantReference} from '../../../src/product-import-validate.js';
 
 const garden='https://www.gardenseedstrading.com';
 const vaperalia='https://vaperalia.es';
@@ -18,15 +21,24 @@ const tool={
  _meta:{'openai/toolInvocation/invoking':'Abriendo la foto original','openai/toolInvocation/invoked':'Foto original consultada'}
 };
 
-function checkedUrl(value:unknown,base?:string){
- if(typeof value!=='string'||value.length>1000)throw Error('Indica una URL pública válida del proveedor.');
- const url=new URL(value,base);
+// Valida una URL de proveedor. Los fallos tienen un motivo concreto, y lo que se
+// puede arreglar sin riesgo se arregla: http:// pasa a https:// (también en
+// redirecciones) y los parámetros sensibles (token, signature...) se quitan en vez
+// de rechazar la ficha entera, porque nunca deben salir hacia el proveedor.
+export function checkedUrl(value:unknown,base?:string){
+ if(typeof value!=='string'||!value.trim()||value.length>2000)throw Error('Indica una URL pública válida del proveedor.');
+ let url:URL;
+ try{url=new URL(value.trim(),base);}catch{throw Error('La URL del proveedor no tiene un formato válido.');}
+ if(url.protocol==='http:')url.protocol='https:';
+ if(url.protocol!=='https:')throw Error('La URL del proveedor debe empezar por https://.');
+ if(url.username||url.password)throw Error('La URL no puede llevar usuario ni contraseña.');
+ if(url.port&&url.port!=='443')throw Error('La URL no puede usar un puerto distinto del 443.');
+ url.port='';
  const host=url.hostname.replace(/^\[|\]$/g,'');
- if(url.protocol!=='https:'||url.port||url.username||url.password||
-  [...url.searchParams.keys()].some(key=>sensitiveQuery.test(key))||
-  !host.includes('.')&&!host.includes(':')||/\.(?:localhost|local|internal|onion)$/i.test(host)||
+ if(!host.includes('.')&&!host.includes(':')||/(?:^|\.)(?:localhost|local|internal|onion)$/i.test(host)||
   ipaddr.isValid(host)&&ipaddr.process(host).range()!=='unicast')
-  throw Error('Se requiere una dirección HTTPS pública sin credenciales ni tokens.');
+  throw Error('La URL debe ser de una web pública.');
+ for(const key of [...url.searchParams.keys()])if(sensitiveQuery.test(key))url.searchParams.delete(key);
  url.hash='';
  return url;
 }
@@ -123,14 +135,16 @@ async function supplierGet(initial:URL,accept:string,request:SupplierFetch,cooki
 function attribute(tag:string,name:string){return tag.match(new RegExp('(?:^|\\s)'+name+'\\s*=\\s*["\']([^"\']+)["\']','i'))?.[1]??'';}
 const normalize=(text:string)=>text.normalize('NFKC').replace(/&amp;/gi,'&').replace(/&nbsp;|&#160;/gi,' ').replace(/\s+/g,' ').trim().toLowerCase();
 
+const siteOf=(u:URL)=>'https://'+u.hostname.replace(/^www\./,'');
 export function photoUrls(page:URL,html:string,limit=50){
  let candidates:string[]=[];
- if(page.origin===garden){
+ const site=siteOf(page);
+ if(site===siteOf(new URL(garden))){
   const title=normalize(html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/i)?.[1]?.replace(/<[^>]*>/g,'')??'');
   candidates=[...html.matchAll(/<img\b[^>]*>/gi)].map(match=>match[0])
    .filter(tag=>title&&normalize(attribute(tag,'alt'))===title)
    .map(tag=>attribute(tag,'data-src')||attribute(tag,'src')).filter(Boolean);
- }else if(page.origin===vaperalia){
+ }else if(site===vaperalia){
   const gallery=html.match(/<ul\b[^>]*\bid=["']thumbs_list_frame["'][^>]*>([\s\S]*?)<\/ul\s*>/i)?.[1]??'';
   candidates=[...gallery.matchAll(/<a\b[^>]*>/gi)].map(match=>attribute(match[0],'href')).filter(Boolean);
  }
@@ -179,8 +193,9 @@ const stripTags=(html:string)=>html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g
  .replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#39;/gi,"'")
  .replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
 
-export async function readSupplierProductPage(sourceUrl:unknown,request:SupplierFetch=pinnedFetch,cookieHeader='',b2bReason=''){
- const gallery=await readSupplierGallery(sourceUrl,request,50,cookieHeader);
+export async function readSupplierProductPage(sourceUrl:unknown,request:SupplierFetch=pinnedFetch,cookieHeader='',b2bReason='',taxPct=21,preloaded:any=null){
+ const gallery=preloaded??await readSupplierGallery(sourceUrl,request,50,cookieHeader);
+ const taxFactor=1+(Number.isFinite(Number(taxPct))?Number(taxPct):21)/100;
  const html=gallery.html;
  if(!html)return {source_url:gallery.url.href,is_direct_image:true,photos:gallery.photos};
  const ldProducts:Record<string,unknown>[]=[];
@@ -213,7 +228,9 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
  const jsPriceTaxExclNum=jsPriceTaxExcl!==null&&Number.isFinite(Number(jsPriceTaxExcl))?Number(jsPriceTaxExcl):0;
  const displayPriceText=stripTags(html.match(/<span\b[^>]*id=["']our_price_display["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]??'').replace(/[^\d.,]/g,'').replace(',','.');
  const displayPriceNum=displayPriceText&&Number.isFinite(Number(displayPriceText))?Number(displayPriceText):0;
- const displayPriceIsTaxIncl=/(?:impuestos?\s*incl|iva\s*incl|tax\s*incl)/i.test(html);
+ // Solo se mira el texto junto al precio, no toda la página (el pie suele decir "IVA incluido").
+ const priceZone=html.match(/<span\b[^>]*id=["']our_price_display["'][^>]*>[\s\S]{0,600}/i)?.[0]??'';
+ const displayPriceIsTaxIncl=/(?:impuestos?\s*incl|iva\s*incl|tax\s*incl)/i.test(priceZone);
  const isCatalogMode=/\bvar\s+PS_CATALOG_MODE\s*=\s*true\b/i.test(html);
  const jsEan=html.match(/\bvar\s+ean13\s*=\s*['"](\d{8,14})['"]/i)?.[1]??'';
  const microSku=stripTags(html.match(/<span\b[^>]*itemprop=["']sku["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]??'');
@@ -260,7 +277,7 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
   wholesale_price:(()=>{
    if(cookieHeader&&!isCatalogMode){
     if(jsPriceTaxExclNum>0)return Number(jsPriceTaxExclNum.toFixed(2));
-    if(displayPriceNum>0)return Number((displayPriceIsTaxIncl?displayPriceNum/1.21:displayPriceNum).toFixed(2));
+    if(displayPriceNum>0)return Number((displayPriceIsTaxIncl?displayPriceNum/taxFactor:displayPriceNum).toFixed(2));
    }
    return null;
   })(),
@@ -409,7 +426,7 @@ async function resolveGeminiConfig(){
  }catch{return {apiKey:envKey,instructions:''};}
 }
 
-async function fetchCatalogReferenceProducts(product:any,brands:any[]){
+async function fetchCatalogReferenceProducts(product:any,brands:any[],pinnedId:string|null=null){
  const url=globalThis.Deno?.env?.get?.('SUPABASE_URL')||'';
  const secret=JSON.parse(globalThis.Deno?.env?.get?.('SUPABASE_SECRET_KEYS')||'{}').default||globalThis.Deno?.env?.get?.('SUPABASE_SERVICE_ROLE_KEY')||'';
  if(!url||!secret)return {matchedBrand:null,references:[]};
@@ -435,6 +452,16 @@ async function fetchCatalogReferenceProducts(product:any,brands:any[]){
   for(let i=0;i+1<rawWords.length;i++)bigrams.push(rawWords[i]+' '+rawWords[i+1]);
   const tokens=[...(matchedBrand?.name?[String(matchedBrand.name)]:[]),brandRaw,...rawWords].filter(t=>t.length>=4);
   let rows:any[]=[];
+  const cols='id,name,sku,current_pvp,brand_id,supplier_id,updated_at,details';
+  if(pinnedId&&/^[0-9a-f-]{36}$/i.test(pinnedId)){
+   const {data}=await admin.from('products').select(cols).eq('id',pinnedId).limit(1);
+   if(Array.isArray(data))rows=data.map(r=>({...r,_pinned:true}));
+  }
+  const eanRef=String(product?.ean||'').trim();
+  if(/^\d{8,14}$/.test(eanRef)){
+   const {data}=await admin.from('products').select(cols).or(`details->>ean.eq.${eanRef},details->>productEan.eq.${eanRef}`).limit(5);
+   if(Array.isArray(data))rows=[...rows,...data.map(r=>({...r,_ean:true}))];
+  }
   const skuRef=String(product?.reference||product?.mpn||'').trim();
   if(skuRef.length>=3){
    const {data}=await admin.from('products').select('id,name,sku,current_pvp,brand_id,supplier_id,updated_at,details').ilike('sku',skuRef.replace(/[%_]/g,'')).gt('current_pvp',0).limit(10);
@@ -465,12 +492,15 @@ async function fetchCatalogReferenceProducts(product:any,brands:any[]){
   const targetPvp=!product?.b2b_logged_in?Number(product?.price||0):0;
   const seen=new Set<string>();
   const scoredWithScore=rows.filter(r=>{
-   if(!r?.name||seen.has(r.name))return false;
-   seen.add(r.name);
+   if(!r?.name||seen.has(r.id||r.name))return false;
+   seen.add(r.id||r.name);
+   if(r._pinned)return true;
    return Number(r.current_pvp||0)>0||Number(r.details?.wholesalePrice||0)>0;
   }).map((r,idx)=>{
    const rn=String(r.name||'').toLowerCase();
    let sc=matchedBrand?.id&&r.brand_id===matchedBrand.id?120:0;
+   if(r._pinned)sc+=10000;
+   if(r._ean)sc+=2000;
    if(skuRef.length>=3&&String(r.sku||'').trim().toLowerCase()===skuRef.toLowerCase())sc+=500;
    for(const bg of bigrams){if(bg.length>=6&&rn.includes(bg.toLowerCase()))sc+=180;}
    for(const tok of rawWords){if(tok.length>=4&&rn.includes(tok.toLowerCase()))sc+=45;}
@@ -500,11 +530,11 @@ async function fetchCatalogReferenceProducts(product:any,brands:any[]){
   const metaByProd:Record<string,any>=Object.fromEntries(scored.map(r=>[r.id,r.details?.variantMeta||{}]));
   const familyImpacts:Record<string,number>={};
   if(topIds.length){
-   const {data:vars}=await admin.from('product_variants').select('id,product_id,sku,cost_net,attributes').in('product_id',topIds).limit(120);
+   const {data:vars}=await admin.from('product_variants').select('id,product_id,sku,cost_net,pvp,attributes').in('product_id',topIds).limit(200);
    for(const v of (vars||[])){
     const impRaw=metaByProd[v.product_id]?.[v.id]?.priceImpact??metaByProd[v.product_id]?.[v.sku]?.priceImpact;
     const priceImpact=Number.isFinite(Number(impRaw))?Number(impRaw):0;
-    (variantsByProd[v.product_id]??=[]).push({sku:v.sku,cost_net:v.cost_net,attributes:v.attributes,priceImpact});
+    (variantsByProd[v.product_id]??=[]).push({sku:v.sku,cost_net:v.cost_net,pvp:v.pvp,attributes:v.attributes,priceImpact});
     if(priceImpact!==0&&v.attributes&&typeof v.attributes==='object'){
      for(const val of Object.values(v.attributes)){
       const key=String(val||'').trim();
@@ -521,6 +551,8 @@ async function fetchCatalogReferenceProducts(product:any,brands:any[]){
     const wPrice=Number(r.details?.wholesalePrice||0)||(varCosts.length?Math.max(...varCosts):0);
     return {
      _score:sc,
+     id:r.id,
+     pinned:Boolean(r._pinned),
      name:r.name,
      current_pvp:r.current_pvp,
      base_price_net:r.details?.basePriceNet??null,
@@ -533,221 +565,211 @@ async function fetchCatalogReferenceProducts(product:any,brands:any[]){
      categories:Array.isArray(r.details?.categories)?r.details.categories.slice(0,10):[],
      brand_id:r.brand_id??null,
      supplier_id:r.supplier_id??null,
-     variants:variantsByProd[r.id]?.slice(0,8)??[]
+     variants:variantsByProd[r.id]?.slice(0,50)??[]
     };
    })
   };
  }catch{return {matchedBrand:null,familyImpacts:{},references:[]};}
 }
 
-async function enrichProductWithGemini(product:any,photos:any[],catalogContext:any,userHints:any=null){
- const {apiKey,instructions}=await resolveGeminiConfig();
- if(!apiKey)return {ai:null,ai_status:'no_key'};
- const brands=Array.isArray(catalogContext?.brands)?catalogContext.brands.slice(0,250):[];
- const suppliers=Array.isArray(catalogContext?.suppliers)?catalogContext.suppliers.slice(0,150):[];
- const categories=Array.isArray(catalogContext?.categories)?catalogContext.categories.slice(0,1000):[];
- const {matchedBrand,familyImpacts,references:referenceProducts}=await fetchCatalogReferenceProducts(product,brands);
- const sourceHost=new URL(String(product?.source_url||'https://invalid.local')).hostname.replace(/^www\./,'').toLowerCase();
- const hostStem=sourceHost.split('.')[0]||'';
- const matchedSupplier=suppliers.find((s:any)=>{
-  const n=String(s?.name||'').toLowerCase(),w=String(s?.website||s?.url||'').toLowerCase();
-  return (w&&w.includes(sourceHost))||(hostStem.length>=4&&n.includes(hostStem));
- })||null;
- const parts:any[]=[{text:
-  '### 1. ROL Y ESQUEMA JSON OBLIGATORIO\n'+
-  'Eres el especialista clínico de catálogo de Totus Central / PrestaShop (España). Devuelve EXCLUSIVAMENTE un JSON válido rellenando TODOS los campos sin dejar vacíos:\n'+
-  '{\n'+
-  '  "name": "Nombre comercial limpio y claro (máx 128 chars)",\n'+
-  '  "reference": "SKU o referencia limpia (máx 64 chars; si falta, genérala legible a partir de marca y producto)",\n'+
-  '  "mpn": "Referencia del fabricante (igual a reference si no hay otra)",\n'+
-  '  "priceGross": null,\n'+
-  '  "costNet": 2.10,\n'+
-  '  "brandId": "UUID exacto de brands o null",\n'+
-  '  "supplierId": "UUID exacto de suppliers por dominio/URL o null",\n'+
-  '  "defaultCategory": "ID numérico de categories más adecuado (nunca null si hay categorías)",\n'+
-  '  "categoryIds": ["IDs numéricos de categories adecuados incluyendo defaultCategory"],\n'+
-  '  "descriptionShort": "Resumen HTML (<p> + <ul><li>...</li></ul>) de 250-750 chars en español",\n'+
-  '  "description": "Descripción HTML completa (<p>, <h3>, <ul><li>) de 500-2500 chars en español",\n'+
-  '  "metaTitle": "Meta título SEO atractivo (máx 70 chars)",\n'+
-  '  "metaDescription": "Meta descripción SEO orientada a clic (máx 160 chars)",\n'+
-  '  "shortIndexTitle": "Frase corta SEO para listados (máx 60 chars)",\n'+
-  '  "slug": "url-amigable-en-minusculas-con-guiones",\n'+
-  '  "tags": ["etiqueta1","etiqueta2","etiqueta3","etiqueta4","etiqueta5","etiqueta6"],\n'+
-  '  "weight": 0.05,\n'+
-  '  "width": 5,\n'+
-  '  "height": 10,\n'+
-  '  "depth": 5,\n'+
-  '  "deliveryInStock": "Entrega 24-48 h",\n'+
-  '  "deliveryOutStock": "Entrega 5-7 días",\n'+
-  '  "availableNow": "En stock",\n'+
-  '  "availableLater": "Bajo pedido",\n'+
-  '  "variants_suggested": {},\n'+
-  '  "variantImpacts": {},\n'+
-  '  "variantImageMap": {}\n'+
-  '}\n\n'+
-  '### 2. REGLAS DE MARCA, PROVEEDOR Y CATEGORÍA\n'+
-  '- brandId: elige SIEMPRE la submarca o línea más específica de brands (ej. "Bar Juice by Bombo", NUNCA la genérica "Bombo").\n'+
-  '- supplierId: coincide con el dominio de source_url.\n'+
-  '- defaultCategory / weight / width / height / depth: si el proveedor no los indica, cópialos de referenceProducts del MISMO formato/capacidad (ej. 10ml con 10ml, NO 60ml/120ml longfill).\n\n'+
-  '### 3. REGLAS DE COSTE NETO, PVP E IMPACTOS DE VARIACIÓN\n'+
-  '- NO puedes consultar otras webs externas: toda tu referencia de precios de venta, márgenes, pesos, medidas, categorías e impactos DEBE salir de `referenceProducts` y `familyImpacts` de NUESTRO catálogo (productos de la misma marca, línea, familia y formato).\n'+
-  '- costNet: precio de coste NETO SIN IVA (€). NUNCA le sumes IVA al coste. Prioridad: 1) userHints.costNet; 2) wholesale_price (siempre neto sin IVA); 3) wholesale_price de referenceProducts del MISMO formato/capacidad.\n'+
-  '- priceGross: PVP FINAL CON IVA (€) del producto (el que ve el cliente final, ej. 6.30, 5.70, 14.90, 29.90). Prioridad: 1) userHints.priceGross; 2) current_pvp de referenceProducts de la MISMA marca/línea/formato. NUNCA uses el precio B2B de coste como PVP, ni inventes precios aleatorios.\n'+
-  '- variantImpacts: mapa {"valor_variacion": impacto_neto_eur} usando familyImpacts o userHints si la familia aplica impactos (ej. {"10 mg": 1.504132, "20 mg": 2}). Si todas las variaciones tienen el mismo precio, devuelve {}.\n\n'+
-  '### 4. REGLAS DE VARIACIONES (CRÍTICO)\n'+
-  '- NO incluyas atributos de 1 solo valor (ej. Tamaño: ["10 ml"] se omite).\n'+
-  '- En líquidos/sales de nicotina, "0 mg" va como producto aparte: NO lo incluyas en variaciones cuando existan graduaciones con nicotina, y respeta los valores reales que usa la familia en referenceProducts (ej. 10 mg y 20 mg).\n\n'+
-  '### 5. RELACIÓN CLÍNICA FOTOS <-> VARIACIONES (variantImageMap)\n'+
-  '- Inspecciona visualmente TODAS las fotos numeradas adjuntas (0, 1, 2...) y sus nombres de archivo.\n'+
-  '- Si las variaciones son colores, acabados o ediciones distintas (ej. Negro, Azul, Rojo, Plata) y cada foto muestra uno distinto, devuelve en variantImageMap el índice 0-based exacto de cada foto: {"Negro": 0, "Azul": 1, "Rojo": 2}.\n'+
-  '- Si todas las variaciones comparten el mismo envase/producto (ej. graduaciones de nicotina con foto única), devuelve {}.\n\n'+
-  (instructions?'### INSTRUCCIONES PERMANENTES DEL USUARIO (MÁXIMA PRIORIDAD)\n'+instructions+'\n\n':'')+
-  (userHints&&(userHints.notes||userHints.costNet||userHints.priceGross||userHints.variantImpacts)?'### DATOS PREVIOS DEL USUARIO PARA ESTE PRODUCTO (MÁXIMA PRIORIDAD)\n'+JSON.stringify(userHints)+'\n\n':'')+
-  '### 6. DATOS ESTRUCTURADOS\nProveedor:\n'+JSON.stringify({
-   source_url:product?.source_url,title:product?.title,brand:product?.brand,
-   reference:product?.reference,ean:product?.ean,mpn:product?.mpn,price:product?.price,wholesale_price:product?.wholesale_price,
-   short_description:product?.short_description,description:product?.description,
-   specs:product?.specs,variants_detected:product?.variants_detected,weight:product?.weight,
-   text_excerpt:product?.text_excerpt
-  })+'\n\nFamilia real en nuestro catálogo:\n'+JSON.stringify({familyImpacts,referenceProducts})+'\n\nCatálogo de tienda (usa estos IDs exactos):\n'+JSON.stringify({brands,suppliers,categories})
- }];
- const validPhotos=(Array.isArray(photos)?photos:[]).filter((p:any)=>typeof p?.pngUrl==='string'&&p.pngUrl.includes(',')).slice(0,5);
- validPhotos.forEach((p:any,idx:number)=>{
-  const comma=p.pngUrl.indexOf(',');
-  const header=p.pngUrl.slice(5,comma);
-  const mimeType=header.split(';')[0];
-  const data=p.pngUrl.slice(comma+1);
-  if((mimeType==='image/png'||mimeType==='image/jpeg')&&data.length<2500000){
-   parts.push({text:`Foto ${idx}: ${p.name||p.url||idx}`});
-   parts.push({inlineData:{mimeType,data}});
-  }
- });
- const payloadBody=JSON.stringify({
-  contents:[{role:'user',parts}],
-  generationConfig:{responseMimeType:'application/json',temperature:0.1}
- });
- const usedModel='gemini-3.5-flash-lite';
- let resp:Response|null=null;
- for(let attempt=0;attempt<3;attempt++){
-  if(attempt>0)await new Promise(r=>setTimeout(r,800*attempt));
-  resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+usedModel+':generateContent?key='+encodeURIComponent(apiKey),{
-   method:'POST',
-   headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
-   signal:AbortSignal.timeout(18000),
-   body:payloadBody
-  });
-  if(resp.ok||![429,500,502,503,504].includes(resp.status))break;
- }
- if((resp!.status===401||resp!.status===403)&&apiKey.startsWith('AQ.')){
-  resp=await fetch('https://aiplatform.googleapis.com/v1/publishers/google/models/'+usedModel+':generateContent?key='+encodeURIComponent(apiKey),{
-   method:'POST',
-   headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
-   signal:AbortSignal.timeout(18000),
-   body:payloadBody
-  });
- }
- if(!resp!.ok){
-  const errText=await resp!.text().catch(()=>'');
-  throw Error('Gemini respondió HTTP '+resp!.status+(errText?': '+errText.slice(0,200):''));
- }
- const payload=await resp!.json();
- const rawText=payload?.candidates?.[0]?.content?.parts?.[0]?.text;
- if(!rawText)throw Error('Gemini no devolvió contenido.');
- const parsed=JSON.parse(rawText);
- const bestRef=referenceProducts.find((r:any)=>Number(r?._score||0)>=180)||referenceProducts[0]||null;
- if(matchedBrand?.id)parsed.brandId=matchedBrand.id;
- if(matchedSupplier?.id&&!parsed.supplierId)parsed.supplierId=matchedSupplier.id;
- if(bestRef){
-  const b2bCost=Number(product?.wholesale_price||0);
-  if(b2bCost>0){
-   parsed.costNet=b2bCost;
-  }else if(Number(bestRef._score||0)>=180){
-   const sameFormatCosts=referenceProducts.filter((r:any)=>Number(r?._score||0)>=180&&Number(r?.wholesale_price)>0).map((r:any)=>Number(r.wholesale_price));
-   const refCost=sameFormatCosts.length?sameFormatCosts[0]:Number(bestRef.wholesale_price||0);
-   if(refCost>0)parsed.costNet=refCost;
-  }else if((parsed.costNet==null||Number(parsed.costNet)<=0)&&Number(bestRef.wholesale_price)>0){
-   parsed.costNet=Number(bestRef.wholesale_price);
-  }
-  if((parsed.weight==null||Number(parsed.weight)<=0)&&Number(bestRef.weight)>0)parsed.weight=Number(bestRef.weight);
-  if((parsed.width==null||Number(parsed.width)<=0)&&Number(bestRef.width)>0)parsed.width=Number(bestRef.width);
-  if((parsed.height==null||Number(parsed.height)<=0)&&Number(bestRef.height)>0)parsed.height=Number(bestRef.height);
-  if((parsed.depth==null||Number(parsed.depth)<=0)&&Number(bestRef.depth)>0)parsed.depth=Number(bestRef.depth);
-  const validCatIds=new Set(categories.map((c:any)=>String(c?.id||'')));
-  const bestCat=referenceProducts.find((r:any)=>Number(r?._score||0)>=150&&r?.defaultCategory&&String(r.defaultCategory)!=='2'&&(!validCatIds.size||validCatIds.has(String(r.defaultCategory))))?.defaultCategory||bestRef.defaultCategory;
-  if((!parsed.defaultCategory||String(parsed.defaultCategory)==='2'||(validCatIds.size&&!validCatIds.has(String(parsed.defaultCategory))))&&bestCat)parsed.defaultCategory=String(bestCat);
-  if(!parsed.brandId&&bestRef.brand_id)parsed.brandId=bestRef.brand_id;
-  if(!parsed.supplierId&&bestRef.supplier_id)parsed.supplierId=bestRef.supplier_id;
- }
- const hasProductVariants=(product?.variants_detected&&Object.keys(product.variants_detected).length>0)||(parsed.variants_suggested&&Object.keys(parsed.variants_suggested).length>0);
- if(hasProductVariants&&familyImpacts&&Object.keys(familyImpacts).length){
-  parsed.variantImpacts={...familyImpacts,...(parsed.variantImpacts&&typeof parsed.variantImpacts==='object'?parsed.variantImpacts:{})};
-  const posImpacts=Object.values(parsed.variantImpacts).map(Number).filter(n=>Number.isFinite(n)&&n>0);
-  const maxImpact=posImpacts.length?Math.max(...posImpacts):0;
-  const targetFinalPvp=Number(userHints?.priceGross||0)||Number(bestRef?.current_pvp||0)||Number(parsed.priceGross||0)||(!product?.b2b_logged_in?Number(product?.price||0):0);
-  if(maxImpact>0&&targetFinalPvp>0){
-   const baseNet=!(Number(userHints?.priceGross)>0)&&Number(bestRef?.base_price_net)>0
-    ?Number(bestRef.base_price_net)
-    :(targetFinalPvp/1.21)-maxImpact;
-   if(baseNet>0){
-    parsed.priceNet=Number(baseNet.toFixed(6));
-    parsed.priceGross=Number((baseNet*1.21).toFixed(2));
+const geminiModel=()=>globalThis.Deno?.env?.get?.('GEMINI_PRODUCTS_MODEL')?.trim()||'gemini-3.5-flash-lite';
+const sleep=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+
+// Llamada a Gemini con salida estructurada. La clave va solo en cabecera (nunca en
+// la URL, que acaba en registros). Reintenta en 429/5xx, en tiempo agotado y si el
+// JSON no es válido; si Gemini rechaza el esquema (400), repite sin esquema.
+export async function callGemini(apiKey:string,parts:any[],schema:any,fetcher:typeof fetch=fetch){
+ const model=geminiModel();
+ const endpoints=['https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent'];
+ if(apiKey.startsWith('AQ.'))endpoints.push('https://aiplatform.googleapis.com/v1/publishers/google/models/'+model+':generateContent');
+ let useSchema=true;
+ let lastError='';
+ for(let attempt=0;attempt<4;attempt++){
+  if(attempt>0)await sleep(700*attempt);
+  const generationConfig:any={responseMimeType:'application/json',temperature:0.1};
+  if(useSchema)generationConfig.responseJsonSchema=schema;
+  const body=JSON.stringify({contents:[{role:'user',parts}],generationConfig});
+  for(const endpoint of endpoints){
+   let resp:Response;
+   try{
+    resp=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},signal:AbortSignal.timeout(25000),body});
+   }catch(err){lastError=err instanceof Error&&err.name==='TimeoutError'?'Gemini tardó más de 25 s':String(err instanceof Error?err.message:err);break;}
+   if(resp.status===401||resp.status===403){lastError='Gemini rechazó la clave (HTTP '+resp.status+')';await resp.body?.cancel();continue;}
+   if(resp.status===400){
+    const text=await resp.text().catch(()=>'');
+    if(useSchema&&/schema|INVALID_ARGUMENT/i.test(text)){useSchema=false;lastError='Gemini rechazó el esquema';break;}
+    throw Error('Gemini respondió HTTP 400: '+text.slice(0,200));
    }
+   if(!resp.ok){lastError='Gemini respondió HTTP '+resp.status;await resp.body?.cancel();break;}
+   try{return {raw:parseGeminiText(await resp.json()),model,schema:useSchema};}
+   catch(err){lastError='Respuesta de Gemini no válida: '+(err instanceof Error?err.message:String(err));break;}
   }
- }else if(!(Number(parsed.priceGross)>0)&&Number(bestRef?.current_pvp)>0){
-  parsed.priceGross=Number(bestRef.current_pvp);
-  parsed.priceNet=Number((Number(bestRef.current_pvp)/1.21).toFixed(6));
- }else if(Number(parsed.priceGross)>0&&!(Number(parsed.priceNet)>0)){
-  parsed.priceNet=Number((Number(parsed.priceGross)/1.21).toFixed(6));
+  if(/rechazó la clave/.test(lastError))break;
  }
- const familyAttrVals=new Set<string>();
- for(const ref of referenceProducts){
-  if(Number(ref?._score||0)<180)continue;
-  for(const v of (ref?.variants||[])){
-   if(v?.attributes&&typeof v.attributes==='object'){
-    for(const val of Object.values(v.attributes)){
-     const norm=String(val||'').trim().toLowerCase().replace(/\s+/g,'');
-     if(norm)familyAttrVals.add(norm);
-    }
+ throw Error(lastError||'Gemini no respondió.');
+}
+
+function adminClientEnv(){
+ const url=globalThis.Deno?.env?.get?.('SUPABASE_URL')||'';
+ const secret=JSON.parse(globalThis.Deno?.env?.get?.('SUPABASE_SECRET_KEYS')||'{}').default||globalThis.Deno?.env?.get?.('SUPABASE_SERVICE_ROLE_KEY')||'';
+ return {url,secret};
+}
+async function adminClient(){
+ const {url,secret}=adminClientEnv();
+ if(!url||!secret)return null;
+ const {createClient}=await import('npm:@supabase/supabase-js@2.118.0');
+ return createClient(url,secret,{auth:{autoRefreshToken:false,persistSession:false}});
+}
+
+// Referencias (SKU) que ya existen en el catálogo, para no duplicar.
+async function existingReferences(admin:any,candidates:string[]){
+ const list=[...new Set(candidates.map(c=>String(c||'').trim()).filter(c=>c.length>=2))].slice(0,120);
+ if(!admin||!list.length)return [] as string[];
+ const variants=[...new Set(list.flatMap(c=>[c,c.toUpperCase(),c.toLowerCase()]))];
+ const [p,v]=await Promise.all([
+  admin.from('products').select('sku').in('sku',variants).limit(200),
+  admin.from('product_variants').select('sku').in('sku',variants).limit(200)
+ ]);
+ return [...new Set([...(p.data||[]),...(v.data||[])].map((r:any)=>String(r.sku||'')).filter(Boolean))];
+}
+
+async function logImport(admin:any,row:Record<string,unknown>){
+ if(!admin)return null;
+ try{
+  const {data,error}=await admin.from('product_ai_imports').insert(row).select('id').single();
+  return error?null:data?.id??null;
+ }catch{return null;}
+}
+
+async function activeCaller(admin:any,request:Request):Promise<{ok:boolean,userId:string|null}>{
+ if(!admin)return {ok:true,userId:null};
+ const token=(request.headers.get('authorization')||'').replace(/^Bearer\s+/i,'');
+ if(!token)return {ok:false,userId:null};
+ const {data}=await admin.auth.getUser(token);
+ const email=String(data?.user?.email||'').toLowerCase();
+ if(!email)return {ok:false,userId:null};
+ const {data:member}=await admin.from('team_members').select('active').ilike('email',email.replace(/[%_\\]/g,(m:string)=>'\\'+m)).limit(1).maybeSingle();
+ return {ok:Boolean(member&&member.active!==false),userId:data?.user?.id??null};
+}
+
+/**
+ * Importación completa: ficha + fotos + IA (solo extracción y textos) + reglas de
+ * precio deterministas + validaciones. Devuelve un plan que el navegador enseña
+ * para revisar antes de aplicar.
+ */
+export async function importSupplierProduct(input:any,supplierFetch:SupplierFetch,deps:{fetcher?:typeof fetch,admin?:any,gemini?:{apiKey:string,instructions:string},references?:{matchedBrand:any,references:any[]},userId?:string|null}={}){
+ const started=Date.now();
+ const hints=input.user_hints&&typeof input.user_hints==='object'?input.user_hints:{};
+ const taxPct:any=hints.taxPct!==undefined&&hints.taxPct!==null&&hints.taxPct!==''&&Number.isFinite(Number(hints.taxPct))?Number(hints.taxPct):null;
+ const mode=input.remove_background==='true'?true:input.remove_background==='false'?false:'auto';
+ const sourceUrl=checkedUrl(input.source_url).href;
+ const b2b=await resolveSupplierB2BCookie(sourceUrl,supplierFetch);
+ const gallery=await readSupplierGallery(sourceUrl,supplierFetch,50,b2b.cookie);
+ const product:any=await readSupplierProductPage(sourceUrl,supplierFetch,b2b.cookie,b2b.debug?.reason||'',taxPct??21,gallery);
+ const photos:any[]=await (collectProductSourcePhotos as any)(sourceUrl,{request:supplierFetch,removeBackground:mode,limit:6,gallery:b2b.cookie?null:gallery}).catch((e:unknown)=>[{error:e instanceof Error?e.message:String(e)}]);
+ const catalogContext=input.catalog_context&&typeof input.catalog_context==='object'?input.catalog_context:{};
+ const brands=Array.isArray(catalogContext.brands)?catalogContext.brands.slice(0,400):[];
+ const suppliers=Array.isArray(catalogContext.suppliers)?catalogContext.suppliers.slice(0,200):[];
+ const categories=Array.isArray(catalogContext.categories)?catalogContext.categories.slice(0,1500):[];
+ const storeAttributes=(Array.isArray(catalogContext.attributes)?catalogContext.attributes:[])
+  .filter((g:any)=>g&&typeof g.group==='string'&&Array.isArray(g.values)).slice(0,60)
+  .map((g:any)=>({group:g.group,values:g.values.map(String).slice(0,200)}));
+ const admin=deps.admin===undefined?await adminClient():deps.admin;
+ const {matchedBrand,references}=deps.references??await fetchCatalogReferenceProducts(product,brands,hints.referenceProductId||null);
+ const bestRef:any=references.find((r:any)=>r.pinned)||references.find((r:any)=>Number(r?._score||0)>=180)||null;
+
+ // IA: extracción y textos
+ let ai:any=null,aiStatus='skipped',aiError='',aiModel='',aiProblems:string[]=[],usedSchema=false;
+ const usablePhotos=(Array.isArray(photos)?photos:[]).filter((p:any)=>typeof p?.pngUrl==='string'&&p.pngUrl.includes(',')).slice(0,6);
+ if(input.ai_enrich!==false){
+  const config=deps.gemini??await resolveGeminiConfig();
+  if(!config.apiKey){aiStatus='no_key';}
+  else{
+   const parts:any[]=[{text:buildPrompt({product,catalog:{brands,suppliers,categories},storeAttributes,references:references.slice(0,6),instructions:config.instructions,userNotes:String(hints.notes||'').slice(0,4000),photoNames:usablePhotos.map((p:any)=>p.name||p.url)})}];
+   for(const p of usablePhotos){
+    const comma=p.pngUrl.indexOf(',');
+    const mimeType=p.pngUrl.slice(5,comma).split(';')[0];
+    const data=p.pngUrl.slice(comma+1);
+    if((mimeType==='image/png'||mimeType==='image/jpeg')&&data.length<2500000)parts.push({inlineData:{mimeType,data}});
    }
+   try{
+    const res=await callGemini(config.apiKey,parts,responseSchema(),deps.fetcher);
+    const checked=validateAiResponse(res.raw,{brands,suppliers,categories,photoCount:usablePhotos.length});
+    ai=checked.ai;aiProblems=checked.problems;aiModel=res.model;usedSchema=res.schema;aiStatus='ok';
+   }catch(err){aiStatus='error';aiError=err instanceof Error?err.message:String(err);}
   }
  }
- const filterVariantsMap=(map:any)=>{
-  if(!map||typeof map!=='object')return {};
-  const out:Record<string,string[]>={};
-  for(const [k,vals] of Object.entries(map)){
-   if(!Array.isArray(vals))continue;
-   let list=vals.map(v=>String(v||'').trim()).filter(Boolean);
-   if(/nicot/i.test(k)){
-    const noZero=list.filter(v=>!/^0\s*(?:mg(?:\/ml)?)?$/i.test(v));
-    if(noZero.length)list=noZero;
-    if(familyAttrVals.size){
-     const matched=list.filter(v=>familyAttrVals.has(v.toLowerCase().replace(/\s+/g,'')));
-     if(matched.length)list=matched;
-    }
-   }
-   if(list.length>1)out[k]=list;
-  }
-  return out;
+
+ // Decisiones de catálogo (marca, proveedor, categoría), con su origen
+ const sourceHost=new URL(sourceUrl).hostname.replace(/^www\./,'').toLowerCase();
+ const supplierByDomain=suppliers.find((s:any)=>{const w=String(s?.website||s?.url||'').toLowerCase();return w&&w.includes(sourceHost);})||null;
+ const decide=(user:any,options:[any,string][])=>{
+  if(user)return {value:String(user),source:'usuario'};
+  for(const [v,src] of options)if(v)return {value:String(v),source:src};
+  return {value:null,source:'sin dato'};
  };
- if(product?.variants_detected)product.variants_detected=filterVariantsMap(product.variants_detected);
- if(parsed.variants_suggested)parsed.variants_suggested=filterVariantsMap(parsed.variants_suggested);
- if(userHints&&typeof userHints==='object'){
-  if(userHints.brandId)parsed.brandId=userHints.brandId;
-  if(userHints.supplierId)parsed.supplierId=userHints.supplierId;
-  if(userHints.defaultCategory)parsed.defaultCategory=String(userHints.defaultCategory);
-  if(Number(userHints.costNet)>0)parsed.costNet=Number(userHints.costNet);
-  if(Number(userHints.priceGross)>0&&!(Number(parsed.priceGross)>0&&Object.values(parsed.variantImpacts||{}).some((v:any)=>Number(v)>0)))parsed.priceGross=Number(userHints.priceGross);
-  if(Number(userHints.weight)>0)parsed.weight=Number(userHints.weight);
-  if(Number(userHints.width)>0)parsed.width=Number(userHints.width);
-  if(Number(userHints.height)>0)parsed.height=Number(userHints.height);
-  if(Number(userHints.depth)>0)parsed.depth=Number(userHints.depth);
- }
- return {
-  ai:parsed,
-  ai_status:'ok',
-  ai_model:usedModel,
-  ref_used:bestRef?{name:bestRef.name,pvp:Number(bestRef.current_pvp||0),cost:Number(bestRef.wholesale_price||0),score:Number(bestRef._score||0)}:null
+ const brand=decide(hints.brandId,[[matchedBrand?.id,'ficha del proveedor'],[ai?.brandId,'IA'],[bestRef?.brand_id,'catálogo']]);
+ const supplier=decide(hints.supplierId,[[supplierByDomain?.id,'dominio de la URL'],[ai?.supplierId,'IA'],[bestRef?.supplier_id,'catálogo']]);
+ const validCats=new Set(categories.map((c:any)=>String(c?.id||'')));
+ const refCat=bestRef?.defaultCategory&&String(bestRef.defaultCategory)!=='2'&&(!validCats.size||validCats.has(String(bestRef.defaultCategory)))?bestRef.defaultCategory:null;
+ const category=decide(hints.defaultCategory,[[ai?.defaultCategory&&String(ai.defaultCategory)!=='2'?ai.defaultCategory:null,'IA'],[refCat,'catálogo']]);
+ const dim=(key:string)=>{
+  if(Number(hints[key])>0)return {value:Number(hints[key]),source:'usuario'};
+  const scraped=num(product?.[key]);
+  if(scraped&&scraped>0)return {value:scraped,source:'proveedor'};
+  if(Number(bestRef?.[key])>0)return {value:Number(bestRef[key]),source:'catálogo'};
+  if(Number(ai?.[key])>0)return {value:Number(ai[key]),source:'IA'};
+  return {value:null,source:'sin dato'};
  };
+
+ // Variaciones y precios: siempre por reglas
+ const detected=product?.variants_detected&&Object.keys(product.variants_detected).length?product.variants_detected:(ai?.variantGroups||{});
+ const familyValues=bestRef?new Set((bestRef.variants||[]).flatMap((v:any)=>Object.values(v?.attributes||{}).map(canonValue))):null;
+ const groups=(normalizeVariantGroups as any)(detected,storeAttributes,{zeroNicotineSeparate:hints.zeroNicotineSeparate!==false,familyValues});
+ const publicPrice=!product?.b2b_logged_in?num(product?.price):null;
+ const plan:any=(buildPricePlan as any)({
+  taxPct,groups:groups.groups,reference:bestRef,
+  hints:{costNet:hints.costNet,priceGross:hints.priceGross,priceGrossMode:hints.priceGrossMode,variantImpacts:hints.variantImpacts,minMarginPct:hints.minMarginPct},
+  supplier:{publicPriceGross:publicPrice,wholesaleNet:num(product?.wholesale_price)}
+ });
+ plan.warnings=[...groups.warnings,...plan.warnings];
+
+ const baseReference=String(hints.reference||ai?.reference||product?.reference||slugify(ai?.name||product?.title||'').toUpperCase()).slice(0,64);
+ const taken=new Set<string>();
+ const combos=plan.combinations.map((c:any)=>({...c,reference:variantReference(baseReference,c.attributes,taken)}));
+ const existing=await existingReferences(admin,[baseReference,...combos.map((c:any)=>c.reference)]).catch(()=>[]);
+ const draft={
+  name:ai?.name||cleanName(product?.title),
+  reference:baseReference,
+  ean:ai?.ean||(/^\d{8,14}$/.test(String(product?.ean||''))?String(product.ean):''),
+  metaTitle:ai?.metaTitle||'',metaDescription:ai?.metaDescription||'',slug:ai?.slug||slugify(product?.title||''),
+  description:ai?.description||sanitizeHtml(product?.description||''),descriptionShort:ai?.descriptionShort||sanitizeHtml(product?.short_description||'')
+ };
+ const validation=validateProductDraft(draft,{variants:combos.map((c:any)=>({reference:c.reference,attributesText:Object.entries(c.attributes).map(([g,v])=>g+': '+v).join('; ')})),existingReferences:existing});
+ const fields={
+  name:{value:draft.name,source:ai?.name?'IA':'proveedor'},
+  reference:{value:draft.reference,source:hints.reference?'usuario':ai?.reference?'IA (ficha)':product?.reference?'proveedor':'generada'},
+  ean:{value:draft.ean||null,source:draft.ean?(ai?.ean?'IA (ficha)':'proveedor'):'sin dato'},
+  brandId:brand,supplierId:supplier,defaultCategory:category,
+  weight:dim('weight'),width:dim('width'),height:dim('height'),depth:dim('depth')
+ };
+ const result={
+  ok:true,product,photos,
+  ai,ai_status:aiStatus,...(aiError?{ai_error:aiError}:{}),ai_model:aiModel,ai_problems:aiProblems,
+  plan:{...plan,combinations:combos},
+  fields,draft,validation,existing_references:existing,
+  references:references.slice(0,5).map((r:any)=>({id:r.id,name:r.name,pvp:Number(r.current_pvp||0),cost:Number(r.wholesale_price||0),score:Number(r._score||0),pinned:Boolean(r.pinned),variants:(r.variants||[]).length})),
+  ref_used:bestRef?{id:bestRef.id,name:bestRef.name,pvp:Number(bestRef.current_pvp||0),cost:Number(bestRef.wholesale_price||0),score:Number(bestRef._score||0)}:null,
+  versions:{prompt:PROMPT_VERSION,rules:plan.rulesVersion,schema:usedSchema},
+  elapsed_ms:Date.now()-started
+ };
+ const importId=await logImport(admin,{
+  created_by:deps.userId||null,source_url:sourceUrl,source_host:sourceHost,store_id:input.store_id||null,
+  prompt_version:PROMPT_VERSION,rules_version:plan.rulesVersion,ai_model:aiModel||null,ai_status:aiStatus,ai_error:aiError||null,
+  user_hints:hints,ai_output:ai,plan:result.plan,fields,validation,elapsed_ms:result.elapsed_ms,
+  photo_count:usablePhotos.length,b2b_logged_in:Boolean(product?.b2b_logged_in)
+ });
+ return {...result,import_id:importId};
 }
 
 const corsHeaders={'Access-Control-Allow-Headers':'authorization,apikey,x-client-info,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store'};
@@ -760,22 +782,22 @@ export async function handle(request:Request,supplierFetch:SupplierFetch=pinnedF
  catch{return Response.json({jsonrpc:'2.0',id:null,error:{code:-32700,message:'Solicitud JSON inválida.'}},{status:400,headers:corsHeaders});}
  if(input&&typeof input==='object'&&!input.jsonrpc&&input.action==='gemini_status'){
   const {apiKey,instructions}=await resolveGeminiConfig();
-  if(!apiKey)return Response.json({ok:true,configured:false,verified:false,model:'gemini-3.5-flash-lite',instructions},{headers:corsHeaders});
+  if(!apiKey)return Response.json({ok:true,configured:false,verified:false,model:geminiModel(),instructions},{headers:corsHeaders});
   if(input.test===true){
    try{
     const testBody=JSON.stringify({contents:[{role:'user',parts:[{text:'Responde OK'}]}],generationConfig:{maxOutputTokens:8}});
-    const activeModel='gemini-3.5-flash-lite';
+    const activeModel=geminiModel();
     let testResp:Response|null=null;
     for(let attempt=0;attempt<3;attempt++){
      if(attempt>0)await new Promise(r=>setTimeout(r,800*attempt));
-     testResp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+activeModel+':generateContent?key='+encodeURIComponent(apiKey),{
+     testResp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+activeModel+':generateContent',{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},signal:AbortSignal.timeout(12000),
       body:testBody
      });
      if(testResp.ok||![429,500,502,503,504].includes(testResp.status))break;
     }
     if((testResp!.status===401||testResp!.status===403)&&apiKey.startsWith('AQ.')){
-     testResp=await fetch('https://aiplatform.googleapis.com/v1/publishers/google/models/'+activeModel+':generateContent?key='+encodeURIComponent(apiKey),{
+     testResp=await fetch('https://aiplatform.googleapis.com/v1/publishers/google/models/'+activeModel+':generateContent',{
       method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},signal:AbortSignal.timeout(12000),
       body:testBody
      });
@@ -787,25 +809,17 @@ export async function handle(request:Request,supplierFetch:SupplierFetch=pinnedF
     }
     return Response.json({ok:true,configured:true,verified:true,model:activeModel,instructions},{headers:corsHeaders});
    }catch(err){
-    return Response.json({ok:true,configured:true,verified:false,error:err instanceof Error?err.message:String(err),model:'gemini-3.5-flash-lite',instructions},{headers:corsHeaders});
+    return Response.json({ok:true,configured:true,verified:false,error:err instanceof Error?err.message:String(err),model:geminiModel(),instructions},{headers:corsHeaders});
    }
   }
-  return Response.json({ok:true,configured:true,model:'gemini-3.5-flash-lite',instructions},{headers:corsHeaders});
+  return Response.json({ok:true,configured:true,model:geminiModel(),instructions},{headers:corsHeaders});
  }
  if(input&&typeof input==='object'&&!input.jsonrpc&&input.action==='import_supplier_url'){
   try{
-   const mode=input.remove_background==='true'?true:input.remove_background==='false'?false:'auto';
-   const b2b=await resolveSupplierB2BCookie(input.source_url,supplierFetch);
-   const [product,photos]=await Promise.all([
-    readSupplierProductPage(input.source_url,supplierFetch,b2b.cookie,b2b.debug?.reason||''),
-    collectProductSourcePhotos(input.source_url,{request:supplierFetch,removeBackground:mode,limit:5}).catch(()=>[])
-   ]);
-   let aiResult:{ai:any,ai_status:string,ai_error?:string}={ai:null,ai_status:'skipped'};
-   if(input.ai_enrich!==false){
-    try{aiResult=await enrichProductWithGemini(product,photos,input.catalog_context,input.user_hints||null);}
-    catch(err){aiResult={ai:null,ai_status:'error',ai_error:err instanceof Error?err.message:String(err)};}
-   }
-   return Response.json({ok:true,product,photos,...aiResult},{headers:corsHeaders});
+   const admin=await adminClient();
+   const caller=await activeCaller(admin,request);
+   if(!caller.ok)return Response.json({ok:false,error:'Tu usuario no tiene acceso activo a Totus Central.'},{status:403,headers:corsHeaders});
+   return Response.json(await importSupplierProduct(input,supplierFetch,{admin,userId:caller.userId}),{headers:corsHeaders});
   }catch(error){
    return Response.json({ok:false,error:error instanceof Error?error.message:'No se pudo importar la ficha del proveedor.'},{status:400,headers:corsHeaders});
   }
