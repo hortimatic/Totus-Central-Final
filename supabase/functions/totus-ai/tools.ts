@@ -428,16 +428,28 @@ export function createTools({client,admin,user,job,files,authorize,delivery=crea
     const stName=storeRes.data?.name||'Tienda';
     const dRows=(drawersRes.data||[]).map((d:any)=>`<tr><td>${escH(d.drawer_name||d.drawer_id)}</td><td>${eur(d.opening_cash)}</td><td>${eur(d.closing_cash)}</td><td>${eur(d.card_sales)}</td><td>${eur(d.bizum_sales)}</td><td>${eur(d.cash_withdrawals)}</td><td><b>${eur(d.reported_total_sales)}</b></td></tr>`).join('');
     const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Cierre de caja ${escH(c.business_date)}</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;max-width:820px;margin:auto}h1{font-size:20px;margin:0 0 6px}p.sub{color:#475569;margin:0 0 18px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f1f5f9}.tot{margin-top:16px;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;font-size:16px}</style></head><body><h1>Cierre de caja · ${escH(stName)}</h1><p class="sub">Fecha: <b>${escH(c.business_date)}</b> · Estado: <b>${escH(c.status)}</b></p><table><thead><tr><th>Cajón</th><th>Apertura</th><th>Cierre</th><th>Tarjeta</th><th>Bizum</th><th>Retiradas</th><th>Ventas</th></tr></thead><tbody>${dRows||'<tr><td colspan="7">Sin desglose por cajón</td></tr>'}</tbody></table><div class="tot">Total ventas del día: <b>${eur(c.reported_total_sales)}</b></div>${c.notes?`<p style="margin-top:12px"><b>Notas:</b> ${escH(c.notes)}</p>`:''}</body></html>`;
-    const file=new File([html],`cierre-caja-${String(stName).toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${c.business_date}.html`,{type:'text/html'});
-    return delivery.stage(file);
+    const fname=`cierre-caja-${String(stName).toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${c.business_date}.html`;
+    if(job?.isBubble){
+     const file=new File([html],fname,{type:'text/html'});
+     delivery.files.push(file);
+     return {prepared:true,delivered:true,name:fname,size:file.size,mime:'text/html'};
+    }
+    const txt=`CIERRE DE CAJA · ${stName}\nFecha: ${c.business_date} · Estado: ${c.status}\nTotal ventas: ${eur(c.reported_total_sales)}\n`;
+    return delivery.stage(new File([txt],fname.replace(/\.html$/,'.txt'),{type:'text/plain'}));
    }
    await authorize('facturacion','view');
    const inv=check(await client.from('ops_sales_invoices').select('*').eq('id',id).single());
    const linesRes=await client.from('ops_sales_invoice_lines').select('*').eq('invoice_id',id).order('line_order');
    const lRows=(linesRes.data||[]).map((l:any)=>`<tr><td>${escH(l.description)}</td><td>${Number(l.quantity||1)}</td><td>${eur(l.unit_price)}</td><td>${Number(l.vat_rate||0)}%</td><td><b>${eur(l.line_total)}</b></td></tr>`).join('');
    const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escH(inv.document_type||'Documento')} ${escH(inv.invoice_number||inv.id)}</title><style>body{font-family:system-ui,sans-serif;padding:24px;color:#0f172a;max-width:820px;margin:auto}h1{font-size:20px;margin:0 0 6px}p.sub{color:#475569;margin:0 0 18px}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;font-size:14px}th{background:#f1f5f9}.tot{margin-top:16px;padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}</style></head><body><h1>${escH((inv.document_type||'Documento').toUpperCase())} ${escH(inv.invoice_number||'Borrador')}</h1><p class="sub">Fecha: <b>${escH(inv.issue_date)}</b> · Cliente: <b>${escH(inv.customer_name||'Cliente contado')}</b> · Estado: <b>${escH(inv.payment_status||inv.status||'emitida')}</b></p><table><thead><tr><th>Concepto</th><th>Uds</th><th>Precio ud.</th><th>IVA</th><th>Total</th></tr></thead><tbody>${lRows||'<tr><td colspan="5">Sin líneas</td></tr>'}</tbody></table><div class="tot">Total: <b>${eur(inv.total_amount)}</b></div></body></html>`;
-   const file=new File([html],`${String(inv.document_type||'ticket').replace(/[^a-z0-9]+/gi,'-')}-${String(inv.invoice_number||inv.id).replace(/[^a-z0-9-]+/gi,'-')}.html`,{type:'text/html'});
-   return delivery.stage(file);
+   const fname=`${String(inv.document_type||'ticket').replace(/[^a-z0-9]+/gi,'-')}-${String(inv.invoice_number||inv.id).replace(/[^a-z0-9-]+/gi,'-')}.html`;
+   if(job?.isBubble){
+    const file=new File([html],fname,{type:'text/html'});
+    delivery.files.push(file);
+    return {prepared:true,delivered:true,name:fname,size:file.size,mime:'text/html'};
+   }
+   const txt=`${(inv.document_type||'Documento').toUpperCase()} ${inv.invoice_number||'Borrador'}\nFecha: ${inv.issue_date} · Cliente: ${inv.customer_name||'Cliente contado'}\nTotal: ${eur(inv.total_amount)}\n`;
+   return delivery.stage(new File([txt],fname.replace(/\.html$/,'.txt'),{type:'text/plain'}));
   }
   if(name==='crear_marca_cliente_proveedor'){
    const tipo=String(input.tipo||'').trim().toLowerCase();
