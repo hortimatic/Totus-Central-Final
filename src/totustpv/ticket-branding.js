@@ -1,4 +1,4 @@
-import {prepareChatBackground} from '../chat-preferences.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
+import {prepareChatBackground} from '../chat-preferences.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function ticketLogoData(value){
  if(value==='')return '';

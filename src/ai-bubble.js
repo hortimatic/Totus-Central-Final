@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
+import {esc} from './utils.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -618,16 +618,17 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   try{
    const history=messages.slice(-40,-1).map(m=>({role:m.role==='user'?'user':'assistant',text:m.text}));
    let res,lastNetErr=null;
-   for(let attempt=0;attempt<3;attempt++){
+   const askWithTimeout=()=>Promise.race([ask(sendText,history,attachments,activeMode),new Promise((_,rej)=>setTimeout(()=>rej(Error('Tiempo de espera agotado (timed out)')),45000))]);
+   for(let attempt=0;attempt<2;attempt++){
     try{
-     res=await ask(sendText,history,attachments,activeMode);
+     res=await askWithTimeout();
      lastNetErr=null;break;
     }catch(err){
      lastNetErr=err;
      const msg=String(err?.message||err||'');
-     if(attempt===2||!/500|502|503|504|429|timed out|network|fetch|high demand|saturad/i.test(msg))throw err;
+     if(attempt===1||!/500|502|503|504|429|timed out|network|fetch|high demand|saturad/i.test(msg))throw err;
      if(subEl)subEl.textContent='Cambiando a servidor de respaldo…';
-     await new Promise(r=>setTimeout(r,900*(attempt+1)));
+     await new Promise(r=>setTimeout(r,700));
     }
    }
    if(lastNetErr)throw lastNetErr;

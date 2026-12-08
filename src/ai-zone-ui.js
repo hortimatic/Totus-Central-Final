@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
+import {esc} from './utils.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Crear/editar fichas y buscar productos por descripción aproximada, sabor o demo.'},
