@@ -1,5 +1,5 @@
-import {menuLinks} from './menu-links.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
-import {PARKING_DURATIONS} from './parking-options.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {menuLinks} from './menu-links.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
+import {PARKING_DURATIONS} from './parking-options.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const GENERAL_DEFAULTS=Object.freeze({beepOnAdd:false,showTaxBreakdown:false,currency:'EUR',parkingEnabled:true,parkingTtlDays:0,allowPriceChanges:false,allowTaxChanges:false,allowNameChanges:false,switchEnabled:true,requireAtCheckout:false,requireBeforeSwitch:false,menuLinks:[]});
 const checks=Object.keys(GENERAL_DEFAULTS).filter(k=>typeof GENERAL_DEFAULTS[k]==='boolean');

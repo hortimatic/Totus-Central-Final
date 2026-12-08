@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {esc} from './utils.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -160,16 +160,26 @@ async function removeUniformBgCanvas(dataUrl){
 export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThread=null,saveThread=null}){
  let root=null,fab=null,panel=null,config=normalizeAiZoneConfig(null);
  let open=false,busy=false,voiceOn=false,listening=false,recognition=null,speechToken=0,settingsOpen=false,idleTimer=null,anticTimer=null,anticClearTimer=null,activeAudio=null,activeMode='general';
- const THREAD_KEY='totus_ai_bubble_thread_v1';
- let messages=(()=>{try{const r=JSON.parse(localStorage.getItem(THREAD_KEY)||'null');return Array.isArray(r)?r.slice(-40):[];}catch{return [];}})(),alerts=[],pendingFiles=[],threadLoadedRemote=false;
+ const THREAD_KEY='totus_ai_bubble_thread_v2:';
+ let threadOwner=null,threadRevision=0,threadLoadedRemote=false;
+ let messages=[],alerts=[],pendingFiles=[];
+ function setThreadOwner(owner){
+  if(threadOwner===owner)return;
+  destroy();
+  threadOwner=owner;
+  if(!owner)return;
+  try{const saved=JSON.parse(localStorage.getItem(THREAD_KEY+owner)||'null');if(Array.isArray(saved))messages=saved.slice(-40);}catch{}
+ }
  function persistThread(){
+  const owner=threadOwner;
+  if(!owner)return;
   const packFiles=fs=>Array.isArray(fs)?fs.filter(f=>f&&f.base64&&String(f.base64).length<=220000).slice(0,4).map(f=>({name:f.name,mime:f.mime,size:f.size,base64:f.base64})):undefined;
   const full=messages.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.text==='string').slice(-40).map(m=>{const files=packFiles(m.files);const cn=typeof m.context_note==='string'&&m.context_note.trim()?m.context_note.trim().slice(0,1500):'';return {role:m.role,text:m.text,...(cn?{context_note:cn}:{}),...(files?.length?{files}:{})};});
-  try{localStorage.setItem(THREAD_KEY,JSON.stringify(full));}catch{
+  try{localStorage.setItem(THREAD_KEY+owner,JSON.stringify(full));}catch{
    const slim=full.map(m=>({role:m.role,text:m.text,...(m.context_note?{context_note:m.context_note}:{})}));
-   try{localStorage.setItem(THREAD_KEY,JSON.stringify(slim));}catch{}
+   try{localStorage.setItem(THREAD_KEY+owner,JSON.stringify(slim));}catch{}
   }
-  if(saveThread)void Promise.resolve(saveThread(full.map(m=>({role:m.role,text:m.text,...(m.context_note?{context_note:m.context_note}:{})})) )).catch(()=>{});
+  if(saveThread)void Promise.resolve(saveThread(full.map(({files,...message})=>message),owner)).catch(()=>{});
  }
 
  function loadUserPrefs(){
@@ -592,10 +602,13 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
  }
 
  async function addFiles(fileList){
+  const revision=threadRevision;
+  if(!threadOwner)return;
   for(const file of [...(fileList||[])]){
    if(pendingFiles.length>=4)break;
    if(file.size>6*1024*1024){messages.push({role:'error',text:`"${file.name}" supera 6 MB.`});renderMessages();continue;}
    const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+   if(revision!==threadRevision)return;
    const base64=String(dataUrl).split(',')[1]||'';
    pendingFiles.push({name:file.name,mime:file.type||'application/octet-stream',base64,dataUrl:String(dataUrl)});
   }
@@ -604,7 +617,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
 
  async function sendPrompt(text){
   const prompt=String(text||'').trim();
-  if((!prompt&&!pendingFiles.length)||busy)return;
+  const owner=threadOwner,revision=threadRevision;
+  if(!owner||(!prompt&&!pendingFiles.length)||busy)return;
   const sendText=prompt||(pendingFiles.length?'Revisa los archivos adjuntos e indícame qué hacemos con ellos.':'');
   const attachments=pendingFiles.map(({name,mime,base64})=>({name,mime,base64}));
   pendingFiles=[];renderAttachments();
@@ -626,12 +640,15 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   try{
    const history=messages.slice(-40,-1).map(m=>({role:m.role==='user'?'user':'assistant',text:m.role==='assistant'&&m.context_note?`${m.text}\n[Contexto: ${m.context_note}]`:m.text}));
    let res,lastNetErr=null;
-   const askWithTimeout=()=>Promise.race([ask(sendText,history,attachments,activeMode),new Promise((_,rej)=>setTimeout(()=>rej(Error('Tiempo de espera agotado (timed out)')),150000))]);
+   const askWithTimeout=()=>Promise.race([ask(sendText,history,attachments,activeMode,owner),new Promise((_,rej)=>setTimeout(()=>rej(Error('Tiempo de espera agotado (timed out)')),150000))]);
    for(let attempt=0;attempt<2;attempt++){
     try{
+     if(revision!==threadRevision)return;
      res=await askWithTimeout();
+     if(revision!==threadRevision)return;
      lastNetErr=null;break;
     }catch(err){
+     if(revision!==threadRevision)return;
      lastNetErr=err;
      const msg=String(err?.message||err||'');
      const isTimeout=/timed out|timeout|tiempo de espera agotado/i.test(msg);
@@ -648,21 +665,22 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    persistThread();
    renderMessages();
    void speak(reply);
-   if(res?.navigate&&typeof onNavigate==='function')setTimeout(()=>onNavigate(res.navigate),220);
+   if(res?.navigate&&typeof onNavigate==='function')setTimeout(()=>{if(revision===threadRevision)onNavigate(res.navigate);},220);
    if(res?.ui_action?.type==='product_create'){
     setTimeout(async()=>{
      for(let i=0;i<24&&typeof window.totusOpenProductCreateModal!=='function';i++)await new Promise(r=>setTimeout(r,150));
-     if(typeof window.totusOpenProductCreateModal==='function'){
+     if(revision===threadRevision&&typeof window.totusOpenProductCreateModal==='function'){
       await window.totusOpenProductCreateModal({});
-      if(res.ui_action.url){
+      if(revision===threadRevision&&res.ui_action.url){
        document.querySelector('#totusOdooProductModal [data-odoo-tab="import"]')?.click();
        await new Promise(r=>setTimeout(r,40));
+       if(revision!==threadRevision)return;
        const urlInput=document.querySelector('#totusOdooProductModal [data-odoo-field="importUrl"]');
        if(urlInput){
         urlInput.value=res.ui_action.url;
         urlInput.dispatchEvent(new Event('input',{bubbles:true}));
         urlInput.dispatchEvent(new Event('change',{bubbles:true}));
-        document.querySelector('#totusOdooProductModal [data-odoo-action="import-url"]')?.click();
+        if(revision===threadRevision)document.querySelector('#totusOdooProductModal [data-odoo-action="import-url"]')?.click();
        }
       }
      }
@@ -679,23 +697,29 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
     setMascotPose('idle');
    }
   }catch(e){
-   const err=e?.message||String(e);
-   messages.push({role:'error',text:'No pude completar la consulta: '+err});
-   renderMessages();
+   if(revision===threadRevision){
+    const err=e?.message||String(e);
+    messages.push({role:'error',text:'No pude completar la consulta: '+err});
+    renderMessages();
+   }
   }finally{
-   busy=false;
-   fab?.classList.remove('is-working');
-   const stFin=config.bubble.mascot_style||'cat_real';
-   if(!fab?.classList.contains('pet-idea')&&!fab?.classList.contains('pet-snack'))setMascotPose((stFin==='chico_gafas'||stFin==='chica_rock')?'think':'idle');
-   if(wp)wp.hidden=true;
-   if(subEl)subEl.textContent='Secretaria IA · En línea';
-   if(sendBtn)sendBtn.disabled=false;
-   resetIdleTimer();
-   input?.focus();
+   if(revision===threadRevision){
+    busy=false;
+    fab?.classList.remove('is-working');
+    const stFin=config.bubble.mascot_style||'cat_real';
+    if(!fab?.classList.contains('pet-idea')&&!fab?.classList.contains('pet-snack'))setMascotPose((stFin==='chico_gafas'||stFin==='chica_rock')?'think':'idle');
+    if(wp)wp.hidden=true;
+    if(subEl)subEl.textContent='Secretaria IA · En línea';
+    if(sendBtn)sendBtn.disabled=false;
+    resetIdleTimer();
+    input?.focus();
+   }
   }
  }
 
  function toggleVoiceInput(){
+  const revision=threadRevision;
+  if(!threadOwner)return;
   const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
   const mic=panel?.querySelector('[data-bubble-mic]');
   const voiceBar=panel?.querySelector('[data-bubble-voice-bar]');
@@ -716,6 +740,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   mic?.classList.add('listening');
   if(voiceBar)voiceBar.hidden=false;
   recognition.onresult=e=>{
+   if(revision!==threadRevision)return;
    let interim='';
    for(let i=e.resultIndex;i<e.results.length;i++){
     const chunk=e.results[i]?.[0]?.transcript||'';
@@ -725,6 +750,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    if(input)input.value=(prefix+finalText+(interim?' '+interim:'')).trim();
   };
   recognition.onend=()=>{
+   if(revision!==threadRevision)return;
    listening=false;mic?.classList.remove('listening');
    if(voiceBar)voiceBar.hidden=true;
    const textToSend=(input?.value||'').trim();
@@ -734,6 +760,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    }
   };
   recognition.onerror=err=>{
+   if(revision!==threadRevision)return;
    listening=false;mic?.classList.remove('listening');
    if(voiceBar)voiceBar.hidden=true;
    if(err?.error==='not-allowed'||err?.error==='service-not-allowed'){
@@ -1206,12 +1233,13 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   scheduleNextAntic();
   scheduleRoam();
   fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);};
-  if(loadThread&&!threadLoadedRemote){
+  if(loadThread&&threadOwner&&!threadLoadedRemote){
    threadLoadedRemote=true;
-   void Promise.resolve(loadThread()).then(remote=>{
-    if(Array.isArray(remote)&&remote.length&&!messages.length){
+   const owner=threadOwner,revision=threadRevision;
+   void Promise.resolve(loadThread(owner)).then(remote=>{
+    if(revision===threadRevision&&Array.isArray(remote)&&remote.length&&!messages.length){
      messages=remote.slice(-40);
-     try{localStorage.setItem(THREAD_KEY,JSON.stringify(messages));}catch{}
+     try{localStorage.setItem(THREAD_KEY+owner,JSON.stringify(messages));}catch{}
      renderMessages();
     }
    }).catch(()=>{});
@@ -1219,6 +1247,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
  }
 
  function updateConfig(nextConfig){
+  if(!threadOwner)return;
   const base=normalizeAiZoneConfig(nextConfig);
   const userPrefs=loadUserPrefs();
   config={
@@ -1256,13 +1285,19 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
  }
 
  function destroy(){
+  threadRevision++;
+  threadOwner=null;
+  threadLoadedRemote=false;
+  busy=false;
+  if(typeof window!=='undefined')delete window.totusOpenAiBubble;
   fab?._cleanupPhysics?.();
   clearTimeout(idleTimer);clearTimeout(anticTimer);clearTimeout(anticClearTimer);
   stopVoice();
   if(recognition&&listening)try{recognition.stop();}catch{}
+  recognition=null;listening=false;
   window.removeEventListener('resize',positionElements);
   root?.remove();root=null;fab=null;panel=null;open=false;messages=[];alerts=[];pendingFiles=[];
  }
 
- return {updateConfig,setAlerts,resetPosition,destroy};
+ return {updateConfig,setAlerts,resetPosition,setThreadOwner,destroy};
 }
