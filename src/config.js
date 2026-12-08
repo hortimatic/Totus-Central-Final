@@ -25,5 +25,6 @@ export const ROUTES=[
  {id:'administracion',label:'Administración',icon:'⚙',group:'Sistema',manager:true},
  {id:'configuracion',label:'Configuración',icon:'◈',group:'Sistema',manager:true},
  {id:'automatizaciones',label:'Automatizaciones',icon:'↻',group:'Sistema'},
- {id:'apis',label:'APIs',icon:'⇆',group:'Sistema',manager:true}
+ {id:'apis',label:'APIs',icon:'⇆',group:'Sistema',manager:true},
+ {id:'zona_ia',label:'Zona IA',icon:'✦',group:'Sistema',manager:true}
 ];

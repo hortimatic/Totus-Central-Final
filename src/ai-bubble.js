@@ -1,0 +1,1059 @@
+import {esc} from './utils.js';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js';
+
+const POS_KEY='totus-ai-bubble-pos';
+const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
+const PHOTO_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas','cat','rottweiler','ferret','turtle']);
+const POSE_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas']);
+const SEATED_MASCOTS=new Set();
+const DAVINIA_POSES=['idle','laptop','laptop1','laptop2','smoke','bocata','bocata1','bocata2','kitty','kitty1','kitty2','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8'];
+const KITTY_POSES=['idle','think','idea','stretch','laptop','laptop1','laptop2','sleep','break','walk','walk1','walk2','walk3','walk4'];
+const DIEGITO_POSES=['idle','laptop','laptop1','laptop2','smoke','bocata','bocata1','bocata2','bocata3','bocata4','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8','dance9','dance10','dance11','dance12'];
+const PET_ANTICS=[
+ {id:'think',emote:'Pensando...',pose:'think',fallbackPose:'laptop',ms:4600},
+ {id:'laptop',emote:'Trabajando...',pose:'laptop',fallbackPose:'laptop',ms:4600},
+ {id:'idea',emote:'¡Yeah, lo tengo!',pose:'idea',fallbackPose:'break',ms:3000},
+ {id:'stretch',emote:'¡Estiramiento felino!',pose:'stretch',fallbackPose:'stretch',ms:4200},
+ {id:'snack',emote:'Merienda felina',pose:'break',fallbackPose:'break',ms:4800},
+ {id:'smoke',emote:'Liando un pitillo...',pose:'smoke',fallbackPose:'break',ms:5200},
+ {id:'bocata',emote:'Almuerzo rápido',pose:'bocata1',fallbackPose:'break',ms:5200},
+ {id:'kitty',emote:'Acariciando a Kitty ♥',pose:'kitty1',fallbackPose:'break',ms:5400},
+ {id:'sleep',emote:'Descansando...',pose:'sleep',fallbackPose:'sleep',ms:6000},
+ {id:'dance',emote:'¡Bailoteo hardcore!',pose:'dance',fallbackPose:'walk',ms:7600}
+];
+const WORK_MODES=[
+ {id:'general',label:'✨ Secretaria'},
+ {id:'products',label:'📦 Productos'},
+ {id:'invoices',label:'🧾 Facturas'},
+ {id:'receipts',label:'📋 Cotejos'},
+ {id:'cash_queues',label:'💰 Cajas y colas'}
+];
+
+function mascotPoseUrl(style,pose='idle'){
+ if(style==='chica_rock'||style==='chico_gafas'){
+  const map={idle:'',laptop:'_laptop1',laptop1:'_laptop1',laptop2:'_laptop2',smoke:'_smoke',bocata:'_bocata1',bocata1:'_bocata1',bocata2:'_bocata2',bocata3:'_bocata3',bocata4:'_bocata4',kitty:'_kitty1',kitty1:'_kitty1',kitty2:'_kitty2',sleep:'_sleep',think:'_think',think_mid:'_think_mid',idea:'_idea',walk:'_walk1',walk1:'_walk1',walk2:'_walk2',walk3:'_walk3',walk4:'_walk4',dance:'_dance',dance1:'_dance1',dance2:'_dance2',dance3:'_dance3',dance4:'_dance4',dance5:'_dance5',dance6:'_dance6',dance7:'_dance7',dance8:'_dance8',dance9:'_dance9',dance10:'_dance10',dance11:'_dance11',dance12:'_dance12',break:'_bocata1'};
+  return new URL(`../assets/mascots/${style}${map[pose]??''}.png`,import.meta.url).href;
+ }
+ if(style==='cat_real'){
+  const map={idle:'',think:'_think',idea:'_idea',stretch:'_stretch',laptop:'_laptop1',laptop1:'_laptop1',laptop2:'_laptop2',sleep:'_sleep',break:'_break',bocata:'_break',smoke:'_stretch',dance:'_stretch',walk:'_walk1',walk1:'_walk1',walk2:'_walk2',walk3:'_walk3',walk4:'_walk4'};
+  return new URL(`../assets/mascots/cat_real${map[pose]??''}.png`,import.meta.url).href;
+ }
+ const suffix=pose==='idle'?'':'_'+pose;
+ return new URL(`../assets/mascots/${style}${suffix}.png`,import.meta.url).href;
+}
+
+function preloadMascotPoses(style){
+ if(!POSE_MASCOTS.has(style))return;
+ const list=style==='chico_gafas'?DIEGITO_POSES:style==='chica_rock'?DAVINIA_POSES:style==='cat_real'?KITTY_POSES:['idle','walk','laptop','break'];
+ for(const p of list){const i=new Image();i.src=mascotPoseUrl(style,p);}
+}
+
+function mascotMarkup(style='cat_real',pose='idle',articulated=true){
+ if(PHOTO_MASCOTS.has(style)){
+  const src=POSE_MASCOTS.has(style)?mascotPoseUrl(style,pose):new URL(`../assets/mascots/${style}.png`,import.meta.url).href;
+  if(!articulated)return `<img src="${esc(src)}" alt="${esc(style)}" draggable="false">`;
+  if(style==='chico_gafas'||style==='chica_rock'||style==='cat_real'){
+   return `<div class="totus-ai-mascot-layer full"><img class="cur" src="${esc(src)}" alt="${esc(style)}" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div>`;
+  }
+  return `<div class="totus-ai-mascot-layer lower"><img class="cur" src="${esc(src)}" alt="" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div><div class="totus-ai-mascot-layer upper"><img class="cur" src="${esc(src)}" alt="${esc(style)}" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div>`;
+ }
+ if(style==='orb'){
+  return `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+   <defs><radialGradient id="orbGrad" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="55%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient></defs>
+   <circle cx="40" cy="40" r="25" fill="url(#orbGrad)" stroke="#fff" stroke-width="2.2"/>
+   <ellipse cx="40" cy="40" rx="33" ry="12" transform="rotate(-24 40 40)" stroke="rgba(255,255,255,.75)" stroke-width="2"/>
+   <circle cx="31.5" cy="38" r="3.4" fill="#fff"/><circle cx="48.5" cy="38" r="3.4" fill="#fff"/>
+   <path d="M34 48 Q40 52.5 46 48" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </svg>`;
+ }
+ if(style==='owl'){
+  return `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+   <defs><radialGradient id="owlGrad" cx="40%" cy="30%" r="68%"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="65%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#4c1d95"/></radialGradient></defs>
+   <path d="M18 22 L27 28 L53 28 L62 22 L64 46 C64 60 53 68 40 68 C27 68 16 60 16 46 Z" fill="url(#owlGrad)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+   <ellipse cx="40" cy="54" rx="12" ry="10" fill="#ede9fe"/>
+   <circle cx="30" cy="41" r="6" fill="#fff"/><circle cx="30.5" cy="41.2" r="3.2" fill="#0f172a"/>
+   <circle cx="50" cy="41" r="6" fill="#fff"/><circle cx="50.5" cy="41.2" r="3.2" fill="#0f172a"/>
+   <path d="M36.5 47.5 L40 53 L43.5 47.5 Z" fill="#fbbf24"/>
+  </svg>`;
+ }
+ return `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+  <defs><linearGradient id="botGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+  <line x1="40" y1="7" x2="40" y2="16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="40" cy="6" r="4" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+  <rect x="13" y="16" width="54" height="46" rx="18" fill="url(#botGrad)" stroke="#fff" stroke-width="2.2"/>
+  <rect x="20" y="26" width="40" height="20" rx="10" fill="#0f172a"/>
+  <circle cx="31" cy="36" r="4" fill="#38bdf8"/><circle cx="49" cy="36" r="4" fill="#38bdf8"/>
+  <rect x="31" y="51.5" width="18" height="4.5" rx="2.2" fill="#fff"/>
+ </svg>`;
+}
+
+export function cleanSpeechText(text){
+ return String(text||'')
+  .replace(/https?:\/\/\S+/gi,'enlace')
+  .replace(/[*_`#]+/g,' ')
+  .replace(/[•·]/g,', ')
+  .replace(/€/g,' euros')
+  .replace(/%/g,' por ciento')
+  .replace(/\n+/g,'. ')
+  .replace(/\s+/g,' ')
+  .replace(/\s+([,.;:!?])/g,'$1')
+  .trim()
+  .slice(0,2400);
+}
+
+export function splitSpeechChunks(text,maxLen=210){
+ const clean=cleanSpeechText(text);
+ if(!clean)return [];
+ const parts=clean.split(/(?<=[.!?])\s+/).filter(Boolean);
+ const chunks=[];
+ for(const part of parts){
+  if(part.length<=maxLen){chunks.push(part);continue;}
+  let rest=part;
+  while(rest.length>maxLen){
+   let cut=rest.lastIndexOf(' ',maxLen);
+   if(cut<40)cut=maxLen;
+   chunks.push(rest.slice(0,cut).trim());
+   rest=rest.slice(cut).trim();
+  }
+  if(rest)chunks.push(rest);
+ }
+ return chunks;
+}
+
+export function pickSpanishVoice(voices,preferredName=''){
+ if(!Array.isArray(voices)||!voices.length)return null;
+ if(preferredName){
+  const exact=voices.find(v=>v.name===preferredName);
+  if(exact)return exact;
+ }
+ const es=voices.filter(v=>/^es\b/i.test(v.lang));
+ const esEs=es.filter(v=>/^es-ES/i.test(v.lang));
+ const pool=esEs.length?esEs:es;
+ return pool.find(v=>/natural|neural|online/i.test(v.name))
+  ||pool.find(v=>/google/i.test(v.name))
+  ||pool.find(v=>/elvira|alvaro|ximena|dalia|jorge/i.test(v.name))
+  ||pool[0]||null;
+}
+
+async function removeUniformBgCanvas(dataUrl){
+ return new Promise((resolve,reject)=>{
+  const img=new Image();
+  img.onload=()=>{
+   const c=document.createElement('canvas');
+   c.width=img.naturalWidth||img.width;c.height=img.naturalHeight||img.height;
+   const ctx=c.getContext('2d');
+   ctx.drawImage(img,0,0);
+   const im=ctx.getImageData(0,0,c.width,c.height),d=im.data;
+   const bg=[d[0],d[1],d[2]];
+   for(let i=0;i<d.length;i+=4){
+    if(Math.abs(d[i]-bg[0])<=28&&Math.abs(d[i+1]-bg[1])<=28&&Math.abs(d[i+2]-bg[2])<=28)d[i+3]=0;
+   }
+   ctx.putImageData(im,0,0);
+   resolve(c.toDataURL('image/png'));
+  };
+  img.onerror=()=>reject(Error('No se pudo procesar la imagen.'));
+  img.src=dataUrl;
+ });
+}
+
+export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThread=null,saveThread=null}){
+ let root=null,fab=null,panel=null,config=normalizeAiZoneConfig(null);
+ let open=false,busy=false,voiceOn=false,listening=false,recognition=null,speechToken=0,settingsOpen=false,idleTimer=null,anticTimer=null,anticClearTimer=null,activeAudio=null,activeMode='general';
+ const THREAD_KEY='totus_ai_bubble_thread_v1';
+ let messages=(()=>{try{const r=JSON.parse(localStorage.getItem(THREAD_KEY)||'null');return Array.isArray(r)?r.slice(-40):[];}catch{return [];}})(),alerts=[],pendingFiles=[],threadLoadedRemote=false;
+ function persistThread(){
+  const clean=messages.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.text==='string').slice(-40).map(m=>({role:m.role,text:m.text}));
+  try{localStorage.setItem(THREAD_KEY,JSON.stringify(clean));}catch{}
+  if(saveThread)void Promise.resolve(saveThread(clean)).catch(()=>{});
+ }
+
+ function loadUserPrefs(){
+  try{return JSON.parse(localStorage.getItem(USER_PREFS_KEY)||'null')||{};}catch{return {};}
+ }
+ function saveUserPrefs(patch){
+  try{localStorage.setItem(USER_PREFS_KEY,JSON.stringify({...loadUserPrefs(),...patch}));}catch{}
+ }
+
+ const SEATED_POSES=new Set(['bocata','bocata1','bocata2','bocata3','bocata4','kitty','kitty1','kitty2','sleep','laptop','laptop1','laptop2','break']);
+ const DIEGITO_POSE_SCALE={
+  bocata:1.0,bocata1:1.0,bocata2:1.0,bocata3:1.0,bocata4:1.0,
+  sleep:1.1,laptop:1.1,laptop1:1.1,laptop2:1.1,break:1.0,
+  idle:1.48,think:1.48,think_mid:1.52,idea:1.42,smoke:1.48,
+  walk:1.48,walk1:1.48,walk2:1.48,walk3:1.48,walk4:1.48,
+  dance:1.34,dance1:1.34,dance2:1.34,dance3:1.34,dance4:1.34,dance5:1.34,dance6:1.34,
+  dance7:1.34,dance8:1.34,dance9:1.34,dance10:1.34,dance11:1.34,dance12:1.34
+ };
+ const DAVINIA_POSE_SCALE={
+  bocata:1.0,bocata1:1.0,bocata2:1.0,kitty:1.0,kitty1:1.0,kitty2:1.0,sleep:1.0,laptop:1.0,laptop1:1.0,laptop2:1.0,break:1.0,
+  idle:1.48,think:1.48,think_mid:1.48,idea:1.52,smoke:1.48,
+  walk:1.46,walk1:1.46,walk2:1.46,walk3:1.46,walk4:1.46,
+  dance:1.48,dance1:1.48,dance2:1.48,dance3:1.48,dance4:1.48,dance5:1.48,dance6:1.48,dance7:1.48,dance8:1.48
+ };
+ const KITTY_POSE_SCALE={
+  sleep:1.0,laptop:1.05,laptop1:1.05,laptop2:1.05,break:1.05,
+  idle:1.08,think:1.08,idea:1.08,stretch:1.12,
+  walk:1.12,walk1:1.12,walk2:1.12,walk3:1.12,walk4:1.12
+ };
+ let curPose='idle',poseFadeUntil=0,poseScale=1.0,targetPoseScale=1.0,anticCycleIdx=0,walkDemoTimer=null;
+ const TESTER_ORDER=['think_to_idea','idea','laptop','walk','smoke','bocata','sleep','dance'];
+
+ function getPoseScale(style,pose){
+  if(style==='chico_gafas')return DIEGITO_POSE_SCALE[pose]??(SEATED_POSES.has(pose)?1.0:1.45);
+  if(style==='chica_rock')return DAVINIA_POSE_SCALE[pose]??(SEATED_POSES.has(pose)?1.0:1.48);
+  if(style==='cat_real')return KITTY_POSE_SCALE[pose]??1.08;
+  return 1.0;
+ }
+
+ function setBlendedPose(poseA,poseB,blendAlpha){
+  const style=config.bubble.mascot_style||'cat_real';
+  if(!POSE_MASCOTS.has(style))return;
+  curPose=poseA;
+  targetPoseScale=getPoseScale(style,poseA);
+  const srcA=mascotPoseUrl(style,poseA);
+  const srcB=poseB?mascotPoseUrl(style,poseB):srcA;
+  const layers=fab?.querySelectorAll('.totus-ai-mascot-layer')||[];
+  layers.forEach(layer=>{
+   const curImg=layer.querySelector('img.cur');
+   const blendImg=layer.querySelector('img.blend');
+   if(curImg&&curImg.src!==srcA)curImg.src=srcA;
+   if(blendImg){
+    if(blendImg.src!==srcB)blendImg.src=srcB;
+    blendImg.style.opacity=poseB&&srcB!==srcA?String(Math.max(0,Math.min(1,blendAlpha)).toFixed(3)):'0';
+   }
+  });
+ }
+
+ function setMascotPose(pose='idle'){
+  const style=config.bubble.mascot_style||'cat_real';
+  if(!POSE_MASCOTS.has(style))return;
+  const nextSrc=mascotPoseUrl(style,pose);
+  const prevPose=curPose;
+  curPose=pose;
+  targetPoseScale=getPoseScale(style,pose);
+  const layers=fab?.querySelectorAll('.totus-ai-mascot-layer')||[];
+  let changed=false;
+  layers.forEach(layer=>{
+   const curImg=layer.querySelector('img.cur')||layer.querySelector('img');
+   const blendImg=layer.querySelector('img.blend');
+   if(curImg&&curImg.src!==nextSrc){
+    if(blendImg){
+     blendImg.src=curImg.src;
+     blendImg.style.opacity='1';
+     poseFadeUntil=performance.now()+180;
+    }
+    curImg.src=nextSrc;
+    changed=true;
+   }
+  });
+  if(changed){
+   // Natural anticipation + pop when transitioning think -> idea
+   if(prevPose==='think'&&pose==='idea')fab?._triggerSquash?.(-0.12);
+   else fab?._triggerSquash?.(0.06);
+  }
+ }
+
+ function clearPetAntic(){
+  clearTimeout(anticClearTimer);
+  clearTimeout(walkDemoTimer);
+  if(!fab)return;
+  for(const a of PET_ANTICS)fab.classList.remove('pet-'+a.id);
+  fab.classList.remove('pet-walk');
+  const emote=fab.querySelector('[data-pet-emote]');
+  if(emote)emote.hidden=true;
+  fab._stopWalk?.();
+  const st=config.bubble.mascot_style||'cat_real';
+  if(!busy)setMascotPose((st==='chico_gafas'||st==='chica_rock'||st==='cat_real')?'think':'idle');
+ }
+
+ function triggerPetAntic(id=null){
+  if(!fab||root?.hidden||busy)return;
+  clearPetAntic();
+  fab.classList.remove('is-idle');
+  const style=config.bubble.mascot_style||'cat_real';
+  const list=style==='chico_gafas'?TESTER_ORDER:style==='cat_real'?['think_to_idea','idea','laptop','walk','stretch','snack','sleep']:['think_to_idea','idea','laptop','walk','smoke','bocata','kitty','sleep','dance'];
+  const nextId=id||list[(anticCycleIdx++)%list.length];
+  if(nextId==='think_to_idea'){
+   fab.classList.add('pet-think');
+   const isRich=style==='chico_gafas'||style==='chica_rock';
+   setMascotPose(isRich||style==='cat_real'?'think':'laptop');
+   const emote=fab.querySelector('[data-pet-emote]');
+   if(emote){emote.textContent=style==='cat_real'?'Curioseando...':'Pensando...';emote.hidden=false;}
+   anticClearTimer=setTimeout(()=>{
+    if(!fab||busy)return;
+    if(isRich){
+     setMascotPose('think_mid');
+     if(emote){emote.textContent='¡Aha!...';emote.hidden=false;}
+     anticClearTimer=setTimeout(()=>{
+      if(!fab||busy)return;
+      fab.classList.remove('pet-think');
+      fab.classList.add('pet-idea');
+      setMascotPose('idea');
+      if(emote){emote.textContent='¡Yeah, lo tengo!';emote.hidden=false;}
+      anticClearTimer=setTimeout(clearPetAntic,2600);
+     },280);
+    }else{
+     fab.classList.remove('pet-think');
+     fab.classList.add('pet-idea');
+     setMascotPose(style==='cat_real'?'idea':'break');
+     if(emote){emote.textContent=style==='cat_real'?'¡Miau, listo!':'¡Yeah, lo tengo!';emote.hidden=false;}
+     anticClearTimer=setTimeout(clearPetAntic,2600);
+    }
+   },850);
+   return;
+  }
+  if(nextId==='walk'){
+   fab.classList.add('pet-walk');
+   const emote=fab.querySelector('[data-pet-emote]');
+   if(emote){emote.textContent='Caminando...';emote.hidden=false;}
+   fab._triggerWalkDemo?.();
+   anticClearTimer=setTimeout(clearPetAntic,3200);
+   return;
+  }
+  const chosen=PET_ANTICS.find(a=>a.id===nextId)||PET_ANTICS[0];
+  fab.classList.add('pet-'+chosen.id);
+  if(chosen.id==='sleep'&&style==='cat_real')fab.classList.add('is-idle');
+  setMascotPose((style==='chica_rock'||style==='chico_gafas'||style==='cat_real')?chosen.pose:chosen.fallbackPose);
+  const emote=fab.querySelector('[data-pet-emote]');
+  if(emote){
+   emote.textContent=(style==='cat_real'&&chosen.id==='sleep')?'Hecha una bolita...':(style==='cat_real'&&chosen.id==='idea')?'¡Miau, listo!':chosen.emote;
+   emote.hidden=false;
+  }
+  anticClearTimer=setTimeout(clearPetAntic,chosen.ms);
+ }
+
+ function scheduleNextAntic(){
+  clearTimeout(anticTimer);
+  const delay=14000+Math.floor(Math.random()*12000);
+  anticTimer=setTimeout(()=>{
+   if(!open&&!busy&&fab&&!root?.hidden){
+    const pool=['think','smoke','bocata','sleep','dance'];
+    triggerPetAntic(pool[Math.floor(Math.random()*pool.length)]);
+   }
+   scheduleNextAntic();
+  },delay);
+ }
+
+ function resetIdleTimer(){
+  fab?.classList.remove('is-idle');
+  clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{
+   if(!open&&!busy&&fab&&!root?.hidden){
+    fab.classList.add('is-idle');
+    triggerPetAntic('sleep');
+   }
+  },20000);
+ }
+
+ function loadPos(){
+  try{
+   const raw=JSON.parse(localStorage.getItem(POS_KEY)||'null');
+   if(raw&&Number.isFinite(raw.x)&&Number.isFinite(raw.y))return raw;
+  }catch{}
+  return null;
+ }
+ function savePos(pos){try{localStorage.setItem(POS_KEY,JSON.stringify(pos));}catch{}}
+ function resetPosition(){try{localStorage.removeItem(POS_KEY);}catch{}positionElements();}
+
+ function clampPos(x,y){
+  const sz=config.bubble.mascot_size||128;
+  const w=fab?.offsetWidth||sz,h=fab?.offsetHeight||sz;
+  return {
+   x:Math.max(12,Math.min(window.innerWidth-w-12,x)),
+   y:Math.max(12,Math.min(window.innerHeight-h-12,y))
+  };
+ }
+
+ function positionElements(overridePos=null){
+  if(!fab)return;
+  const saved=overridePos||loadPos();
+  const sz=config.bubble.mascot_size||128;
+  const w=fab.offsetWidth||sz,h=fab.offsetHeight||sz;
+  const defX=config.bubble.position==='bottom-left'?18:Math.max(18,window.innerWidth-w-18);
+  const defY=Math.max(18,window.innerHeight-h-18);
+  const pos=clampPos(saved?saved.x:defX,saved?saved.y:defY);
+  fab.style.left=pos.x+'px';
+  fab.style.top=pos.y+'px';
+  if(panel&&!panel.hidden){
+   const pw=panel.offsetWidth||420,ph=panel.offsetHeight||520;
+   const px=Math.max(12,Math.min(window.innerWidth-pw-12,pos.x+w/2>window.innerWidth/2?pos.x+w-pw:pos.x));
+   const py=pos.y>ph+24?pos.y-ph-10:Math.min(window.innerHeight-ph-12,pos.y+h+10);
+   panel.style.left=px+'px';
+   panel.style.top=Math.max(12,py)+'px';
+  }
+ }
+
+ async function speak(text){
+  if(!voiceOn)return;
+  const clean=cleanSpeechText(text);
+  if(!clean)return;
+  const token=++speechToken;
+  stopVoice(false);
+  speechToken=token;
+  const chosenVoice=PIPER_VOICES.some(v=>v.id===config.bubble.voice_name)?config.bubble.voice_name:'piper:female';
+  try{
+   fab?.classList.add('is-speaking');
+   const res=await speakPiper(clean.slice(0,1100),chosenVoice);
+   if(token!==speechToken)return;
+   activeAudio=playPiperAudio(
+    res,
+    config.bubble.voice_rate||1.0,
+    ()=>{if(token===speechToken)fab?.classList.remove('is-speaking');activeAudio=null;},
+    ()=>{if(token===speechToken)fab?.classList.remove('is-speaking');activeAudio=null;}
+   );
+   await activeAudio.play();
+   return;
+  }catch{}
+  if(typeof window==='undefined'||!('speechSynthesis' in window)){fab?.classList.remove('is-speaking');return;}
+  const chunks=splitSpeechChunks(clean);
+  try{
+   const voices=window.speechSynthesis.getVoices?.()||[];
+   const chosen=pickSpanishVoice(voices,'');
+   const speakAt=idx=>{
+    if(token!==speechToken||!voiceOn||idx>=chunks.length){
+     if(token===speechToken)fab?.classList.remove('is-speaking');
+     return;
+    }
+    const utt=new SpeechSynthesisUtterance(chunks[idx]);
+    utt.lang=chosen?.lang||'es-ES';
+    utt.rate=config.bubble.voice_rate||1.0;
+    utt.pitch=config.bubble.voice_pitch||1.0;
+    if(chosen)utt.voice=chosen;
+    utt.onstart=()=>{if(token===speechToken)fab?.classList.add('is-speaking');};
+    utt.onend=()=>speakAt(idx+1);
+    utt.onerror=()=>{if(token===speechToken)fab?.classList.remove('is-speaking');};
+    window.speechSynthesis.speak(utt);
+   };
+   speakAt(0);
+  }catch{fab?.classList.remove('is-speaking');}
+ }
+
+ function stopVoice(bumpToken=true){
+  if(bumpToken)speechToken++;
+  if(activeAudio){try{activeAudio.pause();activeAudio.currentTime=0;}catch{}activeAudio=null;}
+  fab?.classList.remove('is-speaking');
+  try{if(typeof window!=='undefined'&&'speechSynthesis' in window)window.speechSynthesis.cancel();}catch{}
+ }
+
+ function renderMessages(){
+  const box=panel?.querySelector('[data-bubble-messages]');if(!box)return;
+  if(!messages.length){
+   box.innerHTML='<div class="totus-ai-bubble-msg assistant">Hola, soy <strong>'+esc(config.identity_name)+'</strong>, tu secretaria en TotusCentral. Elige un modo arriba si quieres centrarme en un trabajo, o adjunta una factura/imagen (📎).</div>';
+   return;
+  }
+  box.innerHTML=messages.map(m=>{
+   const imgHtml=m.imageUrl?'<div class="totus-ai-bubble-img-card"><img src="'+esc(m.imageUrl)+'" alt="Imagen procesada"><a class="btn secondary" download="'+esc(m.imageName||'sin-fondo.png')+'" href="'+esc(m.imageUrl)+'">Descargar PNG sin fondo</a></div>':'';
+   return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+esc(m.text)+imgHtml+'</div>';
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+ }
+
+ function renderAttachments(){
+  const bar=panel?.querySelector('[data-bubble-att-bar]');if(!bar)return;
+  bar.hidden=pendingFiles.length===0;
+  bar.innerHTML=pendingFiles.map((f,i)=>'<span class="totus-ai-bubble-att-chip">'+(f.mime.startsWith('image/')?'🖼':'📄')+' '+esc(f.name)+'<button type="button" data-att-rm="'+i+'" title="Quitar">×</button></span>').join('')
+   +(pendingFiles.some(f=>f.mime.startsWith('image/'))?'<button type="button" class="totus-ai-bubble-chip" data-att-nobg>✨ Quitar fondo ahora</button>':'');
+ }
+
+ function renderAlerts(){
+  const badge=fab?.querySelector('[data-bubble-badge]');
+  const activeAlerts=config.bubble.proactive_alerts?alerts:[];
+  if(badge){
+   badge.textContent=activeAlerts.length>9?'9+':String(activeAlerts.length);
+   badge.hidden=activeAlerts.length===0;
+  }
+  const strip=panel?.querySelector('[data-bubble-alerts]');
+  if(strip){
+   strip.hidden=activeAlerts.length===0;
+   strip.innerHTML=activeAlerts.map(a=>'<div>• '+esc(a.text)+'</div>').join('');
+  }
+ }
+
+ function renderQuickSettings(){
+  const box=panel?.querySelector('[data-bubble-settings]');if(!box)return;
+  box.hidden=!settingsOpen;
+  if(!settingsOpen)return;
+  const voices=typeof window!=='undefined'&&'speechSynthesis' in window?(window.speechSynthesis.getVoices?.()||[]):[];
+  const esVoices=voices.filter(v=>/^es\b/i.test(v.lang));
+  const curV=config.bubble.voice_name||'piper:female';
+  box.innerHTML=`
+   <div class="totus-ai-bubble-settings-grid">
+    <label>Tu mascota personal
+     <select data-bs-mascot>
+      <option value="cat_real" ${config.bubble.mascot_style==='cat_real'?'selected':''}>🐱 Kitty</option>
+      <option value="chica_rock" ${config.bubble.mascot_style==='chica_rock'?'selected':''}>🤘 Davinia</option>
+      <option value="colega_barba" ${config.bubble.mascot_style==='colega_barba'?'selected':''}>🧔 Kinki</option>
+      <option value="chico_gafas" ${config.bubble.mascot_style==='chico_gafas'?'selected':''}>😎 Diegito</option>
+      <option value="cat" ${config.bubble.mascot_style==='cat'?'selected':''}>Gatito 3D</option>
+      <option value="rottweiler" ${config.bubble.mascot_style==='rottweiler'?'selected':''}>Rottweiler simpático</option>
+      <option value="ferret" ${config.bubble.mascot_style==='ferret'?'selected':''}>Hurón</option>
+      <option value="turtle" ${config.bubble.mascot_style==='turtle'?'selected':''}>Tortuga chula</option>
+      <option value="robot" ${config.bubble.mascot_style==='robot'?'selected':''}>Robotín</option>
+      <option value="orb" ${config.bubble.mascot_style==='orb'?'selected':''}>Órbita</option>
+      <option value="owl" ${config.bubble.mascot_style==='owl'?'selected':''}>Búho</option>
+     </select>
+    </label>
+    <label>Tamaño (${esc(String(config.bubble.mascot_size||128))} px)<input type="range" data-bs-size min="80" max="200" step="4" value="${esc(String(config.bubble.mascot_size||128))}"></label>
+    <label>Velocidad voz<input type="number" data-bs-rate min="0.7" max="1.5" step="0.05" value="${esc(String(config.bubble.voice_rate??1.05))}"></label>
+   </div>
+   <label>Tipo de voz
+    <select data-bs-voice-name>
+     ${PIPER_VOICES.map(v=>`<option value="${esc(v.id)}" ${v.id===curV?'selected':''}>${esc(v.label)}</option>`).join('')}
+    </select>
+   </label>
+   <div class="totus-ai-bubble-settings-row">
+    <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-bs-alerts ${config.bubble.proactive_alerts?'checked':''}>Avisos</label>
+    <button type="button" class="btn secondary" data-bs-full-zone>Abrir Zona IA completa</button>
+   </div>`;
+ }
+
+ function renderModes(){
+  const bar=panel?.querySelector('[data-bubble-modes]');if(!bar)return;
+  bar.innerHTML=WORK_MODES.map(m=>`<button type="button" class="totus-ai-bubble-mode ${activeMode===m.id?'active':''}" data-bubble-mode="${m.id}">${esc(m.label)}</button>`).join('');
+ }
+
+ function renderPanelContent(){
+  if(!root)return;
+  root.style.setProperty('--ai-bubble-accent',config.bubble.accent||'#2563eb');
+  root.style.setProperty('--ai-mascot-size',(config.bubble.mascot_size||128)+'px');
+  const style=config.bubble.mascot_style||'cat_real';
+  preloadMascotPoses(style);
+  const initPose=(style==='chico_gafas'||style==='chica_rock'||style==='cat_real')?'think':'idle';
+  const fabMascot=fab?.querySelector('[data-bubble-mascot]');
+  if(fabMascot)fabMascot.innerHTML=mascotMarkup(style,initPose,true);
+  const headMascot=panel?.querySelector('[data-bubble-mascot]');
+  if(headMascot)headMascot.innerHTML=mascotMarkup(style,'idle',false);
+  const labelEl=fab?.querySelector('[data-bubble-label]');
+  if(labelEl)labelEl.textContent=config.bubble.label||config.identity_name||'Totus IA';
+  const titleEl=panel?.querySelector('[data-bubble-title]');
+  if(titleEl)titleEl.textContent=config.identity_name||'Totus IA';
+  const subEl=panel?.querySelector('[data-bubble-subtitle]');
+  if(subEl)subEl.textContent=busy?'Trabajando en tu petición…':'Secretaria IA · En línea';
+  const voiceBtn=panel?.querySelector('[data-bubble-voice]');
+  if(voiceBtn){
+   voiceBtn.setAttribute('aria-pressed',String(voiceOn));
+   voiceBtn.textContent=voiceOn?'🔊 Voz':'🔇 Voz';
+  }
+  const chips=panel?.querySelector('[data-bubble-chips]');
+  if(chips){
+   chips.innerHTML=(config.bubble.quick_actions||[]).map((q,i)=>'<button type="button" class="totus-ai-bubble-chip" data-bubble-chip="'+i+'">'+esc(q.label)+'</button>').join('');
+  }
+  renderModes();
+  renderAlerts();
+  renderAttachments();
+  renderQuickSettings();
+  renderMessages();
+  positionElements();
+ }
+
+ async function addFiles(fileList){
+  for(const file of [...(fileList||[])]){
+   if(pendingFiles.length>=4)break;
+   if(file.size>6*1024*1024){messages.push({role:'error',text:`"${file.name}" supera 6 MB.`});renderMessages();continue;}
+   const dataUrl=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(file);});
+   const base64=String(dataUrl).split(',')[1]||'';
+   pendingFiles.push({name:file.name,mime:file.type||'application/octet-stream',base64,dataUrl:String(dataUrl)});
+  }
+  renderAttachments();
+ }
+
+ async function sendPrompt(text){
+  const prompt=String(text||'').trim();
+  if((!prompt&&!pendingFiles.length)||busy)return;
+  const sendText=prompt||(pendingFiles.length?'Revisa los archivos adjuntos e indícame qué hacemos con ellos.':'');
+  const attachments=pendingFiles.map(({name,mime,base64})=>({name,mime,base64}));
+  pendingFiles=[];renderAttachments();
+  busy=true;
+  clearPetAntic();
+  resetIdleTimer();
+  fab?.classList.add('is-working');
+  const stWait=config.bubble.mascot_style||'cat_real';
+  setMascotPose((stWait==='chico_gafas'||stWait==='chica_rock')?'think':'laptop');
+  const wp=fab?.querySelector('[data-bubble-working]');if(wp)wp.hidden=false;
+  const subEl=panel?.querySelector('[data-bubble-subtitle]');if(subEl)subEl.textContent='Trabajando en tu petición…';
+  messages.push({role:'user',text:sendText+(attachments.length?'\n[Adjuntos: '+attachments.map(a=>a.name).join(', ')+']':'')});
+  persistThread();
+  renderMessages();
+  const input=panel?.querySelector('[data-bubble-input]');
+  const sendBtn=panel?.querySelector('[data-bubble-send]');
+  if(input)input.value='';
+  if(sendBtn)sendBtn.disabled=true;
+  try{
+   const history=messages.slice(-40,-1).map(m=>({role:m.role==='user'?'user':'assistant',text:m.text}));
+   const res=await ask(sendText,history,attachments,activeMode);
+   const reply=String(res?.reply||'Sin respuesta.').trim();
+   messages.push({role:'assistant',text:reply,imageUrl:res?.imageUrl||null,imageName:res?.imageName||null});
+   persistThread();
+   renderMessages();
+   void speak(reply);
+   busy=false;
+   fab?.classList.remove('is-working');
+   if((config.bubble.mascot_style||'cat_real')==='chico_gafas'||(config.bubble.mascot_style||'cat_real')==='chica_rock'||(config.bubble.mascot_style||'cat_real')==='cat_real'){
+    triggerPetAntic('idea');
+   }else{
+    setMascotPose('idle');
+   }
+  }catch(e){
+   const err=e?.message||String(e);
+   messages.push({role:'error',text:'No pude completar la consulta: '+err});
+   renderMessages();
+  }finally{
+   busy=false;
+   fab?.classList.remove('is-working');
+   const stFin=config.bubble.mascot_style||'cat_real';
+   if(!fab?.classList.contains('pet-idea'))setMascotPose((stFin==='chico_gafas'||stFin==='chica_rock'||stFin==='cat_real')?'think':'idle');
+   if(wp)wp.hidden=true;
+   if(subEl)subEl.textContent='Secretaria IA · En línea';
+   if(sendBtn)sendBtn.disabled=false;
+   resetIdleTimer();
+   input?.focus();
+  }
+ }
+
+ function toggleVoiceInput(){
+  const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const mic=panel?.querySelector('[data-bubble-mic]');
+  if(!SpeechRec)return;
+  if(listening&&recognition){recognition.stop();return;}
+  recognition=new SpeechRec();
+  recognition.lang='es-ES';
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  listening=true;
+  mic?.classList.add('listening');
+  recognition.onresult=e=>{
+   const transcript=e.results?.[0]?.[0]?.transcript||'';
+   const input=panel?.querySelector('[data-bubble-input]');
+   if(input&&transcript){input.value=(input.value?input.value+' ':'')+transcript;input.focus();}
+  };
+  recognition.onend=()=>{listening=false;mic?.classList.remove('listening');};
+  recognition.onerror=()=>{listening=false;mic?.classList.remove('listening');};
+  recognition.start();
+ }
+
+ function ensureMounted(){
+  if(root)return;
+  root=document.createElement('div');
+  root.className='totus-ai-bubble-root';
+  root.innerHTML=`
+   <button type="button" class="totus-ai-bubble-fab" data-bubble-fab aria-label="Abrir asistenta IA">
+    <span class="totus-ai-bubble-working-pill" data-bubble-working hidden>Trabajando…</span>
+    <span class="totus-ai-pet-emote" data-pet-emote hidden></span>
+    <span class="totus-ai-bubble-zzz" aria-hidden="true">💤</span>
+    <span class="totus-ai-mascot" data-bubble-mascot></span>
+    <span class="totus-ai-floor-shadow" data-floor-shadow aria-hidden="true"></span>
+    <span class="totus-ai-bubble-tip" data-bubble-label>Totus IA</span>
+    <span class="totus-ai-bubble-badge" data-bubble-badge hidden>0</span>
+   </button>
+   <section class="totus-ai-bubble-panel" data-bubble-panel hidden aria-label="Asistenta Totus IA">
+    <header class="totus-ai-bubble-head">
+     <div class="totus-ai-bubble-head-left">
+      <span class="totus-ai-mascot" data-bubble-mascot></span>
+    <span class="totus-ai-floor-shadow" data-floor-shadow aria-hidden="true"></span>
+      <div class="totus-ai-bubble-head-title">
+       <strong data-bubble-title>Totus IA</strong>
+       <span data-bubble-subtitle>Secretaria IA · En línea</span>
+      </div>
+     </div>
+     <div class="totus-ai-bubble-head-actions">
+      <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-antic title="Hacer una gracia">🎭</button>
+      <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-clear title="Nueva conversación">🗑</button>
+      <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-voice aria-pressed="false" title="Leer respuestas en voz alta">🔇 Voz</button>
+      <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-zone aria-pressed="false" title="Ajustes de mascota y voz">⚙</button>
+      <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-close title="Cerrar">✕</button>
+     </div>
+    </header>
+    <div class="totus-ai-bubble-modes" data-bubble-modes></div>
+    <div class="totus-ai-bubble-settings" data-bubble-settings hidden></div>
+    <div class="totus-ai-bubble-alerts" data-bubble-alerts hidden></div>
+    <div class="totus-ai-bubble-chips" data-bubble-chips></div>
+    <div class="totus-ai-bubble-messages" data-bubble-messages></div>
+    <div class="totus-ai-bubble-att-bar" data-bubble-att-bar hidden></div>
+    <form class="totus-ai-bubble-form" data-bubble-form>
+     <input type="file" data-bubble-file hidden multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.txt,.xlsx">
+     <button type="button" class="btn secondary" data-bubble-attach title="Adjuntar factura, albarán o imagen">📎</button>
+     <textarea data-bubble-input rows="1" placeholder="Pídeme cualquier tarea o pega una URL…"></textarea>
+     ${(window.SpeechRecognition||window.webkitSpeechRecognition)?'<button type="button" class="btn secondary totus-ai-bubble-mic" data-bubble-mic title="Hablar por micrófono">🎙</button>':''}
+     <button type="submit" class="btn primary" data-bubble-send>Enviar</button>
+    </form>
+   </section>`;
+  document.body.appendChild(root);
+  fab=root.querySelector('[data-bubble-fab]');
+  panel=root.querySelector('[data-bubble-panel]');
+
+  let drag=null;
+  fab.addEventListener('pointerdown',e=>{
+   if(e.button!==0)return;
+   resetIdleTimer();
+   const rect=fab.getBoundingClientRect();
+   drag={startX:e.clientX,startY:e.clientY,origX:rect.left,origY:rect.top,moved:false};
+   fab.setPointerCapture(e.pointerId);
+  });
+  fab.addEventListener('pointermove',e=>{
+   if(!drag)return;
+   const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+   if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;fab.classList.add('dragging');}
+   if(drag.moved){
+    const pos=clampPos(drag.origX+dx,drag.origY+dy);
+    fab.style.left=pos.x+'px';
+    fab.style.top=pos.y+'px';
+    if(!panel.hidden)positionElements(pos);
+   }
+  });
+  fab.addEventListener('pointerup',e=>{
+   if(!drag)return;
+   const wasMoved=drag.moved;
+   drag=null;
+   fab.classList.remove('dragging');
+   try{fab.releasePointerCapture(e.pointerId);}catch{}
+   if(wasMoved){
+    const rect=fab.getBoundingClientRect();
+    savePos({x:rect.left,y:rect.top});
+    positionElements();
+    return;
+   }
+   open=!open;
+   panel.hidden=!open;
+   resetIdleTimer();
+   if(open){positionElements();panel.querySelector('[data-bubble-input]')?.focus();}
+  });
+
+  panel.addEventListener('dragover',e=>{e.preventDefault();panel.classList.add('drag-over');});
+  panel.addEventListener('dragleave',()=>panel.classList.remove('drag-over'));
+  panel.addEventListener('drop',e=>{
+   e.preventDefault();panel.classList.remove('drag-over');
+   if(e.dataTransfer?.files?.length)void addFiles(e.dataTransfer.files);
+  });
+
+  const fileInput=panel.querySelector('[data-bubble-file]');
+  fileInput.addEventListener('change',e=>{if(e.target.files?.length)void addFiles(e.target.files);e.target.value='';});
+
+  panel.addEventListener('change',e=>{
+   if(e.target.matches('[data-bs-mascot]')){config.bubble.mascot_style=e.target.value;saveUserPrefs({mascot_style:e.target.value});renderPanelContent();}
+   if(e.target.matches('[data-bs-size]')){config.bubble.mascot_size=Number(e.target.value)||128;saveUserPrefs({mascot_size:config.bubble.mascot_size});renderPanelContent();}
+   if(e.target.matches('[data-bs-rate]')){config.bubble.voice_rate=Math.min(1.5,Math.max(0.7,Number(e.target.value)||1.0));saveUserPrefs({voice_rate:config.bubble.voice_rate});}
+   if(e.target.matches('[data-bs-voice-name]')){config.bubble.voice_name=e.target.value;saveUserPrefs({voice_name:e.target.value});}
+   if(e.target.matches('[data-bs-alerts]')){config.bubble.proactive_alerts=e.target.checked;saveUserPrefs({proactive_alerts:e.target.checked});renderAlerts();}
+  });
+  panel.addEventListener('input',e=>{
+   if(e.target.matches('[data-bs-size]')){
+    config.bubble.mascot_size=Number(e.target.value)||128;
+    root.style.setProperty('--ai-mascot-size',config.bubble.mascot_size+'px');
+    const lbl=e.target.closest('label');if(lbl&&lbl.firstChild)lbl.firstChild.textContent=`Tamaño (${config.bubble.mascot_size} px)`;
+    positionElements();
+   }
+  });
+
+  panel.addEventListener('click',async e=>{
+   resetIdleTimer();
+   if(e.target.closest('[data-bubble-close]')){open=false;panel.hidden=true;stopVoice();resetIdleTimer();return;}
+   if(e.target.closest('[data-bubble-zone]')){
+    settingsOpen=!settingsOpen;
+    panel.querySelector('[data-bubble-zone]')?.setAttribute('aria-pressed',String(settingsOpen));
+    renderQuickSettings();positionElements();return;
+   }
+   if(e.target.closest('[data-bs-full-zone]')){open=false;panel.hidden=true;onNavigate('zona_ia');return;}
+   if(e.target.closest('[data-bubble-voice]')){voiceOn=!voiceOn;saveUserPrefs({voice_enabled:voiceOn});if(!voiceOn)stopVoice();renderPanelContent();return;}
+   if(e.target.closest('[data-bubble-clear]')){messages=[];persistThread();renderMessages();return;}
+   if(e.target.closest('[data-bubble-antic]')){triggerPetAntic();return;}
+   if(e.target.closest('[data-bubble-mic]')){toggleVoiceInput();return;}
+   if(e.target.closest('[data-bubble-attach]')){fileInput.click();return;}
+   const modeBtn=e.target.closest('[data-bubble-mode]');
+   if(modeBtn){activeMode=modeBtn.dataset.bubbleMode||'general';renderModes();return;}
+   const rmBtn=e.target.closest('[data-att-rm]');
+   if(rmBtn){pendingFiles.splice(Number(rmBtn.dataset.attRm),1);renderAttachments();return;}
+   if(e.target.closest('[data-att-nobg]')){
+    const imgFile=pendingFiles.find(f=>f.mime.startsWith('image/'));
+    if(!imgFile)return;
+    try{
+     const pngUrl=await removeUniformBgCanvas(imgFile.dataUrl);
+     messages.push({role:'assistant',text:`He quitado el fondo de "${imgFile.name}". Aquí la tienes lista en PNG transparente:`,imageUrl:pngUrl,imageName:imgFile.name.replace(/\.[^.]+$/,'')+'-sin-fondo.png'});
+     pendingFiles=pendingFiles.filter(f=>f!==imgFile);
+     renderAttachments();renderMessages();
+    }catch(err){messages.push({role:'error',text:err.message});renderMessages();}
+    return;
+   }
+   const chip=e.target.closest('[data-bubble-chip]');
+   if(chip){
+    const q=(config.bubble.quick_actions||[])[Number(chip.dataset.bubbleChip)];
+    if(!q)return;
+    const input=panel.querySelector('[data-bubble-input]');
+    if(/[: ]\s*$/.test(q.prompt)){if(input){input.value=q.prompt;input.focus();}}
+    else void sendPrompt(q.prompt);
+   }
+  });
+
+  const form=panel.querySelector('[data-bubble-form]');
+  form.addEventListener('submit',e=>{
+   e.preventDefault();
+   const input=panel.querySelector('[data-bubble-input]');
+   void sendPrompt(input?.value||'');
+  });
+  panel.querySelector('[data-bubble-input]').addEventListener('keydown',e=>{
+   if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void sendPrompt(e.currentTarget.value);}
+  });
+  let rafId=null,roamTimer=null,dragging=false,hovered=false;
+  let curTilt=0,velTilt=0,targetTilt=0,curYaw=0,targetYaw=0,curLeanX=0,targetLeanX=0,walkTargetX=null,walkFacing=1;
+  let squash=0,velSquash=0;
+  fab._triggerSquash=(amt=0.1)=>{velSquash+=amt;};
+  fab._stopWalk=()=>{walkTargetX=null;};
+  fab._triggerWalkDemo=()=>{
+   const rect=fab.getBoundingClientRect();
+   const dir=rect.left>window.innerWidth*0.5?-1:1;
+   const clamped=clampPos(rect.left+dir*120,rect.top);
+   walkTargetX=clamped.x;
+   const st=config.bubble.mascot_style||'cat_real';
+   walkFacing=st==='chico_gafas'?(clamped.x<rect.left?1:-1):(clamped.x<rect.left?-1:1);
+  };
+  fab.addEventListener('pointerenter',()=>{hovered=true;velSquash+=0.07;resetIdleTimer();});
+  fab.addEventListener('pointerleave',()=>{hovered=false;});
+
+  const scheduleRoam=()=>{
+   clearTimeout(roamTimer);
+   roamTimer=setTimeout(()=>{
+    const style=config.bubble.mascot_style||'cat_real';
+    if(!SEATED_MASCOTS.has(style)&&!open&&!busy&&!dragging&&fab&&!root?.hidden){
+     const rect=fab.getBoundingClientRect();
+     const delta=(Math.random()>.5?1:-1)*(65+Math.random()*95);
+     const clamped=clampPos(rect.left+delta,rect.top);
+     if(Math.abs(clamped.x-rect.left)>20){
+      walkTargetX=clamped.x;
+      const st=config.bubble.mascot_style||'cat_real';
+      walkFacing=st==='chico_gafas'?(clamped.x<rect.left?1:-1):(clamped.x<rect.left?-1:1);
+     }
+    }
+    scheduleRoam();
+   },10000+Math.floor(Math.random()*7000));
+  };
+
+  const tickPhysics=now=>{
+   rafId=requestAnimationFrame(tickPhysics);
+   if(!fab||root?.hidden)return;
+   const t=now*0.001;
+   const mascot=fab.querySelector('.totus-ai-mascot');
+   const shadow=fab.querySelector('[data-floor-shadow]');
+   if(!mascot)return;
+
+   let walkBob=0,walkTilt=0;
+   if(walkTargetX!==null&&(!open||fab.classList.contains('pet-walk'))&&!busy&&!dragging){
+    const curX=parseFloat(fab.style.left)||fab.getBoundingClientRect().left;
+    const diff=walkTargetX-curX;
+    if(Math.abs(diff)<2.5){
+     fab.style.left=walkTargetX+'px';
+     walkTargetX=null;
+     velSquash+=0.08;
+     const stEnd=config.bubble.mascot_style||'cat_real';
+     setMascotPose((stEnd==='chico_gafas'||stEnd==='chica_rock'||stEnd==='cat_real')?'think':'idle');
+    }else{
+     const step=Math.sign(diff)*Math.min(Math.abs(diff),1.45);
+     fab.style.left=(curX+step)+'px';
+     const stWalk=config.bubble.mascot_style||'cat_real';
+     if(stWalk==='chico_gafas'||stWalk==='chica_rock'||stWalk==='cat_real'){
+      walkFacing=stWalk==='chico_gafas'?(diff<0?1:-1):(diff>0?1:-1);
+      walkBob=-Math.abs(Math.sin(t*6.8))*2.4;
+      walkTilt=0;
+      setBlendedPose('walk'+((Math.floor(t*6.8)%4)+1),null,0);
+     }else{
+      walkBob=-Math.abs(Math.sin(t*10.5))*6.5;
+      walkTilt=Math.sin(t*10.5)*4.2;
+      setMascotPose(Math.floor(t*4.5)%2===0?'walk':'idle');
+     }
+    }
+   }
+
+   // Smooth pose crossfade decay & scale interpolation
+   if(poseFadeUntil>0){
+    const rem=poseFadeUntil-now;
+    const op=rem>0?Math.max(0,Math.min(1,rem/180)):0;
+    fab.querySelectorAll('.totus-ai-mascot-layer img.blend').forEach(b=>{b.style.opacity=op.toFixed(3);});
+    if(rem<=0)poseFadeUntil=0;
+   }
+   poseScale+=(targetPoseScale-poseScale)*0.35;
+
+   // Spring physics for tilt, 2.5D yaw, and Pixar squash-and-stretch
+   velTilt=(velTilt+(targetTilt-curTilt)*0.14)*0.76;
+   curTilt+=velTilt;
+   curYaw+=(targetYaw-curYaw)*0.12;
+   curLeanX+=(targetLeanX-curLeanX)*0.14;
+   velSquash=(velSquash+(-squash)*0.22)*0.72;
+   squash+=velSquash;
+
+   if(busy&&POSE_MASCOTS.has(config.bubble.mascot_style)){
+    const st=config.bubble.mascot_style;
+    if(st==='chico_gafas'||st==='chica_rock'||st==='cat_real')setBlendedPose(Math.floor(t*2.6)%2===0?'laptop1':'laptop2',null,0);
+    else setMascotPose('laptop');
+   }
+   if(!dragging){
+    const breath=Math.sin(t*2.0);
+    const sway=Math.sin(t*1.1);
+    const upper=mascot.querySelector('.totus-ai-mascot-layer.upper');
+    const lower=mascot.querySelector('.totus-ai-mascot-layer.lower');
+    const isDance=fab.classList.contains('pet-dance');
+    const isSmoke=fab.classList.contains('pet-smoke');
+    const isBocata=fab.classList.contains('pet-bocata');
+    const isKitty=fab.classList.contains('pet-kitty');
+    const isSleep=fab.classList.contains('pet-sleep');
+    const isLaptop=fab.classList.contains('pet-laptop');
+
+    let hipX=0,kneeBend=0,upY=0,upRot=0,upX=0,jumpY=0;
+    if(isDance){
+     const st=config.bubble.mascot_style;
+     if(st==='chico_gafas'){
+      const seq=[1,2,3,4,5,6,7,8,9,9,10,11,12];
+      const phase=(t*7.6)%seq.length;
+      const idx=Math.floor(phase);
+      setBlendedPose('dance'+seq[idx],null,0);
+      // Put vertical Hardstyle jump lift on the WHOLE mascot (no waist split!)
+      const air=phase>=7&&phase<11?Math.sin(((phase-7)/4)*Math.PI):0;
+      jumpY=-air*18-(phase<7?Math.abs(Math.sin(phase*Math.PI))*2.5:0);
+      kneeBend=phase>=6&&phase<7.2||phase>=10.5&&phase<11.5?0.025:0;
+      hipX=0;upY=0;upX=0;upRot=0;
+     }else if(st==='chica_rock'){
+      const seq=[1,2,3,4,7,8,1,2,3,4,7,8,5,6,6,7,8];
+      const phase=(t*7.8)%seq.length;
+      const idx=Math.floor(phase);
+      setBlendedPose('dance'+seq[idx],null,0);
+      // Long hands-behind-back pasitos (0..11) -> hop & under-leg clap (12..15) -> recovery pasitos (15..16)
+      const air=phase>=12&&phase<15.3?Math.sin(((phase-12)/3.3)*Math.PI):0;
+      jumpY=-air*11-Math.abs(Math.sin(phase*Math.PI))*1.5;
+      kneeBend=0;hipX=0;upX=0;upY=0;upRot=0;
+     }else{
+      const beat=t*7.2;
+      hipX=Math.sin(beat)*5.5;
+      kneeBend=Math.abs(Math.sin(beat))*0.075;
+      upX=Math.sin(beat-0.55)*7.5;
+      upY=-Math.abs(Math.cos(beat))*5.5;
+      upRot=Math.sin(beat-0.55)*6.5;
+     }
+    }else if(isLaptop){
+     const stLap=config.bubble.mascot_style;
+     if(stLap==='chico_gafas'||stLap==='chica_rock'||stLap==='cat_real'){
+      setBlendedPose(Math.floor(t*2.6)%2===0?'laptop1':'laptop2',null,0);
+     }
+     upY=breath*0.6;
+    }else if(isSmoke){
+     hipX=Math.sin(t*1.3)*1.8;
+     upY=breath*1.2;
+     upRot=Math.sin(t*1.6)*1.8;
+    }else if(isBocata){
+     const stBoc=config.bubble.mascot_style;
+     if(stBoc==='chico_gafas'){
+      const bSeq=[1,2,3,3,4];
+      const bIdx=Math.floor(t*2.1)%bSeq.length;
+      setBlendedPose('bocata'+bSeq[bIdx],null,0);
+     }else if(stBoc==='chica_rock'){
+      setBlendedPose(Math.floor(t*1.9)%2===0?'bocata1':'bocata2',null,0);
+     }
+     upY=Math.sin(t*3.8)*1.0;
+     upRot=Math.sin(t*1.9)*1.2;
+    }else if(isKitty){
+     if(config.bubble.mascot_style==='chica_rock'){
+      setBlendedPose(Math.floor(t*1.4)%2===0?'kitty1':'kitty2',null,0);
+     }
+     upY=breath*0.6;
+    }else if(isSleep){
+     upY=Math.sin(t*1.2)*2.2;
+     upRot=Math.sin(t*0.9)*1.4;
+    }else{
+     hipX=walkBob?Math.sin(t*10.5)*2.5:0;
+     kneeBend=walkBob?Math.abs(Math.sin(t*10.5))*0.045:0;
+     upY=breath*1.6+(hovered?-2:0);
+     upRot=curTilt*0.55+sway*1.1;
+     upX=curLeanX*0.55;
+    }
+
+    fab.style.setProperty('--ai-pose-scale',poseScale.toFixed(3));
+    if(upper&&lower){
+     const sx=(1+squash)*walkFacing;
+     const sy=1-squash*0.8;
+     mascot.style.transform=`perspective(600px) translate3d(0,${(walkBob+jumpY).toFixed(2)}px,0) rotateY(${(curYaw*0.65).toFixed(1)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+     lower.style.transform=`translate3d(${hipX.toFixed(2)}px,0,0) scale(${(1+kneeBend*0.45).toFixed(3)},${(1-kneeBend).toFixed(3)})`;
+     upper.style.transform=`translate3d(${(hipX*0.7+upX).toFixed(2)}px,${upY.toFixed(2)}px,0) rotate(${upRot.toFixed(2)}deg) scale(${(1-breath*0.01).toFixed(3)},${(1+breath*0.016).toFixed(3)})`;
+    }else{
+     const sx=(1-breath*0.006+squash)*walkFacing;
+     const sy=1+breath*0.011-squash*0.82+(hovered?0.02:0);
+     const ty=walkBob+jumpY+(hovered?-2:0)+(isBocata?-Math.abs(Math.sin(t*3.8))*1.4:0);
+     const rot=isDance?0:(curTilt*0.3+walkTilt+(isSmoke?Math.sin(t*1.35)*1.4:isBocata?Math.sin(t*1.9)*1.3:isSleep?Math.sin(t*0.85)*1.2:sway*0.55));
+     mascot.style.transform=`perspective(650px) translate3d(${(curLeanX*0.35).toFixed(2)}px,${ty.toFixed(2)}px,0) rotateY(${(curYaw*0.45).toFixed(1)}deg) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+    }
+    if(shadow){
+     const shScale=Math.max(0.65,1+(walkBob-Math.abs(upY)*0.3)*0.02);
+     shadow.style.transform=`translateX(${(hipX*0.5).toFixed(1)}px) translateX(-50%) scale(${shScale.toFixed(3)},1)`;
+     shadow.style.opacity=String(Math.max(0.35,0.92+walkBob*0.04));
+    }
+   }
+  };
+  rafId=requestAnimationFrame(tickPhysics);
+
+  const onCursorMove=e=>{
+   if(!fab||root?.hidden)return;
+   const rect=fab.getBoundingClientRect();
+   const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+   const dx=e.clientX-cx,dy=e.clientY-cy;
+   const dist=Math.hypot(dx,dy)||1;
+   if(dist<200){resetIdleTimer();if(!fab.classList.contains('pet-walk'))walkTargetX=null;}
+   targetTilt=Math.max(-8,Math.min(8,(dx/window.innerWidth)*18));
+   targetYaw=Math.max(-18,Math.min(18,(dx/Math.max(200,window.innerWidth*0.4))*18));
+   targetLeanX=(dx/dist)*Math.min(6,dist/40);
+   if(dist<260&&!walkTargetX&&!SEATED_MASCOTS.has(config.bubble.mascot_style))walkFacing=dx<-18?-1:dx>18?1:walkFacing;
+  };
+  window.addEventListener('pointermove',onCursorMove,{passive:true});
+  window.addEventListener('resize',positionElements);
+  resetIdleTimer();
+  scheduleNextAntic();
+  scheduleRoam();
+  fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);};
+  if(loadThread&&!threadLoadedRemote){
+   threadLoadedRemote=true;
+   void Promise.resolve(loadThread()).then(remote=>{
+    if(Array.isArray(remote)&&remote.length&&!messages.length){
+     messages=remote.slice(-40);
+     try{localStorage.setItem(THREAD_KEY,JSON.stringify(messages));}catch{}
+     renderMessages();
+    }
+   }).catch(()=>{});
+  }
+ }
+
+ function updateConfig(nextConfig){
+  const base=normalizeAiZoneConfig(nextConfig);
+  const userPrefs=loadUserPrefs();
+  config={
+   ...base,
+   bubble:{
+    ...base.bubble,
+    ...(userPrefs.mascot_style?{mascot_style:userPrefs.mascot_style}:{}),
+    ...(userPrefs.mascot_size?{mascot_size:userPrefs.mascot_size}:{}),
+    ...(userPrefs.voice_name!==undefined?{voice_name:userPrefs.voice_name}:{}),
+    ...(userPrefs.voice_rate?{voice_rate:userPrefs.voice_rate}:{}),
+    ...(typeof userPrefs.proactive_alerts==='boolean'?{proactive_alerts:userPrefs.proactive_alerts}:{}),
+    ...(typeof userPrefs.voice_enabled==='boolean'?{voice_enabled:userPrefs.voice_enabled}:{})
+   }
+  };
+  voiceOn=config.bubble.voice_enabled===true;
+  if(!config.bubble.enabled){
+   if(root)root.hidden=true;
+   stopVoice();
+   return;
+  }
+  ensureMounted();
+  root.hidden=false;
+  renderPanelContent();
+ }
+
+ function setAlerts(nextAlerts){
+  alerts=Array.isArray(nextAlerts)?nextAlerts.filter(a=>a&&a.text):[];
+  if(root)renderAlerts();
+ }
+
+ function destroy(){
+  fab?._cleanupPhysics?.();
+  clearTimeout(idleTimer);clearTimeout(anticTimer);clearTimeout(anticClearTimer);
+  stopVoice();
+  if(recognition&&listening)try{recognition.stop();}catch{}
+  window.removeEventListener('resize',positionElements);
+  root?.remove();root=null;fab=null;panel=null;open=false;messages=[];alerts=[];pendingFiles=[];
+ }
+
+ return {updateConfig,setAlerts,resetPosition,destroy};
+}
