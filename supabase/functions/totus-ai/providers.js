@@ -44,7 +44,10 @@ function geminiContents(messages){
    push('user',{functionResponse:{name:names.get(m.tool_call_id)||'tool',response:(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{result:parsed}}});
   }else if(m.role==='assistant'){
    if(m.content)push('model',{text:String(m.content)});
-   for(const call of m.tool_calls||[])push('model',{functionCall:{name:call.function.name,args:JSON.parse(call.function.arguments||'{}')},...(call.thought_signature?{thoughtSignature:call.thought_signature}:{})});
+   for(const call of m.tool_calls||[]){
+    const sig=call.thought_signature||call.extra_content?.google?.thought_signature;
+    push('model',{functionCall:{name:call.function.name,args:JSON.parse(call.function.arguments||'{}')},...(sig?{thoughtSignature:sig}:{})});
+   }
   }else if(m.content){
    push('user',{text:String(m.content)});
   }
@@ -95,7 +98,7 @@ export async function providerChat(connection,{messages,tools,toolChoice,request
   const cand=data?.candidates?.[0];
   const parts=Array.isArray(cand?.content?.parts)?cand.content.parts:[];
   const text=parts.filter(p=>typeof p?.text==='string').map(p=>p.text).join('')||null;
-  const tool_calls=parts.filter(p=>p?.functionCall?.name).map((p,idx)=>({id:'gem_'+idx+'_'+Date.now(),type:'function',...(p.thoughtSignature?{thought_signature:p.thoughtSignature}:{}),function:{name:p.functionCall.name,arguments:JSON.stringify(p.functionCall.args||{})}}));
+  const tool_calls=parts.filter(p=>p?.functionCall?.name).map((p,idx)=>{const sig=p.thoughtSignature||p.thought_signature;return {id:'gem_'+idx+'_'+Date.now(),type:'function',...(sig?{thought_signature:sig}:{}),function:{name:p.functionCall.name,arguments:JSON.stringify(p.functionCall.args||{})}};});
   const u=data?.usageMetadata||{};
   return normalizeChatResponse({usage:{prompt_tokens:u.promptTokenCount||0,completion_tokens:u.candidatesTokenCount||0},choices:[{finish_reason:cand?.finishReason==='MAX_TOKENS'?'length':'stop',message:{content:text,...(tool_calls.length?{tool_calls}:{})}}]});
  }
