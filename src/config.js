@@ -1,4 +1,4 @@
-import {PARALLEL_SUPABASE_URL,PARALLEL_SUPABASE_KEY} from './parallel-backend.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {PARALLEL_SUPABASE_URL,PARALLEL_SUPABASE_KEY} from './parallel-backend.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
 export const SUPABASE_URL=PARALLEL_SUPABASE_URL;
 export const SUPABASE_KEY=PARALLEL_SUPABASE_KEY;
 export const APP_NAME='Totus Central 2.0';
@@ -9,7 +9,7 @@ export const ROUTES=[
  {id:'cajas',label:'Cajas',icon:'▣',group:'Gestión y análisis'},
  {id:'gastos',label:'Gastos',icon:'↘',group:'Gestión y análisis'},
  {id:'facturacion',label:'Facturación',icon:'▤',group:'Gestión y análisis'},
- {id:'cotejos',label:'Recepciones',icon:'⇄',group:'Gestión y análisis'},
+ {id:'cotejos',label:'Recepciones y cotejos',icon:'⇄',group:'Gestión y análisis'},
  {id:'tareas',label:'Tareas',icon:'✓',group:'Inicio y equipo'},
  {id:'ventas',label:'Ventas',icon:'▦',group:'Comercio'},
  {id:'totustpv',label:'TotusTPV',icon:'▣',group:'Comercio'},
@@ -25,5 +25,6 @@ export const ROUTES=[
  {id:'administracion',label:'Administración',icon:'⚙',group:'Sistema',manager:true},
  {id:'configuracion',label:'Configuración',icon:'◈',group:'Sistema',manager:true},
  {id:'automatizaciones',label:'Automatizaciones',icon:'↻',group:'Sistema'},
- {id:'apis',label:'APIs',icon:'⇆',group:'Sistema',manager:true}
+ {id:'apis',label:'APIs',icon:'⇆',group:'Sistema',manager:true},
+ {id:'zona_ia',label:'Zona IA',icon:'✦',group:'Sistema',manager:true}
 ];

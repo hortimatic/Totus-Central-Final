@@ -1,6 +1,6 @@
-import {websiteKey} from './website-registry.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {websiteKey} from './website-registry.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
-export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',cotejos:'cotejos'};
+export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
 const ADMIN_SECTIONS=new Set(['usuarios','roles','negocio','fiscal','storage','backups','log']);
 export function adminSectionFromUrl(href){const section=new URL(href).searchParams.get('section');return ADMIN_SECTIONS.has(section)?section:null;}
@@ -38,7 +38,7 @@ const byModule={
   documentos:['documents','expenses','invoices','customers','suppliers','categories'],
   administracion,
   pricing:[],
-  ventas:[],totustpv:[],stock:[],prestashop,productos:[],cotejos,equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[]
+  ventas:[],totustpv:[],stock:[],prestashop,productos:[],cotejos,equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[],zona_ia:[]
  };
  const common=['settings','rolePermissions','userPermissions','team','profiles','stores','drawers'];
  export function moduleReads(tasks,module){

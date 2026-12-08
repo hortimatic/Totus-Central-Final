@@ -1,15 +1,15 @@
-import {code128Modules} from './code128.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {barcodeSvg} from './barcode-labels.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {promotionReceiptHtml} from './promotions.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {loyaltyReceiptHtml} from './loyalty.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {ticketLogoData} from './ticket-branding.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {taxSummaryHtml} from './tax-summary.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {receiptNumber} from './receipt-series.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {documentPaymentReferences} from './payment-reference.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {code128Modules} from './code128.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {barcodeSvg} from './barcode-labels.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {promotionReceiptHtml} from './promotions.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {loyaltyReceiptHtml} from './loyalty.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {ticketLogoData} from './ticket-branding.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {taxSummaryHtml} from './tax-summary.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {receiptNumber} from './receipt-series.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {documentPaymentReferences} from './payment-reference.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 const unitMoney=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:6}).format(value/1000000);
@@ -181,4 +181,109 @@ export function printTpvMarkup(html,title,{current=()=>true,options=null}={}){
   frame.srcdoc=prepareTpvPrintHtml(html,title,{options});
   globalThis.document.body.append(frame);timer=setTimeout(abandon,60000);
  });
+}
+export const CLOSE_TICKET_DEFAULTS=Object.freeze({
+ title:'Cierre de caja (Z)',showLogo:true,showOperators:true,showSalesSummary:true,
+ showPayments:true,showMovements:true,showExpectedCounted:true,showMargin:true,
+ showNote:true,autoPrintOnClose:false,footer:''
+});
+export function closeTicketOptions(value){
+ const out={...CLOSE_TICKET_DEFAULTS};
+ if(typeof value?.title==='string'&&value.title.length<=80&&!/[\x00-\x1f\x7f]/.test(value.title))out.title=value.title.trim()||CLOSE_TICKET_DEFAULTS.title;
+ if(typeof value?.footer==='string'&&value.footer.length<=500&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value.footer))out.footer=value.footer;
+ for(const key of ['showLogo','showOperators','showSalesSummary','showPayments','showMovements','showExpectedCounted','showMargin','showNote','autoPrintOnClose']){
+  if(typeof value?.[key]==='boolean')out[key]=value[key];
+ }
+ return out;
+}
+function closeDate(value,format='native'){
+ if(!value)return '—';
+ const parsed=new Date(String(value).replace(' ','T'));
+ if(!Number.isFinite(parsed.getTime()))return String(value);
+ return new Intl.DateTimeFormat('es-ES',{dateStyle:format==='long'?'long':'short',timeStyle:format==='long'?'medium':'short'}).format(parsed);
+}
+export function cashCloseTicketHtml(report,options={},closeOpts={}, {preview=false}={}){
+ const o=receiptOptions(options),co=closeTicketOptions(closeOpts);
+ const merchant={...report?.merchant,...Object.fromEntries(Object.entries(RECEIPT_MERCHANT_FIELDS).filter(([key])=>o[key]).map(([key,field])=>[field,o[key]]))};
+ const logo=ticketLogoData(options?.logoData||'')||receiptLogoUrl(report?.merchant_logo_origin,merchant.logo_path);
+ const hidden=report?.cashSummaryHidden===true;
+ const signedMoney=cents=>`${cents<0?'−':cents>0?'+':''}${money(Math.abs(cents||0))}`;
+ const paymentKeys=[...new Set([...Object.keys(report?.payments||{}),...Object.keys(report?.refunds||{})])].filter(m=>(report?.payments?.[m]||0)>0||(report?.refunds?.[m]||0)>0);
+ const rev=report?.marginRevenueCents,cost=report?.marginCostCents;
+ const hasMargin=!hidden&&co.showMargin&&Number.isSafeInteger(rev)&&Number.isSafeInteger(cost);
+ const profit=hasMargin?rev-cost:0;
+ const marginPct=hasMargin&&rev>0?((profit/rev)*100).toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1})+' %':'—';
+ const footerText=String(co.footer||'').split(/\r\n?|\n/).map(line=>line.replace(/[^\S\n]+/g,' ').trim()).join('\n').trim();
+ const salesCents=Number(report?.salesCents||0),refundCents=Number(report?.refundCents||0);
+ const netSales=salesCents-refundCents;
+ return `<article class="tpv-document tpv-close-ticket" aria-label="Ticket de cierre de caja" style="font-family:${o.fontFamily==='monospace'?'monospace':'Arial,sans-serif'};font-size:${o.fontSize}px">
+  <header>${co.showLogo&&o.showLogo?(logo?`<img class="tpv-receipt-logo" src="${esc(logo)}" alt="${esc(merchant.name||report?.storeName||'Logo')}" referrerpolicy="no-referrer" style="display:block;max-width:100%;max-height:${o.logoMaxHeight}px;object-fit:contain;margin:0 auto 6px">`:preview?'<div class="tpv-sample-logo" aria-label="Ejemplo de logo">LOGO</div>':''):''}
+   <div class="tpv-receipt-merchant" style="text-align:${o.headerAlign};font-size:${o.headerSize}px"><strong>${esc(merchant.name||report?.storeName||'Establecimiento')}</strong>
+   ${o.showAddress&&[merchant.address,merchant.address2].some(Boolean)?`<div>${[merchant.address,merchant.address2].filter(Boolean).map(esc).join(' · ')}</div>`:''}
+   ${o.showAddress&&(merchant.postcode||merchant.city)?`<div>${[merchant.postcode,merchant.city].filter(Boolean).map(esc).join(' ')}</div>`:''}
+   ${o.showMerchantRegistration&&merchant.registration?`<div>${esc(merchant.registration)}</div>`:''}${o.showPhone&&merchant.phone?`<div>Tel. ${esc(merchant.phone)}</div>`:''}</div>
+   <h3 style="font-size:${o.titleSize}pt;line-height:1.16;text-align:${o.titleAlign};overflow-wrap:anywhere">${esc(co.title)}</h3>
+   <div class="tpv-receipt-reference" style="text-align:${o.headerAlign}">${esc([report?.storeName,report?.drawerName].filter(Boolean).join(' · '))}</div></header>
+  <div class="tpv-receipt-meta"><strong>Cierre</strong><span>${esc(closeDate(report?.closedAt||new Date().toISOString(),o.dateFormat))}</span></div>
+  <dl>
+   <div><dt>Apertura</dt><dd>${esc(closeDate(report?.openedAt,o.dateFormat))}</dd></div>
+   ${co.showOperators&&report?.openedByName?`<div><dt>Abrió</dt><dd>${esc(report.openedByName)}</dd></div>`:''}
+   ${co.showOperators&&report?.closedByName?`<div><dt>Cerró</dt><dd>${esc(report.closedByName)}</dd></div>`:''}
+  </dl>
+  ${hidden?'<p style="margin:6px 0">Los importes del resumen están ocultos para tu cuenta. El recuento ha quedado registrado.</p>':`
+   ${co.showSalesSummary?`<dl class="tpv-receipt-total">
+    ${Number.isSafeInteger(report?.orderCount)?`<div><dt>Operaciones (ped. / dev.)</dt><dd>${report.orderCount} / ${report.refundCount||0}</dd></div>`:''}
+    <div><dt>Ventas brutas</dt><dd>${money(salesCents)}</dd></div>
+    <div><dt>Devoluciones</dt><dd>${refundCents>0?'−'+money(refundCents):money(0)}</dd></div>
+    <div><dt><strong>Ventas netas</strong></dt><dd><strong>${money(netSales)}</strong></dd></div>
+   </dl>`:''}
+   ${co.showPayments?`<dl>
+    <div><dt><strong>Desglose por forma de pago</strong></dt><dd></dd></div>
+    ${paymentKeys.length?paymentKeys.map(m=>`<div><dt>${esc(paymentLabel(m))}</dt><dd>${money(report.payments?.[m]||0)}${(report.refunds?.[m]||0)>0?' / −'+money(report.refunds[m]):''}</dd></div>`).join(''):'<div><dt>Sin cobros registrados</dt><dd>0,00 €</dd></div>'}
+   </dl>`:''}
+   ${co.showMovements?`<dl>
+    <div><dt><strong>Movimientos de efectivo</strong></dt><dd></dd></div>
+    <div><dt>Entradas de caja</dt><dd>+${money(report?.cashInCents||0)}</dd></div>
+    <div><dt>Salidas de caja</dt><dd>−${money(report?.cashOutCents||0)}</dd></div>
+   </dl>`:''}
+   ${co.showExpectedCounted?`<dl class="tpv-receipt-total">
+    <div><dt>Fondo inicial</dt><dd>${money(report?.openingCents||0)}</dd></div>
+    <div><dt>Ventas en efectivo</dt><dd>${money(report?.cashCents||0)}</dd></div>
+    ${(report?.refundCashCents||0)>0?`<div><dt>Reintegros efectivo</dt><dd>−${money(report.refundCashCents)}</dd></div>`:''}
+    <div><dt>Efectivo esperado</dt><dd>${money(report?.expectedCashCents||0)}</dd></div>
+    <div><dt><strong>Efectivo contado</strong></dt><dd><strong>${money(report?.countedCents||0)}</strong></dd></div>
+    <div><dt><strong>Diferencia</strong></dt><dd><strong>${signedMoney(report?.differenceCents||0)}</strong></dd></div>
+   </dl>`:''}
+   ${hasMargin?`<dl>
+    <div><dt><strong>Margen de ganancia (día)</strong></dt><dd></dd></div>
+    <div><dt>Base imponible ventas</dt><dd>${money(rev)}</dd></div>
+    <div><dt>Coste mercancía</dt><dd>${money(cost)}</dd></div>
+    <div><dt><strong>Beneficio neto</strong></dt><dd><strong>${signedMoney(profit)} (${esc(marginPct)})</strong></dd></div>
+   </dl>`:''}
+  `}
+  ${co.showNote&&report?.note?`<p class="tpv-receipt-customer-extra"><strong>Observaciones:</strong> ${esc(report.note)}</p>`:''}
+  ${footerText?`<p class="tpv-receipt-footer" style="white-space:pre-line;text-align:${o.footerAlign}">${esc(footerText)}</p>`:''}
+  ${o.showWebsite&&receiptWebsiteUrl(report?.merchant_origin)?`<small class="tpv-receipt-contact">${esc(receiptWebsiteUrl(report.merchant_origin))}</small>`:''}
+  ${preview?'':'<div class="inline-actions"><button type="button" class="btn secondary" data-tpv-action="close-document">Cerrar</button><button type="button" class="btn primary" data-tpv-action="print-document">Imprimir</button></div>'}
+ </article>`;
+}
+export function cashCloseSampleData(merchant={}){
+ const now=new Date(),opened=new Date(now.getTime()-8*3600*1000);
+ return {
+  storeName:merchant?.name||'Tienda de muestra',drawerName:'Mostrador',
+  openedAt:opened.toISOString(),closedAt:now.toISOString(),
+  openedByName:'Operador de muestra',closedByName:'Operador de muestra',
+  openingCents:15000,salesCents:42850,refundCents:1200,
+  cashCents:18450,refundCashCents:1200,cashInCents:0,cashOutCents:5000,
+  expectedCashCents:27250,countedCents:27250,differenceCents:0,
+  orderCount:18,refundCount:1,
+  payments:{cash:18450,card:21900,bizum:2500},refunds:{cash:1200},
+  marginRevenueCents:34421,marginCostCents:18240,
+  note:'Cierre de muestra sin incidencias',merchant
+ };
+}
+export function cashClosePaperPreview(options={},closeOpts={}, {closeData=null,merchant={}}={}){
+ const data=closeData||cashCloseSampleData(merchant);
+ const markup=cashCloseTicketHtml(data,options,closeOpts,{preview:true});
+ return `<iframe class="tpv-paper-preview" style="width:${receiptOptions(options).paperMm}mm" sandbox title="Vista previa ticket de cierre" srcdoc="${esc(prepareTpvPrintHtml(markup,'Ticket de cierre',{preview:true,options}))}"></iframe>`;
 }
