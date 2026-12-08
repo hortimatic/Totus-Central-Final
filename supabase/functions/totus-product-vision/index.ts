@@ -232,6 +232,7 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
  const priceZone=html.match(/<span\b[^>]*id=["']our_price_display["'][^>]*>[\s\S]{0,600}/i)?.[0]??'';
  const displayPriceIsTaxIncl=/(?:impuestos?\s*incl|iva\s*incl|tax\s*incl)/i.test(priceZone);
  const isCatalogMode=/\bvar\s+PS_CATALOG_MODE\s*=\s*true\b/i.test(html);
+ const loggedIn=Boolean(cookieHeader&&!isCatalogMode&&pageShowsLogin(html));
  const jsEan=html.match(/\bvar\s+ean13\s*=\s*['"](\d{8,14})['"]/i)?.[1]??'';
  const microSku=stripTags(html.match(/<span\b[^>]*itemprop=["']sku["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]??'');
  const microEan=stripTags(html.match(/<span\b[^>]*itemprop=["']ean13["'][^>]*>([\s\S]*?)<\/span>/i)?.[1]??'');
@@ -275,14 +276,14 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
   mpn:String(ld?.mpn??jsRef).trim(),
   price:firstOffer?.price||(meta('product:price:amount')||null)||(jsPrice!==null?Number(jsPrice):null),
   wholesale_price:(()=>{
-   if(cookieHeader&&!isCatalogMode){
+   if(cookieHeader&&!isCatalogMode&&loggedIn){
     if(jsPriceTaxExclNum>0)return Number(jsPriceTaxExclNum.toFixed(2));
     if(displayPriceNum>0)return Number((displayPriceIsTaxIncl?displayPriceNum/taxFactor:displayPriceNum).toFixed(2));
    }
    return null;
   })(),
-  b2b_logged_in:Boolean(cookieHeader&&!isCatalogMode),
-  ...(b2bReason?{b2b_reason:b2bReason}:{}),
+  b2b_logged_in:loggedIn,
+  ...(b2bReason||(cookieHeader&&!loggedIn)?{b2b_reason:b2bReason||(isCatalogMode?'catalog_mode':'not_confirmed')}:{}),
   currency:firstOffer?.priceCurrency||(meta('product:price:currency')||null)||(jsPrice!==null?'EUR':null),
   short_description:shortDesc,
   description:fullDesc,
@@ -297,6 +298,13 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
   photos:gallery.photos,
   photo_count:gallery.photos.length
  };
+}
+
+// ¿La página se ve con sesión iniciada? Solo marcas positivas: tener una cookie no
+// basta (una web con captcha devuelve cookie de invitado y la tomábamos como B2B).
+export function pageShowsLogin(html:string){
+ if(/"is_logged"\s*:\s*false|\bisLogged\s*=\s*(?:false|0)\b/i.test(html))return false;
+ return /[?&]mylogout\b|\bmylogout=|[?&]logout=|customer-logout|"is_logged"\s*:\s*true|\bisLogged\s*=\s*(?:true|1)\b|Cerrar\s+sesi[oó]n|Desconectar|Log\s*out|Sign\s*out|\blogged-in\b/i.test(html);
 }
 
 export function readSupplierPhoto(photoUrl:string,request:SupplierFetch=pinnedFetch){
@@ -330,8 +338,11 @@ export async function inspectSourcePhoto(args:unknown,request:SupplierFetch){
  ]};
 }
 
-async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch):Promise<{cookie:string,debug:any}>{
+async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,manualCookie=''):Promise<{cookie:string,debug:any}>{
  const debug:any={stage:'init'};
+ // Sesión aportada por el usuario (webs con captcha): se usa solo para esta petición.
+ const manual=String(manualCookie||'').replace(/[\r\n]/g,'').trim().slice(0,4000);
+ if(manual)return {cookie:manual,debug:{...debug,manual:true,account:true}};
  const url=globalThis.Deno?.env?.get?.('SUPABASE_URL')||'';
  const secret=JSON.parse(globalThis.Deno?.env?.get?.('SUPABASE_SECRET_KEYS')||'{}').default||globalThis.Deno?.env?.get?.('SUPABASE_SERVICE_ROLE_KEY')||'';
  if(!url||!secret)return {cookie:'',debug:{...debug,err:'no_env'}};
@@ -341,8 +352,8 @@ async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch):
   const {createClient}=await import('npm:@supabase/supabase-js@2.118.0');
   const admin=createClient(url,secret,{auth:{autoRefreshToken:false,persistSession:false}});
   const {data:cred,error:credErr}=await admin.rpc('totus_get_supplier_b2b_credential',{p_domain:targetHost});
-  if(credErr||!cred?.login_url||!cred?.username||!cred?.password)return {cookie:'',debug:{...debug,err:credErr?.message||'no_cred'}};
-  debug.user=cred.username;
+  if(credErr||!cred?.login_url||!cred?.username||!cred?.password)return {cookie:'',debug:{...debug,err:credErr?.message||'no_cred',account:false}};
+  debug.account=true;
   const jar=new Map<string,string>();
   const collectCookies=(resp:Response)=>{
    const sc=(resp.headers as any).getSetCookie?.()||[];
@@ -364,6 +375,9 @@ async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch):
    ||loginHtml.match(/<form\b[^>]*?(?:action=["'][^"']*(?:autenticacion|login|iniciar-sesion|my-account)[^"']*["'])[^>]*>([\s\S]*?)<\/form>/i);
   const formTag=formMatch?.[0]||'';
   debug.hasForm=Boolean(formTag);
+  if(/g-recaptcha|h-captcha|cf-turnstile|data-sitekey|recaptcha\/api\.js|hcaptcha\.com|challenges\.cloudflare\.com/i.test(loginHtml))
+   return {cookie:'',debug:{...debug,loggedOut:true,reason:'captcha'}};
+  if(!formTag)return {cookie:'',debug:{...debug,loggedOut:true,reason:'no_login_form'}};
   const actionRaw=formTag.match(/action=["']([^"']+)["']/i)?.[1]||'';
   const postUrl=actionRaw?checkedUrl(actionRaw.replace(/&amp;/gi,'&'),loginUrl.href):loginUrl;
   debug.postUrl=postUrl.href;
@@ -663,7 +677,7 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
  const taxPct:any=hints.taxPct!==undefined&&hints.taxPct!==null&&hints.taxPct!==''&&Number.isFinite(Number(hints.taxPct))?Number(hints.taxPct):null;
  const mode=input.remove_background==='true'?true:input.remove_background==='false'?false:'auto';
  const sourceUrl=checkedUrl(input.source_url).href;
- const b2b=await resolveSupplierB2BCookie(sourceUrl,supplierFetch);
+ const b2b=await resolveSupplierB2BCookie(sourceUrl,supplierFetch,typeof hints.b2bCookie==='string'?hints.b2bCookie:'');
  const gallery=await readSupplierGallery(sourceUrl,supplierFetch,50,b2b.cookie);
  const product:any=await readSupplierProductPage(sourceUrl,supplierFetch,b2b.cookie,b2b.debug?.reason||'',taxPct??21,gallery);
  const photos:any[]=await (collectProductSourcePhotos as any)(sourceUrl,{request:supplierFetch,removeBackground:mode,limit:6,gallery:b2b.cookie?null:gallery}).catch((e:unknown)=>[{error:e instanceof Error?e.message:String(e)}]);
@@ -727,10 +741,16 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
  const familyValues=bestRef?new Set((bestRef.variants||[]).flatMap((v:any)=>Object.values(v?.attributes||{}).map(canonValue))):null;
  const groups=(normalizeVariantGroups as any)(detected,storeAttributes,{zeroNicotineSeparate:hints.zeroNicotineSeparate!==false,familyValues});
  const publicPrice=!product?.b2b_logged_in?num(product?.price):null;
+ const b2bStatus={
+  account:Boolean(b2b.debug?.account),
+  loggedIn:Boolean(product?.b2b_logged_in),
+  manual:Boolean(b2b.debug?.manual),
+  reason:product?.b2b_logged_in?null:(product?.b2b_reason||b2b.debug?.reason||(b2b.debug?.account?'not_confirmed':'no_account'))
+ };
  const plan:any=(buildPricePlan as any)({
   taxPct,groups:groups.groups,reference:bestRef,
   hints:{costNet:hints.costNet,priceGross:hints.priceGross,priceGrossMode:hints.priceGrossMode,variantImpacts:hints.variantImpacts,minMarginPct:hints.minMarginPct},
-  supplier:{publicPriceGross:publicPrice,wholesaleNet:num(product?.wholesale_price)}
+  supplier:{publicPriceGross:publicPrice,wholesaleNet:num(product?.wholesale_price),b2b:b2bStatus,host:new URL(sourceUrl).hostname.replace(/^www\./,'')}
  });
  plan.warnings=[...groups.warnings,...plan.warnings];
 
@@ -754,7 +774,7 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
   weight:dim('weight'),width:dim('width'),height:dim('height'),depth:dim('depth')
  };
  const result={
-  ok:true,product,photos,
+  ok:true,product,photos,b2b:b2bStatus,
   ai,ai_status:aiStatus,...(aiError?{ai_error:aiError}:{}),ai_model:aiModel,ai_problems:aiProblems,
   plan:{...plan,combinations:combos},
   fields,draft,validation,existing_references:existing,
@@ -766,7 +786,7 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
  const importId=await logImport(admin,{
   created_by:deps.userId||null,source_url:sourceUrl,source_host:sourceHost,store_id:input.store_id||null,
   prompt_version:PROMPT_VERSION,rules_version:plan.rulesVersion,ai_model:aiModel||null,ai_status:aiStatus,ai_error:aiError||null,
-  user_hints:hints,ai_output:ai,plan:result.plan,fields,validation,elapsed_ms:result.elapsed_ms,
+  user_hints:{...hints,b2bCookie:hints.b2bCookie?'[oculta]':undefined},ai_output:ai,plan:result.plan,fields,validation,elapsed_ms:result.elapsed_ms,
   photo_count:usablePhotos.length,b2b_logged_in:Boolean(product?.b2b_logged_in)
  });
  return {...result,import_id:importId};

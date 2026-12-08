@@ -71,6 +71,11 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
     ...((review.ai?.notes) || []).map(t => ({ kind: 'info', text: `IA: ${t}` }))
   ];
   const color = { error: '#b91c1c', warn: '#b45309', info: '#0369a1' };
+  const b2b = review.b2b || null;
+  const b2bReason = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña de APIs no entran', no_account: 'no hay acceso B2B guardado en APIs para esta web', not_confirmed: 'no se pudo confirmar que la sesión esté iniciada', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso' };
+  const b2bLine = !b2b ? '' : b2b.loggedIn
+    ? `<p style="margin:8px 0;font-size:13px;color:#047857">Sesión B2B iniciada${b2b.manual ? ' (con la sesión que has pegado)' : ''}: el coste es el precio de mayorista de la proveedora.</p>`
+    : `<p style="margin:8px 0;font-size:13px;color:#b45309">Sin sesión B2B: ${h(b2bReason[b2b.reason] || 'sin sesión')}. El coste queda vacío.${b2b.reason === 'captcha' || b2b.reason === 'not_confirmed' ? ' Puedes iniciar sesión tú en la web y pegar la sesión en «Sesión B2B manual», y pulsar Recalcular.' : ''}</p>`;
   const show = row => {
     if (row.key === 'brandId') return nameFor(meta.brands, row.value);
     if (row.key === 'supplierId') return nameFor(meta.suppliers, row.value);
@@ -88,6 +93,7 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
       <strong style="font-size:15px">Revisa antes de aplicar</strong>
       <span style="font-size:12px;color:#475569">Reglas ${h(review.versions?.rules || '')} · prompt ${h(review.versions?.prompt || '')}${review.ai_model ? ` · ${h(review.ai_model)}` : ''}</span>
     </header>
+    ${b2bLine}
     ${problems.length ? `<ul style="margin:10px 0;padding-left:18px;font-size:13px">${problems.map(p => `<li style="color:${color[p.kind]}">${h(p.text)}</li>`).join('')}</ul>` : '<p style="color:#047857;font-size:13px;margin:8px 0">Sin errores ni avisos.</p>'}
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px;font-size:13px">
       <span>Producto de referencia:</span>

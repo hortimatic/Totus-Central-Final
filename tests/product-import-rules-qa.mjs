@@ -148,4 +148,19 @@ test('texto de Gemini con bloque ```json se interpreta y el esquema es pequeño'
   assert.ok(JSON.stringify(responseSchema()).length < 5000);
 });
 
+test('sin sesión B2B no hay coste: solo aviso con el del catálogo como sugerencia', () => {
+  const groups = normalizeVariantGroups({ Nicotina: ['10 mg', '20 mg'] }, storeAttributes).groups;
+  const plan = buildPricePlan({ taxPct: 21, groups, reference: lemonLime, supplier: { b2b: { account: true, loggedIn: false, reason: 'captcha' }, host: 'vaperalia.es' } });
+  assert.deepEqual(plan.combinations.map(c => c.costNet), [null, null]);
+  const w = plan.warnings.find(x => x.code === 'no_b2b_cost');
+  assert.match(w.message, /captcha en vaperalia\.es/);
+  assert.match(w.message, /3\.2 €/);
+  assert.deepEqual(plan.combinations.map(c => c.priceGross), [5.7, 6.3]);
+});
+
+test('con sesión B2B el coste es el de la proveedora', () => {
+  const plan = buildPricePlan({ taxPct: 21, hints: { priceGross: 6.3 }, supplier: { wholesaleNet: 3.05, b2b: { account: true, loggedIn: true } } });
+  assert.equal(plan.costNet, 3.05); assert.equal(plan.costSource, 'proveedor B2B');
+});
+
 console.log(`\n${passed} pruebas superadas`);

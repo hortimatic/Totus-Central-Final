@@ -63,7 +63,7 @@ await page.evaluate(async () => {
         brandId: { value: 'b1', source: 'ficha del proveedor' }, supplierId: { value: 's1', source: 'dominio de la URL' }, defaultCategory: { value: '45', source: 'IA' },
         weight: { value: 0.05, source: 'catálogo' }, width: { value: null }, height: { value: null }, depth: { value: null } },
       draft: { name: 'Lemon Lime Drifter Bar Salts 10ml', reference: 'LLD' },
-      validation: { errors: [], warnings: [] }, existing_references: ['LLD-OLD'],
+      validation: { errors: [], warnings: [] }, existing_references: ['LLD-OLD'], b2b: { account: true, loggedIn: false, reason: 'captcha' },
       references: [{ id: 'r1', name: reference.name, pvp: 6.3 }], ref_used: { id: 'r1', name: reference.name, pvp: 6.3 },
       versions: { prompt: 'url-import-2', rules: plan.rulesVersion, schema: true }, import_id: 'imp-1'
     };
@@ -90,6 +90,8 @@ assert.deepEqual(call.catalog.attributes[0], { group: 'Nicotina', values: ['0 mg
 const reviewText = await page.textContent('.odoo-import-review');
 assert.match(reviewText, /Revisa antes de aplicar/);
 assert.match(reviewText, /va como producto aparte/); // aviso de 0 mg quitado
+assert.match(reviewText, /Sin sesión B2B: la web pide captcha/);
+assert.equal(await page.evaluate(() => document.querySelector('[data-odoo-field="importB2bCookie"]').closest('details').open), true);
 assert.match(reviewText, /5\.70/);
 assert.match(reviewText, /6\.30/);
 // nada aplicado todavía

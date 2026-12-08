@@ -1,7 +1,7 @@
 // deno test --allow-env --allow-net=registry.npmjs.org tests/product-import-edge-qa.ts
 // Prueba de extremo a extremo de la importación con un proveedor y un Gemini falsos.
 import { assert, assertEquals, assertThrows } from 'jsr:@std/assert@1';
-import { checkedUrl, importSupplierProduct } from '../supabase/functions/totus-product-vision/index.ts';
+import { checkedUrl, importSupplierProduct, pageShowsLogin } from '../supabase/functions/totus-product-vision/index.ts';
 import { jpegSize } from '../supabase/functions/totus-assistant/assistant-product-photos.js';
 
 const page = `<!doctype html><html><head><title>Lemon Lime Drifter 10ml</title>
@@ -106,4 +106,26 @@ Deno.test('sin clave de Gemini se importa igual y lo indica', async () => {
   assertEquals(res.ai_status, 'no_key');
   assertEquals(res.draft.name, 'Lemon Lime Drifter Bar Salts 10ml');
   assert(res.plan.warnings.some((w: any) => w.code === 'price_from_supplier'));
+});
+
+Deno.test('sesión B2B: una cookie de invitado no cuenta como login', () => {
+  assert(!pageShowsLogin('<a href="/iniciar-sesion">Iniciar sesión</a><script>var prestashop={"customer":{"is_logged":false}}</script>'));
+  assert(pageShowsLogin('<a href="/?mylogout=">Cerrar sesión</a>'));
+  assert(pageShowsLogin('<script>var prestashop={"customer":{"is_logged":true}}</script>'));
+});
+
+Deno.test('sesión aportada a mano: se usa y el coste sale de la proveedora', async () => {
+  let sawCookie = '';
+  const b2bPage = page.replace('</body>', '<script>var productPriceTaxExcluded = 2.95;</script><a href="/?mylogout=">Cerrar sesión</a></body>');
+  const fetcher = async (href: string, init?: RequestInit) => {
+    const u = new URL(href);
+    if (u.hostname === 'www.proveedor.test') return supplierFetch(href);
+    sawCookie = new Headers(init?.headers).get('cookie') || sawCookie;
+    return new Response(b2bPage, { headers: { 'content-type': 'text/html' } });
+  };
+  const res: any = await importSupplierProduct({ ...input, user_hints: { taxPct: 21, b2bCookie: 'PrestaShop-abc=xyz\r\nInjected: 1' } }, fetcher, { admin: null, gemini: { apiKey: '', instructions: '' }, references: { matchedBrand: null, references: [reference] } });
+  assertEquals(sawCookie, 'PrestaShop-abc=xyzInjected: 1');
+  assertEquals(res.b2b.loggedIn, true);
+  assertEquals(res.b2b.manual, true);
+  assertEquals(res.plan.combinations.map((c: any) => c.costNet), [2.95, 2.95]);
 });
