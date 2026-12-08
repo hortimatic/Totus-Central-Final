@@ -413,6 +413,32 @@ export function createTools({client,admin,user,job,files,authorize,delivery=crea
    if(error)throw Error(error.message||'No se pudo guardar el recuerdo.');
    return data||{ok:true,content:contenido};
   }
+  if(name==='crear_marca_cliente_proveedor'){
+   const tipo=String(input.tipo||'').trim().toLowerCase();
+   const nombre=String(input.nombre||'').trim();
+   if(!['marca','cliente','proveedor'].includes(tipo)||!nombre)throw Error('Indica tipo (marca, cliente o proveedor) y nombre.');
+   const mod=tipo==='marca'?'marcas':tipo==='cliente'?'facturacion':'gastos';
+   await authorize(mod,'create');
+   activity.attemptedWrite=true;
+   return mutation('crear_'+tipo,input,async()=>{
+    if(tipo==='marca'){
+     const row={name:nombre,website:String(input.web||'').trim(),email:String(input.email||'').trim(),phone:String(input.telefono||'').trim(),details:{}};
+     const created=check(await client.from('brands').insert(row).select('*').single());
+     collect(created);
+     return {ok:true,tipo,record:created,verified_write:{procedure:'insert:brands',id:created.id}};
+    }
+    const baseRow={name:nombre,tax_id:String(input.nif_cif||'').trim(),email:String(input.email||'').trim(),phone:String(input.telefono||'').trim(),address:String(input.direccion||'').trim(),city:'',postal_code:'',province:'',country:'España',default_payment_method:'',notes:'',active:true,details:{}};
+    if(tipo==='cliente'){
+     const created=check(await client.from('ops_customers').insert(baseRow).select('*').single());
+     collect(created);
+     return {ok:true,tipo,record:created,verified_write:{procedure:'insert:ops_customers',id:created.id}};
+    }
+    const supRow={...baseRow,default_document_kind:'factura',default_vat_rate:21,default_re_rate:0,default_withholding_rate:0,default_deductible_irpf:false,default_deductible_pct:100,source:'totus_ai'};
+    const created=check(await client.from('ops_suppliers').insert(supRow).select('*').single());
+    collect(created);
+    return {ok:true,tipo,record:created,verified_write:{procedure:'insert:ops_suppliers',id:created.id}};
+   });
+  }
   if(name==='olvidar_dato'){
    const id=String(input.id||'').trim();
    if(!id)throw Error('Indica el ID del recuerdo a olvidar.');
