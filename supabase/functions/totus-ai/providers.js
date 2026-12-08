@@ -1,11 +1,12 @@
 import {chat,normalizeChatResponse} from './cloudflare.js';
 import {safeEndpoint,connectionTarget,connectionHeaders,boundedJson,connectionOutputLimit} from '../totus-connections/transport.js';
 export function providerValidationHint(data){
- if(data?.error_type==='HALLUCINATED_ALL_TOOL_CALLS')return 'llamadas de herramientas no válidas';
- const e=data?.error||data,allowed=new Set(['tool_use_failed','invalid_request_error','invalid_request','model_not_found','context_length_exceeded','unsupported_value','tool_choice','max_tokens','max_completion_tokens','messages','tools','model','temperature','reasoning_effort','tool_calls','tool_call_id','name','content','arguments','role','body','missing','string_type','list_type','extra_forbidden','literal_error']);
+ const root=Array.isArray(data)?data[0]:data;
+ if(root?.error_type==='HALLUCINATED_ALL_TOOL_CALLS')return 'llamadas de herramientas no válidas';
+ const e=root?.error||root,allowed=new Set(['tool_use_failed','invalid_request_error','invalid_request','model_not_found','context_length_exceeded','unsupported_value','tool_choice','max_tokens','max_completion_tokens','messages','tools','model','temperature','reasoning_effort','tool_calls','tool_call_id','name','content','arguments','role','body','missing','string_type','list_type','extra_forbidden','literal_error']);
  const hints=[e?.code,e?.param,e?.type].filter(v=>allowed.has(v));
- for(const item of (Array.isArray(data?.detail)?data.detail:[]).slice(0,4)){if(allowed.has(item.type))hints.push(item.type);for(const part of item.loc||[])if(allowed.has(part))hints.push(part);}
- const message=typeof e==='string'?e:typeof e?.message==='string'?e.message:typeof data?.detail==='string'?data.detail:'';
+ for(const item of (Array.isArray(root?.detail)?root.detail:[]).slice(0,4)){if(allowed.has(item.type))hints.push(item.type);for(const part of item.loc||[])if(allowed.has(part))hints.push(part);}
+ const message=typeof e==='string'?e:typeof e?.message==='string'?e.message:typeof root?.detail==='string'?root.detail:'';
  if(/tool[ _-]?call[\s\S]{0,100}(?:id|identifier)[\s\S]{0,100}(?:invalid|length|character|match|found)|(?:invalid|missing)[\s\S]{0,60}tool[ _-]?call[ _-]?id/i.test(message))hints.push('tool_call_identifier');
  if(/(?:content|message)[\s\S]{0,70}(?:null|empty|non.empty|at least)/i.test(message))hints.push('message_content_validation');
  if(/(?:too many|maximum|limit)[\s\S]{0,60}(?:tool calls|messages)/i.test(message))hints.push('conversation_shape');

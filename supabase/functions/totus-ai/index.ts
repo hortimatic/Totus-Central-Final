@@ -222,9 +222,10 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
       try{return await providerChat({...activeConn,model:gm,max_output_tokens:Math.max(Number(activeConn.max_output_tokens||0),8192)},{messages,tools,toolChoice,request});}
       catch(e){lastErr=e;if(!retryableErr(e))throw e;}
      }
-     if(gemKey&&gemKey!==activeConn.secret){
-      for(const gm of gemCandidates){
-       const fallbackConn={protocol:'gemini',endpoint:'https://generativelanguage.googleapis.com/v1beta/models/'+gm+':generateContent',model:gm,auth_kind:'bearer',secret:gemKey,enabled:true,free_confirmed:true,real_data_authorized:true,revision:1,verified_revision:1,max_output_tokens:8192};
+     const nativeKey=activeConn.secret||gemKey;
+     if(nativeKey){
+      for(const gm of [...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash-lite'])]){
+       const fallbackConn={protocol:'gemini',endpoint:'https://generativelanguage.googleapis.com/v1beta/models/'+gm+':generateContent',model:gm,auth_kind:'bearer',secret:nativeKey,enabled:true,free_confirmed:true,real_data_authorized:true,revision:1,verified_revision:1,max_output_tokens:8192};
        try{return await providerChat(fallbackConn,{messages,tools,toolChoice,request});}
        catch(e){lastErr=e;if(!retryableErr(e))throw e;}
       }
