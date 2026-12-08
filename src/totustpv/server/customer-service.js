@@ -1,8 +1,8 @@
 /** Use the SAME verified directory writer and durable publication journal as
  * Central's Customers module. No second customer store or alternate save path. */
-import {writeContactDirectory} from '../../../supabase/functions/totus-connections/contact-directory-write.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
-import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
-import {assertQaTarget} from './qa-policy.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
+import {writeContactDirectory} from '../../../supabase/functions/totus-connections/contact-directory-write.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {assertQaTarget} from './qa-policy.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 export async function writeTpvCustomer({input,scope,websiteKey,websiteName,connection,rpc,request,resolve,qaPolicy=TOTUS_QA_POLICY}){
  assertQaTarget({...connection,website_origin:qaPolicy.origin},scope,qaPolicy);

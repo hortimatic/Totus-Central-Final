@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
-import {WEBSITE_CHOICES} from './website-registry.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
-import {normalizeProductImage} from './productos-image-editor.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
-import {validateProductDraft} from './product-import-validate.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
+import {esc} from './utils.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {WEBSITE_CHOICES} from './website-registry.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {normalizeProductImage} from './productos-image-editor.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {validateProductDraft} from './product-import-validate.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();

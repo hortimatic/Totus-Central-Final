@@ -296,6 +296,9 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     else if (r.marginPct !== null && r.marginPct < minMargin) warnings.push({ code: 'low_margin', message: `${label}: margen ${r.marginPct} %, por debajo del mínimo ${minMargin} %.` });
   }
   const simpleCost = costFor({});
+  if (b2bKnown && supplier.b2b.loggedIn && supplier.b2b.priceUncertain && positive(supplier?.wholesaleNet) && !positive(hints?.costNet)) {
+    warnings.push({ code: 'b2b_price_uncertain', message: `Revisa el coste: la web no indica si el precio de mayorista (${round2(supplier.wholesaleNet)} €) lleva IVA; se ha tomado como neto.` });
+  }
   if (!catalogCostAllowed && !positive(hints?.costNet) && !positive(supplier?.wholesaleNet)) {
     const suggestion = catalogCostFor(priced[0]?.attributes || {});
     const why = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña no entran', no_account: 'no hay acceso B2B guardado en APIs', not_confirmed: 'no se pudo confirmar la sesión', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso' }[supplier.b2b.reason] || 'sin sesión B2B';
