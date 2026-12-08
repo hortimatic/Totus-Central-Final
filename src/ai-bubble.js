@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {esc} from './utils.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -160,8 +160,8 @@ async function removeUniformBgCanvas(dataUrl){
 export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThread=null,saveThread=null}){
  let root=null,fab=null,panel=null,config=normalizeAiZoneConfig(null);
  let open=false,busy=false,voiceOn=false,listening=false,recognition=null,speechToken=0,settingsOpen=false,idleTimer=null,anticTimer=null,anticClearTimer=null,activeAudio=null,activeMode='general';
- const THREAD_KEY='totus_ai_bubble_thread_v2:';
- let threadOwner=null,threadRevision=0,threadLoadedRemote=false;
+ const THREAD_KEY='totus_ai_bubble_thread_v3:';
+ let threadOwner=null,threadRevision=0,threadLoadedRemote=false,serverRevision=null,privateChat=false;
  let messages=[],alerts=[],pendingFiles=[];
  function setThreadOwner(owner){
   if(threadOwner===owner)return;
@@ -179,7 +179,48 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    const slim=full.map(m=>({role:m.role,text:m.text,...(m.context_note?{context_note:m.context_note}:{})}));
    try{localStorage.setItem(THREAD_KEY+owner,JSON.stringify(slim));}catch{}
   }
-  if(saveThread)void Promise.resolve(saveThread(full.map(({files,...message})=>message),owner)).catch(()=>{});
+
+ }
+
+ function useServerThread(data){
+  if(!Array.isArray(data?.messages)||!Number.isSafeInteger(data.revision))return;
+  if(serverRevision!==null&&data.revision<serverRevision)return;
+  const previous=messages.slice();
+  messages=data.messages.slice(-40).map(m=>{
+   const index=previous.findIndex(p=>p.role===m.role&&p.text===m.text);
+   return index<0?m:{...previous.splice(index,1)[0],...m};
+  });
+  serverRevision=data.revision;
+  persistThread();
+  renderMessages();
+ }
+ async function refreshThread(){
+  if(!loadThread||!threadOwner||busy)return;
+  const owner=threadOwner,revision=threadRevision;
+  try{
+   const data=await loadThread(owner);
+   if(revision===threadRevision&&!busy)useServerThread(data);
+  }catch{}
+ }
+ async function editThread(index){
+  if(!saveThread||!threadOwner||busy||serverRevision===null)return;
+  const owner=threadOwner,revision=threadRevision;
+  const next=(index===null?[]:messages.filter((_,i)=>i!==index))
+   .filter(m=>['user','assistant'].includes(m.role)).map(({role,text,context_note})=>({role,text,context_note}));
+  try{
+   const data=await saveThread(next,owner,serverRevision);
+   if(revision===threadRevision)useServerThread(data);
+  }catch(error){
+   if(revision!==threadRevision)return;
+   if(error?.thread)useServerThread(error.thread);
+   messages.push({role:'error',text:error?.thread?'La conversación cambió. Comprueba los mensajes y vuelve a intentarlo.':String(error?.message||error)});
+   renderMessages();
+  }
+ }
+ function openPrivateChat(){
+  if(!threadOwner)return;
+  ensureMounted();root.hidden=false;open=true;panel.hidden=false;privateChat=true;
+  renderModes();positionElements();void refreshThread();
  }
 
  function loadUserPrefs(){
@@ -634,8 +675,9 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   if(sendBtn)sendBtn.disabled=true;
   try{
    const history=messages.slice(-40,-1).map(m=>({role:m.role==='user'?'user':'assistant',text:m.role==='assistant'&&m.context_note?`${m.text}\n[Contexto: ${m.context_note}]`:m.text}));
+   const id=crypto.randomUUID();
    let res,lastNetErr=null;
-   const askWithTimeout=()=>Promise.race([ask(sendText,history,attachments,activeMode,owner),new Promise((_,rej)=>setTimeout(()=>rej(Error('Tiempo de espera agotado (timed out)')),150000))]);
+   const askWithTimeout=()=>Promise.race([ask(sendText,history,attachments,activeMode,owner,id,privateChat),new Promise((_,rej)=>setTimeout(()=>rej(Error('Tiempo de espera agotado (timed out)')),150000))]);
    for(let attempt=0;attempt<2;attempt++){
     try{
      if(revision!==threadRevision)return;
@@ -647,7 +689,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
      lastNetErr=err;
      const msg=String(err?.message||err||'');
      const isTimeout=/timed out|timeout|tiempo de espera agotado/i.test(msg);
-     if(attempt===1||isTimeout||!/\b(502|503|504)\b/.test(msg))throw err;
+     if(err?.code||attempt===1||isTimeout||!/\b(502|503|504)\b/.test(msg))throw err;
      if(subEl)subEl.textContent='Cambiando a servidor de respaldo…';
      await new Promise(r=>setTimeout(r,700));
     }
@@ -657,7 +699,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    const contextNote=String(res?.context_note||'').trim().slice(0,1500);
    const filesOut=Array.isArray(res?.files)?res.files:[];
    messages.push({role:'assistant',text:reply,...(contextNote?{context_note:contextNote}:{}),imageUrl:res?.imageUrl||null,imageName:res?.imageName||null,files:filesOut});
-   persistThread();
+   if(res?.thread)useServerThread(res.thread);
+   else persistThread();
    renderMessages();
    void speak(reply);
    if(res?.navigate&&typeof onNavigate==='function')setTimeout(()=>{if(revision===threadRevision)onNavigate(res.navigate);},220);
@@ -850,7 +893,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    open=!open;
    panel.hidden=!open;
    resetIdleTimer();
-   if(open){positionElements();panel.querySelector('[data-bubble-input]')?.focus();}
+   if(open){privateChat=false;void refreshThread();positionElements();panel.querySelector('[data-bubble-input]')?.focus();}
   });
 
   panel.addEventListener('dragover',e=>{e.preventDefault();panel.classList.add('drag-over');});
@@ -889,11 +932,11 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    }
    if(e.target.closest('[data-bs-full-zone]')){open=false;panel.hidden=true;onNavigate('zona_ia');return;}
    if(e.target.closest('[data-bubble-voice]')){voiceOn=!voiceOn;if(!voiceOn)stopVoice();renderPanelContent();return;}
-   if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){messages=[];persistThread();renderMessages();}return;}
+   if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){void editThread(null);}return;}
    if(e.target.closest('[data-bubble-antic]')){triggerPetAntic();return;}
    if(e.target.closest('[data-bubble-mic]')){toggleVoiceInput();return;}
    const delBtn=e.target.closest('[data-msg-del]');
-   if(delBtn){const i=Number(delBtn.dataset.msgDel);if(Number.isInteger(i)&&i>=0&&i<messages.length){messages.splice(i,1);persistThread();renderMessages();}return;}
+   if(delBtn){const i=Number(delBtn.dataset.msgDel);if(Number.isInteger(i)&&i>=0&&i<messages.length){void editThread(i);}return;}
    const spkBtn=e.target.closest('[data-msg-speak]');
    if(spkBtn){const m=messages[Number(spkBtn.dataset.msgSpeak)];if(m?.text)void speak(m.text,true);return;}
    if(e.target.closest('[data-bubble-attach]')){fileInput.click();return;}
@@ -1229,14 +1272,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);};
   if(loadThread&&threadOwner&&!threadLoadedRemote){
    threadLoadedRemote=true;
-   const owner=threadOwner,revision=threadRevision;
-   void Promise.resolve(loadThread(owner)).then(remote=>{
-    if(revision===threadRevision&&Array.isArray(remote)&&remote.length&&!messages.length){
-     messages=remote.slice(-40);
-     try{localStorage.setItem(THREAD_KEY+owner,JSON.stringify(messages));}catch{}
-     renderMessages();
-    }
-   }).catch(()=>{});
+   void refreshThread();
   }
  }
 
@@ -1267,7 +1303,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   renderPanelContent();
   if(typeof window!=='undefined'){
    window.totusOpenAiBubble=(promptText,mode='general')=>{
-    ensureMounted();root.hidden=false;activeMode=mode;open=true;panel.hidden=false;renderModes();positionElements();
+    ensureMounted();root.hidden=false;privateChat=false;activeMode=mode;open=true;panel.hidden=false;renderModes();positionElements();
+    void refreshThread();
     if(promptText)void sendPrompt(promptText);
    };
   }
@@ -1282,6 +1319,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   threadRevision++;
   threadOwner=null;
   threadLoadedRemote=false;
+  serverRevision=null;
+  privateChat=false;
   busy=false;
   if(typeof window!=='undefined')delete window.totusOpenAiBubble;
   fab?._cleanupPhysics?.();
@@ -1293,5 +1332,5 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   root?.remove();root=null;fab=null;panel=null;open=false;messages=[];alerts=[];pendingFiles=[];
  }
 
- return {updateConfig,setAlerts,resetPosition,setThreadOwner,destroy};
+ return {updateConfig,setAlerts,resetPosition,setThreadOwner,destroy,openPrivateChat,refreshThread};
 }

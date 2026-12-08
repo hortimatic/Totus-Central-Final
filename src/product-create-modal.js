@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
-import {WEBSITE_CHOICES} from './website-registry.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
-import {normalizeProductImage} from './productos-image-editor.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
-import {validateProductDraft} from './product-import-validate.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {esc} from './utils.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {WEBSITE_CHOICES} from './website-registry.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {normalizeProductImage} from './productos-image-editor.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {validateProductDraft} from './product-import-validate.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -522,7 +522,7 @@ function mountOdooCard(container, {
         </div>
         <details class="odoo-field stack" style="margin-top:10px" ${state.importB2bCookie || state.importReview?.b2b?.reason === 'captcha' ? 'open' : ''}>
           <summary style="cursor:pointer;font-weight:600">Sesión B2B manual (solo si la web pide captcha)</summary>
-          <p class="odoo-inline-note" style="margin:6px 0">Inicia sesión tú en la web de la proveedora. En esa pestaña pulsa F12 › Red, recarga, abre la primera petición y copia el valor de <strong>Cookie</strong>. Pégalo aquí: se usa solo para esta importación y no se guarda.</p>
+          <p class="odoo-inline-note" style="margin:6px 0">Inicia sesión tú en la web de la proveedora. En esa pestaña pulsa F12 › Red, recarga, abre la primera petición y copia el valor de <strong>Cookie</strong>. Pégalo aquí. Si da acceso, Totus la guarda cifrada y la reutiliza en las próximas importaciones de esa web hasta que caduque (máx. 14 días); solo hay que volver a pegarla cuando lo pida.</p>
           <input type="password" autocomplete="off" data-odoo-field="importB2bCookie" value="${h(state.importB2bCookie)}" placeholder="PrestaShop-xxxx=...; PHPSESSID=...">
         </details>
       </div>
@@ -1509,7 +1509,7 @@ function mountOdooCard(container, {
             reference: !initialProduct && String(state.reference || '').trim() ? String(state.reference).trim() : null,
             b2bCookie: String(state.importB2bCookie || '').trim() || null
           };
-          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints);
+          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints, state.activeStoreTab);
           state.importRefUsed = res?.ref_used || null;
           if (res?.plan) {
             // Servidor nuevo: nada se vuelca al formulario hasta que el usuario lo revisa.

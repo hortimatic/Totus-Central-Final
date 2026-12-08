@@ -1,4 +1,4 @@
-import {createDeploymentPolicyRegistry} from './deployment-policy-registry.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {createDeploymentPolicyRegistry} from './deployment-policy-registry.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
 /** Uses the authenticated user's RPC projection, before privileged clients or
  * native credentials. A registered target alone never grants a workstation. */
 export async function loadRegisteredTpvPolicy({scoped,connectionId}){

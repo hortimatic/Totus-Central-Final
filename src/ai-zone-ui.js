@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=3bd0029e641c995510bf04e75b55770e6acbc4e6';
+import {esc} from './utils.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Crear/editar fichas y buscar productos por descripción aproximada, sabor o demo.'},
@@ -86,9 +86,9 @@ export function normalizeAiZoneConfig(raw){
  };
 }
 
-export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Zona IA · Asistenta y Burbuja</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en TotusCentral.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Abrir Chat</button><button type="button" class="btn primary" data-aiz="save">Guardar Zona IA</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div></article>';
+export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Zona IA · Asistenta y Burbuja</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en TotusCentral.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button><button type="button" class="btn primary" data-aiz="save">Guardar Zona IA</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div></article>';
 
-export function createAiZoneUI({rpc,actor,allowed,speakNeural=null,onOpenApis=()=>{},onOpenChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
+export function createAiZoneUI({rpc,actor,allowed,speakNeural=null,onOpenApis=()=>{},onOpenChat=()=>{},onOpenTeamChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
  let host=null,epoch=0,busy=false,dirty=false,revision=0,config=normalizeAiZoneConfig(null),usageSummary=null,voiceCleanup=null;
  const active=(el,gen,owner)=>host===el&&epoch===gen&&actor()===owner&&allowed()&&el.isConnected;
  const dispose=()=>{epoch++;voiceCleanup?.();voiceCleanup=null;host=null;busy=false;dirty=false;};
@@ -298,6 +298,7 @@ export function createAiZoneUI({rpc,actor,allowed,speakNeural=null,onOpenApis=()
    const act=btn.dataset.aiz;
    if(act==='open-apis')return void onOpenApis();
    if(act==='open-chat')return void onOpenChat();
+   if(act==='open-team-chat')return void onOpenTeamChat();
    if(act==='save')return void saveNow();
    if(act==='reset-pos'){onResetBubble();if(status)status.textContent='Posición de la burbuja restablecida.';return;}
    if(act==='refresh-usage'){
