@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
-import {createCentralStoreData} from './central-store-data.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
-import {centralDefaultCatalogue} from './central-product-adapter.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
+import {esc} from './utils.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
+import {createCentralStoreData} from './central-store-data.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
+import {centralDefaultCatalogue} from './central-product-adapter.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
 
 const names={sales:['Ventas','venta'],products:['Productos','producto'],customers:['Clientes','cliente'],suppliers:['Proveedores','proveedor'],brands:['Marcas','marca']};
 export const localStoreHost=(kind,external='')=>`<section class="card card-pad" data-local-store-workspace="${kind}"><p role="status">Consultando establecimientos…</p></section>${external?`<details class="card card-pad" style="margin-top:18px"><summary>Webs conectadas y referencias generales</summary>${external}</details>`:''}`;

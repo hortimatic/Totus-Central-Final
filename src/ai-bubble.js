@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=87741ed35ed88dd45e92e5dddce245bc9ba56c47';
+import {esc} from './utils.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -639,6 +639,23 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    renderMessages();
    void speak(reply);
    if(res?.navigate&&typeof onNavigate==='function')setTimeout(()=>onNavigate(res.navigate),220);
+   if(res?.ui_action?.type==='product_create'){
+    setTimeout(async()=>{
+     for(let i=0;i<24&&typeof window.totusOpenProductCreateModal!=='function';i++)await new Promise(r=>setTimeout(r,150));
+     if(typeof window.totusOpenProductCreateModal==='function'){
+      await window.totusOpenProductCreateModal({});
+      if(res.ui_action.url){
+       const urlInput=document.querySelector('#totusOdooProductModal [data-odoo-field="importUrl"]');
+       if(urlInput){
+        urlInput.value=res.ui_action.url;
+        urlInput.dispatchEvent(new Event('input',{bubbles:true}));
+        urlInput.dispatchEvent(new Event('change',{bubbles:true}));
+        document.querySelector('#totusOdooProductModal [data-odoo-action="import-url"]')?.click();
+       }
+      }
+     }
+    },380);
+   }
    busy=false;
    fab?.classList.remove('is-working');
    if((config.bubble.mascot_style||'cat_real')==='chico_gafas'||(config.bubble.mascot_style||'cat_real')==='chica_rock'||(config.bubble.mascot_style||'cat_real')==='cat_real'){
