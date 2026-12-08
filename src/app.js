@@ -776,8 +776,6 @@ async function refresh(message='',{route=null,initialProfile=null}={}){
 }
 // Fetch before rendering the target so delayed reads never overwrite a new form.
 async function navigateModule(route,el=null,prepare=null){
- const wantsCotejos=route==='cotejos';
- if(wantsCotejos){route='stock';}
  if(writeInProgress){toast('Espera a que termine la operación en curso.');return;}
  if(!state.user)return;
  if(!can(route,'view')){toast('No tienes permiso para acceder a esta sección.','bad');return;}
@@ -799,7 +797,6 @@ async function navigateModule(route,el=null,prepare=null){
   applyInterfaceAppearance(personalInterfaceSettings(state).appearance_config);
   render();
   window.scrollTo({top:0,left:0,behavior:'instant'});$('#content').scrollTop=0;
-  if(wantsCotejos){setTimeout(()=>{const target=document.querySelector('[data-stock-receipts], .tpv-stock-history-card, #stockRoot h2');target?.scrollIntoView({behavior:'smooth',block:'start'});},120);}
   if(isAuditPanelVisible())void refreshAuditPanel();
   if(isStoragePanelVisible())void refreshStoragePanel();
   if(route==='cotejos')await stockAction('stock-refresh',el||{}, {render,createStoredDocument,previewDocument,fileSha256});
