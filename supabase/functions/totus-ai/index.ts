@@ -210,8 +210,9 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
     throw Error('No hay lector configurado para este archivo.');
    },request,activity:{attemptedWrite:false},aiZoneConfig,geminiKey:keyForGemini});
    const rawModel=String(aiZoneConfig?.model||activeConn?.model||'');
-   const chosenGeminiModel=['gemini-3.8-flash','gemini-2.5-flash','gemini-2.5-flash-lite'].includes(rawModel)?rawModel:'gemini-2.5-flash';
-   const gemCandidates=[...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.8-flash'])];
+   const chosenGeminiModel=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'].includes(rawModel)?rawModel:'gemini-2.5-flash';
+   const gemCandidates=[...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-3.8-flash','gemini-2.0-flash'])];
+   const retryableErr=(e:any)=>/404|500|502|503|504|429|timed out|abort|no longer available/i.test(String(e?.message||''));
    const providerFn=async(messages:any,tools:any,toolChoice:any)=>{
     if(activeConn){
      const isGem=/generativelanguage\.googleapis\.com/i.test(activeConn.endpoint||'');
@@ -219,7 +220,14 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
      let lastErr:any=null;
      for(const gm of gemCandidates){
       try{return await providerChat({...activeConn,model:gm,max_output_tokens:Math.max(Number(activeConn.max_output_tokens||0),8192)},{messages,tools,toolChoice,request});}
-      catch(e){lastErr=e;if(!/404|500|502|503|504|429|timed out|abort|no longer available/i.test(String(e?.message||'')))throw e;}
+      catch(e){lastErr=e;if(!retryableErr(e))throw e;}
+     }
+     if(gemKey&&gemKey!==activeConn.secret){
+      for(const gm of gemCandidates){
+       const fallbackConn={protocol:'gemini',endpoint:'https://generativelanguage.googleapis.com/v1beta/models/'+gm+':generateContent',model:gm,auth_kind:'bearer',secret:gemKey,enabled:true,free_confirmed:true,real_data_authorized:true,revision:1,verified_revision:1,max_output_tokens:8192};
+       try{return await providerChat(fallbackConn,{messages,tools,toolChoice,request});}
+       catch(e){lastErr=e;if(!retryableErr(e))throw e;}
+      }
      }
      throw lastErr;
     }
@@ -229,7 +237,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
     for(const gm of gemCandidates){
      const geminiConn={protocol:'gemini',endpoint:'https://generativelanguage.googleapis.com/v1beta/models/'+gm+':generateContent',model:gm,auth_kind:'bearer',secret:gemKey,enabled:true,free_confirmed:true,real_data_authorized:true,revision:1,verified_revision:1,max_output_tokens:8192};
      try{return await providerChat(geminiConn,{messages,tools,toolChoice,request});}
-     catch(e){lastErr=e;if(!/404|no longer available/i.test(String(e?.message||'')))throw e;}
+     catch(e){lastErr=e;if(!retryableErr(e))throw e;}
     }
     throw lastErr;
    };
