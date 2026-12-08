@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=f8027e4888d942637bf1236660d6309701928749';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=f8027e4888d942637bf1236660d6309701928749';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=d5630659cf1d5ef6fefdb1cc49c2683544fc2b99';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d5630659cf1d5ef6fefdb1cc49c2683544fc2b99';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -34,7 +34,9 @@ export function createStockWorkspace({
   applyInventory = null,
   confirmAction = async msg => globalThis.confirm?.(msg) ?? false,
   request = fetch,
-  storage = globalThis.localStorage
+  storage = globalThis.localStorage,
+  renderCotejo = null,
+  onOpenCotejo = null
 } = {}) {
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
   let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
@@ -735,10 +737,13 @@ export function createStockWorkspace({
     const nav = `<nav class="module-tabs" aria-label="Stock">
       <button type="button" class="tab ${tab === 'stock' ? 'active' : ''}" data-stock-tab="stock">Entradas</button>
       <button type="button" class="tab ${tab === 'inventory' ? 'active' : ''}" data-stock-tab="inventory">Inventario</button>
+      ${renderCotejo ? `<button type="button" class="tab ${tab === 'cotejo' ? 'active' : ''}" data-stock-tab="cotejo">Cotejo</button>` : ''}
     </nav>`;
 
     let body = '';
-    if (!stores.length) {
+    if (tab === 'cotejo' && renderCotejo) {
+      body = `<div data-stock-cotejo>${renderCotejo()}</div>`;
+    } else if (!stores.length) {
       body = `<section class="tpv-activation" aria-busy="${busy}"><header class="tpv-entry-heading"><div><span class="tpv-entry-eyebrow">GESTIÓN DE STOCK</span><h3>${busy ? 'Cargando Stock…' : 'Stock'}</h3></div></header>${busy ? '<p class="tpv-entry-loading" role="status">Consultando tiendas y catálogo…</p>' : '<p class="note" role="status">No hay tiendas conectadas disponibles.</p>'}</section>`;
     } else if (tab === 'inventory') {
       body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, canCreate: canCreateProduct() && !!onNewProduct, gunMatches });
@@ -1099,7 +1104,10 @@ export function createStockWorkspace({
         variantItems = [];
         gunMatches = [];
         infoProduct = null;
-        if (tab === 'inventory') {
+        if (tab === 'cotejo') {
+          render();
+          if (onOpenCotejo) await onOpenCotejo();
+        } else if (tab === 'inventory') {
           const s = storeObj();
           if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
           await reloadCatalogue();
@@ -1440,6 +1448,15 @@ export function createStockWorkspace({
       inventory.reset();
     },
     hasDraft: () => intake.hasDraft() || inventory.hasDraft(),
-    requestLeave: () => confirmAction('Hay cambios de Stock o Inventario sin guardar. ¿Salir de todos modos?')
+    requestLeave: () => confirmAction('Hay cambios de Stock o Inventario sin guardar. ¿Salir de todos modos?'),
+    refreshCotejo: () => {
+      if (tab !== 'cotejo' || !renderCotejo) return;
+      const box = host?.querySelector('[data-stock-cotejo]');
+      if (box) box.innerHTML = renderCotejo();
+      else render();
+    },
+    openTab: next => {
+      if (['stock', 'inventory', 'cotejo'].includes(next)) tab = next;
+    }
   };
 }

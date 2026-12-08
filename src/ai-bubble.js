@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=f8027e4888d942637bf1236660d6309701928749';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=f8027e4888d942637bf1236660d6309701928749';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=f8027e4888d942637bf1236660d6309701928749';
+import {esc} from './utils.js?v=d5630659cf1d5ef6fefdb1cc49c2683544fc2b99';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=d5630659cf1d5ef6fefdb1cc49c2683544fc2b99';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d5630659cf1d5ef6fefdb1cc49c2683544fc2b99';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -1076,6 +1076,12 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   ensureMounted();
   root.hidden=false;
   renderPanelContent();
+  if(typeof window!=='undefined'){
+   window.totusOpenAiBubble=(promptText,mode='general')=>{
+    ensureMounted();root.hidden=false;activeMode=mode;open=true;panel.hidden=false;renderModes();positionElements();
+    if(promptText)void sendPrompt(promptText);
+   };
+  }
  }
 
  function setAlerts(nextAlerts){

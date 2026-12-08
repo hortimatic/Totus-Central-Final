@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=f8027e4888d942637bf1236660d6309701928749');
-@import url('./totustpv/central-cash.css?v=f8027e4888d942637bf1236660d6309701928749');
+@import url('./totustpv/billing.css?v=d5630659cf1d5ef6fefdb1cc49c2683544fc2b99');
+@import url('./totustpv/central-cash.css?v=d5630659cf1d5ef6fefdb1cc49c2683544fc2b99');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -750,6 +750,21 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:
 @media(max-width:600px){.stock-filters>label,.stock-filters>label:has(#stockQuery),.stock-filters>label:has(#stockLibraryQuery){min-width:0;flex:1 1 100%}.stock-filters>.btn{flex:1}.stock-source{padding:12px}.stock-modal>label.check-field{font-size:13px}}
 
 .stock-supplier-field>label{font-size:12px;font-weight:750;color:#596579}
+.cotejo-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.cotejo-kpi{padding:12px 14px;border-radius:14px;border:1px solid var(--border,rgba(148,163,184,.25));background:var(--surface-2,rgba(248,250,252,.75));display:flex;flex-direction:column;gap:4px}
+.cotejo-kpi span{font-size:.78rem;color:var(--muted,#64748b);font-weight:600}
+.cotejo-kpi strong{font-size:1.35rem;line-height:1.1;color:var(--text,#0f172a)}
+.cotejo-kpi.warn{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+.cotejo-kpi.ok{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.08)}
+.cotejo-kpi.info{border-color:rgba(37,99,235,.28);background:rgba(37,99,235,.06)}
+.cotejo-stepper{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cotejo-step-pill{font-size:.8rem;font-weight:600;padding:5px 12px;border-radius:999px;border:1px solid var(--border,rgba(148,163,184,.3));background:var(--surface-2,#f8fafc);color:var(--muted,#64748b)}
+.cotejo-step-pill.active{border-color:#2563eb;background:rgba(37,99,235,.1);color:#1d4ed8}
+.cotejo-step-pill.done{border-color:#10b981;background:rgba(16,185,129,.12);color:#047857}
+.cotejo-doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0 14px}
+.cotejo-doc-col{padding:10px 14px;border-radius:12px;border:1px solid var(--border,rgba(148,163,184,.25));display:flex;flex-direction:column;gap:3px;font-size:.86rem}
+.cotejo-doc-col.ok{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.07)}
+.cotejo-doc-col.missing{border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.07)}
 
 /* Pricing: preserve the existing cards while making each variant readable. */
 /* Only animate drawer movement; a viewport change must not animate its height over the page. */
