@@ -249,10 +249,23 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   if (baseNet === null) errors.push({ code: 'no_price', message: 'No hay PVP: indícalo o elige un producto de referencia de tu catálogo.' });
   else if (baseNet <= 0) errors.push({ code: 'price_not_positive', message: 'El precio base sale negativo o cero con esos impactos. Revisa el PVP o los impactos.' });
 
-  // Coste neto (sin IVA)
+  // Coste neto (sin IVA). Regla acordada con Diego (08/12): sin sesión B2B confirmada
+  // en la proveedora no se pone coste; el del catálogo solo se sugiere en un aviso.
+  const b2bKnown = supplier && typeof supplier.b2b === 'object' && supplier.b2b !== null;
+  const catalogCostAllowed = !b2bKnown || Boolean(supplier.b2b.loggedIn);
+  const catalogCostFor = attrs => {
+    if (!family) return { amount: null, source: 'sin coste' };
+    const key = Object.entries(attrs).map(([g, v]) => impactKey(g, v)).sort().join('&');
+    if (key && family.costs[key]) return { amount: family.costs[key], source: 'catálogo (misma variación)' };
+    const any = Object.values(family.costs);
+    if (positive(reference?.wholesale_price)) return { amount: positive(reference.wholesale_price), source: 'catálogo (referencia)' };
+    if (any.length) return { amount: Math.max(...any), source: 'catálogo (referencia)' };
+    return { amount: null, source: 'sin coste' };
+  };
   const costFor = attrs => {
     if (positive(hints?.costNet)) return { amount: positive(hints.costNet), source: 'usuario' };
     if (positive(supplier?.wholesaleNet)) return { amount: positive(supplier.wholesaleNet), source: 'proveedor B2B' };
+    if (!catalogCostAllowed) return { amount: null, source: 'sin sesión B2B' };
     if (family) {
       const key = Object.entries(attrs).map(([g, v]) => impactKey(g, v)).sort().join('&');
       if (key && family.costs[key]) return { amount: family.costs[key], source: 'catálogo (misma variación)' };
@@ -283,10 +296,15 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     else if (r.marginPct !== null && r.marginPct < minMargin) warnings.push({ code: 'low_margin', message: `${label}: margen ${r.marginPct} %, por debajo del mínimo ${minMargin} %.` });
   }
   const simpleCost = costFor({});
+  if (!catalogCostAllowed && !positive(hints?.costNet) && !positive(supplier?.wholesaleNet)) {
+    const suggestion = catalogCostFor(priced[0]?.attributes || {});
+    const why = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña no entran', no_account: 'no hay acceso B2B guardado en APIs', not_confirmed: 'no se pudo confirmar la sesión', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso' }[supplier.b2b.reason] || 'sin sesión B2B';
+    warnings.push({ code: 'no_b2b_cost', message: `Coste vacío: ${why}${supplier.host ? ` en ${supplier.host}` : ''}. Indícalo a mano${suggestion.amount ? ` (en tu catálogo esta familia cuesta ${round2(suggestion.amount)} €)` : ''}.` });
+  }
   const simple = !priced.length;
   const simpleMargin = simple && baseNet && simpleCost.amount ? round2(((baseNet - simpleCost.amount) / baseNet) * 100) : null;
   if (simple && simpleMargin !== null && simpleMargin < 0) errors.push({ code: 'negative_margin', message: 'El PVP queda por debajo del coste.' });
-  if (!simpleCost.amount && simple) warnings.push({ code: 'no_cost', message: 'No hay coste neto: indícalo para controlar el margen.' });
+  if (!simpleCost.amount && simple && catalogCostAllowed) warnings.push({ code: 'no_cost', message: 'No hay coste neto: indícalo para controlar el margen.' });
 
   // Impactos que proponía la IA y que no coinciden con los aplicados (solo aviso)
   if (aiImpacts && typeof aiImpacts === 'object') {
@@ -310,6 +328,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     combinations: priced,
     totalCombinations: total,
     reference: family ? { name: family.referenceName, approximate: family.approximate } : null,
+    b2b: b2bKnown ? supplier.b2b : null,
     errors,
     warnings
   };

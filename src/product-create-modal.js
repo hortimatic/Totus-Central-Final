@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
-import {WEBSITE_CHOICES} from './website-registry.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
-import {normalizeProductImage} from './productos-image-editor.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
-import {validateProductDraft} from './product-import-validate.js?v=cd4339397f1f98b1bbbbdeac8e2cb2b25afe32a0';
+import {esc} from './utils.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
+import {WEBSITE_CHOICES} from './website-registry.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
+import {normalizeProductImage} from './productos-image-editor.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
+import {validateProductDraft} from './product-import-validate.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -317,6 +317,7 @@ function mountOdooCard(container, {
     importPriceMode: 'max',
     importAppliedId: null,
     importExistingRefs: [],
+    importB2bCookie: '',
     removeBackground: true
   };
 
@@ -519,6 +520,11 @@ function mountOdooCard(container, {
           <span>Detalles e indicaciones para la IA antes de importar</span>
           <textarea rows="10" data-odoo-field="importNotes" placeholder="Añade aquí datos que no aparezcan en la web del proveedor o instrucciones concretas para este producto (ej.: formato 10ml con nicotina 5/10/15/20mg, compatibilidades, material, advertencias TPD, enfoque SEO...).">${h(state.importNotes)}</textarea>
         </div>
+        <details class="odoo-field stack" style="margin-top:10px" ${state.importB2bCookie || state.importReview?.b2b?.reason === 'captcha' ? 'open' : ''}>
+          <summary style="cursor:pointer;font-weight:600">Sesión B2B manual (solo si la web pide captcha)</summary>
+          <p class="odoo-inline-note" style="margin:6px 0">Inicia sesión tú en la web de la proveedora. En esa pestaña pulsa F12 › Red, recarga, abre la primera petición y copia el valor de <strong>Cookie</strong>. Pégalo aquí: se usa solo para esta importación y no se guarda.</p>
+          <input type="password" autocomplete="off" data-odoo-field="importB2bCookie" value="${h(state.importB2bCookie)}" placeholder="PrestaShop-xxxx=...; PHPSESSID=...">
+        </details>
       </div>
       ${renderImportReview(state.importReview, state, { h, meta, picks: state.importPicks })}
     </div>`;
@@ -1500,7 +1506,8 @@ function mountOdooCard(container, {
             taxPct: toNum(state.taxPct),
             priceGrossMode: state.importPriceMode === 'base' ? 'base' : 'max',
             referenceProductId: state.importReferenceId || null,
-            reference: !initialProduct && String(state.reference || '').trim() ? String(state.reference).trim() : null
+            reference: !initialProduct && String(state.reference || '').trim() ? String(state.reference).trim() : null,
+            b2bCookie: String(state.importB2bCookie || '').trim() || null
           };
           const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints);
           state.importRefUsed = res?.ref_used || null;
