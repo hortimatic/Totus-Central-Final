@@ -1,4 +1,4 @@
-import {productInputValue,textValue} from './productos-core.js?v=aec999f0f7b7b230a04e8de82166c0656c2c1d5b';
+import {productInputValue,textValue} from './productos-core.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
 
 export const PRODUCT_TABLE_FIELDS=Object.freeze({name:'name',reference:'reference',ean13:'ean13',cost:'wholesale_price',price:'price',weight:'weight',width:'width',height:'height',depth:'depth',active:'active',visibility:'visibility',available_for_order:'available_for_order'});
 // Each row owns its native fingerprint and durable request ID. An uncertain PUT

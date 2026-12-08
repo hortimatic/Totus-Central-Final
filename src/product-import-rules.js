@@ -1,0 +1,316 @@
+// Reglas deterministas para el alta de productos desde la URL de un proveedor.
+// La IA extrae datos y redacta textos; el dinero (precio base, impactos por
+// variación, coste y márgenes) se calcula aquí, siempre igual para los mismos
+// datos. Se usa en la Edge Function totus-product-vision y en el navegador.
+
+export const RULES_VERSION = 'import-rules-1';
+export const MAX_COMBINATIONS = 50;
+export const DEFAULT_TAX_PCT = 21;
+
+const round = (value, digits = 6) => {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return 0;
+  const f = 10 ** digits;
+  return Math.round((n + Number.EPSILON) * f) / f;
+};
+export const round2 = value => round(value, 2);
+export const num = value => {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(typeof value === 'string' ? value.replace(',', '.').replace(/[^\d.+-]/g, '') : value);
+  return Number.isFinite(n) ? n : null;
+};
+const positive = value => {
+  const n = num(value);
+  return n !== null && n > 0 ? n : null;
+};
+
+// "10mg", "10 MG", "10 mg/ml" -> "10mg"; "Azul " -> "azul".
+export function canonValue(value) {
+  return String(value ?? '')
+    .normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/(\d)[.,](\d)/g, '$1.$2')
+    .replace(/\s*mg\s*\/\s*ml\b/g, 'mg')
+    .replace(/\s+/g, '')
+    .trim();
+}
+const groupSynonyms = [
+  ['nicotina', 'nicotine', 'nic', 'concentracion', 'concentraciondenicotina', 'mg', 'nicotinamg', 'graduacion'],
+  ['color', 'colour', 'colores', 'acabado'],
+  ['capacidad', 'volumen', 'tamano', 'size', 'formato', 'ml'],
+  ['sabor', 'sabores', 'flavor', 'flavour', 'aroma'],
+  ['resistencia', 'ohm', 'ohmios', 'resistance', 'coil']
+];
+export function canonGroup(name) {
+  const c = canonValue(name).replace(/[^a-z0-9]/g, '');
+  const hit = groupSynonyms.find(list => list.includes(c));
+  return hit ? hit[0] : c;
+}
+export const isNicotineGroup = name => canonGroup(name) === 'nicotina';
+const isZeroNicotine = value => /^0+(?:[.,]0+)?(?:mg)?$/.test(canonValue(value));
+
+// ---------------------------------------------------------------------------
+// 1. Variaciones: limpiar, filtrar y casar con los atributos reales de la tienda
+// ---------------------------------------------------------------------------
+
+/**
+ * @param {Record<string,string[]>} detected  grupos detectados {"Nicotina": ["10 mg","20 mg"]}
+ * @param {{group:string, values:string[]}[]} storeAttributes  atributos de PrestaShop de la tienda
+ * @param {{zeroNicotineSeparate?:boolean, familyValues?:Set<string>|null}} options
+ */
+export function normalizeVariantGroups(detected, storeAttributes = [], options = {}) {
+  const zeroNicotineSeparate = options.zeroNicotineSeparate !== false;
+  const familyValues = options.familyValues instanceof Set && options.familyValues.size ? options.familyValues : null;
+  const warnings = [];
+  const groups = [];
+  const seenGroups = new Set();
+  for (const [rawGroup, rawValues] of Object.entries(detected && typeof detected === 'object' ? detected : {})) {
+    if (!Array.isArray(rawValues)) continue;
+    const store = (storeAttributes || []).find(g => canonGroup(g?.group) === canonGroup(rawGroup)) || null;
+    const groupName = store ? String(store.group) : String(rawGroup).trim();
+    const key = canonGroup(groupName);
+    if (!groupName || seenGroups.has(key)) continue;
+    let values = [];
+    const seenValues = new Set();
+    for (const raw of rawValues) {
+      const text = String(raw ?? '').trim();
+      const c = canonValue(text);
+      if (!c || seenValues.has(c)) continue;
+      seenValues.add(c);
+      const storeValue = store ? (store.values || []).find(v => canonValue(v) === c) : null;
+      values.push({ value: storeValue ?? text, matched: Boolean(storeValue), canon: c });
+    }
+    if (isNicotineGroup(groupName)) {
+      if (zeroNicotineSeparate && values.some(v => isZeroNicotine(v.value)) && values.some(v => !isZeroNicotine(v.value))) {
+        values = values.filter(v => !isZeroNicotine(v.value));
+        warnings.push({ code: 'zero_nicotine_removed', group: groupName, message: `Se ha quitado "0 mg" de ${groupName}: va como producto aparte.` });
+      }
+      if (familyValues) {
+        const inFamily = values.filter(v => familyValues.has(v.canon));
+        const outside = values.filter(v => !familyValues.has(v.canon));
+        if (inFamily.length && outside.length) {
+          values = inFamily;
+          warnings.push({ code: 'values_outside_family', group: groupName, message: `Valores que tu familia de catálogo no usa y se han quitado: ${outside.map(v => v.value).join(', ')}.` });
+        }
+      }
+    }
+    if (values.length < 2) continue; // un solo valor no es una variación
+    if (!store && (storeAttributes || []).length) {
+      warnings.push({ code: 'group_not_in_store', group: groupName, message: `El grupo "${groupName}" no existe en los atributos de la tienda: créalo o elige uno existente antes de publicar.` });
+    }
+    for (const v of values) {
+      if (store && !v.matched) warnings.push({ code: 'value_not_in_store', group: groupName, value: v.value, message: `El valor "${v.value}" no existe en ${groupName} de la tienda.` });
+    }
+    seenGroups.add(key);
+    groups.push({ group: groupName, inStore: Boolean(store), values: values.map(({ value, matched }) => ({ value, matched })) });
+  }
+  return { groups, warnings };
+}
+
+export function combinations(groups, limit = MAX_COMBINATIONS) {
+  let combos = [{}];
+  for (const g of groups) {
+    const next = [];
+    for (const base of combos) for (const v of g.values) next.push({ ...base, [g.group]: v.value });
+    combos = next;
+  }
+  const total = groups.length ? combos.length : 0;
+  return { combos: groups.length ? combos.slice(0, limit) : [], total, truncated: total > limit };
+}
+
+// ---------------------------------------------------------------------------
+// 2. Precios de la familia (productos de referencia de nuestro catálogo)
+// ---------------------------------------------------------------------------
+
+const impactKey = (group, value) => `${canonGroup(group)}|${canonValue(value)}`;
+
+/**
+ * Deduce el precio base neto y el impacto neto por (grupo, valor) de un producto
+ * de referencia, a partir del PVP real de cada variación.
+ * @param {{base_price_net?:number, current_pvp?:number, variants?:{attributes:object, pvp?:number, cost_net?:number, priceImpact?:number}[]}} ref
+ */
+export function familyPriceTable(ref, taxPct = DEFAULT_TAX_PCT) {
+  const factor = 1 + (num(taxPct) ?? DEFAULT_TAX_PCT) / 100;
+  const variants = (ref?.variants || []).filter(v => v?.attributes && typeof v.attributes === 'object' && Object.keys(v.attributes).length);
+  const nets = variants.map(v => {
+    const pvp = positive(v.pvp);
+    return pvp ? pvp / factor : null;
+  });
+  let base = positive(ref?.base_price_net);
+  if (!base && nets.some(n => n)) base = Math.min(...nets.filter(Boolean));
+  if (!base && positive(ref?.current_pvp)) base = positive(ref.current_pvp) / factor;
+  const impacts = {};
+  const costs = {};
+  const single = variants.every(v => Object.keys(v.attributes).length === 1);
+  variants.forEach((v, i) => {
+    let impact = null;
+    if (nets[i] && base) impact = nets[i] - base;
+    else if (num(v.priceImpact) !== null) impact = num(v.priceImpact);
+    const entries = Object.entries(v.attributes);
+    if (single && impact !== null) {
+      const [g, val] = entries[0];
+      impacts[impactKey(g, val)] = round(Math.abs(impact) < 0.000001 ? 0 : impact);
+    }
+    if (positive(v.cost_net)) costs[entries.map(([g, val]) => impactKey(g, val)).sort().join('&')] = positive(v.cost_net);
+  });
+  if (!single && base) {
+    // Varios grupos: el impacto de cada valor es el mínimo observado con ese valor
+    // (aproximación; se marca para revisión).
+    variants.forEach((v, i) => {
+      if (!nets[i]) return;
+      for (const [g, val] of Object.entries(v.attributes)) {
+        const k = impactKey(g, val);
+        const imp = round(nets[i] - base);
+        impacts[k] = k in impacts ? Math.min(impacts[k], imp) : imp;
+      }
+    });
+  }
+  const values = new Set(variants.flatMap(v => Object.values(v.attributes).map(canonValue)));
+  return { baseNet: base ? round(base) : null, impacts, costs, values, approximate: !single, referenceName: ref?.name || '' };
+}
+
+// "Nicotina: 10 mg: 1.5", "10 mg: 1.5" o {"10 mg": 1.5} -> impactos manuales
+export function parseManualImpacts(input) {
+  const out = { byKey: {}, byValue: {} };
+  const add = (rawKey, rawVal) => {
+    const amount = num(rawVal);
+    if (amount === null) return;
+    const parts = String(rawKey).split(':').map(s => s.trim()).filter(Boolean);
+    if (parts.length >= 2) out.byKey[impactKey(parts[0], parts.slice(1).join(':'))] = round(amount);
+    else if (parts.length === 1) out.byValue[canonValue(parts[0])] = round(amount);
+  };
+  if (input && typeof input === 'object' && !Array.isArray(input)) {
+    for (const [k, v] of Object.entries(input)) add(k, v);
+    return out;
+  }
+  // "1,5" es un decimal: solo separa una coma que no vaya seguida de cifra.
+  for (const part of String(input || '').split(/;|\n|,(?!\d)/)) {
+    const idx = part.lastIndexOf(':');
+    if (idx > 0) add(part.slice(0, idx), part.slice(idx + 1));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// 3. Plan de precios completo
+// ---------------------------------------------------------------------------
+
+/**
+ * @param {object} input
+ * @param {number} input.taxPct  IVA del grupo de impuestos elegido
+ * @param {{group:string, values:{value:string}[]}[]} input.groups  salida de normalizeVariantGroups
+ * @param {object|null} input.reference  mejor producto de referencia (ver familyPriceTable)
+ * @param {{costNet?:number, priceGross?:number, priceGrossMode?:'max'|'base', variantImpacts?:string|object, minMarginPct?:number}} input.hints
+ * @param {{publicPriceGross?:number|null, wholesaleNet?:number|null}} input.supplier
+ * @param {Record<string,number>|null} input.aiImpacts  solo informativo: nunca fija dinero
+ */
+export function buildPricePlan({ taxPct, groups = [], reference = null, hints = {}, supplier = {}, aiImpacts = null } = {}) {
+  const tax = num(taxPct) ?? DEFAULT_TAX_PCT;
+  const factor = 1 + tax / 100;
+  const errors = [];
+  const warnings = [];
+  if (num(taxPct) === null) warnings.push({ code: 'tax_default', message: `No se ha indicado el IVA; se usa el ${DEFAULT_TAX_PCT} %.` });
+  const family = reference ? familyPriceTable(reference, tax) : null;
+  if (family?.approximate) warnings.push({ code: 'family_multi_group', message: `La referencia "${family.referenceName}" combina varios grupos: los impactos son aproximados, revísalos.` });
+  const manual = parseManualImpacts(hints?.variantImpacts);
+  const { combos, total, truncated } = combinations(groups);
+  if (truncated) errors.push({ code: 'too_many_combinations', message: `Salen ${total} combinaciones y el máximo es ${MAX_COMBINATIONS}. Quita valores antes de continuar.` });
+
+  const impactFor = (group, value) => {
+    const k = impactKey(group, value);
+    if (k in manual.byKey) return { amount: manual.byKey[k], source: 'usuario' };
+    const c = canonValue(value);
+    if (c in manual.byValue) return { amount: manual.byValue[c], source: 'usuario' };
+    if (family && k in family.impacts) return { amount: family.impacts[k], source: 'catálogo' };
+    return { amount: 0, source: 'sin impacto' };
+  };
+  const rows = combos.map(attrs => {
+    const parts = Object.entries(attrs).map(([g, v]) => ({ group: g, value: v, ...impactFor(g, v) }));
+    return { attributes: attrs, impactNet: round(parts.reduce((s, p) => s + p.amount, 0)), impactParts: parts };
+  });
+  const maxImpact = rows.length ? Math.max(0, ...rows.map(r => r.impactNet)) : 0;
+
+  // Precio base neto
+  let baseNet = null;
+  let baseSource = '';
+  const userGross = positive(hints?.priceGross);
+  const mode = hints?.priceGrossMode === 'base' ? 'base' : 'max';
+  if (userGross) {
+    baseNet = userGross / factor - (mode === 'max' ? maxImpact : 0);
+    baseSource = mode === 'max' ? 'usuario (PVP de la variación más cara)' : 'usuario (PVP base)';
+  } else if (family?.baseNet) {
+    baseNet = family.baseNet;
+    baseSource = `catálogo (${family.referenceName})`;
+  } else if (positive(supplier?.publicPriceGross)) {
+    baseNet = positive(supplier.publicPriceGross) / factor - maxImpact;
+    baseSource = 'precio público del proveedor';
+    warnings.push({ code: 'price_from_supplier', message: 'El PVP sale del precio público del proveedor, no de tu catálogo: revísalo.' });
+  }
+  if (baseNet === null) errors.push({ code: 'no_price', message: 'No hay PVP: indícalo o elige un producto de referencia de tu catálogo.' });
+  else if (baseNet <= 0) errors.push({ code: 'price_not_positive', message: 'El precio base sale negativo o cero con esos impactos. Revisa el PVP o los impactos.' });
+
+  // Coste neto (sin IVA)
+  const costFor = attrs => {
+    if (positive(hints?.costNet)) return { amount: positive(hints.costNet), source: 'usuario' };
+    if (positive(supplier?.wholesaleNet)) return { amount: positive(supplier.wholesaleNet), source: 'proveedor B2B' };
+    if (family) {
+      const key = Object.entries(attrs).map(([g, v]) => impactKey(g, v)).sort().join('&');
+      if (key && family.costs[key]) return { amount: family.costs[key], source: 'catálogo (misma variación)' };
+      const any = Object.values(family.costs);
+      if (positive(reference?.wholesale_price)) return { amount: positive(reference.wholesale_price), source: 'catálogo (referencia)' };
+      if (any.length) return { amount: Math.max(...any), source: 'catálogo (referencia)' };
+    }
+    return { amount: null, source: 'sin coste' };
+  };
+  const minMargin = num(hints?.minMarginPct) ?? 0;
+  const priced = rows.map(r => {
+    const priceNet = baseNet === null ? null : round(baseNet + r.impactNet);
+    const cost = costFor(r.attributes);
+    const marginPct = priceNet && cost.amount ? round2(((priceNet - cost.amount) / priceNet) * 100) : null;
+    return {
+      ...r,
+      priceNet,
+      priceGross: priceNet === null ? null : round2(priceNet * factor),
+      costNet: cost.amount === null ? null : round2(cost.amount),
+      costSource: cost.source,
+      marginPct
+    };
+  });
+  for (const r of priced) {
+    const label = Object.entries(r.attributes).map(([g, v]) => `${g} ${v}`).join(', ');
+    if (r.priceNet !== null && r.priceNet <= 0) errors.push({ code: 'combination_price_not_positive', message: `${label}: el precio sale negativo o cero.` });
+    if (r.marginPct !== null && r.marginPct < 0) errors.push({ code: 'negative_margin', message: `${label}: el PVP queda por debajo del coste.` });
+    else if (r.marginPct !== null && r.marginPct < minMargin) warnings.push({ code: 'low_margin', message: `${label}: margen ${r.marginPct} %, por debajo del mínimo ${minMargin} %.` });
+  }
+  const simpleCost = costFor({});
+  const simple = !priced.length;
+  const simpleMargin = simple && baseNet && simpleCost.amount ? round2(((baseNet - simpleCost.amount) / baseNet) * 100) : null;
+  if (simple && simpleMargin !== null && simpleMargin < 0) errors.push({ code: 'negative_margin', message: 'El PVP queda por debajo del coste.' });
+  if (!simpleCost.amount && simple) warnings.push({ code: 'no_cost', message: 'No hay coste neto: indícalo para controlar el margen.' });
+
+  // Impactos que proponía la IA y que no coinciden con los aplicados (solo aviso)
+  if (aiImpacts && typeof aiImpacts === 'object') {
+    for (const [value, amount] of Object.entries(aiImpacts)) {
+      const used = priced.flatMap(r => r.impactParts).find(p => canonValue(p.value) === canonValue(value));
+      if (used && num(amount) !== null && Math.abs(num(amount) - used.amount) > 0.01) {
+        warnings.push({ code: 'ai_impact_ignored', message: `La IA proponía ${num(amount)} € para "${value}"; se usa ${used.amount} € (${used.source}).` });
+      }
+    }
+  }
+  return {
+    rulesVersion: RULES_VERSION,
+    taxPct: tax,
+    priceGrossMode: mode,
+    baseNet: baseNet === null ? null : round(baseNet),
+    baseGross: baseNet === null ? null : round2(baseNet * factor),
+    baseSource,
+    costNet: simpleCost.amount === null ? null : round2(simpleCost.amount),
+    costSource: simpleCost.source,
+    marginPct: simple ? simpleMargin : null,
+    combinations: priced,
+    totalCombinations: total,
+    reference: family ? { name: family.referenceName, approximate: family.approximate } : null,
+    errors,
+    warnings
+  };
+}

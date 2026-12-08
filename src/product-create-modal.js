@@ -1,6 +1,8 @@
-import {esc} from './utils.js?v=aec999f0f7b7b230a04e8de82166c0656c2c1d5b';
-import {WEBSITE_CHOICES} from './website-registry.js?v=aec999f0f7b7b230a04e8de82166c0656c2c1d5b';
-import {normalizeProductImage} from './productos-image-editor.js?v=aec999f0f7b7b230a04e8de82166c0656c2c1d5b';
+import {esc} from './utils.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {WEBSITE_CHOICES} from './website-registry.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {normalizeProductImage} from './productos-image-editor.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {validateProductDraft} from './product-import-validate.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -309,6 +311,12 @@ function mountOdooCard(container, {
     importHintAmount: '',
     importRefUsed: null,
     importNotes: '',
+    importReview: null,
+    importPicks: {},
+    importReferenceId: '',
+    importPriceMode: 'max',
+    importAppliedId: null,
+    importExistingRefs: [],
     removeBackground: true
   };
 
@@ -465,8 +473,8 @@ function mountOdooCard(container, {
             const activeGroup = attrGroups.find(g => g.group === state.impactAttrGroup) || attrGroups[0] || null;
             const groupValues = activeGroup?.values || [];
             const activeValue = groupValues.includes(state.impactAttrValue) ? state.impactAttrValue : (groupValues[0] || '');
-            const impactPairs = String(state.importHintImpacts || '').split(/[,;\n]+/).map(s => {
-              const idx = s.indexOf(':');
+            const impactPairs = String(state.importHintImpacts || '').split(/;|\n|,(?!\d)/).map(s => {
+              const idx = s.lastIndexOf(':');
               if (idx <= 0) return null;
               return { key: s.slice(0, idx).trim(), val: s.slice(idx + 1).trim() };
             }).filter(x => x && x.key);
@@ -512,6 +520,7 @@ function mountOdooCard(container, {
           <textarea rows="10" data-odoo-field="importNotes" placeholder="Añade aquí datos que no aparezcan en la web del proveedor o instrucciones concretas para este producto (ej.: formato 10ml con nicotina 5/10/15/20mg, compatibilidades, material, advertencias TPD, enfoque SEO...).">${h(state.importNotes)}</textarea>
         </div>
       </div>
+      ${renderImportReview(state.importReview, state, { h, meta, picks: state.importPicks })}
     </div>`;
   }
 
@@ -1041,6 +1050,13 @@ function mountOdooCard(container, {
     if (!state.selectedStores.size) {
       throw Error('Selecciona al menos una tienda de destino.');
     }
+    if (state.importApplied) {
+      const check = validateProductDraft(
+        { name: state.name, reference: state.reference, ean: state.productType === 'variants' ? '' : state.ean, metaTitle: state.metaTitle, metaDescription: state.metaDescription, slug: state.slug, description: state.description, descriptionShort: state.descriptionShort },
+        { variants: state.variants.filter(v => !v.id), existingReferences: initialProduct ? [] : state.importExistingRefs }
+      );
+      if (check.errors.length) throw Error('Antes de guardar: ' + check.errors.map(e => e.message).join(' '));
+    }
     const results = [];
     for (const storeId of state.selectedStores) {
       await loadStoreMeta(storeId);
@@ -1324,7 +1340,24 @@ function mountOdooCard(container, {
         state.impactAttrAmount = '';
         state.importNotes = '';
         state.importRefUsed = null;
+        state.importReview = null;
+        state.importReferenceId = '';
         state.status = 'Campos de importación limpiados.';
+        state.statusKind = '';
+        render();
+        return;
+      }
+      if (action === 'import-apply' && state.importReview) {
+        const summary = applyImportReview(state.importReview, state, { picks: state.importPicks, round2, toNum, slugify });
+        state.importReview = null;
+        state.status = `Aplicado al formulario: ${summary.applied.length} bloque(s), ${summary.variants} variación(es), ${summary.photos} foto(s). Revisa las pestañas antes de guardar.`;
+        state.statusKind = 'ok';
+        render();
+        return;
+      }
+      if (action === 'import-discard') {
+        state.importReview = null;
+        state.status = 'Importación descartada; el formulario no ha cambiado.';
         state.statusKind = '';
         render();
         return;
@@ -1338,15 +1371,15 @@ function mountOdooCard(container, {
         const amt = toNum(state.impactAttrAmount);
         if (!attrVal) return;
         const pairs = new Map();
-        for (const part of String(state.importHintImpacts || '').split(/[,;\n]+/)) {
-          const idx = part.indexOf(':');
+        for (const part of String(state.importHintImpacts || '').split(/;|\n|,(?!\d)/)) {
+          const idx = part.lastIndexOf(':');
           if (idx > 0) {
             const k = part.slice(0, idx).trim();
             const v = part.slice(idx + 1).trim();
             if (k) pairs.set(k, v);
           }
         }
-        pairs.set(attrVal, String(round2(amt)));
+        pairs.set(activeGroup?.group ? `${activeGroup.group}: ${attrVal}` : attrVal, String(round2(amt)));
         state.importHintImpacts = [...pairs.entries()].map(([k, v]) => `${k}: ${v}`).join(', ');
         state.impactAttrAmount = '';
         render();
@@ -1449,7 +1482,8 @@ function mountOdooCard(container, {
           const catalogContext = {
             brands: (meta.brands || []).map(b => ({ id: String(b.id), name: String(b.name || '') })),
             suppliers: (meta.suppliers || []).map(s => ({ id: String(s.id), name: String(s.name || '') })),
-            categories: (meta.categories || []).map(c => ({ id: String(c.id), name: String(c.name || '') }))
+            categories: (meta.categories || []).map(c => ({ id: String(c.id), name: String(c.name || '') })),
+            attributes: (Array.isArray(meta.attributes) ? meta.attributes : []).map(g => ({ group: String(g.group || ''), values: (g.values || []).map(String) })).filter(g => g.group)
           };
           const userHints = {
             costNet: toNum(state.importHintCost) > 0 ? toNum(state.importHintCost) : null,
@@ -1462,10 +1496,24 @@ function mountOdooCard(container, {
             width: toNum(state.width) > 0 ? toNum(state.width) : null,
             height: toNum(state.height) > 0 ? toNum(state.height) : null,
             depth: toNum(state.depth) > 0 ? toNum(state.depth) : null,
-            notes: String(state.importNotes || '').trim()
+            notes: String(state.importNotes || '').trim(),
+            taxPct: toNum(state.taxPct),
+            priceGrossMode: state.importPriceMode === 'base' ? 'base' : 'max',
+            referenceProductId: state.importReferenceId || null,
+            reference: !initialProduct && String(state.reference || '').trim() ? String(state.reference).trim() : null
           };
           const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints);
           state.importRefUsed = res?.ref_used || null;
+          if (res?.plan) {
+            // Servidor nuevo: nada se vuelca al formulario hasta que el usuario lo revisa.
+            state.importReview = res;
+            state.importPicks = reviewDefaults(res, state);
+            if (res.ref_used?.id) state.importReferenceId = res.ref_used.id;
+            const errCount = (res.plan.errors || []).length + (res.validation?.errors || []).length;
+            state.status = `Ficha leída: ${(res.photos || []).filter(p => p?.pngUrl).length} foto(s) y ${(res.plan.combinations || []).length} variación(es). ${errCount ? `${errCount} punto(s) a corregir.` : 'Revisa y aplica.'}`;
+            state.statusKind = errCount || res.ai_status === 'error' ? 'error' : 'ok';
+            return;
+          }
           const p = res?.product || {};
           const ai = res?.ai || null;
           if (ai?.name || p.title) {
@@ -1713,6 +1761,12 @@ function mountOdooCard(container, {
             for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
           }
           await onSaved(saved);
+          if (state.importAppliedId && typeof rpc === 'function') {
+            // Registro de lo que se guardó frente a lo propuesto (si la migración aún no existe, no pasa nada).
+            const first = saved.find(x => x?.id) || saved[0];
+            Promise.resolve().then(() => rpc('totus_product_ai_import_saved', { p_import: state.importAppliedId, p_product: String(first?.id || ''), p_values: { name: state.name, reference: state.reference, priceNet: toNum(state.priceNet), costNet: toNum(state.costNet), brandId: state.brandId, defaultCategory: state.defaultCategory, variants: state.variants.map(v => ({ attributes: v.attributesText, reference: v.reference, impactNet: toNum(v.impactNet), costNet: toNum(v.costNet) })) } })).catch(() => {});
+            state.importAppliedId = null;
+          }
           const queuedTotal = saved.reduce((acc, r) => acc + (Number(r.res?.queued) || 0), 0);
           state.status = queuedTotal > 0
             ? `Guardado y encolado para sincronizar con PrestaShop (${queuedTotal} envío/s).`
@@ -1771,8 +1825,8 @@ function mountOdooCard(container, {
     const delImpact = e.target.closest('[data-odoo-remove-impact]');
     if (delImpact) {
       const targetKey = String(delImpact.dataset.odooRemoveImpact || '').trim().toLowerCase();
-      const kept = String(state.importHintImpacts || '').split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).filter(part => {
-        const idx = part.indexOf(':');
+      const kept = String(state.importHintImpacts || '').split(/;|\n|,(?!\d)/).map(s => s.trim()).filter(Boolean).filter(part => {
+        const idx = part.lastIndexOf(':');
         return idx <= 0 || part.slice(0, idx).trim().toLowerCase() !== targetKey;
       });
       state.importHintImpacts = kept.join(', ');
@@ -1914,6 +1968,7 @@ function mountOdooCard(container, {
   dialog.addEventListener('change', async e => {
     const t = e.target;
     if (t.dataset.odooCheck) { state[t.dataset.odooCheck] = t.checked; return; }
+    if (t.dataset.odooImportPick) { state.importPicks = { ...state.importPicks, [t.dataset.odooImportPick]: t.checked }; return; }
     if (t.dataset.odooVarDefault !== undefined) {
       const idx = Number(t.dataset.odooVarDefault);
       state.variants.forEach((v, i) => { v.isDefault = i === idx; });

@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=aec999f0f7b7b230a04e8de82166c0656c2c1d5b';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=aec999f0f7b7b230a04e8de82166c0656c2c1d5b';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=aec999f0f7b7b230a04e8de82166c0656c2c1d5b';
+import {esc} from './utils.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d0f77b9c887f1d235794d2800a7d7d5ab5ae6d70';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
