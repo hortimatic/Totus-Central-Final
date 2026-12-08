@@ -54,7 +54,7 @@ export const BUBBLE_MODE_TOOLS={
  general:BUBBLE_TOOL_NAMES,
  products:new Set(['recordar_dato','olvidar_dato','buscar_web','buscar_productos','importar_producto_url','quitar_fondo_imagen','operacion','catalogo','consultar','consultar_colas','controlar_cola']),
  invoices:new Set(['recordar_dato','olvidar_dato','buscar_web','buscar_documentos','leer_documento','ejecutar','simular','adjuntar_gasto','operacion','catalogo','consultar','informe_periodo']),
- receipts:new Set(['recordar_dato','olvidar_dato','buscar_web','buscar_documentos','leer_documento','preparar_cotejo','guardar_cotejo','asociar_documento_recepcion','adjuntar_recepcion','ejecutar','operacion','catalogo','consultar']),
+ receipts:new Set(['recordar_dato','olvidar_dato','buscar_web','ayuda_totus','buscar_productos','buscar_documentos','leer_documento','preparar_cotejo','guardar_cotejo','asociar_documento_recepcion','adjuntar_recepcion','ejecutar','operacion','catalogo','consultar']),
  cash_queues:new Set(['recordar_dato','olvidar_dato','buscar_web','abrir_caja','consultar_cajas','consultar_colas','controlar_cola','informe_periodo','tareas','ayuda_totus','consultar','ejecutar','simular'])
 };
 export async function runAgent({content,execute,authorize,reserve,provider,maxTurns=20,onTrace=(_event)=>{},verified=/** @type {any[]} */([]),systemPrompt=SYSTEM,tools=TOOLS,historyMessages=/** @type {any[]} */([])}){
