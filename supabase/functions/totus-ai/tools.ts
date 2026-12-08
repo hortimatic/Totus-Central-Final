@@ -427,32 +427,64 @@ export function createTools({client,admin,user,job,files,authorize,delivery=crea
    const query=String(input.consulta||'').trim();
    if(!query)throw Error('Indica qué buscar en Google.');
    const key=String(geminiKey||'').trim();
-   if(!key)throw Error('Falta clave de Gemini configurada para búsqueda web.');
    let resp:Response|null=null,lastStatus=0;
-   for(const model of ['gemini-2.5-flash','gemini-3.5-flash-lite']){
-    try{
-     resp=await request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      signal:AbortSignal.timeout(15000),
-      body:JSON.stringify({
-       contents:[{role:'user',parts:[{text:'Responde en español con datos actualizados, directos y claros a esta consulta:\n'+query}]}],
-       tools:[{google_search:{}}]
-      })
-     });
-     if(resp.ok)break;
-     lastStatus=resp.status;
-     await resp.body?.cancel();
-     if(![404,429,500,502,503,504].includes(lastStatus))break;
-    }catch{resp=null;}
+   if(key){
+    for(const model of ['gemini-2.5-flash','gemini-3.5-flash-lite']){
+     try{
+      resp=await request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
+       method:'POST',
+       headers:{'Content-Type':'application/json','x-goog-api-key':key},
+       signal:AbortSignal.timeout(12000),
+       body:JSON.stringify({
+        contents:[{role:'user',parts:[{text:'Responde en español con datos actualizados, directos y claros a esta consulta:\n'+query}]}],
+        tools:[{google_search:{}}]
+       })
+      });
+      if(resp.ok)break;
+      lastStatus=resp.status;
+      await resp.body?.cancel();
+      if(![400,404,429,500,502,503,504].includes(lastStatus))break;
+     }catch{resp=null;}
+    }
    }
-   if(!resp||!resp.ok)throw Error('Búsqueda web Gemini HTTP '+(lastStatus||'timeout'));
-   const data=await resp.json();
-   const cand=data?.candidates?.[0];
-   const text=cand?.content?.parts?.map((p:any)=>p?.text||'').join('').trim()||'';
-   const chunks=cand?.groundingMetadata?.groundingChunks||[];
-   const sources=chunks.map((c:any)=>({title:c?.web?.title||'',url:c?.web?.uri||''})).filter((s:any)=>s.url).slice(0,5);
-   return {answer:text||'Sin resultados.',sources};
+   if(resp&&resp.ok){
+    const data=await resp.json();
+    const cand=data?.candidates?.[0];
+    const text=cand?.content?.parts?.map((p:any)=>p?.text||'').join('').trim()||'';
+    const chunks=cand?.groundingMetadata?.groundingChunks||[];
+    const sources=chunks.map((c:any)=>({title:c?.web?.title||'',url:c?.web?.uri||''})).filter((s:any)=>s.url).slice(0,5);
+    if(text)return {answer:text,sources};
+   }
+   if(/\b(tiempo|clima|temperatura|lluvia|llueve|pronostico|pronóstico|grados)\b/i.test(query)){
+    const cleanedCity=query.replace(/^.*?\b(?:en|de)\s+([a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s-]{2,40}).*$/i,'$1').replace(/\b(hoy|mañana|ahora|actual|esta semana)\b/gi,'').trim()||'Madrid';
+    try{
+     const geoRes=await request('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(cleanedCity)+'&count=1&language=es&format=json',{signal:AbortSignal.timeout(8000)});
+     if(geoRes.ok){
+      const geo=await geoRes.json();
+      const loc=geo?.results?.[0];
+      if(loc){
+       const wRes=await request(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FMadrid&forecast_days=2`,{signal:AbortSignal.timeout(8000)});
+       if(wRes.ok){
+        const w=await wRes.json();
+        const cur=w.current||{},d=w.daily||{};
+        return {
+         answer:`Tiempo actual en ${loc.name} (${loc.country||''}): ${cur.temperature_2m ?? '—'} °C (sensación ${cur.apparent_temperature ?? '—'} °C), humedad ${cur.relative_humidity_2m ?? '—'}%, viento ${cur.wind_speed_10m ?? '—'} km/h, precipitación ${cur.precipitation ?? 0} mm. Previsión hoy: mín ${d.temperature_2m_min?.[0] ?? '—'} °C / máx ${d.temperature_2m_max?.[0] ?? '—'} °C (prob. lluvia ${d.precipitation_probability_max?.[0] ?? 0}%).`,
+         sources:[{title:'Open-Meteo',url:'https://open-meteo.com/'}]
+        };
+       }
+      }
+     }
+    }catch{}
+   }
+   try{
+    const ddgRes=await request('https://api.duckduckgo.com/?q='+encodeURIComponent(query)+'&format=json&no_html=1&skip_disambig=1',{signal:AbortSignal.timeout(8000)});
+    if(ddgRes.ok){
+     const ddg=await ddgRes.json();
+     const txt=String(ddg?.AbstractText||ddg?.Answer||'').trim();
+     if(txt)return {answer:txt,sources:ddg?.AbstractURL?[{title:ddg.Heading||'Fuente',url:ddg.AbstractURL}]:[]};
+    }
+   }catch{}
+   throw Error('Búsqueda web Gemini HTTP '+(lastStatus||'sin respuesta'));
   }
   throw Error('Herramienta no autorizada.');
  };
