@@ -279,3 +279,34 @@ Deno.test('sesión recordada: la pegada se guarda, se reutiliza y se borra al ca
   assertEquals(third.plan.costNet, null);
   assert(!JSON.stringify(third).includes('customer'), 'la sesión no sale en la respuesta');
 });
+
+Deno.test('motivos claros: /entrar se encuentra, captcha en /autenticacion y 403 = bloqueada', async () => {
+  const base = (login_url: string) => ({ ...ps17Deps('buena'), sessionStore: null, credentialLookup: async () => ({ login_url, username: 'diego@example.com', password: 'buena' }) });
+  const page = (body: string, status = 200) => new Response(body, { status, headers: { 'content-type': 'text/html' } });
+  // Eciglogistica: el login está en /entrar
+  const posts: string[] = [];
+  const eci = async (href: string, init?: RequestInit) => {
+    const u = new URL(href);
+    if (u.pathname === '/entrar' && init?.method === 'POST') { posts.push(u.pathname); return page('<a href="/?logout">Cerrar sesión</a>'); }
+    if (u.pathname === '/entrar') return page(ps17Login.replace('https://shop17.test/iniciar-sesion', '/entrar'));
+    if (u.pathname === '/cazoleta-106.html') return page(ps17Product(false));
+    return page('no', 404);
+  };
+  const r1: any = await importSupplierProduct({ ...ps17Input, source_url: 'https://eci.test/cazoleta-106.html' }, eci, base('https://eci.test/iniciar-sesion'));
+  assertEquals(r1.b2b.diagnostic.loginPath, '/entrar');
+  assertEquals(posts, ['/entrar']);
+  // Vaperalia: /iniciar-sesion 404 y /autenticacion con captcha (sin formulario legible)
+  const vap = async (href: string) => {
+    const u = new URL(href);
+    if (u.pathname === '/autenticacion') return page('<div class="g-recaptcha" data-sitekey="x"></div><h1>Iniciar sesión</h1>');
+    if (u.pathname === '/cazoleta-106.html') return page(ps17Product(false));
+    return page('no', 404);
+  };
+  const r2: any = await importSupplierProduct({ ...ps17Input, source_url: 'https://vap.test/cazoleta-106.html' }, vap, base('https://vap.test/iniciar-sesion'));
+  assertEquals(r2.b2b.reason, 'captcha');
+  assertEquals(r2.b2b.diagnostic.captchaAt, '/autenticacion');
+  // Web que responde 403 al servidor
+  const wall = async (href: string) => new URL(href).pathname === '/cazoleta-106.html' ? page(ps17Product(false)) : page('Forbidden', 403);
+  const r3: any = await importSupplierProduct({ ...ps17Input, source_url: 'https://wall.test/cazoleta-106.html' }, wall, base('https://wall.test/login'));
+  assertEquals(r3.b2b.reason, 'blocked');
+});

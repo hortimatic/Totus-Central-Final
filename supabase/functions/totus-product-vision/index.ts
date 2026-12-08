@@ -278,7 +278,9 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
   ...(()=>{
    if(!(cookieHeader&&!isCatalogMode&&loggedIn))return {wholesale_price:null};
    const b2b=readLoggedInPrice(html,taxFactor,{jsPriceTaxExclNum,displayPriceNum,displayPriceIsTaxIncl});
-   return {wholesale_price:b2b.net,wholesale_source:b2b.source,...(b2b.uncertain?{wholesale_uncertain:true}:{})};
+   // Con sesión pero sin precio reconocido: se guarda un trozo de la zona de precio para poder ajustar el lector.
+   const snippet=b2b.net===null?(()=>{const i=html.search(/class=["'][^"']*(?:price|precio)[^"']*["']/i);return i<0?null:html.slice(Math.max(0,i-80),i+420).replace(/\s+/g,' ');})():null;
+   return {wholesale_price:b2b.net,wholesale_source:b2b.source,...(b2b.uncertain?{wholesale_uncertain:true}:{}),...(snippet?{wholesale_snippet:snippet}:{})};
   })(),
   b2b_logged_in:loggedIn,
   ...(b2bReason||(cookieHeader&&!loggedIn)?{b2b_reason:b2bReason||(isCatalogMode?'catalog_mode':'not_confirmed')}:{}),
@@ -499,20 +501,23 @@ async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,m
   if(!findLoginForm(page.html)&&!pageShowsLogin(page.html)){
    const origin=new URL(cred.login_url).origin;
    const candidates=[...loginLinkCandidates(page.html,origin),
-    origin+'/mi-cuenta',origin+'/index.php?controller=authentication&back=my-account',origin+'/my-account',origin+'/autenticacion',origin+'/login',origin+'/mi-cuenta/']
-    .filter((u,i,a)=>a.indexOf(u)===i&&u.replace(/\/$/,'')!==page.url.href.replace(/\/$/,'')).slice(0,5);
+    origin+'/mi-cuenta',origin+'/autenticacion',origin+'/entrar',origin+'/index.php?controller=authentication&back=my-account',origin+'/my-account',origin+'/login',origin+'/acceso']
+    .filter((u,i,a)=>a.indexOf(u)===i&&u.replace(/\/$/,'')!==page.url.href.replace(/\/$/,'')).slice(0,8);
    for(const candidate of candidates){
     try{
      const next=await go(candidate,{method:'GET'},'login_discover');
      if(findLoginForm(next.html)){page=next;debug.discoveredLoginPath=next.url.pathname+next.url.search;break;}
+     if(captchaPattern.test(next.html)&&/password|contraseña|login|acceso|iniciar/i.test(next.html))debug.captchaAt=next.url.pathname;
     }catch{/* se prueba la siguiente */}
    }
   }
   const form=findLoginForm(page.html);
   debug.hasForm=Boolean(form);
   if(!form){
-   if(captchaPattern.test(page.html))return {cookie:'',debug:{...debug,reason:'captcha'}};
+   if(captchaPattern.test(page.html)||debug.captchaAt)return {cookie:'',debug:{...debug,reason:'captcha'}};
    if(pageShowsLogin(page.html))return {cookie:cookieStr(),debug:{...debug,reason:null}};
+   // 403 en todas las rutas: la web bloquea peticiones desde servidores (antibots/WAF).
+   if([403,429,503].includes(page.status))return {cookie:'',debug:{...debug,reason:'blocked',loginStatus:page.status}};
    return {cookie:'',debug:{...debug,reason:'no_login_form',loginStatus:page.status}};
   }
   if(captchaPattern.test(form)||/<script\b[^>]*(?:recaptcha|hcaptcha|turnstile)/i.test(page.html)&&/captcha/i.test(form))
@@ -886,9 +891,10 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
   session:sessionNote,
   reason:product?.b2b_logged_in?null:(b2b.debug?.reason&&b2b.debug.reason!=='not_confirmed'?b2b.debug.reason:(product?.b2b_reason||(b2b.debug?.account?'not_confirmed':'no_account'))),
   priceSource:product?.wholesale_source||null,
+  priceSnippet:product?.wholesale_snippet||null,
   priceUncertain:Boolean(product?.wholesale_uncertain),
   // Diagnóstico sin credenciales: pasos HTTP, campos del formulario y error que mostró la web.
-  diagnostic:{steps:(b2b.debug?.steps||[]).slice(0,14),form:b2b.debug?.form||null,loginPath:b2b.debug?.discoveredLoginPath||null,errorText:b2b.debug?.errorText||null,cookieNames:b2b.debug?.cookieNames||[],err:b2b.debug?.err||null}
+  diagnostic:{steps:(b2b.debug?.steps||[]).slice(0,14),form:b2b.debug?.form||null,loginPath:b2b.debug?.discoveredLoginPath||null,captchaAt:b2b.debug?.captchaAt||null,errorText:b2b.debug?.errorText||null,cookieNames:b2b.debug?.cookieNames||[],err:b2b.debug?.err||null}
  };
  const plan:any=(buildPricePlan as any)({
   taxPct,groups:groups.groups,reference:bestRef,
