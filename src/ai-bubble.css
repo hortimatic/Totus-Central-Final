@@ -23,6 +23,7 @@
  cursor:grab;user-select:none;touch-action:none;
  transition:transform .2s cubic-bezier(.2,.8,.2,1);
 }
+.totus-ai-bubble-root[hidden],.totus-ai-bubble-fab[hidden]{display:none}
 .totus-ai-bubble-fab:hover{transform:translateY(-2px)}
 .totus-ai-bubble-fab.dragging{cursor:grabbing;transform:scale(1.1)}
 

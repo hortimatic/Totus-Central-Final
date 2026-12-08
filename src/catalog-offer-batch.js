@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
-import {websiteKey} from './website-registry.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
-import {textValue} from './productos-core.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
-import {showProductDialog} from './productos-dialogs.js?v=9384bc76268e1f0bdb6cb2c769975feb8d93300e';
+import {esc} from './utils.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
+import {websiteKey} from './website-registry.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
+import {textValue} from './productos-core.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
+import {showProductDialog} from './productos-dialogs.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
 
 const nativeDate=value=>{
  if(!value)return '0000-00-00 00:00:00';
