@@ -87,7 +87,7 @@ export async function providerChat(connection,{messages,tools,toolChoice,request
   body.max_tokens=connectionOutputLimit(c);
   if(c.model.startsWith('openai/gpt-oss-'))Object.assign(body,{reasoning_effort:'low'});
  }
- const response=await request(endpoint.href,{method:'POST',headers,body:JSON.stringify(body),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(25000)});
+ const response=await request(endpoint.href,{method:'POST',headers,body:JSON.stringify(body),credentials:'omit',redirect:'error',signal:AbortSignal.timeout(50000)});
  if(!response.ok){let info='',generationRejected=false;if([400,404,413,422,429,500,502,503,504].includes(response.status)){try{const data=await providerErrorData(response),hint=providerValidationHint(data);generationRejected=response.status===400&&data?.error?.code==='tool_use_failed'||response.status===422&&endpoint.hostname==='api.cohere.ai'&&data?.error_type==='HALLUCINATED_ALL_TOOL_CALLS';if(hint)info=' · '+hint;}catch{}}else await response.body?.cancel();const retry=Number(response.headers.get('retry-after'));if(response.status===429&&Number.isFinite(retry)&&retry>0&&retry<=86400)info+=' · reintento indicado por el proveedor: '+Math.ceil(retry)+' segundos';throw Object.assign(Error(response.status===429?'Cuota o capacidad del proveedor limitada'+info+'. No se cambiará a un servicio de pago.':'El proveedor rechazó la petición (HTTP '+response.status+')'+info+'.'),generationRejected?{code:'invalid_tool_generation'}:{});}
  const data=await boundedJson(response);
  if(isNativeGemini){
