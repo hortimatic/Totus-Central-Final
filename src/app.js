@@ -1,110 +1,110 @@
-import {createCentralProductSyncClient} from './central-product-sync-client.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {centralIntakeChanges} from './central-product-edit.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createCentralProductEditorSession} from './central-product-editor-session.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createLocalTpvAdapter} from './totustpv/local-adapter.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createCentralStoreData} from './central-store-data.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createCentralProductAdapter} from './central-product-adapter.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createLocalStoreWorkspace} from './local-store-workspace.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {openBusinessCleanup} from './business-cleanup-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createNativeCashClient} from './totustpv/native-cash-client.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {clearFinalLegacyDeviceData} from './final-legacy-cleanup.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {installWebsiteContext,resetWebsiteChoices,WEBSITE_CHOICES} from './website-registry.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createPromotionTpvClient} from './totustpv/promotions.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createLoyaltyTpvClient} from './totustpv/loyalty.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createCatalogueTaxChange,taxPreference} from './totustpv/catalogue-tax.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createOperatorLogin} from './totustpv/operator-login.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createPasswordConfirmation} from './totustpv/password-confirmation.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {installSearchableSelects} from './productos-controls.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createRecurringExpensesUI} from './recurring-expenses-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {installSharedTableArrows} from './shared-table-controls.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
+import {createCentralProductSyncClient} from './central-product-sync-client.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {centralIntakeChanges} from './central-product-edit.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createCentralProductEditorSession} from './central-product-editor-session.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createLocalTpvAdapter} from './totustpv/local-adapter.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createCentralStoreData} from './central-store-data.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createCentralProductAdapter} from './central-product-adapter.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createLocalStoreWorkspace} from './local-store-workspace.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {openBusinessCleanup} from './business-cleanup-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createNativeCashClient} from './totustpv/native-cash-client.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {clearFinalLegacyDeviceData} from './final-legacy-cleanup.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {installWebsiteContext,resetWebsiteChoices,WEBSITE_CHOICES} from './website-registry.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createPromotionTpvClient} from './totustpv/promotions.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createLoyaltyTpvClient} from './totustpv/loyalty.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createCatalogueTaxChange,taxPreference} from './totustpv/catalogue-tax.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createOperatorLogin} from './totustpv/operator-login.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createPasswordConfirmation} from './totustpv/password-confirmation.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {installSearchableSelects} from './productos-controls.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createRecurringExpensesUI} from './recurring-expenses-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {installSharedTableArrows} from './shared-table-controls.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
 installSharedTableArrows(document,{owner:()=>state.user?.id});
 installSearchableSelects(document);
-import {createContactDirectoryUI} from './contact-directory-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {interfaceStylesSettings,acceptInterfaceStyles,verifySavedInterfaceStyle} from './appearance-styles.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createAutomationsUI} from './automations-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {prestashopInvoiceDraft,prestashopInvoiceLineAmounts} from './prestashop-invoice.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createApiManager} from './api-manager.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createAiZoneUI} from './ai-zone-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createAiBubble} from './ai-bubble.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {NAV_GROUPS,orderedRoutes} from './navigation-preferences.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {moduleNavigationState,moduleUrl,requestedModule,nativeModuleClick,adminSectionFromUrl,drawerManagementUrl} from './module-navigation.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {interfaceIcon} from './interface-icons.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {applyStitchLayout} from './stitch-layout.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {enhancePasswordVisibility,hidePasswords,accessDeadline} from './login-controls.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createPrestashopUI} from './prestashop-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createHomeWidgetsUI} from './home-widgets-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createProductosUI} from './productos-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createAccountUI} from './account-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createMobileNavigation} from './mobile-navigation.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createTpvWorkspace} from './totustpv/workspace.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createStockWorkspace} from './stock-workspace.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createStockInventoryAdjustment} from './stock-inventory-adjustment.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createCentralTpvAdapter} from './totustpv/central-adapter.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createTpvConfigurationReader} from './totustpv/configuration-reader.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createTpvHttpClient} from './totustpv/http-client.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createTpvBillingUI} from './totustpv/billing-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createCentralCashUI} from './totustpv/central-cash-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {SUPABASE_URL as TPV_SUPABASE_URL,SUPABASE_KEY as TPV_SUPABASE_KEY} from './config.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createTpvSetupReader} from './totustpv/setup-reader.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {personalInterfaceSettings,acceptPersonalInterface} from './interface-preferences.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createChatPreferenceTransport} from './chat-preference-transport.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createAppearanceUI,applyInterfaceAppearance,applyLoginAppearance} from './appearance-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createActivityLog} from './activity-log.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {beginStartupTiming,timedStartup,finishStartupTiming,clearStartupTiming,startupTimingReport} from './startup-timing.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {DRAWER_FORM_FIELDS,previewClosing} from './cash-closing.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createCloudBackupReader} from './cloud-backup-reader.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {editableReferences,reportDiaryStores,reportDiaryStore} from './reference-options.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {cleanupAllowed} from './write-safety.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createBusinessWriter} from './business-write.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {rememberWriteVersion,expectedWriteVersion,advanceWriteVersion} from './write-version.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {retireStoredDocument} from './document-removal.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createHeaderTools} from './header-tools.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {filterAuditEvents} from './audit-register.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createLogCleanup} from './log-cleanup.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {expenseLineAmounts,expenseTotals} from './expense-totals.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {selectExpenses} from './expense-selection.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {templateCopyCode} from './template-copy.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {templateExample} from './template-preview.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createTasks} from './tasks-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {validateFormNumber} from './form-numbers.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {taskToday} from './tasks-core.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {requestChatFile,subscribeChat,createChatNotifier} from './chat-api.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createTeamChat} from './team-chat-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {EXPENSE_REPORT_GROUPS,expenseReportOverride} from './expense-colors.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {discountScenarios} from './pricing-discounts.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {draftVariantRow,readDraftVariants,refreshDraftStudies,draftRange} from './pricing-drafts.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {parseVariantAttributes,formatVariantAttributes,variantStudy,validateVariant,pricingProviderCost,pricingProviderPreview,pricingCompetition} from './pricing-core.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {stockPage,stockAction,updateStockFileSelection} from './stock-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {readStockCatalog} from './stock-catalog.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {storeConnection,PRESTASHOP_STORES} from './prestashop-readonly.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {normalizeReportOrder} from './report-layout.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {calendarReportPeriod,reportPackagePlan,annualReportPlan} from './report-package.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {SET_FORMAT,uploadSelectedBackupSet} from './backup-set.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {archiveHash as componentHash} from './recovery-core.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {validateTaxExpense} from './tax-expense.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {workbookPreviewText} from './workbook-preview.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {oneDriveRequest,setOneDriveStatus,setOneDriveMaintenance,oneDriveCredentialNotice} from './onedrive-connection.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {backupRetentionCount} from './backup-retention.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {selectReportData,matchesText,searchText,selectDocuments} from './report-period.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {captureFormDraft,hasFormDraft,originalFormValue,setPristineFormValue,markFormFieldSaved} from './form-drafts.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {ROUTES,SUPABASE_URL,SUPABASE_KEY} from './config.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {PERMISSION_MODULES,PERMISSION_ACTIONS,PERMISSION_HELP,permissionsFor,rolePermissions,canUser,setRolePermissions} from './permissions.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {state,isAdmin,isManager,getFilters,patchFilters,setRoute,getView,setView,resetView,resetSessionData} from './state.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {sb,select,accountDocumentPage,login,logout,recover,loadCore,reloadStorageUsage,invalidateStorageUsage,resetStorageUsageSession,reloadAudit,invalidateAuditReads,rpc,insert,update,remove,invokeTeam,invokeRecovery,upload,signedUrl,downloadFile,removeFile,completeDocumentRemoval} from './api.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {renderers,productRecordHtml,invoiceLineRow,expenseLineRow,invoicePreview,sourceClosingRecordHtml,openingDrawerCash,homeStorageAlertHtml,homeStorageMetricsHtml} from './pages/main.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {setHeader,closeModal,confirmAction,toast,modal,btn,formField,selectField,table} from './components.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {$,monthRange,n,isoToday,fmtDate,fmtDateTime,esc,download,csv,money} from './utils.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {parseDecimal,closingIncomeAmount,expenseCostAmount,quickPriceStudy,previewQuickPriceStudy,validateExpensePayment,validateExpenseLineAmounts,validateExpenseClassification,validateInvoiceSettlement,issuedDocumentFileLocked} from './calculations.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {documentMimeType,validateDocumentFile,previewKind,safeFileSegment,uniqueArchiveDocumentPath} from './file-utils.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {collectArchiveDocuments} from './archive-documents.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {expenseRegisterLines,GESTOR_EXPENSE_COLUMNS} from './expense-register.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {exportClosingsWorkbook,exportExpensesWorkbook,exportSummaryWorkbook,exportStoreMonthlyWorkbook,exportGestorWorkbook,buildStoreMonthlyWorkbook,buildGestorWorkbook,workbookBlob} from './excel.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {createBackup,inspectBackup} from './backup.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {ensureExcel,ensureZip} from './office-libs.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {readBackupObject,writeBackupObject} from './backup-transport.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {buildGestorSourceWorkbook,exportGestorSourceWorkbook} from './excel.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {buildGestorSourceRows,gestorSourcePrintHtml} from './gestor-format.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
-import {renderPdfPreview} from './pdf-preview.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a';
+import {createContactDirectoryUI} from './contact-directory-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {interfaceStylesSettings,acceptInterfaceStyles,verifySavedInterfaceStyle} from './appearance-styles.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createAutomationsUI} from './automations-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {prestashopInvoiceDraft,prestashopInvoiceLineAmounts} from './prestashop-invoice.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createApiManager} from './api-manager.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createAiZoneUI} from './ai-zone-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createAiBubble} from './ai-bubble.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {NAV_GROUPS,orderedRoutes} from './navigation-preferences.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {moduleNavigationState,moduleUrl,requestedModule,nativeModuleClick,adminSectionFromUrl,drawerManagementUrl} from './module-navigation.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {interfaceIcon} from './interface-icons.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {applyStitchLayout} from './stitch-layout.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {enhancePasswordVisibility,hidePasswords,accessDeadline} from './login-controls.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createPrestashopUI} from './prestashop-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createHomeWidgetsUI} from './home-widgets-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createProductosUI} from './productos-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createAccountUI} from './account-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createMobileNavigation} from './mobile-navigation.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createTpvWorkspace} from './totustpv/workspace.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createStockWorkspace} from './stock-workspace.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createStockInventoryAdjustment} from './stock-inventory-adjustment.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createCentralTpvAdapter} from './totustpv/central-adapter.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createTpvConfigurationReader} from './totustpv/configuration-reader.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createTpvHttpClient} from './totustpv/http-client.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createTpvBillingUI} from './totustpv/billing-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createCentralCashUI} from './totustpv/central-cash-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {SUPABASE_URL as TPV_SUPABASE_URL,SUPABASE_KEY as TPV_SUPABASE_KEY} from './config.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createTpvSetupReader} from './totustpv/setup-reader.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {personalInterfaceSettings,acceptPersonalInterface} from './interface-preferences.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createChatPreferenceTransport} from './chat-preference-transport.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createAppearanceUI,applyInterfaceAppearance,applyLoginAppearance} from './appearance-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createActivityLog} from './activity-log.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {beginStartupTiming,timedStartup,finishStartupTiming,clearStartupTiming,startupTimingReport} from './startup-timing.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {DRAWER_FORM_FIELDS,previewClosing} from './cash-closing.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createCloudBackupReader} from './cloud-backup-reader.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {editableReferences,reportDiaryStores,reportDiaryStore} from './reference-options.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {cleanupAllowed} from './write-safety.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createBusinessWriter} from './business-write.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {rememberWriteVersion,expectedWriteVersion,advanceWriteVersion} from './write-version.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {retireStoredDocument} from './document-removal.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createHeaderTools} from './header-tools.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {filterAuditEvents} from './audit-register.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createLogCleanup} from './log-cleanup.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {expenseLineAmounts,expenseTotals} from './expense-totals.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {selectExpenses} from './expense-selection.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {templateCopyCode} from './template-copy.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {templateExample} from './template-preview.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createTasks} from './tasks-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {validateFormNumber} from './form-numbers.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {taskToday} from './tasks-core.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {requestChatFile,subscribeChat,createChatNotifier} from './chat-api.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createTeamChat} from './team-chat-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {EXPENSE_REPORT_GROUPS,expenseReportOverride} from './expense-colors.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {discountScenarios} from './pricing-discounts.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {draftVariantRow,readDraftVariants,refreshDraftStudies,draftRange} from './pricing-drafts.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {parseVariantAttributes,formatVariantAttributes,variantStudy,validateVariant,pricingProviderCost,pricingProviderPreview,pricingCompetition} from './pricing-core.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {stockPage,stockAction,updateStockFileSelection} from './stock-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {readStockCatalog} from './stock-catalog.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {storeConnection,PRESTASHOP_STORES} from './prestashop-readonly.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {normalizeReportOrder} from './report-layout.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {calendarReportPeriod,reportPackagePlan,annualReportPlan} from './report-package.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {SET_FORMAT,uploadSelectedBackupSet} from './backup-set.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {archiveHash as componentHash} from './recovery-core.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {validateTaxExpense} from './tax-expense.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {workbookPreviewText} from './workbook-preview.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {oneDriveRequest,setOneDriveStatus,setOneDriveMaintenance,oneDriveCredentialNotice} from './onedrive-connection.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {backupRetentionCount} from './backup-retention.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {selectReportData,matchesText,searchText,selectDocuments} from './report-period.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {captureFormDraft,hasFormDraft,originalFormValue,setPristineFormValue,markFormFieldSaved} from './form-drafts.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {ROUTES,SUPABASE_URL,SUPABASE_KEY} from './config.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {PERMISSION_MODULES,PERMISSION_ACTIONS,PERMISSION_HELP,permissionsFor,rolePermissions,canUser,setRolePermissions} from './permissions.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {state,isAdmin,isManager,getFilters,patchFilters,setRoute,getView,setView,resetView,resetSessionData} from './state.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {sb,select,accountDocumentPage,login,logout,recover,loadCore,reloadStorageUsage,invalidateStorageUsage,resetStorageUsageSession,reloadAudit,invalidateAuditReads,rpc,insert,update,remove,invokeTeam,invokeRecovery,upload,signedUrl,downloadFile,removeFile,completeDocumentRemoval} from './api.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {renderers,productRecordHtml,invoiceLineRow,expenseLineRow,invoicePreview,sourceClosingRecordHtml,openingDrawerCash,homeStorageAlertHtml,homeStorageMetricsHtml} from './pages/main.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {setHeader,closeModal,confirmAction,toast,modal,btn,formField,selectField,table} from './components.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {$,monthRange,n,isoToday,fmtDate,fmtDateTime,esc,download,csv,money} from './utils.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {parseDecimal,closingIncomeAmount,expenseCostAmount,quickPriceStudy,previewQuickPriceStudy,validateExpensePayment,validateExpenseLineAmounts,validateExpenseClassification,validateInvoiceSettlement,issuedDocumentFileLocked} from './calculations.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {documentMimeType,validateDocumentFile,previewKind,safeFileSegment,uniqueArchiveDocumentPath} from './file-utils.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {collectArchiveDocuments} from './archive-documents.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {expenseRegisterLines,GESTOR_EXPENSE_COLUMNS} from './expense-register.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {exportClosingsWorkbook,exportExpensesWorkbook,exportSummaryWorkbook,exportStoreMonthlyWorkbook,exportGestorWorkbook,buildStoreMonthlyWorkbook,buildGestorWorkbook,workbookBlob} from './excel.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {createBackup,inspectBackup} from './backup.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {ensureExcel,ensureZip} from './office-libs.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {readBackupObject,writeBackupObject} from './backup-transport.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {buildGestorSourceWorkbook,exportGestorSourceWorkbook} from './excel.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {buildGestorSourceRows,gestorSourcePrintHtml} from './gestor-format.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {renderPdfPreview} from './pdf-preview.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
 
 let chatUnread=0,pendingChatTarget=null,pendingTaskSource=null,pendingTaskDate=null;
 const businessWriter=createBusinessWriter({rpc});
@@ -406,9 +406,9 @@ const prepareSalesInvoice=async source=>{
 const salesUI=createPrestashopUI({salesOnly:true,rpc,centralData:createCentralStoreData({rpc,actor:()=>state.user?.id,fastSales:true}),actor:()=>state.user?.id,allowed:()=>can('ventas','view'),canOpenProduct:()=>can('productos','view'),onProduct:async target=>{if(!can('productos','view'))throw Error('No tienes acceso a Productos.');await navigateModule('productos',null,()=>productosUI.selectProduct(target));},onManage:()=>navigateModule('apis'),onBilling:prepareSalesInvoice,invoke:async body=>{if(body.action!=='prestashop_read')throw Error('Ventas solo permite consultar datos.');const result=await sb.functions.invoke('totus-connections',{body:{...body,action:'prestashop_sales_read'}});if(result.error||result.data?.error)throw Error(result.data?.error||result.error?.message||'No se pudo consultar la venta.');return result.data;}});
 const recurringExpensesUI=createRecurringExpensesUI({rpc,actor:()=>state.user?.id,can:action=>can('gastos',action),stores:()=>state.data.stores,suppliers:()=>state.data.suppliers,onAutomations:()=>navigateModule('automatizaciones'),notify:message=>toast(message,'ok')});
 async function loadStockCatalog(storeId,references,valid){
- if(!can('prestashop','view'))throw Error('Necesitas acceso a PrestaShop para verificar su catálogo.');
+ if(!can('productos','view')&&!can('stock','view'))throw Error('Necesitas acceso a Productos o Stock para verificar el catálogo.');
  const store=state.data.stores.find(s=>s.id===storeId)?.name?.trim().toLowerCase(),owner=state.user?.id;
- const active=()=>valid()&&state.user?.id===owner&&can('prestashop','view');
+ const active=()=>valid()&&state.user?.id===owner&&(can('productos','view')||can('stock','view'));
  const context=await rpc('totus_prestashop_context',{});if(!active())throw Error('La sesión ha cambiado.');
  const connection=storeConnection(context?.connections||[],store);if(!connection)throw Error('No se ha encontrado una conexión única para esta tienda.');
  return readStockCatalog(references,async params=>{
@@ -552,7 +552,7 @@ function renderNav(){
  const signature=JSON.stringify([config.navigationOrder,config.navigationCollapsed]);
  const collapsed=navigationLayoutSession.owner===state.user?.id&&navigationLayoutSession.config===signature?[...nav.querySelectorAll('[data-nav-section]:not([open])')].map(el=>el.dataset.navSection):String(config.navigationCollapsed||'').split(',');
  navigationLayoutSession={owner:state.user?.id,config:signature};
- const routes=orderedRoutes(config.navigationOrder).filter(r=>routeAllowed(r));
+ const routes=orderedRoutes(config.navigationOrder).filter(r=>r.id!=='cotejos'&&routeAllowed(r));
  nav.innerHTML=NAV_GROUPS.map(([id,label])=>{
   const items=routes.filter(r=>r.group===label);if(!items.length)return '';
   return '<details class="nav-personal-group" data-nav-section="'+id+'" '+(!collapsed.includes(id)?'open':'')+'><summary title="'+esc(label)+'">'+esc(label)+'</summary>'+items.map(r=>`<a href="${esc(moduleUrl(location.href,r.id))}" class="nav-btn ${state.route===r.id?'active':''}" data-route="${r.id}" title="${esc(r.label)}" ${state.route===r.id?'aria-current="page"':''}><span class="nav-icon">${interfaceIcon(r.id)}</span><span class="nav-label">${esc(r.label)}</span>${r.id==='equipo'?'<span id="teamChatUnread"'+(chatUnread?'':' hidden')+'>'+(chatUnread>99?'99+':chatUnread)+'</span>':''}</a>`).join('')+'</details>';
@@ -779,6 +779,7 @@ async function refresh(message='',{route=null,initialProfile=null}={}){
 }
 // Fetch before rendering the target so delayed reads never overwrite a new form.
 async function navigateModule(route,el=null,prepare=null){
+ if(route==='cotejos'){route='stock';stockUI.openTab('cotejo');prepare=()=>stockAction('stock-refresh',{},{render:()=>stockUI.refreshCotejo(),createStoredDocument,previewDocument,fileSha256,loadStockCatalog});}
  if(writeInProgress){toast('Espera a que termine la operación en curso.');return;}
  if(!state.user)return;
  if(!can(route,'view')){toast('No tienes permiso para acceder a esta sección.','bad');return;}
@@ -3392,8 +3393,8 @@ document.addEventListener('click',async e=>{
   if(a==='drawer-new'){drawerForm(el.dataset.store);return}
   if(a==='drawer-edit'){drawerForm(el.dataset.store,state.data.drawers.find(x=>x.id===el.dataset.id));return}
   if(a==='drawer-save'){await saveDrawer(el.dataset.store,el.dataset.id||'');return}
-  if(a==='user-agent-access'){if(!isAdmin())throw Error('Solo administración puede vincular cuentas de IA.');const {openAgentAccess}=await import('./agent-access-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a');await openAgentAccess(state.data.team.find(x=>x.email===el.dataset.email));return;}
-  if(a==='user-agent-access-save'){const {saveAgentAccess}=await import('./agent-access-ui.js?v=5e7b53844736188546bdf2c20a8a6f2424388a8a');const result=await saveAgentAccess(el.dataset.email);await refresh(result.message);return;}
+  if(a==='user-agent-access'){if(!isAdmin())throw Error('Solo administración puede vincular cuentas de IA.');const {openAgentAccess}=await import('./agent-access-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21');await openAgentAccess(state.data.team.find(x=>x.email===el.dataset.email));return;}
+  if(a==='user-agent-access-save'){const {saveAgentAccess}=await import('./agent-access-ui.js?v=27975c8c8c309a02982509e23f6e32ca79686e21');const result=await saveAgentAccess(el.dataset.email);await refresh(result.message);return;}
   if(a==='user-new'){userModal();return}
   if(a==='user-profile'){const profile=state.data.profiles.find(p=>p.email?.toLowerCase()===el.dataset.email?.toLowerCase());if(!profile)throw Error('El perfil de este usuario aún no está disponible. Actualiza la página tras crear su cuenta.');await accountUI.openFor(profile.id);return;}
   if(a==='user-edit'){userModal(state.data.team.find(x=>x.email===el.dataset.email));return}
@@ -3741,9 +3742,10 @@ async function boot({fromLogin=false,timingRun=null}={}){
  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
  const internalReturn=history.state?.totusModuleNavigation===true;
  const adminSection=adminSectionFromUrl(location.href);if(adminSection)setView('administracion',{section:adminSection});
- const initialModule=requestedModule(location.href,ROUTES,profile?.ui_preferences?.interface?.config?.startModule,internalReturn);setRoute(initialModule);history.replaceState(moduleNavigationState(location.href,state.route,history.state),'',moduleUrl(location.href,state.route));
+ const initialModule=requestedModule(location.href,ROUTES,profile?.ui_preferences?.interface?.config?.startModule,internalReturn);const resolvedModule=initialModule==='cotejos'?'stock':initialModule;if(initialModule==='cotejos')stockUI.openTab('cotejo');setRoute(resolvedModule);history.replaceState(moduleNavigationState(location.href,state.route,history.state),'',moduleUrl(location.href,state.route));
  if(internalReturn)history.replaceState(null,'',moduleUrl(location.href,state.route));
  await refresh('',{route:state.route,initialProfile:profile});chatNotifier.start();headerTools.start();
+ if(initialModule==='cotejos')void stockAction('stock-refresh',{},{render:()=>stockUI.refreshCotejo(),createStoredDocument,previewDocument,fileSha256,loadStockCatalog});
  }catch(error){bootStatus='error';throw error}
  finally{finishStartupTiming(bootStatus,run);$('#login').classList.remove('checking-session')}
 }
