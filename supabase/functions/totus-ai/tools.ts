@@ -2,6 +2,7 @@ import {createDeliveryQueue,readAuthorizedDocument,reportCsv} from '../../../src
 import {periodReport} from '../../../src/agent-reports.js';
 import {monthlyDiaryFile} from '../../../src/agent-workbooks.js';
 import {actionUuid,hash} from './cloudflare.js';
+import {lookupTotusManual} from './totus-manual.js';
 import {attachChatExpenseDocument} from '../totus-assistant/assistant-attachments.ts';
 import {runOperation,operationCatalogue} from '../totus-assistant/assistant-operations.ts';
 const reads:Record<string,string>={ops_stores:'documentos',ops_cash_drawers:'cajas',ops_suppliers:'gastos',ops_expense_categories:'gastos',ops_expenses:'gastos',ops_expense_lines:'gastos',ops_daily_closings:'cajas',ops_daily_closing_drawers:'cajas',ops_stock_receipts:'documentos',ops_stock_sources:'documentos',ops_stock_equivalences:'documentos',ops_stock_revisions:'documentos',ops_documents:'documentos',ops_customers:'facturacion',ops_sales_invoices:'facturacion',ops_sales_invoice_lines:'facturacion',ops_fiscal_adjustments:'fiscalidad',ops_income_adjustments:'fiscalidad',ops_tax_payments:'fiscalidad',brands:'pricing',families:'pricing',products:'pricing',product_variants:'pricing',providers:'pricing'};
@@ -397,31 +398,7 @@ export function createTools({client,admin,user,job,files,authorize,delivery=crea
   }
   if(name==='ayuda_totus'){
    if(!capabilityEnabled('help'))throw Error('La ayuda de TotusCentral está desactivada en Zona IA.');
-   const guides:Record<string,string>={
-    inicio:'Inicio: Panel principal con widgets en tiempo real (ventas del día, cajas, recepciones pendientes, calidad de catálogo PrestaShop y alertas). Solo muestra módulos a los que el usuario tiene permiso.',
-    equipo:'Chat del equipo: Mensajería interna por canales con adjuntos (PDF, imágenes, Excel). Al mencionar o activar la IA en un canal, el asistente ejecuta tareas y adjunta informes/excels.',
-    tpv:'TotusTPV (Comercio -> TotusTPV): Caja física de mostrador conectada con PrestaShop. Permite abrir turno, escanear códigos EAN, aplicar cobros (efectivo/tarjeta/bizum/mixto), devoluciones, presupuestos y cerrar caja. Si cambia la revisión de una conexión en /apis, hay que actualizar totus_tpv_targets.',
-    productos:'Productos (Comercio -> Productos): Catálogo maestro conectado a Hortimatic y NewOldSmok. Permite crear fichas manualmente, importar desde URL pública o B2B usando Gemini IA (Productos), gestionar combinaciones/variantes, quitar fondo a imágenes PNG, ajustar precios/márgenes y enviar cambios a la cola de PrestaShop.',
-    ventas:'Ventas (Comercio -> Ventas): Consulta de pedidos reales sincronizados desde Hortimatic y NewOldSmok, estados, líneas de pedido, importes y clientes.',
-    stock:'Stock y Recepciones/Cotejos (Comercio -> Stock y Gestión y análisis -> Recepciones y cotejos): Control de existencias y cotejo de albaranes/facturas de proveedor contra entradas de mercancía de PrestaShop. Reglas clave: 1) Consultar siempre ops_stock_equivalences para reutilizar nombres equivalentes ya confirmados (ej. distinto formato mg vs caladas o sin marca) y unit_factor (ej. Pack 3 = 3 unidades). 2) Usar preparar_cotejo por bloques y guardar_cotejo al terminar.',
-    recepciones:'Recepciones / Cotejos (Gestión y análisis -> Recepciones y cotejos, también accesible desde Comercio -> Stock): Sube la factura/albarán del proveedor y el documento de entrada de PrestaShop; Totus compara unidades, packs (unit_factor) y nombres aproximados usando ops_stock_equivalences para detectar faltantes o sobrantes.',
-    prestashop:'PrestaShop (Comercio -> PrestaShop): Centro de control por tienda (Resumen, Pedidos y ventas, Catálogo, Consultas, Cajas y facturas, Recepciones y cotejo, Consultas guardadas y Conexión).',
-    cajas:'Cajas (Gestión y análisis -> Cajas): Cierres diarios por tienda y cajón (efectivo inicial, cierre, tarjeta, bizum, online, retiradas y gastos de caja). Se pueden abrir en borrador y cerrar cuando esté el conteo real.',
-    gastos:'Gastos (Gestión y análisis -> Gastos): Registro de facturas y tickets de gasto por tienda y proveedor, desglose de base/IVA/RE/IRPF y archivo del PDF original en OneDrive.',
-    facturacion:'Facturación (Gestión y análisis -> Facturación): Emisión de facturas, proformas y rectificativas, control de cobros y exportación.',
-    documentos:'Documentos (Gestión y análisis -> Documentos): Repositorio de originales PDF/imágenes en OneDrive vinculados a gastos, recepciones o chat.',
-    fiscalidad:'Fiscalidad (Gestión y análisis -> Fiscalidad): Resumen trimestral/anual de IVA, IRPF y pagos fiscales según las tiendas en modo producción.',
-    informes:'Informes (Gestión y análisis -> Informes): Diario mensual en Excel con colores y fórmulas (descargable también desde el asistente con diario_mensual) e informes de ingresos/gastos por periodo.',
-    clientes:'Clientes, Proveedores, Marcas y Precio (Contactos / Comercio): Directorio de clientes y proveedores, gestión de marcas y calculadora de precios/márgenes.',
-    tareas:'Tareas (Inicio y equipo -> Tareas): Calendario y seguimiento de tareas operativas del equipo por fecha.',
-    automatizaciones:'Automatizaciones (Sistema -> Automatizaciones): Colas de sincronización de productos con PrestaShop (reintentar o cancelar envíos atascados) y tareas programadas.',
-    apis:'APIs (Sistema -> APIs): Organizada en 3 bloques: 1) Inteligencia Artificial: Gemini · Asistente Central (chat, Zona IA y burbuja con gemini-2.5-flash) y Gemini IA · Importador de Productos (fichas desde URL con gemini-3.5-flash-lite e instrucciones fijas). 2) Tiendas online (PrestaShop): Hortimatic, NewOldSmok, selector de Modo Producción/Pruebas y Conector PrestaShop. 3) Proveedores B2B: accesos mayoristas cifrados en Vault.',
-    zona_ia:'Zona IA (Sistema -> Zona IA): Configura identidad, carácter, rol, reglas, tareas, motor Gemini (gemini-2.5-flash recomendado), capacidades activas, presupuesto diario/mensual y la burbuja flotante (mascota, voz Piper/navegador, accesos rápidos).',
-    configuracion:'Configuración y Administración (Sistema -> Configuración / Administración): Apariencia personal (tema, orden del menú), usuarios, roles y permisos por módulo (ver/crear/editar/borrar), registro de actividad y copias de seguridad en OneDrive.'
-   };
-   const key=String(input.tema||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-   const matched=key?Object.entries(guides).filter(([k,v])=>key.includes(k)||k.includes(key)||v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(key)):[];
-   return {guides:matched.length?Object.fromEntries(matched):guides};
+   return {guides:lookupTotusManual(String(input.tema||''))};
   }
   if(name==='recordar_dato'){
    const contenido=String(input.contenido||'').trim();
