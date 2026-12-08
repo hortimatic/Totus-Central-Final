@@ -118,7 +118,7 @@ async function supplierGet(initial:URL,accept:string,request:SupplierFetch,cooki
  let url=initial;
  const signal=AbortSignal.timeout(15000);
  for(let i=0;i<6;i++){
-  const hdrs:Record<string,string>={Accept:accept,'User-Agent':'Mozilla/5.0 (compatible; TotusBot/1.0)'};
+  const hdrs:Record<string,string>={Accept:accept,'User-Agent':BROWSER_UA,'Accept-Language':'es-ES,es;q=0.9'};
   if(cookieHeader)hdrs['Cookie']=cookieHeader;
   const response=await request(url.href,{headers:hdrs,method:'GET',redirect:'manual',credentials:'omit',signal});
   if([301,302,303,307,308].includes(response.status)){
@@ -275,12 +275,10 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
   ean:String(ld?.gtin13??ld?.gtin??ld?.gtin12??ld?.ean??(microEan||jsEan)).trim(),
   mpn:String(ld?.mpn??jsRef).trim(),
   price:firstOffer?.price||(meta('product:price:amount')||null)||(jsPrice!==null?Number(jsPrice):null),
-  wholesale_price:(()=>{
-   if(cookieHeader&&!isCatalogMode&&loggedIn){
-    if(jsPriceTaxExclNum>0)return Number(jsPriceTaxExclNum.toFixed(2));
-    if(displayPriceNum>0)return Number((displayPriceIsTaxIncl?displayPriceNum/taxFactor:displayPriceNum).toFixed(2));
-   }
-   return null;
+  ...(()=>{
+   if(!(cookieHeader&&!isCatalogMode&&loggedIn))return {wholesale_price:null};
+   const b2b=readLoggedInPrice(html,taxFactor,{jsPriceTaxExclNum,displayPriceNum,displayPriceIsTaxIncl});
+   return {wholesale_price:b2b.net,wholesale_source:b2b.source,...(b2b.uncertain?{wholesale_uncertain:true}:{})};
   })(),
   b2b_logged_in:loggedIn,
   ...(b2bReason||(cookieHeader&&!loggedIn)?{b2b_reason:b2bReason||(isCatalogMode?'catalog_mode':'not_confirmed')}:{}),
@@ -305,6 +303,45 @@ export async function readSupplierProductPage(sourceUrl:unknown,request:Supplier
 export function pageShowsLogin(html:string){
  if(/"is_logged"\s*:\s*false|\bisLogged\s*=\s*(?:false|0)\b/i.test(html))return false;
  return /[?&]mylogout\b|\bmylogout=|[?&]logout=|customer-logout|"is_logged"\s*:\s*true|\bisLogged\s*=\s*(?:true|1)\b|Cerrar\s+sesi[oó]n|Desconectar|Log\s*out|Sign\s*out|\blogged-in\b/i.test(html);
+}
+
+
+// Precio que ve el cliente B2B con la sesión iniciada, en neto sin IVA.
+// Orden: PrestaShop 1.6 (productPriceTaxExcluded), PrestaShop 1.7/8 (data-product
+// price_tax_exc), precio mostrado (1.6 our_price_display, 1.7 current-price, WooCommerce)
+// con el IVA deducido del texto junto al precio.
+export function readLoggedInPrice(html:string,taxFactor:number,legacy:{jsPriceTaxExclNum?:number,displayPriceNum?:number,displayPriceIsTaxIncl?:boolean}={}){
+ const n=(v:unknown)=>{const x=Number(String(v??'').replace(/\s/g,'').replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.'));return Number.isFinite(x)&&x>0?x:0;};
+ const r2=(x:number)=>Number(x.toFixed(4));
+ if(Number(legacy.jsPriceTaxExclNum)>0)return {net:r2(Number(legacy.jsPriceTaxExclNum)),source:'ps16_tax_excluded'};
+ const dp=html.match(/\bdata-product=(["'])([\s\S]*?)\1/i)?.[2];
+ if(dp){
+  try{
+   const json=JSON.parse(dp.replace(/&quot;/g,'"').replace(/&#039;|&#39;/g,"'").replace(/&amp;/g,'&'));
+   const exc=n(json?.price_tax_exc);
+   if(exc)return {net:r2(exc),source:'ps17_price_tax_exc'};
+   const amount=n(json?.price_amount),without=n(json?.price_without_reduction);
+   if(amount&&json?.tax_name===undefined&&without)return {net:r2(amount/taxFactor),source:'ps17_price_amount',uncertain:true};
+  }catch{/* data-product roto: se sigue con el precio mostrado */}
+ }
+ const zones:[RegExp,string][]=[
+  [/<span\b[^>]*id=["']our_price_display["'][^>]*>[\s\S]{0,600}/i,'ps16_display'],
+  [/<div\b[^>]*class=["'][^"']*product-prices[^"']*["'][^>]*>[\s\S]{0,1500}/i,'ps17_display'],
+  [/<p\b[^>]*class=["'][^"']*\bprice\b[^"']*["'][^>]*>[\s\S]{0,800}/i,'woocommerce_display']
+ ];
+ for(const [re,source] of zones){
+  const zone=html.match(re)?.[0];
+  if(!zone)continue;
+  const content=zone.match(/\bcontent=["']([\d.,]+)["']/i)?.[1];
+  const text=stripTags(zone).match(/(\d{1,3}(?:[.\s]\d{3})*(?:,\d{1,2})|\d+(?:[.,]\d{1,2})?)\s*(?:€|EUR)/i)?.[1];
+  const value=n(content)||n(text)||(source==='ps16_display'?Number(legacy.displayPriceNum)||0:0);
+  if(!value)continue;
+  const plain=stripTags(zone);
+  if(/(?:sin\s+iva|iva\s+(?:no\s+incl|excl)|impuestos?\s+excl|tax\s+excl|\bexcl\.?\s*(?:iva|tax))/i.test(plain))return {net:r2(value),source};
+  if(/(?:iva\s+incl|impuestos?\s+incl|tax\s+incl|con\s+iva)/i.test(plain))return {net:r2(value/taxFactor),source};
+  return {net:r2(source==='ps16_display'&&legacy.displayPriceIsTaxIncl?value/taxFactor:value),source,uncertain:true};
+ }
+ return {net:null,source:null};
 }
 
 export function readSupplierPhoto(photoUrl:string,request:SupplierFetch=pinnedFetch){
@@ -338,88 +375,116 @@ export async function inspectSourcePhoto(args:unknown,request:SupplierFetch){
  ]};
 }
 
-async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,manualCookie=''):Promise<{cookie:string,debug:any}>{
- const debug:any={stage:'init'};
+const BROWSER_UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+
+// Elige, entre todos los formularios de la página, el de acceso (el que pide contraseña).
+export function findLoginForm(html:string){
+ const forms=[...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form\s*>/gi)].map(m=>m[0]);
+ const withPassword=forms.filter(f=>/<input\b[^>]*type=["']?password/i.test(f));
+ const score=(f:string)=>(/login|acceso|iniciar|autentic|signin|sign-in|account|cuenta/i.test(f.match(/<form\b[^>]*>/i)?.[0]||'')?2:0)+(/register|registro|create|crear/i.test(f.match(/<form\b[^>]*>/i)?.[0]||'')?-3:0);
+ return withPassword.sort((a,b)=>score(b)-score(a))[0]||'';
+}
+
+// Campos que hay que enviar: ocultos, usuario, contraseña, casillas marcadas y el botón de envío.
+export function loginParams(form:string,username:string,password:string){
+ const params=new URLSearchParams();
+ let userSet=false,passSet=false;
+ for(const m of form.matchAll(/<input\b[^>]*>/gi)){
+  const tag=m[0],name=attribute(tag,'name'),type=(attribute(tag,'type')||'text').toLowerCase(),val=attribute(tag,'value');
+  if(!name)continue;
+  if(type==='password'){if(!passSet){params.set(name,password);passSet=true;}continue;}
+  if(type==='hidden'){params.set(name,val.replace(/&amp;/gi,'&'));continue;}
+  if(type==='checkbox'||type==='radio'){if(/\bchecked\b/i.test(tag))params.set(name,val||'on');continue;}
+  if(type==='submit'){if(!params.has(name))params.set(name,val||'1');continue;}
+  if(['text','email','tel',''].includes(type)&&!userSet&&/mail|user|login|log|usuario|correo/i.test(name)){params.set(name,username);userSet=true;}
+ }
+ for(const m of form.matchAll(/<button\b[^>]*>/gi)){
+  const name=attribute(m[0],'name');
+  if(name&&!params.has(name)&&!/type=["']?(?:button|reset)/i.test(m[0]))params.set(name,attribute(m[0],'value')||'1');
+ }
+ return {params,userSet,passSet};
+}
+
+const captchaPattern=/g-recaptcha|h-captcha|cf-turnstile|data-sitekey|recaptcha\/api\.js|hcaptcha\.com|challenges\.cloudflare\.com/i;
+
+async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,manualCookie='',credentialLookup?:(host:string)=>Promise<any>):Promise<{cookie:string,debug:any}>{
+ const debug:any={steps:[]};
  // Sesión aportada por el usuario (webs con captcha): se usa solo para esta petición.
  const manual=String(manualCookie||'').replace(/[\r\n]/g,'').trim().slice(0,4000);
  if(manual)return {cookie:manual,debug:{...debug,manual:true,account:true}};
- const url=globalThis.Deno?.env?.get?.('SUPABASE_URL')||'';
- const secret=JSON.parse(globalThis.Deno?.env?.get?.('SUPABASE_SECRET_KEYS')||'{}').default||globalThis.Deno?.env?.get?.('SUPABASE_SERVICE_ROLE_KEY')||'';
- if(!url||!secret)return {cookie:'',debug:{...debug,err:'no_env'}};
  try{
   const targetHost=new URL(sourceUrl).hostname.replace(/^www\./,'').toLowerCase();
   debug.host=targetHost;
-  const {createClient}=await import('npm:@supabase/supabase-js@2.118.0');
-  const admin=createClient(url,secret,{auth:{autoRefreshToken:false,persistSession:false}});
-  const {data:cred,error:credErr}=await admin.rpc('totus_get_supplier_b2b_credential',{p_domain:targetHost});
-  if(credErr||!cred?.login_url||!cred?.username||!cred?.password)return {cookie:'',debug:{...debug,err:credErr?.message||'no_cred',account:false}};
+  let cred:any=null;
+  if(credentialLookup)cred=await credentialLookup(targetHost);
+  else{
+   const admin=await adminClient();
+   if(!admin)return {cookie:'',debug:{...debug,err:'no_env',account:false,reason:'no_account'}};
+   const {data,error}=await admin.rpc('totus_get_supplier_b2b_credential',{p_domain:targetHost});
+   if(error)debug.err=error.message;
+   cred=data;
+  }
+  if(!cred?.login_url||!cred?.username||!cred?.password)return {cookie:'',debug:{...debug,account:false,reason:'no_account'}};
   debug.account=true;
   const jar=new Map<string,string>();
-  const collectCookies=(resp:Response)=>{
-   const sc=(resp.headers as any).getSetCookie?.()||[];
-   if(!sc.length){const single=resp.headers.get('set-cookie');if(single)sc.push(single);}
-   for(const raw of sc){
-    const pair=String(raw||'').split(';')[0];
-    const eq=pair.indexOf('=');
-    if(eq>0)jar.set(pair.slice(0,eq).trim(),pair.slice(eq+1).trim());
+  const collect=(resp:Response)=>{
+   const list=(resp.headers as any).getSetCookie?.()||[];
+   if(!list.length){const one=resp.headers.get('set-cookie');if(one)list.push(one);}
+   for(const raw of list){
+    const pair=String(raw||'').split(';')[0];const eq=pair.indexOf('=');
+    if(eq>0){const k=pair.slice(0,eq).trim(),v=pair.slice(eq+1).trim();if(/^deleted$/i.test(v)||v==='')jar.delete(k);else jar.set(k,v);}
    }
   };
   const cookieStr=()=>[...jar.entries()].map(([k,v])=>`${k}=${v}`).join('; ');
-  let loginUrl=checkedUrl(cred.login_url);
-  const getResp=await request(loginUrl.href,{method:'GET',headers:{Accept:'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (compatible; TotusBot/1.0)'},redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(12000)});
-  debug.getStatus=getResp.status;
-  collectCookies(getResp);
-  const loginHtml=new TextDecoder().decode(await boundedBody(getResp,2097152).catch(()=>new Uint8Array()));
-  const formMatch=loginHtml.match(/<form\b[^>]*?\bid=["']login_form["'][^>]*>([\s\S]*?)<\/form>/i)
-   ||loginHtml.match(/<form\b[^>]*>[\s\S]*?(?:name=["'](?:passwd|password)["'])[\s\S]*?<\/form>/i)
-   ||loginHtml.match(/<form\b[^>]*?(?:action=["'][^"']*(?:autenticacion|login|iniciar-sesion|my-account)[^"']*["'])[^>]*>([\s\S]*?)<\/form>/i);
-  const formTag=formMatch?.[0]||'';
-  debug.hasForm=Boolean(formTag);
-  if(/g-recaptcha|h-captcha|cf-turnstile|data-sitekey|recaptcha\/api\.js|hcaptcha\.com|challenges\.cloudflare\.com/i.test(loginHtml))
-   return {cookie:'',debug:{...debug,loggedOut:true,reason:'captcha'}};
-  if(!formTag)return {cookie:'',debug:{...debug,loggedOut:true,reason:'no_login_form'}};
-  const actionRaw=formTag.match(/action=["']([^"']+)["']/i)?.[1]||'';
-  const postUrl=actionRaw?checkedUrl(actionRaw.replace(/&amp;/gi,'&'),loginUrl.href):loginUrl;
-  debug.postUrl=postUrl.href;
-  const params=new URLSearchParams();
-  for(const inp of formTag.matchAll(/<input\b[^>]*>/gi)){
-   const tag=inp[0],name=attribute(tag,'name'),type=(attribute(tag,'type')||'text').toLowerCase(),val=attribute(tag,'value');
-   if(!name)continue;
-   if(type==='hidden')params.set(name,val);
-   else if(/email|user|login|log/i.test(name)&&!/pass|pwd/i.test(name))params.set(name,cred.username);
-   else if(/pass|pwd/i.test(name))params.set(name,cred.password);
-  }
-  if(!params.has('email')&&!params.has('username'))params.set('email',cred.username);
-  if(!params.has('passwd')&&!params.has('password'))params.set('passwd',cred.password);
-  if(/SubmitLogin/i.test(formTag)&&!params.has('SubmitLogin'))params.set('SubmitLogin','');
-  if(!params.has('submitLogin')&&!/SubmitLogin/i.test(formTag))params.set('submitLogin','1');
-  debug.paramKeys=[...params.keys()];
-  let postResp=await request(postUrl.href,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Accept:'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (compatible; TotusBot/1.0)',...(cookieStr()?{Cookie:cookieStr()}:{})},body:params.toString(),redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(12000)});
-  debug.postStatus=postResp.status;
-  collectCookies(postResp);
-  let postHtml='';
-  if([301,302,303,307,308].includes(postResp.status)){
-   await postResp.body?.cancel();
-   const loc=postResp.headers.get('location');
-   debug.redirLoc=loc;
-   if(loc){
-    const redirUrl=checkedUrl(loc,postUrl.href);
-    const redir=await request(redirUrl.href,{method:'GET',headers:{Accept:'text/html,application/xhtml+xml','User-Agent':'Mozilla/5.0 (compatible; TotusBot/1.0)',...(cookieStr()?{Cookie:cookieStr()}:{})},redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(12000)});
-    debug.redirStatus=redir.status;
-    collectCookies(redir);
-    postHtml=new TextDecoder().decode(await boundedBody(redir,1048576).catch(()=>new Uint8Array()));
+  const baseHeaders=()=>({Accept:'text/html,application/xhtml+xml','Accept-Language':'es-ES,es;q=0.9','User-Agent':BROWSER_UA,...(jar.size?{Cookie:cookieStr()}:{})});
+  // GET/POST siguiendo redirecciones a mano para no perder cookies por el camino.
+  const go=async(href:string,init:{method:string,body?:string,headers?:Record<string,string>},label:string)=>{
+   let url=checkedUrl(href),method=init.method,body=init.body;
+   for(let i=0;i<6;i++){
+    const resp=await request(url.href,{method,headers:{...baseHeaders(),...(init.headers||{})},...(body!==undefined&&method==='POST'?{body}:{}),redirect:'manual',credentials:'omit',signal:AbortSignal.timeout(12000)});
+    collect(resp);
+    debug.steps.push({step:label,status:resp.status,path:url.pathname});
+    if([301,302,303,307,308].includes(resp.status)){
+     await resp.body?.cancel();
+     const loc=resp.headers.get('location');
+     if(!loc)return {url,html:'',status:resp.status};
+     url=checkedUrl(loc,url.href);
+     if(resp.status!==307&&resp.status!==308){method='GET';body=undefined;}
+     continue;
+    }
+    const html=new TextDecoder().decode(await boundedBody(resp,2097152).catch(()=>new Uint8Array()));
+    return {url,html,status:resp.status};
    }
-  }else{
-   postHtml=new TextDecoder().decode(await boundedBody(postResp,1048576).catch(()=>new Uint8Array()));
+   throw Error('demasiadas redirecciones');
+  };
+  const page=await go(cred.login_url,{method:'GET'},'login_get');
+  if([403,429,503].includes(page.status)&&/cloudflare|cf-chl|just a moment|attention required/i.test(page.html))
+   return {cookie:'',debug:{...debug,reason:'blocked'}};
+  const form=findLoginForm(page.html);
+  debug.hasForm=Boolean(form);
+  if(!form){
+   if(captchaPattern.test(page.html))return {cookie:'',debug:{...debug,reason:'captcha'}};
+   if(pageShowsLogin(page.html))return {cookie:cookieStr(),debug:{...debug,reason:null}};
+   return {cookie:'',debug:{...debug,reason:'no_login_form',loginStatus:page.status}};
   }
-  debug.hasLogout=/(?:mylogout|Cerrar sesi[oó]n|Log out|Sign out)/i.test(postHtml);
-  debug.hasCaptcha=/(?:captcha|recaptcha|hcaptcha|turnstile)/i.test(postHtml);
-  debug.hasLoginForm=/(?:alert-danger|Authentication failed|Error de autenticaci|correo electr[oó]nico no v[aá]lido|invalid email|id=["']login_form["'])/i.test(postHtml);
+  if(captchaPattern.test(form)||/<script\b[^>]*(?:recaptcha|hcaptcha|turnstile)/i.test(page.html)&&/captcha/i.test(form))
+   return {cookie:'',debug:{...debug,reason:'captcha'}};
+  const actionRaw=(form.match(/<form\b[^>]*>/i)?.[0]||'').match(/\baction=["']([^"']*)["']/i)?.[1]||'';
+  const postUrl=actionRaw?checkedUrl(actionRaw.replace(/&amp;/gi,'&'),page.url.href):page.url;
+  const {params,userSet,passSet}=loginParams(form,cred.username,cred.password);
+  if(!userSet){params.set('email',cred.username);}
+  debug.form={path:postUrl.pathname,fields:[...params.keys()],userField:userSet,passField:passSet};
+  const after=await go(postUrl.href,{method:'POST',body:params.toString(),headers:{'Content-Type':'application/x-www-form-urlencoded',Origin:postUrl.origin,Referer:page.url.href}},'login_post');
   debug.cookieNames=[...jar.keys()];
-  const loggedOut=debug.hasLoginForm&&!debug.hasLogout;
-  if(loggedOut)return {cookie:'',debug:{...debug,loggedOut:true,reason:debug.hasCaptcha?'captcha':'auth_failed'}};
-  return {cookie:cookieStr(),debug:{...debug,loggedOut:false}};
- }catch(e){return {cookie:'',debug:{...debug,err:e instanceof Error?e.message:String(e)}};}
+  if(pageShowsLogin(after.html))return {cookie:cookieStr(),debug:{...debug,reason:null}};
+  const stillForm=Boolean(findLoginForm(after.html));
+  if(stillForm){
+   debug.errorText=stripTags(after.html.match(/<(?:div|p|li|ul)\b[^>]*class=["'][^"']*(?:alert-danger|error|woocommerce-error|alert)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|p|li|ul)>/i)?.[1]??'').slice(0,160);
+   return {cookie:'',debug:{...debug,reason:captchaPattern.test(after.html)?'captcha':'auth_failed'}};
+  }
+  // Sin formulario y sin marcas claras: se confirma en la ficha del producto.
+  return {cookie:cookieStr(),debug:{...debug,reason:'not_confirmed'}};
+ }catch(e){return {cookie:'',debug:{...debug,err:e instanceof Error?e.message:String(e),reason:'error'}};}
 }
 
 async function resolveGeminiConfig(){
@@ -671,13 +736,13 @@ async function activeCaller(admin:any,request:Request):Promise<{ok:boolean,userI
  * precio deterministas + validaciones. Devuelve un plan que el navegador enseña
  * para revisar antes de aplicar.
  */
-export async function importSupplierProduct(input:any,supplierFetch:SupplierFetch,deps:{fetcher?:typeof fetch,admin?:any,gemini?:{apiKey:string,instructions:string},references?:{matchedBrand:any,references:any[]},userId?:string|null}={}){
+export async function importSupplierProduct(input:any,supplierFetch:SupplierFetch,deps:{fetcher?:typeof fetch,admin?:any,gemini?:{apiKey:string,instructions:string},references?:{matchedBrand:any,references:any[]},userId?:string|null,credentialLookup?:(host:string)=>Promise<any>}={}){
  const started=Date.now();
  const hints=input.user_hints&&typeof input.user_hints==='object'?input.user_hints:{};
  const taxPct:any=hints.taxPct!==undefined&&hints.taxPct!==null&&hints.taxPct!==''&&Number.isFinite(Number(hints.taxPct))?Number(hints.taxPct):null;
  const mode=input.remove_background==='true'?true:input.remove_background==='false'?false:'auto';
  const sourceUrl=checkedUrl(input.source_url).href;
- const b2b=await resolveSupplierB2BCookie(sourceUrl,supplierFetch,typeof hints.b2bCookie==='string'?hints.b2bCookie:'');
+ const b2b=await resolveSupplierB2BCookie(sourceUrl,supplierFetch,typeof hints.b2bCookie==='string'?hints.b2bCookie:'',deps.credentialLookup);
  const gallery=await readSupplierGallery(sourceUrl,supplierFetch,50,b2b.cookie);
  const product:any=await readSupplierProductPage(sourceUrl,supplierFetch,b2b.cookie,b2b.debug?.reason||'',taxPct??21,gallery);
  const photos:any[]=await (collectProductSourcePhotos as any)(sourceUrl,{request:supplierFetch,removeBackground:mode,limit:6,gallery:b2b.cookie?null:gallery}).catch((e:unknown)=>[{error:e instanceof Error?e.message:String(e)}]);
@@ -745,7 +810,11 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
   account:Boolean(b2b.debug?.account),
   loggedIn:Boolean(product?.b2b_logged_in),
   manual:Boolean(b2b.debug?.manual),
-  reason:product?.b2b_logged_in?null:(product?.b2b_reason||b2b.debug?.reason||(b2b.debug?.account?'not_confirmed':'no_account'))
+  reason:product?.b2b_logged_in?null:(b2b.debug?.reason&&b2b.debug.reason!=='not_confirmed'?b2b.debug.reason:(product?.b2b_reason||(b2b.debug?.account?'not_confirmed':'no_account'))),
+  priceSource:product?.wholesale_source||null,
+  priceUncertain:Boolean(product?.wholesale_uncertain),
+  // Diagnóstico sin credenciales: pasos HTTP, campos del formulario y error que mostró la web.
+  diagnostic:{steps:(b2b.debug?.steps||[]).slice(0,14),form:b2b.debug?.form||null,errorText:b2b.debug?.errorText||null,cookieNames:b2b.debug?.cookieNames||[],err:b2b.debug?.err||null}
  };
  const plan:any=(buildPricePlan as any)({
   taxPct,groups:groups.groups,reference:bestRef,
@@ -786,7 +855,7 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
  const importId=await logImport(admin,{
   created_by:deps.userId||null,source_url:sourceUrl,source_host:sourceHost,store_id:input.store_id||null,
   prompt_version:PROMPT_VERSION,rules_version:plan.rulesVersion,ai_model:aiModel||null,ai_status:aiStatus,ai_error:aiError||null,
-  user_hints:{...hints,b2bCookie:hints.b2bCookie?'[oculta]':undefined},ai_output:ai,plan:result.plan,fields,validation,elapsed_ms:result.elapsed_ms,
+  user_hints:{...hints,b2bCookie:hints.b2bCookie?'[oculta]':undefined},b2b:b2bStatus,ai_output:ai,plan:result.plan,fields,validation,elapsed_ms:result.elapsed_ms,
   photo_count:usablePhotos.length,b2b_logged_in:Boolean(product?.b2b_logged_in)
  });
  return {...result,import_id:importId};

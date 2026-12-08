@@ -129,3 +129,77 @@ Deno.test('sesión aportada a mano: se usa y el coste sale de la proveedora', as
   assertEquals(res.b2b.manual, true);
   assertEquals(res.plan.combinations.map((c: any) => c.costNet), [2.95, 2.95]);
 });
+
+// --- Login B2B contra webs simuladas (PrestaShop 1.7 y WooCommerce) ---
+import { findLoginForm, loginParams, readLoggedInPrice } from '../supabase/functions/totus-product-vision/index.ts';
+
+const ps17Login = `<html><body>
+<form method="get" action="/buscar"><input name="s" type="text"></form>
+<form action="https://shop17.test/iniciar-sesion" id="login-form" method="post">
+ <input type="hidden" name="back" value="my-account">
+ <input class="form-control" name="email" type="email" value="">
+ <input class="form-control js-visible-password" name="password" type="password" value="">
+ <input type="hidden" name="submitLogin" value="1">
+ <button id="submit-login" class="btn" data-link-action="sign-in" type="submit">Iniciar sesión</button>
+</form></body></html>`;
+const ps17Product = (logged: boolean) => `<html><head><script type="application/ld+json">{"@type":"Product","name":"Cazoleta 106","offers":{"price":"39.95"}}</script></head><body>
+<h1>Cazoleta 106</h1>${logged ? '<a class="logout" href="https://shop17.test/?mylogout=">Cerrar sesión</a>' : '<a href="/iniciar-sesion">Iniciar sesión</a>'}
+<div class="product-prices"><div class="current-price"><span class="current-price-value" content="${logged ? '18.50' : '39.95'}">${logged ? '18,50' : '39,95'} €</span></div><div class="tax-shipping-delivery-label">${logged ? 'Impuestos excluidos' : 'Impuestos incluidos'}</div></div>
+<div id="product-details" data-product="{&quot;price_amount&quot;:${logged ? '18.5' : '39.95'},&quot;price_tax_exc&quot;:${logged ? '18.5' : '33.02'}}"></div>
+</body></html>`;
+
+function ps17Site(password: string) {
+  const posts: URLSearchParams[] = [];
+  const fetcher = async (href: string, init?: RequestInit) => {
+    const u = new URL(href);
+    const cookie = new Headers(init?.headers).get('cookie') || '';
+    if (u.pathname === '/iniciar-sesion' && init?.method !== 'POST' && !u.search) return new Response(null, { status: 302, headers: { location: '/iniciar-sesion?back=my-account', 'set-cookie': 'PrestaShop-1=guest; path=/' } });
+    if (u.pathname === '/iniciar-sesion' && init?.method !== 'POST') return new Response(ps17Login, { headers: { 'content-type': 'text/html' } });
+    if (u.pathname === '/iniciar-sesion' && init?.method === 'POST') {
+      const body = new URLSearchParams(String(init.body)); posts.push(body);
+      if (body.get('password') !== password) return new Response(ps17Login.replace('<form action', '<div class="alert alert-danger"><ul><li>Error de autenticación.</li></ul></div><form action'), { headers: { 'content-type': 'text/html' } });
+      return new Response(null, { status: 302, headers: { location: '/mi-cuenta', 'set-cookie': 'PrestaShop-1=customer; path=/' } });
+    }
+    if (u.pathname === '/mi-cuenta') return new Response('<a href="/?mylogout=">Cerrar sesión</a>', { headers: { 'content-type': 'text/html' } });
+    if (u.pathname === '/cazoleta-106.html') return new Response(ps17Product(cookie.includes('customer')), { headers: { 'content-type': 'text/html' } });
+    return new Response('no', { status: 404 });
+  };
+  return { fetcher, posts };
+}
+const ps17Input = { ...input, source_url: 'https://shop17.test/cazoleta-106.html', catalog_context: { ...input.catalog_context, attributes: [] }, user_hints: { taxPct: 21, priceGross: 39.95 } };
+const ps17Deps = (pw: string) => ({ admin: null, gemini: { apiKey: '', instructions: '' }, references: { matchedBrand: null, references: [] }, credentialLookup: async () => ({ login_url: 'https://shop17.test/iniciar-sesion', username: 'diego@example.com', password: pw }) });
+
+Deno.test('formulario de acceso: se elige el que pide contraseña, no el buscador', () => {
+  const form = findLoginForm(ps17Login);
+  assert(form.includes('login-form'));
+  const { params } = loginParams(form, 'u@x.es', 'pw');
+  assertEquals(Object.fromEntries(params), { back: 'my-account', email: 'u@x.es', password: 'pw', submitLogin: '1' });
+  const woo = '<form class="woocommerce-form-login" method="post"><input name="username" type="text"><input name="password" type="password"><input type="hidden" name="woocommerce-login-nonce" value="ab12"><button type="submit" name="login" value="Acceder">Acceder</button></form>';
+  assertEquals(Object.fromEntries(loginParams(findLoginForm(woo), 'u', 'p').params), { username: 'u', password: 'p', 'woocommerce-login-nonce': 'ab12', login: 'Acceder' });
+});
+
+Deno.test('PrestaShop 1.7: login con redirección y precio B2B real de la ficha', async () => {
+  const site = ps17Site('buena');
+  const res: any = await importSupplierProduct(ps17Input, site.fetcher, ps17Deps('buena'));
+  assertEquals(res.b2b.loggedIn, true);
+  assertEquals(res.b2b.priceSource, 'ps17_price_tax_exc');
+  assertEquals(res.plan.costNet, 18.5);
+  assertEquals(res.plan.marginPct, 43.97);
+  assertEquals(site.posts[0].get('email'), 'diego@example.com');
+  assert(!JSON.stringify(res.b2b).includes('buena'), 'la contraseña no sale en el diagnóstico');
+});
+
+Deno.test('PrestaShop 1.7: contraseña mala da auth_failed con el mensaje de la web', async () => {
+  const site = ps17Site('buena');
+  const res: any = await importSupplierProduct(ps17Input, site.fetcher, ps17Deps('mala'));
+  assertEquals(res.b2b.loggedIn, false);
+  assertEquals(res.b2b.reason, 'auth_failed');
+  assertEquals(res.b2b.diagnostic.errorText, 'Error de autenticación.');
+  assertEquals(res.plan.costNet, null);
+});
+
+Deno.test('precio mostrado: IVA según el texto junto al precio', () => {
+  assertEquals(readLoggedInPrice('<p class="price"><span class="woocommerce-Price-amount">12,10 €</span> IVA incluido</p>', 1.21).net, 10);
+  assertEquals(readLoggedInPrice('<p class="price"><span>10,00 €</span> (sin IVA)</p>', 1.21).net, 10);
+  assertEquals(readLoggedInPrice('<p class="price"><span>10,00 €</span></p>', 1.21).uncertain, true);
+});

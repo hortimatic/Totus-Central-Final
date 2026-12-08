@@ -22,6 +22,7 @@ create table if not exists public.product_ai_imports (
   elapsed_ms integer,
   photo_count integer,
   b2b_logged_in boolean not null default false,
+  b2b jsonb,
   -- Lo que finalmente se guardó, para comparar con lo propuesto (lo rellena el navegador al guardar).
   saved_product_id text,
   saved_values jsonb,
