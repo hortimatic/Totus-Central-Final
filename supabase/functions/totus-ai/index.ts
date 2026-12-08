@@ -81,9 +81,10 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    if(!text)return respond({error:'Falta el texto.'},400);
    const voiceName=['Aoede','Kore','Leda','Puck','Charon','Orus'].includes(input.voice)?input.voice:'Aoede';
    const {data:apiCfg}=await safeRpc(admin,'totus_ai_server_config',{});
-   let apiKey:string|null=null;
-   if(apiCfg?.active_ai_connection_id){
-    const {data:connData}=await safeRpc(admin,'totus_api_server',{p_id:apiCfg.active_ai_connection_id,p_revision:null});
+   const cid=apiCfg?.connection_id||apiCfg?.active_ai_connection_id;
+   let apiKey:string|null=apiCfg?.connection?.secret&&/generativelanguage\.googleapis\.com/i.test(apiCfg?.connection?.endpoint||'')?apiCfg.connection.secret:null;
+   if(!apiKey&&cid){
+    const {data:connData}=await safeRpc(admin,'totus_api_server',{p_id:cid,p_revision:null});
     if(connData?.enabled&&/generativelanguage\.googleapis\.com/i.test(connData?.endpoint||''))apiKey=connData.secret;
    }
    if(!apiKey){const {data:gemKey}=await safeRpc(admin,'totus_get_gemini_products_key',{});apiKey=gemKey;}
@@ -163,9 +164,10 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    if(budgetCheck&&budgetCheck.allowed===false)return respond({error:budgetCheck.reason||'Límite de gasto IA alcanzado.'},429);
    const aiZoneConfig=await loadAiZoneConfig(admin);
    const {data:apiCfg}=await safeRpc(admin,'totus_ai_server_config',{});
-   let activeConn:any=null;
-   if(apiCfg?.active_ai_connection_id){
-    const {data:connData}=await safeRpc(admin,'totus_api_server',{p_id:apiCfg.active_ai_connection_id,p_revision:null});
+   let activeConn:any=(apiCfg?.connection?.enabled&&apiCfg?.connection?.verified_revision===apiCfg?.connection?.revision)?apiCfg.connection:null;
+   const activeCid=apiCfg?.connection_id||apiCfg?.active_ai_connection_id;
+   if(!activeConn&&activeCid){
+    const {data:connData}=await safeRpc(admin,'totus_api_server',{p_id:activeCid,p_revision:null});
     if(connData?.enabled&&connData?.verified_revision===connData?.revision)activeConn=connData;
    }
    const {data:gemKey}=await safeRpc(admin,'totus_get_gemini_products_key',{});
@@ -207,16 +209,29 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
     if(keyForExtract)return (await extractWithGemini({secret:keyForExtract,model:'gemini-2.5-flash'},bytes,mime,name,request)).text;
     throw Error('No hay lector configurado para este archivo.');
    },request,activity:{attemptedWrite:false},aiZoneConfig,geminiKey:keyForGemini});
-   const chosenGeminiModel=['gemini-2.5-pro','gemini-2.5-flash','gemini-2.5-flash-lite'].includes(String(aiZoneConfig?.model||''))?String(aiZoneConfig.model):'gemini-2.5-pro';
+   const rawModel=String(aiZoneConfig?.model||activeConn?.model||'');
+   const chosenGeminiModel=['gemini-3.8-flash','gemini-2.5-flash','gemini-2.5-flash-lite'].includes(rawModel)?rawModel:'gemini-2.5-flash';
+   const gemCandidates=[...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-2.5-flash-lite','gemini-3.8-flash'])];
    const providerFn=async(messages:any,tools:any,toolChoice:any)=>{
     if(activeConn){
-     const conn=(/generativelanguage\.googleapis\.com/i.test(activeConn.endpoint||''))?{...activeConn,model:chosenGeminiModel,max_output_tokens:Math.max(Number(activeConn.max_output_tokens||0),8192)}:activeConn;
-     return providerChat(conn,{messages,tools,toolChoice,request});
+     const isGem=/generativelanguage\.googleapis\.com/i.test(activeConn.endpoint||'');
+     if(!isGem)return providerChat(activeConn,{messages,tools,toolChoice,request});
+     let lastErr:any=null;
+     for(const gm of gemCandidates){
+      try{return await providerChat({...activeConn,model:gm,max_output_tokens:Math.max(Number(activeConn.max_output_tokens||0),8192)},{messages,tools,toolChoice,request});}
+      catch(e){lastErr=e;if(!/404|500|502|503|504|429|timed out|abort|no longer available/i.test(String(e?.message||'')))throw e;}
+     }
+     throw lastErr;
     }
     if(apiCfg?.account_id&&apiCfg?.token)return chat({account:apiCfg.account_id,token:apiCfg.token,messages,tools,toolChoice,request});
     if(!gemKey)throw Error('No hay ninguna conexión de IA activa. Configura Gemini o un proveedor en Sistema -> APIs.');
-    const geminiConn={protocol:'openai_compatible',endpoint:'https://generativelanguage.googleapis.com/v1beta/openai',model:chosenGeminiModel,auth_kind:'bearer',secret:gemKey,enabled:true,free_confirmed:true,real_data_authorized:true,revision:1,verified_revision:1,max_output_tokens:8192};
-    return providerChat(geminiConn,{messages,tools,toolChoice,request});
+    let lastErr:any=null;
+    for(const gm of gemCandidates){
+     const geminiConn={protocol:'gemini',endpoint:'https://generativelanguage.googleapis.com/v1beta/models/'+gm+':generateContent',model:gm,auth_kind:'bearer',secret:gemKey,enabled:true,free_confirmed:true,real_data_authorized:true,revision:1,verified_revision:1,max_output_tokens:8192};
+     try{return await providerChat(geminiConn,{messages,tools,toolChoice,request});}
+     catch(e){lastErr=e;if(!/404|no longer available/i.test(String(e?.message||'')))throw e;}
+    }
+    throw lastErr;
    };
    const result=await runAgent({content:userContent,execute,authorize:async()=>{},reserve:async()=>{},provider:providerFn,maxTurns:12,systemPrompt:aiZoneSystemPrompt(aiZoneConfig,{memories,isBubble:true})+'\nUsuario conectado actualmente: '+String(member.full_name||caller.email)+' ('+String(member.role||'usuario')+').',tools:bubbleTools,historyMessages});
    await safeRpc(admin,'totus_ai_usage_record',{p_input_tokens:Number(result.usage?.input_tokens||0),p_output_tokens:Number(result.usage?.output_tokens||0),p_is_tts:false});
