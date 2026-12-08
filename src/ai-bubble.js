@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
+import {esc} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=cfad990dc9d728480c477b61de10270596367864';
 
 const POS_KEY='totus-ai-bubble-pos';
 const PHOTO_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas','cat','rottweiler','ferret','turtle']);

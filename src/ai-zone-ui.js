@@ -1,7 +1,7 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=cfad990dc9d728480c477b61de10270596367864';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {esc} from './utils.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
+import {esc} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=cfad990dc9d728480c477b61de10270596367864';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},

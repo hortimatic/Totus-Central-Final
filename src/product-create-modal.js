@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
-import {WEBSITE_CHOICES} from './website-registry.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
-import {normalizeProductImage} from './productos-image-editor.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
-import {validateProductDraft} from './product-import-validate.js?v=c7d49ed644e14297b272069dccfab5d6daab2842';
+import {esc} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {WEBSITE_CHOICES} from './website-registry.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {normalizeProductImage} from './productos-image-editor.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {validateProductDraft} from './product-import-validate.js?v=cfad990dc9d728480c477b61de10270596367864';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1506,6 +1506,7 @@ function mountOdooCard(container, {
             taxPct: toNum(state.taxPct),
             priceGrossMode: state.importPriceMode === 'base' ? 'base' : 'max',
             referenceProductId: state.importReferenceId || null,
+            storeId: state.activeStoreTab || null,
             reference: !initialProduct && String(state.reference || '').trim() ? String(state.reference).trim() : null,
             b2bCookie: String(state.importB2bCookie || '').trim() || null
           };

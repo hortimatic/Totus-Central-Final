@@ -241,12 +241,13 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   } else if (family?.baseNet) {
     baseNet = family.baseNet;
     baseSource = `catálogo (${family.referenceName})`;
-  } else if (positive(supplier?.publicPriceGross)) {
-    baseNet = positive(supplier.publicPriceGross) / factor - maxImpact;
-    baseSource = 'precio público del proveedor';
-    warnings.push({ code: 'price_from_supplier', message: 'El PVP sale del precio público del proveedor, no de tu catálogo: revísalo.' });
   }
-  if (baseNet === null) errors.push({ code: 'no_price', message: 'No hay PVP: indícalo o elige un producto de referencia de tu catálogo.' });
+  // Regla de Diego (08/12): el PVP sale SIEMPRE del catálogo de la tienda de destino (o lo pone el usuario).
+  // El precio público de la proveedora nunca se usa como PVP; como mucho se muestra como dato.
+  if (baseNet === null) {
+    const pub = positive(supplier?.publicPriceGross);
+    errors.push({ code: 'no_price', message: `No hay producto equivalente en el catálogo de esta tienda: indica el PVP o elige un producto de referencia.${pub ? ` (La proveedora lo anuncia a ${pub.toFixed(2)} € con IVA; solo como dato.)` : ''}` });
+  }
   else if (baseNet <= 0) errors.push({ code: 'price_not_positive', message: 'El precio base sale negativo o cero con esos impactos. Revisa el PVP o los impactos.' });
 
   // Coste neto (sin IVA). Regla acordada con Diego (08/12): sin sesión B2B confirmada
