@@ -1,5 +1,5 @@
-import {inRange} from './utils.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
-import {matchesText} from './report-period.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
+import {inRange} from './utils.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {matchesText} from './report-period.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
 
 // Tax settlement is a cash movement, never a second invoice or deductible cost.
 // RETA belongs in deductible expenses; an unspecified OTRO needs explicit review.

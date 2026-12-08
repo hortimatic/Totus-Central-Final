@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=a96640d5fd0ae783944163baa5bee7b792967efa';
+import {esc} from './utils.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -645,6 +645,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
      if(typeof window.totusOpenProductCreateModal==='function'){
       await window.totusOpenProductCreateModal({});
       if(res.ui_action.url){
+       document.querySelector('#totusOdooProductModal [data-odoo-tab="import"]')?.click();
+       await new Promise(r=>setTimeout(r,40));
        const urlInput=document.querySelector('#totusOdooProductModal [data-odoo-field="importUrl"]');
        if(urlInput){
         urlInput.value=res.ui_action.url;
