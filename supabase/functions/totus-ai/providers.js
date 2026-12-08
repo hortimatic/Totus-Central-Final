@@ -30,7 +30,7 @@ function stripSchemaExtras(v){
  if(Array.isArray(v))return v.map(stripSchemaExtras);
  if(!v||typeof v!=='object')return v;
  const out={};
- for(const [k,val] of Object.entries(v)){if(k!=='additionalProperties')out[k]=stripSchemaExtras(val);}
+ for(const [k,val] of Object.entries(v)){if(!['additionalProperties','minimum','maximum'].includes(k))out[k]=stripSchemaExtras(val);}
  return out;
 }
 function geminiContents(messages){

@@ -210,8 +210,8 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
     throw Error('No hay lector configurado para este archivo.');
    },request,activity:{attemptedWrite:false},aiZoneConfig,geminiKey:keyForGemini});
    const rawModel=String(aiZoneConfig?.model||activeConn?.model||'');
-   const chosenGeminiModel=['gemini-2.5-flash','gemini-2.5-flash-lite'].includes(rawModel)?rawModel:'gemini-2.5-flash';
-   const gemCandidates=[...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-2.5-flash-lite'])];
+   const chosenGeminiModel=['gemini-2.5-flash','gemini-3.5-flash-lite'].includes(rawModel)?rawModel:'gemini-2.5-flash';
+   const gemCandidates=[...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-3.5-flash-lite'])];
    const retryableErr=(e:any)=>/400|404|500|502|503|504|429|timed out|abort|no longer available/i.test(String(e?.message||''));
    const providerFn=async(messages:any,tools:any,toolChoice:any)=>{
     if(activeConn){
@@ -224,7 +224,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
      }
      const nativeKey=activeConn.secret||gemKey;
      if(nativeKey){
-      for(const gm of [...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash-lite'])]){
+      for(const gm of [...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-3.5-flash-lite'])]){
        const fallbackConn={protocol:'gemini',endpoint:'https://generativelanguage.googleapis.com/v1beta/models/'+gm+':generateContent',model:gm,auth_kind:'bearer',secret:nativeKey,enabled:true,free_confirmed:true,real_data_authorized:true,revision:1,verified_revision:1,max_output_tokens:8192};
        try{return await providerChat(fallbackConn,{messages,tools,toolChoice,request});}
        catch(e){lastErr=e;if(!retryableErr(e))throw e;}
