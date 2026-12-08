@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=efa6914908708f523c0bfd61276b59db2ca89a0b';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=efa6914908708f523c0bfd61276b59db2ca89a0b';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=efa6914908708f523c0bfd61276b59db2ca89a0b';
+import {esc} from './utils.js?v=c60c2369d938b6758843e3e2b60037aeddad91eb';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=c60c2369d938b6758843e3e2b60037aeddad91eb';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=c60c2369d938b6758843e3e2b60037aeddad91eb';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -586,7 +586,16 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   if(sendBtn)sendBtn.disabled=true;
   try{
    const history=messages.slice(-40,-1).map(m=>({role:m.role==='user'?'user':'assistant',text:m.text}));
-   const res=await ask(sendText,history,attachments,activeMode);
+   let res;
+   try{
+    res=await ask(sendText,history,attachments,activeMode);
+   }catch(firstErr){
+    const msg=String(firstErr?.message||firstErr||'');
+    if(!/503|504|429|timed out|network|fetch/i.test(msg))throw firstErr;
+    if(subEl)subEl.textContent='Reintentando conexión con Gemini…';
+    await new Promise(r=>setTimeout(r,1200));
+    res=await ask(sendText,history,attachments,activeMode);
+   }
    const reply=String(res?.reply||'Sin respuesta.').trim();
    messages.push({role:'assistant',text:reply,imageUrl:res?.imageUrl||null,imageName:res?.imageName||null});
    persistThread();

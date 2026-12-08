@@ -484,6 +484,33 @@ export function createTools({client,admin,user,job,files,authorize,delivery=crea
      if(txt)return {answer:txt,sources:ddg?.AbstractURL?[{title:ddg.Heading||'Fuente',url:ddg.AbstractURL}]:[]};
     }
    }catch{}
+   try{
+    const wkRes=await request('https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(query)+'&srlimit=2&format=json&utf8=1',{signal:AbortSignal.timeout(8000)});
+    if(wkRes.ok){
+     const wk=await wkRes.json();
+     const hit=wk?.query?.search?.[0];
+     if(hit?.title){
+      const sumRes=await request('https://es.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title),{signal:AbortSignal.timeout(8000)});
+      if(sumRes.ok){
+       const sum=await sumRes.json();
+       if(sum?.extract)return {answer:String(sum.extract).slice(0,1200),sources:[{title:'Wikipedia: '+hit.title,url:sum?.content_urls?.desktop?.page||'https://es.wikipedia.org'}]};
+      }
+     }
+    }
+   }catch{}
+   if(key){
+    try{
+     const direct=await request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
+      method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},signal:AbortSignal.timeout(10000),
+      body:JSON.stringify({contents:[{role:'user',parts:[{text:'Responde en español de forma útil y directa a esta pregunta general (si requiere datos en vivo que no puedes confirmar, indícalo brevemente):\n'+query}]}]})
+     });
+     if(direct.ok){
+      const d=await direct.json();
+      const t=d?.candidates?.[0]?.content?.parts?.map((p:any)=>p?.text||'').join('').trim();
+      if(t)return {answer:t,sources:[]};
+     }
+    }catch{}
+   }
    throw Error('Búsqueda web Gemini HTTP '+(lastStatus||'sin respuesta'));
   }
   throw Error('Herramienta no autorizada.');
