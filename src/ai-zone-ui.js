@@ -1,7 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {esc} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {esc} from './utils.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -13,9 +14,9 @@ const CAPABILITY_ITEMS=[
  {key:'help',label:'Ayuda de TotusCentral',desc:'Explicar paso a paso cómo usar cualquier módulo o flujo de la aplicación.'}
 ];
 
-export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Zona IA · Asistenta y Burbuja</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en TotusCentral.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div></article>';
+export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Zona IA · Asistenta y Burbuja</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en TotusCentral.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div><section class="card-pad" data-aiz-supplier-login></section></article>';
 
-export function createAiZoneUI({rpc,actor,allowed,onOpenApis=()=>{},onOpenChat=()=>{},onOpenTeamChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
+export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,onOpenApis=()=>{},onOpenChat=()=>{},onOpenTeamChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
  let host=null,epoch=0,busy=false,dirty=false,revision=null,config=normalizeAiZoneConfig(null),usageSummary=null,knowledge=null,preview=null,voiceRequest=0;
  const active=(el,gen,owner)=>host===el&&epoch===gen&&actor()===owner&&allowed()&&el.isConnected;
  const stopPreview=()=>{voiceRequest++;preview?.pause();preview=null;};
@@ -152,7 +153,7 @@ export function createAiZoneUI({rpc,actor,allowed,onOpenApis=()=>{},onOpenChat=(
      </div>
     </section>
 
-    <div class="form-actions">
+    <div class="form-actions ai-zone-actions">
      <button type="submit" class="btn primary">Guardar configuración de Zona IA</button>
     </div>
    </form>`;
@@ -209,6 +210,10 @@ export function createAiZoneUI({rpc,actor,allowed,onOpenApis=()=>{},onOpenChat=(
  async function mount(element){
   dispose();if(!element)return;if(!allowed()){element.hidden=true;return;}element.hidden=false;
   host=element;revision=null;const gen=epoch,owner=actor(),status=element.querySelector('[data-aiz-status]');
+  const suppliers=element.querySelector('[data-aiz-supplier-login]');
+  if(suppliers&&supplierProbe)void mountSupplierB2B(suppliers,{
+   rpc,probe:supplierProbe,runStudy:supplierStudy,openApis:onOpenApis,active:()=>active(element,gen,owner)&&suppliers.isConnected
+  });
   const saveNow=async()=>{
    if(busy||revision===null||!active(element,gen,owner))return;
    const form=element.querySelector('[data-aiz-form]');
@@ -232,7 +237,7 @@ export function createAiZoneUI({rpc,actor,allowed,onOpenApis=()=>{},onOpenChat=(
    }catch(e){if(active(element,gen,owner)&&status)status.textContent=e.message||String(e);}
    finally{if(active(element,gen,owner)){busy=false;controls.forEach(control=>{control.disabled=false;});}}
   };
-  element.oninput=e=>{dirty=true;if(e.target.name==='bubble_voice_enabled'&&!e.target.checked)stopPreview();};
+  element.oninput=e=>{if(!e.target.closest('[data-aiz-form]'))return;dirty=true;if(e.target.name==='bubble_voice_enabled'&&!e.target.checked)stopPreview();};
   element.onsubmit=e=>{if(e.target.matches('[data-aiz-form]')){e.preventDefault();void saveNow();}};
   element.onclick=e=>{
    const btn=e.target.closest('[data-aiz]');if(!btn||busy)return;

@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {WEBSITE_CHOICES} from './website-registry.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {normalizeProductImage} from './productos-image-editor.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {validateProductDraft} from './product-import-validate.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {esc} from './utils.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {WEBSITE_CHOICES} from './website-registry.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {normalizeProductImage} from './productos-image-editor.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {validateProductDraft} from './product-import-validate.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -329,7 +329,17 @@ function mountOdooCard(container, {
     if (!storeId || (!force && state.metaByStore.has(storeId)) || typeof rpc !== 'function') return;
     try {
       const meta = await rpc('totus_central_product_workspace_meta', { p_store: storeId });
-      const rawCategories = Array.isArray(meta?.categories) ? meta.categories : [];
+      // Algunas tiendas devuelven el nombre en todos los idiomas de PrestaShop ([{id,value}]):
+      // se usa el español (idioma 2 en Hortimatic y NewOldSmok) y, si no está, el primero con texto.
+      const plainName = v => {
+        if (Array.isArray(v)) {
+          const es = v.find(x => String(x?.id) === '2' && String(x?.value || '').trim());
+          return String((es || v.find(x => String(x?.value || '').trim()) || {}).value || '');
+        }
+        if (v && typeof v === 'object') return String(v.value ?? v.es ?? '');
+        return String(v ?? '');
+      };
+      const rawCategories = (Array.isArray(meta?.categories) ? meta.categories : []).map(c => ({ ...c, name: plainName(c?.name) }));
       // "Inicio" (categoría raíz de la tienda, id 2) debe poder elegirse siempre.
       const hasInicio = rawCategories.some(c => /^inicio$/i.test(String(c?.name || '').trim()));
       const categories = hasInicio || !meta?.website ? rawCategories : [{ id: '2', name: 'Inicio' }, ...rawCategories];

@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {esc} from './utils.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
 
 const POS_KEY='totus-ai-bubble-pos';
 const PHOTO_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas','cat','rottweiler','ferret','turtle']);
@@ -414,10 +414,27 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function clampPos(x,y){
   const sz=config.bubble.mascot_size||128;
   const w=fab?.offsetWidth||sz,h=fab?.offsetHeight||sz;
+  const bottomPad=window.innerWidth<=800?84:12;
   return {
    x:Math.max(12,Math.min(window.innerWidth-w-12,x)),
-   y:Math.max(12,Math.min(window.innerHeight-h-12,y))
+   y:Math.max(12,Math.min(window.innerHeight-h-bottomPad,y))
   };
+ }
+
+ function avoidSaveOverlap(pos,w,h){
+  const saveBtn=document.querySelector('[data-aiz-form] button[type="submit"]');
+  if(!saveBtn)return pos;
+  const r=saveBtn.getBoundingClientRect();
+  if(r.width<=0||r.height<=0)return pos;
+  const pad=12;
+  const overlaps=pos.x<r.right+pad&&pos.x+w>r.left-pad&&pos.y<r.bottom+pad&&pos.y+h>r.top-pad;
+  if(!overlaps)return pos;
+  if(window.innerWidth-r.right-w-24>=12){
+   return clampPos(window.innerWidth-w-18,pos.y);
+  }
+  const aboveY=r.top-h-pad;
+  if(aboveY>=12)return clampPos(pos.x,aboveY);
+  return clampPos(pos.x,r.bottom+pad);
  }
 
  function positionElements(overridePos=null){
@@ -425,17 +442,27 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const saved=overridePos||loadPos();
   const sz=config.bubble.mascot_size||128;
   const w=fab.offsetWidth||sz,h=fab.offsetHeight||sz;
+  const bottomPad=window.innerWidth<=800?84:18;
   const defX=config.bubble.position==='bottom-left'?18:Math.max(18,window.innerWidth-w-18);
-  const defY=Math.max(18,window.innerHeight-h-18);
-  const pos=clampPos(saved?saved.x:defX,saved?saved.y:defY);
+  const defY=Math.max(18,window.innerHeight-h-bottomPad);
+  let pos=clampPos(saved?saved.x:defX,saved?saved.y:defY);
+  if(!overridePos)pos=avoidSaveOverlap(pos,w,h);
   fab.style.left=pos.x+'px';
   fab.style.top=pos.y+'px';
   if(panel&&!panel.hidden){
-   const pw=panel.offsetWidth||420,ph=panel.offsetHeight||520;
-   const px=Math.max(12,Math.min(window.innerWidth-pw-12,pos.x+w/2>window.innerWidth/2?pos.x+w-pw:pos.x));
-   const py=pos.y>ph+24?pos.y-ph-10:Math.min(window.innerHeight-ph-12,pos.y+h+10);
-   panel.style.left=px+'px';
-   panel.style.top=Math.max(12,py)+'px';
+   const viewport=window.visualViewport;
+   const visible={left:viewport?.offsetLeft||0,top:viewport?.offsetTop||0,
+    width:viewport?.width||window.innerWidth,height:viewport?.height||window.innerHeight};
+   panel.style.setProperty('--ai-visible-width',visible.width+'px');
+   panel.style.setProperty('--ai-visible-height',visible.height+'px');
+   const pw=panel.offsetWidth,ph=panel.offsetHeight;
+   const right=visible.left+visible.width-12,bottom=visible.top+visible.height-12;
+   const left=visible.left+12,top=visible.top+12;
+   const x=pos.x+w/2>visible.left+visible.width/2?pos.x+w-pw:pos.x;
+   const above=pos.y-ph-10,below=pos.y+h+10;
+   const y=above>=top?above:below+ph<=bottom?below:bottom-ph;
+   panel.style.left=Math.max(left,Math.min(right-pw,x))+'px';
+   panel.style.top=Math.max(top,Math.min(bottom-ph,y))+'px';
   }
  }
 
@@ -526,7 +553,10 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    }).join(''):'';
    const delBtn='<button type="button" class="totus-ai-bubble-msg-del" data-msg-del="'+idx+'" title="Quitar este mensaje">🗑 Quitar</button>';
    const speakBtn=config.bubble.voice_enabled&&m.role==='assistant'&&m.text?'<button type="button" class="totus-ai-bubble-msg-speak" data-msg-speak="'+idx+'" title="Escuchar respuesta">🔊 Escuchar</button>':'';
-   const footHtml='<div class="totus-ai-bubble-msg-foot">'+speakBtn+delBtn+'</div>';
+   const retry=m.recovery?.retryPrompt?'<button type="button" class="btn secondary" data-msg-retry="'+idx+'">Reintentar</button>':'';
+   const routes={zona_ia:'Abrir Zona IA',apis:'Abrir Sistema > APIs',productos:'Abrir Productos'};
+   const route=Object.hasOwn(routes,m.recovery?.route||'')?'<button type="button" class="btn secondary" data-msg-recovery-route="'+idx+'">'+routes[m.recovery.route]+'</button>':'';
+   const footHtml='<div class="totus-ai-bubble-msg-foot">'+retry+route+speakBtn+delBtn+'</div>';
    return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+formatBubbleText(m.text)+imgHtml+filesHtml+footHtml+'</div>';
   }).join('');
   box.querySelectorAll('[data-file-preview]').forEach(btn=>{
@@ -647,10 +677,10 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     }
    }
    if(lastNetErr)throw lastNetErr;
-   const reply=String(res?.reply||'Sin respuesta.').trim();
+   const reply=String(res?.reply||'').trim()||'Totus IA no devolvió una respuesta. Comprueba la conexión en Zona IA y vuelve a pedirme la consulta.';
    const contextNote=String(res?.context_note||'').trim().slice(0,1500);
    const filesOut=Array.isArray(res?.files)?res.files:[];
-   messages.push({role:'assistant',text:reply,...(contextNote?{context_note:contextNote}:{}),imageUrl:res?.imageUrl||null,imageName:res?.imageName||null,files:filesOut});
+   messages.push({role:'assistant',text:reply,recovery:res?.recovery||null,...(contextNote?{context_note:contextNote}:{}),imageUrl:res?.imageUrl||null,imageName:res?.imageName||null,files:filesOut});
    if(res?.thread)useServerThread(res.thread);
    else persistThread();
    renderMessages();
@@ -693,7 +723,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   }catch(e){
    if(revision===threadRevision){
     const err=e?.message||String(e);
-    messages.push({role:'error',text:'No pude completar la consulta: '+err});
+    messages.push({role:'error',text:e?.recovery?err:'No pude completar la consulta: '+err,recovery:e?.recovery||null});
     renderMessages();
    }
   }finally{
@@ -867,6 +897,18 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){void editThread(null);}return;}
    if(e.target.closest('[data-bubble-antic]')){triggerPetAntic();return;}
    if(e.target.closest('[data-bubble-mic]')){toggleVoiceInput();return;}
+   const retry=e.target.closest('[data-msg-retry]');
+   if(retry){
+    const prompt=messages[Number(retry.dataset.msgRetry)]?.recovery?.retryPrompt;
+    if(prompt&&!busy&&!pendingFiles.length)void sendPrompt(prompt);
+    return;
+   }
+   const route=e.target.closest('[data-msg-recovery-route]');
+   if(route){
+    const target=messages[Number(route.dataset.msgRecoveryRoute)]?.recovery?.route;
+    if(['zona_ia','apis','productos'].includes(target))onNavigate(target);
+    return;
+   }
    const delBtn=e.target.closest('[data-msg-del]');
    if(delBtn){const i=Number(delBtn.dataset.msgDel);if(Number.isInteger(i)&&i>=0&&i<messages.length){void editThread(i);}return;}
    const spkBtn=e.target.closest('[data-msg-speak]');
@@ -1196,12 +1238,19 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    targetLeanX=(dx/dist)*Math.min(6,dist/40);
    if(dist<260&&!walkTargetX&&!SEATED_MASCOTS.has(config.bubble.mascot_style)&&!(config.bubble.mascot_style==='cat_real'&&(fab.classList.contains('pet-snack')||fab.classList.contains('pet-sleep')||fab.classList.contains('pet-stretch')||fab.classList.contains('pet-laptop'))))walkFacing=dx<-18?-1:dx>18?1:walkFacing;
   };
+  const onZoneScroll=()=>{if(document.querySelector('[data-aiz-form]'))positionElements();};
   window.addEventListener('pointermove',onCursorMove,{passive:true});
-  window.addEventListener('resize',positionElements);
+  const reposition=()=>positionElements();
+  window.addEventListener('resize',reposition);
+  window.visualViewport?.addEventListener('resize',reposition);
+  window.visualViewport?.addEventListener('scroll',reposition);
+  const panelObserver=new ResizeObserver(reposition);
+  panelObserver.observe(panel);
+  window.addEventListener('scroll',onZoneScroll,{passive:true});
   resetIdleTimer();
   scheduleNextAntic();
   scheduleRoam();
-  fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);};
+  fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);window.removeEventListener('scroll',onZoneScroll);panelObserver.disconnect();window.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('scroll',reposition);};
   if(loadThread&&threadOwner&&!threadLoadedRemote){
    threadLoadedRemote=true;
    void refreshThread();
@@ -1256,7 +1305,6 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   stopVoice();
   if(recognition&&listening)try{recognition.stop();}catch{}
   recognition=null;listening=false;
-  window.removeEventListener('resize',positionElements);
   root?.remove();root=null;fab=null;panel=null;open=false;messages=[];alerts=[];pendingFiles=[];
  }
 

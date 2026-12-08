@@ -1,7 +1,8 @@
-import {websiteKey} from './website-registry.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {websiteKey} from './website-registry.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
 export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
+const routeSegment=value=>Object.hasOwn(MODULE_PATHS,moduleId(value))||['precio','prestashop'].includes(value);
 const ADMIN_SECTIONS=new Set(['usuarios','roles','negocio','fiscal','storage','backups','log']);
 export function adminSectionFromUrl(href){const section=new URL(href).searchParams.get('section');return ADMIN_SECTIONS.has(section)?section:null;}
 export function drawerManagementUrl(href){const url=new URL(moduleUrl(href,'administracion'));url.searchParams.set('section','negocio');return url.href;}
@@ -12,10 +13,11 @@ export function moduleUrl(href,module){
  if(section)url.searchParams.set('section',section);
  // Standalone HTML documents remain usable in local previews and embedded hosts.
  if(/\.html$/.test(last)&&last!=='index.html'){url.searchParams.set('module',MODULE_PATHS[module]||module);return url.href;}
- if(last==='index.html'||Object.hasOwn(MODULE_PATHS,moduleId(last)))parts.pop();
+ if(last==='index.html')parts.pop();
+ if(routeSegment(parts.at(-1)))parts.pop();
  parts.push(MODULE_PATHS[module]||module);url.pathname='/'+parts.join('/');return url.href;
 }
-export function requestedModule(href,routes,preferred='inicio',internalReturn=false){const url=new URL(href),path=url.pathname.split('/').filter(Boolean).at(-1),knownPath=Object.values(MODULE_PATHS).includes(path)||Object.hasOwn(MODULE_PATHS,path),requested=knownPath?path:internalReturn?preferred:url.searchParams.get('module')||preferred,id=moduleId(requested);return routes.some(r=>r.id===id)?id:'inicio';}
+export function requestedModule(href,routes,preferred='inicio',internalReturn=false){const url=new URL(href),parts=url.pathname.split('/').filter(Boolean),path=parts.at(-1)==='index.html'?parts.at(-2):parts.at(-1),knownPath=Object.values(MODULE_PATHS).includes(path)||Object.hasOwn(MODULE_PATHS,path),requested=knownPath?path:internalReturn?preferred:url.searchParams.get('module')||preferred,id=moduleId(requested);return routes.some(r=>r.id===id)?id:'inicio';}
 export function moduleNavigationState(href,module,previous={}){
  const state=previous?.totusModuleNavigation?{totusModuleNavigation:true}:{},params=new URL(href).searchParams;
  if(module==='ventas'||module==='prestashop'){

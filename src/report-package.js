@@ -1,6 +1,6 @@
-import {selectReportData,reportMonths} from './report-period.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {informationalTaxPayments} from './payment-information.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {selectReportData,reportMonths,isReportDate} from './report-period.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {informationalTaxPayments} from './payment-information.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
 export function calendarReportPeriod(year,kind,index){
  year=Number(year);index=Number(index);if(!Number.isInteger(year)||year<2000||year>2199)throw new Error('Indica un año entre 2000 y 2199.');
  if(!['month','quarter'].includes(kind)||!Number.isInteger(index)||index<1||index>(kind==='month'?12:4))throw new Error('Selecciona un mes o trimestre válido.');
@@ -8,7 +8,7 @@ export function calendarReportPeriod(year,kind,index){
  return {from:year+'-'+String(start).padStart(2,'0')+'-01',to:year+'-'+String(end).padStart(2,'0')+'-'+new Date(Date.UTC(year,end,0)).getUTCDate()};
 }
 export function reportPackagePlan(data,filters){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(filters.from||'')||!/^\d{4}-\d{2}-\d{2}$/.test(filters.to||'')||filters.from>filters.to||filters.from.slice(0,4)!==filters.to.slice(0,4))throw new Error('Selecciona un periodo válido de un único ejercicio.');
+ if(!isReportDate(filters.from)||!isReportDate(filters.to)||filters.from>filters.to||filters.from.slice(0,4)!==filters.to.slice(0,4))throw new Error('Selecciona un periodo válido de un único ejercicio.');
  const selected=selectReportData(data,filters),expenseIds=new Set(selected.expenses.map(x=>x.id)),invoices=selected.invoices.filter(x=>x.document_type==='factura'&&x.status==='emitida'),invoiceIds=new Set(invoices.map(x=>x.id)),ids=new Set();
  const add=id=>{if(id)ids.add(id)};
  selected.expenses.forEach(x=>add(x.document_id));invoices.forEach(x=>{add(x.generated_document_id);add(x.source_document_id)});

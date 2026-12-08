@@ -1,4 +1,6 @@
-import {inRange,isoToday} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
+import {inRange,isoToday} from './utils.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+
+export const isReportDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
 
 export const searchText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
 export const matchesText=(query,...values)=>!searchText(query)||searchText(values.join(' ')).includes(searchText(query));

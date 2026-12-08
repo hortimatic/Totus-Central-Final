@@ -7,6 +7,13 @@ export function validateWebsiteLanguageContext(context){
  if(!context.languages.some(row=>String(row.id)===String(context.primaryLanguageId)&&row.active))throw Error('El idioma principal no está activo en la web.');
  return context;
 }
+// Same context restricted to the languages active in the shop. Returns the very same object
+// when nothing would change, so callers can compare by identity to know if a fallback exists.
+export function activeWebsiteLanguageContext(context){
+ validateWebsiteLanguageContext(context);
+ const active=context.languages.filter(row=>row.active);
+ return active.length===context.languages.length?context:{...context,languages:active};
+}
 export function localizeWebsiteSourceRecord(row,resource,context){
  if(!localizedWebsiteResource(resource))return row;
  validateWebsiteLanguageContext(context);

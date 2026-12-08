@@ -1,11 +1,10 @@
-import {selectReportData} from './report-period.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {informationalTaxPayments} from './payment-information.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=cfad990dc9d728480c477b61de10270596367864';
-import {esc,money,fmtDate} from './utils.js?v=cfad990dc9d728480c477b61de10270596367864';
-const dateOk=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
+import {selectReportData,isReportDate} from './report-period.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {informationalTaxPayments} from './payment-information.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {esc,money,fmtDate} from './utils.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
 export function activitySeries(data,filters){
  const {from,to}=filters;
- if(!dateOk(from)||!dateOk(to)||from>to)throw new Error('Selecciona un periodo de fechas válido.');
+ if(!isReportDate(from)||!isReportDate(to)||from>to)throw new Error('Selecciona un periodo de fechas válido.');
  const days=Math.round((Date.parse(to+'T12:00:00Z')-Date.parse(from+'T12:00:00Z'))/86400000)+1;
  if(days>36600)throw new Error('Selecciona un periodo de hasta cien años.');
  const monthly=days>93,selected=selectReportData(data,filters),map=new Map();
