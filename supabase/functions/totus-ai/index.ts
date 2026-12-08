@@ -247,7 +247,16 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    };
    const result=await runAgent({content:userContent,execute,authorize:async()=>{},reserve:async()=>{},provider:providerFn,maxTurns:12,systemPrompt:aiZoneSystemPrompt(aiZoneConfig,{memories,isBubble:true})+'\nUsuario conectado actualmente: '+String(member.full_name||caller.email)+' ('+String(member.role||'usuario')+').',tools:bubbleTools,historyMessages});
    await safeRpc(admin,'totus_ai_usage_record',{p_input_tokens:Number(result.usage?.input_tokens||0),p_output_tokens:Number(result.usage?.output_tokens||0),p_is_tts:false});
-   return respond({ok:true,reply:result.text,verified:result.verified});
+   const stagedFiles=[];
+   for(const f of (delivery.files||[]).slice(0,4)){
+    try{
+     const bytes=new Uint8Array(await f.arrayBuffer());
+     if(bytes.length>6*1024*1024)continue;
+     let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+     stagedFiles.push({name:f.name||'documento',mime:f.type||'application/octet-stream',size:bytes.length,base64:btoa(bin)});
+    }catch{}
+   }
+   return respond({ok:true,reply:result.text,verified:result.verified,files:stagedFiles});
   }
   if(!/^[a-f0-9-]{36}$/i.test(input.job||'')||!/^[a-f0-9]{64}$/i.test(input.ticket||''))return respond({error:'Solicitud no autorizada'},401);
   job=check(await admin.rpc('totus_ai_claim',{p_job:input.job,p_ticket:input.ticket}));claimed=true;

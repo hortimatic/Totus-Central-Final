@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=c60c2369d938b6758843e3e2b60037aeddad91eb';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=c60c2369d938b6758843e3e2b60037aeddad91eb';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=c60c2369d938b6758843e3e2b60037aeddad91eb';
+import {esc} from './utils.js?v=8a23b203e3b47221661e345a3235a32755b33525';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=8a23b203e3b47221661e345a3235a32755b33525';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=8a23b203e3b47221661e345a3235a32755b33525';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -446,11 +446,36 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    box.innerHTML='<div class="totus-ai-bubble-msg assistant">Hola, soy <strong>'+esc(config.identity_name)+'</strong>, tu secretaria en TotusCentral. Pulsa <strong>🎙</strong> para hablarme directamente, activa <strong>🔊 Voz</strong> para que te responda hablando, o adjunta una factura/albarán (📎).</div>';
    return;
   }
+  const b64ToBlobUrl=(b64,mime)=>{
+   const bin=atob(b64||'');const bytes=new Uint8Array(bin.length);
+   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   return URL.createObjectURL(new Blob([bytes],{type:mime||'application/octet-stream'}));
+  };
+  const openFilePreview=file=>{
+   const d=document.createElement('dialog');d.className='totus-ai-preview-dialog';
+   const url=file.blobUrl||b64ToBlobUrl(file.base64,file.mime);file.blobUrl=url;
+   const isImg=/^image\//i.test(file.mime||'');
+   d.innerHTML=`<div class="totus-ai-preview-head"><strong>${esc(file.name||'Vista previa')}</strong><div class="inline-actions"><a class="btn secondary" download="${esc(file.name||'documento')}" href="${esc(url)}">⬇ Descargar</a>${/html|pdf/i.test(file.mime||'')?'<button type="button" class="btn secondary" data-pv-print>🖨 Imprimir</button>':''}<button type="button" class="btn primary" data-pv-close>Cerrar</button></div></div><div class="totus-ai-preview-body">${isImg?`<img src="${esc(url)}" alt="${esc(file.name)}">`:`<iframe src="${esc(url)}" title="${esc(file.name)}"></iframe>`}</div>`;
+   document.body.append(d);d.showModal();
+   const close=()=>{d.close();d.remove();};
+   d.querySelector('[data-pv-close]').onclick=close;
+   d.querySelector('[data-pv-print]')?.addEventListener('click',()=>{d.querySelector('iframe')?.contentWindow?.print();});
+   d.addEventListener('cancel',e=>{e.preventDefault();close();});
+  };
   box.innerHTML=messages.map((m,idx)=>{
    const imgHtml=m.imageUrl?'<div class="totus-ai-bubble-img-card"><img src="'+esc(m.imageUrl)+'" alt="Imagen procesada"><a class="btn secondary" download="'+esc(m.imageName||'sin-fondo.png')+'" href="'+esc(m.imageUrl)+'">Descargar PNG sin fondo</a></div>':'';
+   const filesHtml=Array.isArray(m.files)&&m.files.length?m.files.map((f,fIdx)=>{
+    if(!f.blobUrl&&f.base64)f.blobUrl=b64ToBlobUrl(f.base64,f.mime);
+    const canPreview=/^(image\/|application\/pdf|text\/html|text\/plain|text\/csv)/i.test(f.mime||'');
+    const icon=/pdf/i.test(f.mime)?'📄':/html/i.test(f.mime)?'🧾':/image/i.test(f.mime)?'🖼':'📊';
+    return '<div class="totus-ai-bubble-file-card"><div><strong>'+icon+' '+esc(f.name||'documento')+'</strong><small>'+(f.size?Math.max(1,Math.round(f.size/1024))+' KB':'Listo para descargar')+'</small></div><div class="inline-actions">'+(canPreview?'<button type="button" class="btn secondary" data-file-preview="'+idx+':'+fIdx+'">👁 Vista previa</button>':'')+(f.blobUrl?'<a class="btn primary" download="'+esc(f.name||'documento')+'" href="'+esc(f.blobUrl)+'">⬇ Descargar</a>':'')+'</div></div>';
+   }).join(''):'';
    const speakBtn=m.role==='assistant'&&m.text?'<div class="totus-ai-bubble-msg-foot"><button type="button" class="totus-ai-bubble-msg-speak" data-msg-speak="'+idx+'" title="Escuchar respuesta">🔊 Escuchar</button></div>':'';
-   return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+formatBubbleText(m.text)+imgHtml+speakBtn+'</div>';
+   return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+formatBubbleText(m.text)+imgHtml+filesHtml+speakBtn+'</div>';
   }).join('');
+  box.querySelectorAll('[data-file-preview]').forEach(btn=>{
+   btn.onclick=()=>{const [mi,fi]=btn.dataset.filePreview.split(':').map(Number);const file=messages[mi]?.files?.[fi];if(file)openFilePreview(file);};
+  });
   box.scrollTop=box.scrollHeight;
  }
 
@@ -597,7 +622,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
     res=await ask(sendText,history,attachments,activeMode);
    }
    const reply=String(res?.reply||'Sin respuesta.').trim();
-   messages.push({role:'assistant',text:reply,imageUrl:res?.imageUrl||null,imageName:res?.imageName||null});
+   const filesOut=Array.isArray(res?.files)?res.files:[];
+   messages.push({role:'assistant',text:reply,imageUrl:res?.imageUrl||null,imageName:res?.imageName||null,files:filesOut});
    persistThread();
    renderMessages();
    void speak(reply);

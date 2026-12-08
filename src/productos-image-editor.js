@@ -1,4 +1,4 @@
-import {inspectTransparentProductPng} from './productos-png.js?v=c60c2369d938b6758843e3e2b60037aeddad91eb';
+import {inspectTransparentProductPng} from './productos-png.js?v=8a23b203e3b47221661e345a3235a32755b33525';
 
 // Local-only normalization. Flood fill removes a uniform edge-connected backdrop
 // rather than erasing matching colours inside the product itself.
