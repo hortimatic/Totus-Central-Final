@@ -1,6 +1,6 @@
-import {esc} from './utils.js';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js';
+import {esc} from './utils.js?v=f8027e4888d942637bf1236660d6309701928749';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=f8027e4888d942637bf1236660d6309701928749';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=f8027e4888d942637bf1236660d6309701928749';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
