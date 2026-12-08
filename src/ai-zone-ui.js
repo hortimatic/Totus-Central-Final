@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=27975c8c8c309a02982509e23f6e32ca79686e21';
+import {esc} from './utils.js?v=efa6914908708f523c0bfd61276b59db2ca89a0b';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=efa6914908708f523c0bfd61276b59db2ca89a0b';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Crear/editar fichas y buscar productos por descripción aproximada, sabor o demo.'},
@@ -56,7 +56,7 @@ export function normalizeAiZoneConfig(raw){
   :def.bubble.quick_actions;
  return {
   identity_name:String(src.identity_name||def.identity_name).trim()||def.identity_name,
-  model:['gemini-2.5-flash','gemini-3.8-flash','gemini-2.5-flash-lite'].includes(String(src.model||''))?String(src.model):def.model,
+  model:['gemini-2.5-flash','gemini-3.5-flash-lite'].includes(String(src.model||''))?String(src.model):def.model,
   character:String(src.character??def.character),
   role:String(src.role??def.role),
   rules:String(src.rules??def.rules),
@@ -126,8 +126,7 @@ export function createAiZoneUI({rpc,actor,allowed,speakNeural=null,onOpenApis=()
        <label class="wide">Motor Gemini (potencia de razonamiento)
         <select name="model">
          <option value="gemini-2.5-flash" ${config.model==='gemini-2.5-flash'?'selected':''}>⚡ Gemini 2.5 Flash · Rápida, inteligente y estable (recomendado)</option>
-         <option value="gemini-3.8-flash" ${config.model==='gemini-3.8-flash'?'selected':''}>🚀 Gemini 3.8 Flash · Última generación</option>
-         <option value="gemini-2.5-flash-lite" ${config.model==='gemini-2.5-flash-lite'?'selected':''}>🪶 Gemini 2.5 Flash-Lite · Ligera</option>
+         <option value="gemini-3.5-flash-lite" ${config.model==='gemini-3.5-flash-lite'?'selected':''}>🪶 Gemini 3.5 Flash-Lite · Ligera y rápida</option>
         </select>
        </label>
        <label class="wide">Carácter y tono de trato<textarea name="character" rows="3" maxlength="2000" placeholder="Ej.: Cercana, directa, amable y clara...">${esc(config.character)}</textarea></label>

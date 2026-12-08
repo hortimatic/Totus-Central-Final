@@ -428,15 +428,25 @@ export function createTools({client,admin,user,job,files,authorize,delivery=crea
    if(!query)throw Error('Indica qué buscar en Google.');
    const key=String(geminiKey||'').trim();
    if(!key)throw Error('Falta clave de Gemini configurada para búsqueda web.');
-   const resp=await request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','x-goog-api-key':key},
-    body:JSON.stringify({
-     contents:[{role:'user',parts:[{text:'Responde en español con datos actualizados y claros a esta consulta:\n'+query}]}],
-     tools:[{google_search:{}}]
-    })
-   });
-   if(!resp.ok)throw Error('Búsqueda web Gemini HTTP '+resp.status);
+   let resp:Response|null=null,lastStatus=0;
+   for(const model of ['gemini-2.5-flash','gemini-3.5-flash-lite']){
+    try{
+     resp=await request('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      signal:AbortSignal.timeout(15000),
+      body:JSON.stringify({
+       contents:[{role:'user',parts:[{text:'Responde en español con datos actualizados, directos y claros a esta consulta:\n'+query}]}],
+       tools:[{google_search:{}}]
+      })
+     });
+     if(resp.ok)break;
+     lastStatus=resp.status;
+     await resp.body?.cancel();
+     if(![404,429,500,502,503,504].includes(lastStatus))break;
+    }catch{resp=null;}
+   }
+   if(!resp||!resp.ok)throw Error('Búsqueda web Gemini HTTP '+(lastStatus||'timeout'));
    const data=await resp.json();
    const cand=data?.candidates?.[0];
    const text=cand?.content?.parts?.map((p:any)=>p?.text||'').join('').trim()||'';
