@@ -553,7 +553,10 @@ async function resolveGeminiConfig(){
  }catch{return {apiKey:envKey,instructions:''};}
 }
 
-async function fetchCatalogReferenceProducts(product:any,brands:any[],pinnedId:string|null=null){
+async function fetchCatalogReferenceProducts(product:any,brands:any[],pinnedId:string|null=null,storeId:string|null=null){
+ // Solo productos de la tienda de destino: el PVP sale del catálogo de esa tienda.
+ const store=storeId&&/^[0-9a-f-]{36}$/i.test(storeId)?storeId:null;
+ const inStore=(q:any)=>store?q.eq('store_id',store):q;
  const url=globalThis.Deno?.env?.get?.('SUPABASE_URL')||'';
  const secret=JSON.parse(globalThis.Deno?.env?.get?.('SUPABASE_SECRET_KEYS')||'{}').default||globalThis.Deno?.env?.get?.('SUPABASE_SERVICE_ROLE_KEY')||'';
  if(!url||!secret)return {matchedBrand:null,references:[]};
@@ -581,28 +584,28 @@ async function fetchCatalogReferenceProducts(product:any,brands:any[],pinnedId:s
   let rows:any[]=[];
   const cols='id,name,sku,current_pvp,brand_id,supplier_id,updated_at,details';
   if(pinnedId&&/^[0-9a-f-]{36}$/i.test(pinnedId)){
-   const {data}=await admin.from('products').select(cols).eq('id',pinnedId).limit(1);
+   const {data}=await inStore(admin.from('products').select(cols)).eq('id',pinnedId).limit(1);
    if(Array.isArray(data))rows=data.map(r=>({...r,_pinned:true}));
   }
   const eanRef=String(product?.ean||'').trim();
   if(/^\d{8,14}$/.test(eanRef)){
-   const {data}=await admin.from('products').select(cols).or(`details->>ean.eq.${eanRef},details->>productEan.eq.${eanRef}`).limit(5);
+   const {data}=await inStore(admin.from('products').select(cols)).or(`details->>ean.eq.${eanRef},details->>productEan.eq.${eanRef}`).limit(5);
    if(Array.isArray(data))rows=[...rows,...data.map(r=>({...r,_ean:true}))];
   }
   const skuRef=String(product?.reference||product?.mpn||'').trim();
   if(skuRef.length>=3){
-   const {data}=await admin.from('products').select('id,name,sku,current_pvp,brand_id,supplier_id,updated_at,details').ilike('sku',skuRef.replace(/[%_]/g,'')).gt('current_pvp',0).limit(10);
-   if(Array.isArray(data))rows=data;
+   const {data}=await inStore(admin.from('products').select('id,name,sku,current_pvp,brand_id,supplier_id,updated_at,details')).ilike('sku',skuRef.replace(/[%_]/g,'')).gt('current_pvp',0).limit(10);
+   if(Array.isArray(data))rows=[...rows,...data];
   }
   if(matchedBrand?.id){
-   const {data}=await admin.from('products').select('id,name,sku,current_pvp,brand_id,supplier_id,updated_at,details').eq('brand_id',matchedBrand.id).gt('current_pvp',0).order('updated_at',{ascending:false}).limit(60);
+   const {data}=await inStore(admin.from('products').select('id,name,sku,current_pvp,brand_id,supplier_id,updated_at,details')).eq('brand_id',matchedBrand.id).gt('current_pvp',0).order('updated_at',{ascending:false}).limit(60);
    if(Array.isArray(data))rows=[...rows,...data];
   }
   for(const bg of bigrams.slice(0,3)){
    if(rows.length>=80)break;
    const kw=bg.replace(/[%_]/g,'');
    if(kw.length<6)continue;
-   const {data}=await admin.from('products').select('id,name,current_pvp,brand_id,supplier_id,updated_at,details').ilike('name',`%${kw}%`).gt('current_pvp',0).order('updated_at',{ascending:false}).limit(30);
+   const {data}=await inStore(admin.from('products').select('id,name,current_pvp,brand_id,supplier_id,updated_at,details')).ilike('name',`%${kw}%`).gt('current_pvp',0).order('updated_at',{ascending:false}).limit(30);
    if(Array.isArray(data))rows=[...rows,...data];
   }
   if(rows.length<20&&tokens.length){
@@ -610,7 +613,7 @@ async function fetchCatalogReferenceProducts(product:any,brands:any[],pinnedId:s
     if(rows.length>=80)break;
     const kw=tok.replace(/[%_]/g,'');
     if(kw.length<4)continue;
-    const {data}=await admin.from('products').select('id,name,current_pvp,brand_id,supplier_id,updated_at,details').ilike('name',`%${kw}%`).gt('current_pvp',0).order('updated_at',{ascending:false}).limit(30);
+    const {data}=await inStore(admin.from('products').select('id,name,current_pvp,brand_id,supplier_id,updated_at,details')).ilike('name',`%${kw}%`).gt('current_pvp',0).order('updated_at',{ascending:false}).limit(30);
     if(Array.isArray(data))rows=[...rows,...data];
    }
   }
@@ -823,7 +826,7 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
   .filter((g:any)=>g&&typeof g.group==='string'&&Array.isArray(g.values)).slice(0,60)
   .map((g:any)=>({group:g.group,values:g.values.map(String).slice(0,200)}));
  const admin=deps.admin===undefined?await adminClient():deps.admin;
- const {matchedBrand,references}=deps.references??await fetchCatalogReferenceProducts(product,brands,hints.referenceProductId||null);
+ const {matchedBrand,references}=deps.references??await fetchCatalogReferenceProducts(product,brands,hints.referenceProductId||null,typeof hints.storeId==='string'?hints.storeId:(typeof input.store_id==='string'?input.store_id:null));
  const bestRef:any=references.find((r:any)=>r.pinned)||references.find((r:any)=>Number(r?._score||0)>=180)||null;
 
  // IA: extracción y textos
@@ -924,7 +927,7 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
   elapsed_ms:Date.now()-started
  };
  const importId=await logImport(admin,{
-  created_by:deps.userId||null,source_url:sourceUrl,source_host:sourceHost,store_id:input.store_id||null,
+  created_by:deps.userId||null,source_url:sourceUrl,source_host:sourceHost,store_id:(typeof hints.storeId==='string'&&/^[0-9a-f-]{36}$/i.test(hints.storeId)?hints.storeId:null)||input.store_id||null,
   prompt_version:PROMPT_VERSION,rules_version:plan.rulesVersion,ai_model:aiModel||null,ai_status:aiStatus,ai_error:aiError||null,
   user_hints:{...hints,b2bCookie:hints.b2bCookie?'[oculta]':undefined},b2b:b2bStatus,ai_output:ai,plan:result.plan,fields,validation,elapsed_ms:result.elapsed_ms,
   photo_count:usablePhotos.length,b2b_logged_in:Boolean(product?.b2b_logged_in)

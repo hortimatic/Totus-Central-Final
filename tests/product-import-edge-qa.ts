@@ -105,7 +105,9 @@ Deno.test('sin clave de Gemini se importa igual y lo indica', async () => {
   const res: any = await importSupplierProduct(input, supplierFetch, { admin: null, gemini: { apiKey: '', instructions: '' }, references: { matchedBrand: null, references: [] } });
   assertEquals(res.ai_status, 'no_key');
   assertEquals(res.draft.name, 'Lemon Lime Drifter Bar Salts 10ml');
-  assert(res.plan.warnings.some((w: any) => w.code === 'price_from_supplier'));
+  // Sin referencia del catálogo de la tienda, el PVP NO se toma de la proveedora.
+  assert(res.plan.errors.some((w: any) => w.code === 'no_price'));
+  assertEquals(res.plan.baseNet ?? null, null);
 });
 
 Deno.test('sesión B2B: una cookie de invitado no cuenta como login', () => {

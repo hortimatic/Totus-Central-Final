@@ -163,4 +163,12 @@ test('con sesión B2B el coste es el de la proveedora', () => {
   assert.equal(plan.costNet, 3.05); assert.equal(plan.costSource, 'proveedor B2B');
 });
 
+test('el PVP nunca sale del precio público de la proveedora', () => {
+  const plan = buildPricePlan({ taxPct: 21, supplier: { publicPriceGross: 7.5, b2b: { account: true, loggedIn: true }, wholesaleNet: 3 } });
+  assert.equal(plan.baseNet, null);
+  assert.ok(plan.errors.some(e => e.code === 'no_price' && /7\.50 €/.test(e.message)));
+  const withRef = buildPricePlan({ taxPct: 21, groups: normalizeVariantGroups({ Nicotina: ['10 mg', '20 mg'] }, storeAttributes).groups, reference: lemonLime, supplier: { publicPriceGross: 99 } });
+  assert.deepEqual(withRef.combinations.map(c => c.priceGross), [5.7, 6.3]);
+});
+
 console.log(`\n${passed} pruebas superadas`);

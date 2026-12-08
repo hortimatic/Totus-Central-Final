@@ -1506,6 +1506,7 @@ function mountOdooCard(container, {
             taxPct: toNum(state.taxPct),
             priceGrossMode: state.importPriceMode === 'base' ? 'base' : 'max',
             referenceProductId: state.importReferenceId || null,
+            storeId: state.activeStoreTab || null,
             reference: !initialProduct && String(state.reference || '').trim() ? String(state.reference).trim() : null,
             b2bCookie: String(state.importB2bCookie || '').trim() || null
           };
