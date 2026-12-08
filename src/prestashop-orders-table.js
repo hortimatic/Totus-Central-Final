@@ -1,8 +1,8 @@
-import {columnSettingsRow,columnSettingsCaption} from './column-settings.js?v=8a23b203e3b47221661e345a3235a32755b33525';
-import {openTableViewProfiles} from './table-view-profiles.js?v=8a23b203e3b47221661e345a3235a32755b33525';
-import {esc,csv,download} from './utils.js?v=8a23b203e3b47221661e345a3235a32755b33525';
-import {fieldHelp} from './components.js?v=8a23b203e3b47221661e345a3235a32755b33525';
-import {attachProductTableLayout} from './productos-table-layout.js?v=8a23b203e3b47221661e345a3235a32755b33525';
+import {columnSettingsRow,columnSettingsCaption} from './column-settings.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
+import {openTableViewProfiles} from './table-view-profiles.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
+import {esc,csv,download} from './utils.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
+import {fieldHelp} from './components.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
+import {attachProductTableLayout} from './productos-table-layout.js?v=999c714e03e6050f0a01fe376c966f4ce9f309ae';
 
 export const ORDER_COLUMNS=Object.freeze([
  ['id','Pedido',110],['reference','Referencia',160],['images','Productos',150],
