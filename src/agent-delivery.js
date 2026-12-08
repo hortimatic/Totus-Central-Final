@@ -1,5 +1,5 @@
-import {chatFileMetadata,microsoftTransferUrl,chatFileHash} from './chat-files.js?v=a357b94f407a0a6da1f0a4340917e1ff24fb1c9b';
-import {csvCell} from './utils.js?v=a357b94f407a0a6da1f0a4340917e1ff24fb1c9b';
+import {chatFileMetadata,microsoftTransferUrl,chatFileHash} from './chat-files.js?v=476f5d2c383632d2584392e9718d3a225ded740e';
+import {csvCell} from './utils.js?v=476f5d2c383632d2584392e9718d3a225ded740e';
 const checked=r=>{if(r.error)throw Error(r.error.message||'No se pudo leer el documento autorizado.');return r.data;};
 export function deliveryReply(text,files){
  // The model cannot know whether the server's subsequent upload will succeed.

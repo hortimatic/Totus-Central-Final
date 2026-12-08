@@ -9,6 +9,7 @@ import {chat,extract,hash,actionUuid,runAgent,MODEL,TOOLS,BUBBLE_TOOL_NAMES,BUBB
 import {createTools} from './tools.ts';
 const cors={'Access-Control-Allow-Origin':'https://hortimatic.github.io','Access-Control-Allow-Headers':'authorization,apikey,x-client-info,content-type','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const check=(r:any)=>{if(r.error)throw Error(r.error.message||'Totus rechazó la operación.');return r.data;};
+const safeRpc=(client:any,fn:string,args:any={},fallback:any={data:null})=>Promise.resolve(client.rpc(fn,args)).catch(()=>fallback);
 function pcm16ToWavBase64(pcmBase64:string,sampleRate=24000){
  const bin=atob(pcmBase64),pcmLen=bin.length,buf=new Uint8Array(44+pcmLen),v=new DataView(buf.buffer);
  const w=(o:number,s:string)=>{for(let i=0;i<s.length;i++)buf[o+i]=s.charCodeAt(i);};
@@ -79,15 +80,15 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    const text=String(input.text||'').trim().slice(0,1200);
    if(!text)return respond({error:'Falta el texto.'},400);
    const voiceName=['Aoede','Kore','Leda','Puck','Charon','Orus'].includes(input.voice)?input.voice:'Aoede';
-   const {data:apiCfg}=await admin.rpc('totus_ai_server_config',{}).catch(()=>({data:null}));
+   const {data:apiCfg}=await safeRpc(admin,'totus_ai_server_config',{});
    let apiKey:string|null=null;
    if(apiCfg?.active_ai_connection_id){
-    const {data:connData}=await admin.rpc('totus_api_server',{p_id:apiCfg.active_ai_connection_id,p_revision:null}).catch(()=>({data:null}));
+    const {data:connData}=await safeRpc(admin,'totus_api_server',{p_id:apiCfg.active_ai_connection_id,p_revision:null});
     if(connData?.enabled&&/generativelanguage\.googleapis\.com/i.test(connData?.endpoint||''))apiKey=connData.secret;
    }
-   if(!apiKey){const {data:gemKey}=await admin.rpc('totus_get_gemini_products_key',{}).catch(()=>({data:null}));apiKey=gemKey;}
+   if(!apiKey){const {data:gemKey}=await safeRpc(admin,'totus_get_gemini_products_key',{});apiKey=gemKey;}
    if(!apiKey)return respond({error:'No hay clave de Gemini configurada para voz neural.'},400);
-   const {data:budgetCheck}=await admin.rpc('totus_ai_usage_check',{}).catch(()=>({data:{allowed:true}}));
+   const {data:budgetCheck}=await safeRpc(admin,'totus_ai_usage_check',{},{data:{allowed:true}});
    if(budgetCheck&&budgetCheck.allowed===false)return respond({error:budgetCheck.reason||'Límite de gasto IA alcanzado.'},429);
    const ttsResp=await request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent',{
     method:'POST',
@@ -104,7 +105,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    if(!inline?.data)return respond({error:'No se recibió audio.'},400);
    const mime=String(inline.mimeType||'');
    const u=ttsData?.usageMetadata||{};
-   await admin.rpc('totus_ai_usage_record',{p_input_tokens:Number(u.promptTokenCount||0),p_output_tokens:Number(u.candidatesTokenCount||0),p_is_tts:true}).catch(()=>{});
+   await safeRpc(admin,'totus_ai_usage_record',{p_input_tokens:Number(u.promptTokenCount||0),p_output_tokens:Number(u.candidatesTokenCount||0),p_is_tts:true});
    if(/audio\/wav/i.test(mime))return respond({ok:true,mime:'audio/wav',audio_base64:inline.data});
    const rateMatch=mime.match(/rate=(\d+)/i);
    const wavB64=pcm16ToWavBase64(inline.data,rateMatch?Number(rateMatch[1]):24000);
@@ -158,16 +159,16 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    const prompt=String(input.prompt||'').trim();
    if(!prompt||prompt.length>8000)return respond({error:'Escribe una consulta de hasta 8.000 caracteres.'},400);
    const authorized=factory(url,key,{...opts,global:{headers:{Authorization:'Bearer '+bearer}}});
-   const {data:budgetCheck}=await admin.rpc('totus_ai_usage_check',{}).catch(()=>({data:{allowed:true}}));
+   const {data:budgetCheck}=await safeRpc(admin,'totus_ai_usage_check',{},{data:{allowed:true}});
    if(budgetCheck&&budgetCheck.allowed===false)return respond({error:budgetCheck.reason||'Límite de gasto IA alcanzado.'},429);
    const aiZoneConfig=await loadAiZoneConfig(admin);
-   const {data:apiCfg}=await admin.rpc('totus_ai_server_config',{}).catch(()=>({data:null}));
+   const {data:apiCfg}=await safeRpc(admin,'totus_ai_server_config',{});
    let activeConn:any=null;
    if(apiCfg?.active_ai_connection_id){
-    const {data:connData}=await admin.rpc('totus_api_server',{p_id:apiCfg.active_ai_connection_id,p_revision:null}).catch(()=>({data:null}));
+    const {data:connData}=await safeRpc(admin,'totus_api_server',{p_id:apiCfg.active_ai_connection_id,p_revision:null});
     if(connData?.enabled&&connData?.verified_revision===connData?.revision)activeConn=connData;
    }
-   const {data:gemKey}=await admin.rpc('totus_get_gemini_products_key',{}).catch(()=>({data:null}));
+   const {data:gemKey}=await safeRpc(admin,'totus_get_gemini_products_key',{});
    const bubbleAttachments=Array.isArray(input.attachments)?input.attachments.slice(0,4):[];
    const originals:any[]=[];
    for(const att of bubbleAttachments){
@@ -195,7 +196,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    const allowedToolNames=BUBBLE_MODE_TOOLS[mode]||BUBBLE_TOOL_NAMES;
    const bubbleTools=TOOLS.filter((t:any)=>allowedToolNames.has(t.function.name));
    const historyMessages=Array.isArray(input.history)?input.history.slice(-40).filter((h:any)=>h&&['user','assistant'].includes(h.role)&&typeof h.text==='string'&&h.text.trim()).map((h:any)=>({role:h.role,content:h.text.slice(0,8000)})):[];
-   const {data:memoriesData}=await admin.rpc('totus_ai_memory_list',{p_user_email:String(caller.email||'').toLowerCase()}).catch(()=>({data:[]}));
+   const {data:memoriesData}=await safeRpc(admin,'totus_ai_memory_list',{p_user_email:String(caller.email||'').toLowerCase()},{data:[]});
    const memories=Array.isArray(memoriesData)?memoriesData:[];
    const keyForGemini=(activeConn&&/generativelanguage\.googleapis\.com/i.test(activeConn.endpoint||''))?activeConn.secret:gemKey;
    const attachNote=originals.length?'\n\nArchivos adjuntos en este mensaje:\n'+originals.map(o=>`- [${o.id}] ${o.original_name} (${o.mime_type}):\n${o.text.slice(0,18000)}`).join('\n\n'):'';
@@ -218,7 +219,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
     return providerChat(geminiConn,{messages,tools,toolChoice,request});
    };
    const result=await runAgent({content:userContent,execute,authorize:async()=>{},reserve:async()=>{},provider:providerFn,maxTurns:12,systemPrompt:aiZoneSystemPrompt(aiZoneConfig,{memories,isBubble:true})+'\nUsuario conectado actualmente: '+String(member.full_name||caller.email)+' ('+String(member.role||'usuario')+').',tools:bubbleTools,historyMessages});
-   await admin.rpc('totus_ai_usage_record',{p_input_tokens:Number(result.usage?.input_tokens||0),p_output_tokens:Number(result.usage?.output_tokens||0),p_is_tts:false}).catch(()=>{});
+   await safeRpc(admin,'totus_ai_usage_record',{p_input_tokens:Number(result.usage?.input_tokens||0),p_output_tokens:Number(result.usage?.output_tokens||0),p_is_tts:false});
    return respond({ok:true,reply:result.text,verified:result.verified});
   }
   if(!/^[a-f0-9-]{36}$/i.test(input.job||'')||!/^[a-f0-9]{64}$/i.test(input.ticket||''))return respond({error:'Solicitud no autorizada'},401);
@@ -284,7 +285,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
   const content=agentRequest({current:job.source.body,history,requester:job.requested_email,identity:{name:aiZoneConfig?.identity_name||user.user_metadata?.full_name||config.connection?.name||'Totus IA',email:user.email,provider:config.connection?.protocol||'cloudflare'},documents:originals.map(f=>({id:f.id,name:f.original_name,text:f.text,reader:f.text_reader,sha256_verified:true})),catalogue});
   if(content.length>300000)throw Error('Los originales son demasiado largos para revisarlos completos juntos. Divide la petición.');
   const result=await runAgent({content,execute,authorize,reserve,verified,systemPrompt:aiZoneSystemPrompt(aiZoneConfig),onTrace:(event:any)=>console.info('totus_ai_tool',JSON.stringify({job:job.id,...event})),provider:(messages:any,tools:any,toolChoice:any)=>config.connection?trackedConnection(config.connection,()=>providerChat(config.connection,{messages,tools,toolChoice,request})):chat({account:config.account_id,token:config.token,messages,tools,toolChoice,request}) });await authorize();
-  await admin.rpc('totus_ai_usage_record',{p_input_tokens:Number(result.usage?.input_tokens||0),p_output_tokens:Number(result.usage?.output_tokens||0),p_is_tts:false}).catch(()=>{});
+  await safeRpc(admin,'totus_ai_usage_record',{p_input_tokens:Number(result.usage?.input_tokens||0),p_output_tokens:Number(result.usage?.output_tokens||0),p_is_tts:false});
   const simulations=result.simulations.length?'\n\nSimulaciones verificadas por Totus (sin guardar):\n'+result.simulations.map((v:any)=>'• '+v.procedure+' · total '+Number(v.total).toFixed(2)+' €').join('\n'):'';
   const evidence=result.verified.length?'\n\nGuardados verificados por Totus:\n'+result.verified.map((v:any)=>'• '+v.procedure+' · '+v.id).join('\n'):activity.attemptedWrite?'\n\nNo se ha confirmado ningún guardado en esta petición.':'';
   const sent=check(await scoped.rpc('totus_chat_command',{p_action:'send',p_data:{channel_id:job.source.channel_id,client_id:await actionUuid('reply:'+job.id),body:(deliveryReply(result.text,delivery.files)+simulations+evidence).slice(0,11900),expected_files:delivery.files.length}}));
