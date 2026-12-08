@@ -212,7 +212,7 @@ export async function handle(req:Request,env=Deno.env,factory:any=createClient,r
    const rawModel=String(aiZoneConfig?.model||activeConn?.model||'');
    const chosenGeminiModel=['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'].includes(rawModel)?rawModel:'gemini-2.5-flash';
    const gemCandidates=[...new Set([chosenGeminiModel,'gemini-2.5-flash','gemini-3.5-flash-lite','gemini-2.5-flash-lite','gemini-3.8-flash','gemini-2.0-flash'])];
-   const retryableErr=(e:any)=>/404|500|502|503|504|429|timed out|abort|no longer available/i.test(String(e?.message||''));
+   const retryableErr=(e:any)=>/400|404|500|502|503|504|429|timed out|abort|no longer available/i.test(String(e?.message||''));
    const providerFn=async(messages:any,tools:any,toolChoice:any)=>{
     if(activeConn){
      const isGem=/generativelanguage\.googleapis\.com/i.test(activeConn.endpoint||'');

@@ -100,11 +100,12 @@
 
 /* Modern sleek assistant panel */
 .totus-ai-bubble-panel{
- position:fixed;pointer-events:auto;width:min(440px,calc(100vw - 24px));max-height:min(640px,calc(100vh - 96px));
- display:flex;flex-direction:column;border-radius:20px;
+ position:fixed;pointer-events:auto;width:min(480px,calc(100vw - 24px));max-height:min(700px,calc(100vh - 84px));
+ display:flex;flex-direction:column;border-radius:22px;
  border:1px solid rgba(148,163,184,.28);
+ border-top:3px solid var(--ai-bubble-accent,#2563eb);
  background:var(--surface,#ffffff);color:var(--text,#0f172a);
- box-shadow:0 24px 64px rgba(15,23,42,.28),0 2px 8px rgba(15,23,42,.08);
+ box-shadow:0 28px 72px rgba(15,23,42,.32),0 4px 12px rgba(15,23,42,.08);
  overflow:hidden;
 }
 .totus-ai-bubble-panel[hidden]{display:none}
@@ -179,10 +180,17 @@
 .totus-ai-bubble-chip:hover{border-color:var(--ai-bubble-accent,#2563eb);transform:translateY(-1px)}
 
 .totus-ai-bubble-messages{
- flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:220px;
- background:var(--surface-2,rgba(248,250,252,.55));
+ flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:260px;
+ background:linear-gradient(180deg,var(--surface-2,rgba(248,250,252,.7)) 0%,var(--surface,#fff) 100%);
 }
-.totus-ai-bubble-msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:.88rem;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.totus-ai-bubble-msg{position:relative;max-width:90%;padding:11px 15px;border-radius:18px;font-size:.9rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.totus-ai-bubble-msg code{background:rgba(148,163,184,.18);padding:1px 5px;border-radius:5px;font-size:.84em}
+.totus-ai-bubble-msg-foot{display:flex;justify-content:flex-end;margin-top:6px;gap:6px}
+.totus-ai-bubble-msg-speak{border:1px solid var(--border,rgba(148,163,184,.28));background:var(--surface-2,rgba(241,245,249,.8));color:var(--muted,#475569);border-radius:999px;padding:2px 9px;font-size:.73rem;font-weight:600;cursor:pointer;transition:all .14s ease}
+.totus-ai-bubble-msg-speak:hover{border-color:var(--ai-bubble-accent,#2563eb);color:var(--ai-bubble-accent,#2563eb)}
+.totus-ai-bubble-voice-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;background:rgba(239,68,68,.1);border-top:1px solid rgba(239,68,68,.28);color:#b91c1c;font-size:.82rem;font-weight:600}
+.totus-ai-bubble-voice-bar[hidden]{display:none}
+.totus-ai-bubble-voice-dot{display:inline-block;width:9px;height:9px;border-radius:999px;background:#ef4444;margin-right:6px;animation:totusAlertBounce 1s ease-in-out infinite}
 .totus-ai-bubble-msg.user{
  align-self:flex-end;background:var(--ai-bubble-accent,#2563eb);color:#fff;
  border-bottom-right-radius:5px;box-shadow:0 4px 12px color-mix(in srgb,var(--ai-bubble-accent,#2563eb) 28%,transparent);

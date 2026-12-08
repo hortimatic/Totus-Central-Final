@@ -383,8 +383,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   }
  }
 
- async function speak(text){
-  if(!voiceOn)return;
+ async function speak(text,force=false){
+  if(!voiceOn&&!force)return;
   const clean=cleanSpeechText(text);
   if(!clean)return;
   const token=++speechToken;
@@ -435,15 +435,21 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   try{if(typeof window!=='undefined'&&'speechSynthesis' in window)window.speechSynthesis.cancel();}catch{}
  }
 
+ function formatBubbleText(text){
+  return esc(text||'')
+   .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+   .replace(/`([^`]+)`/g,'<code>$1</code>');
+ }
  function renderMessages(){
   const box=panel?.querySelector('[data-bubble-messages]');if(!box)return;
   if(!messages.length){
-   box.innerHTML='<div class="totus-ai-bubble-msg assistant">Hola, soy <strong>'+esc(config.identity_name)+'</strong>, tu secretaria en TotusCentral. Elige un modo arriba si quieres centrarme en un trabajo, o adjunta una factura/imagen (📎).</div>';
+   box.innerHTML='<div class="totus-ai-bubble-msg assistant">Hola, soy <strong>'+esc(config.identity_name)+'</strong>, tu secretaria en TotusCentral. Pulsa <strong>🎙</strong> para hablarme directamente, activa <strong>🔊 Voz</strong> para que te responda hablando, o adjunta una factura/albarán (📎).</div>';
    return;
   }
-  box.innerHTML=messages.map(m=>{
+  box.innerHTML=messages.map((m,idx)=>{
    const imgHtml=m.imageUrl?'<div class="totus-ai-bubble-img-card"><img src="'+esc(m.imageUrl)+'" alt="Imagen procesada"><a class="btn secondary" download="'+esc(m.imageName||'sin-fondo.png')+'" href="'+esc(m.imageUrl)+'">Descargar PNG sin fondo</a></div>':'';
-   return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+esc(m.text)+imgHtml+'</div>';
+   const speakBtn=m.role==='assistant'&&m.text?'<div class="totus-ai-bubble-msg-foot"><button type="button" class="totus-ai-bubble-msg-speak" data-msg-speak="'+idx+'" title="Escuchar respuesta">🔊 Escuchar</button></div>':'';
+   return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+formatBubbleText(m.text)+imgHtml+speakBtn+'</div>';
   }).join('');
   box.scrollTop=box.scrollHeight;
  }
@@ -613,21 +619,49 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
  function toggleVoiceInput(){
   const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
   const mic=panel?.querySelector('[data-bubble-mic]');
-  if(!SpeechRec)return;
+  const voiceBar=panel?.querySelector('[data-bubble-voice-bar]');
+  if(!SpeechRec){
+   messages.push({role:'error',text:'Tu navegador no soporta dictado por voz. Usa Chrome o Edge en escritorio/Android.'});
+   renderMessages();return;
+  }
   if(listening&&recognition){recognition.stop();return;}
+  stopVoice(false);
+  const input=panel?.querySelector('[data-bubble-input]');
+  const prefix=input?.value?input.value.trim()+' ':'';
+  let finalText='';
   recognition=new SpeechRec();
   recognition.lang='es-ES';
-  recognition.interimResults=false;
+  recognition.interimResults=true;
   recognition.maxAlternatives=1;
   listening=true;
   mic?.classList.add('listening');
+  if(voiceBar)voiceBar.hidden=false;
   recognition.onresult=e=>{
-   const transcript=e.results?.[0]?.[0]?.transcript||'';
-   const input=panel?.querySelector('[data-bubble-input]');
-   if(input&&transcript){input.value=(input.value?input.value+' ':'')+transcript;input.focus();}
+   let interim='';
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const chunk=e.results[i]?.[0]?.transcript||'';
+    if(e.results[i].isFinal)finalText+=(finalText?' ':'')+chunk.trim();
+    else interim+=chunk;
+   }
+   if(input)input.value=(prefix+finalText+(interim?' '+interim:'')).trim();
   };
-  recognition.onend=()=>{listening=false;mic?.classList.remove('listening');};
-  recognition.onerror=()=>{listening=false;mic?.classList.remove('listening');};
+  recognition.onend=()=>{
+   listening=false;mic?.classList.remove('listening');
+   if(voiceBar)voiceBar.hidden=true;
+   const textToSend=(input?.value||'').trim();
+   if(finalText.trim()&&textToSend&&!busy){
+    if(!voiceOn){voiceOn=true;saveUserPrefs({voice_enabled:true});renderPanelContent();}
+    void sendPrompt(textToSend);
+   }
+  };
+  recognition.onerror=err=>{
+   listening=false;mic?.classList.remove('listening');
+   if(voiceBar)voiceBar.hidden=true;
+   if(err?.error==='not-allowed'||err?.error==='service-not-allowed'){
+    messages.push({role:'error',text:'Permiso de micrófono bloqueado. Actívalo en el candado de la barra de direcciones para dictar órdenes.'});
+    renderMessages();
+   }
+  };
   recognition.start();
  }
 
@@ -669,6 +703,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
     <div class="totus-ai-bubble-chips" data-bubble-chips></div>
     <div class="totus-ai-bubble-messages" data-bubble-messages></div>
     <div class="totus-ai-bubble-att-bar" data-bubble-att-bar hidden></div>
+    <div class="totus-ai-bubble-voice-bar" data-bubble-voice-bar hidden><span><span class="totus-ai-bubble-voice-dot"></span>Escuchando en español… habla ahora</span><button type="button" class="btn secondary" data-bubble-mic>Detener</button></div>
     <form class="totus-ai-bubble-form" data-bubble-form>
      <input type="file" data-bubble-file hidden multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.csv,.txt,.xlsx">
      <button type="button" class="btn secondary" data-bubble-attach title="Adjuntar factura, albarán o imagen">📎</button>
@@ -757,6 +792,8 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    if(e.target.closest('[data-bubble-clear]')){messages=[];persistThread();renderMessages();return;}
    if(e.target.closest('[data-bubble-antic]')){triggerPetAntic();return;}
    if(e.target.closest('[data-bubble-mic]')){toggleVoiceInput();return;}
+   const spkBtn=e.target.closest('[data-msg-speak]');
+   if(spkBtn){const m=messages[Number(spkBtn.dataset.msgSpeak)];if(m?.text)void speak(m.text,true);return;}
    if(e.target.closest('[data-bubble-attach]')){fileInput.click();return;}
    const modeBtn=e.target.closest('[data-bubble-mode]');
    if(modeBtn){activeMode=modeBtn.dataset.bubbleMode||'general';renderModes();return;}

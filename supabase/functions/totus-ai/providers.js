@@ -15,6 +15,7 @@ export function providerValidationHint(data){
  if(/tokens per day|\bTPD\b/i.test(message))hints.push('tokens por día');
  if(/requests per minute|\bRPM\b/i.test(message))hints.push('peticiones por minuto');
  if(/requests per day|\bRPD\b/i.test(message))hints.push('peticiones por día');
+ if(!hints.length&&message&&!/AIza|AQ\.|Bearer|sk-/i.test(message))hints.push(message.replace(/\s+/g,' ').trim().slice(0,140));
  return [...new Set(hints)].join(' / ');
 }
 function anthropicMessages(messages){const output=[];for(const m of messages){if(m.role==='system')continue;const role=m.role==='assistant'?'assistant':'user';let content=[];if(m.role==='tool')content.push({type:'tool_result',tool_use_id:m.tool_call_id,content:m.content});else{if(m.content)content.push({type:'text',text:String(m.content)});for(const call of m.tool_calls||[])content.push({type:'tool_use',id:call.id,name:call.function.name,input:JSON.parse(call.function.arguments)});}if(!content.length)continue;if(output.at(-1)?.role===role)output.at(-1).content.push(...content);else output.push({role,content});}return output;}
@@ -72,6 +73,9 @@ export async function providerChat(connection,{messages,tools,toolChoice,request
    ...((/gemini-(2\.5|3\.)/i.test(c.model||'')&&!/lite/i.test(c.model||''))?{thinkingConfig:{thinkingBudget:1024}}:{})
   }
  }:c.protocol==='anthropic'?{model:c.model,max_tokens:connectionOutputLimit(c),system:sysText,messages:anthropicMessages(messages),tools:tools.map(t=>({name:t.function.name,description:t.function.description,input_schema:t.function.parameters})),tool_choice:typeof toolChoice==='object'?{type:'tool',name:toolChoice.function.name}:{type:'auto'}}:{model:c.model,messages,tools,tool_choice:toolChoice,max_tokens:connectionOutputLimit(c),temperature:0,stream:false};
+ if(!isNativeGemini&&c.protocol==='openai_compatible'&&endpoint.hostname==='generativelanguage.googleapis.com'&&Array.isArray(body.tools)){
+  body.tools=body.tools.map(t=>({...t,function:{...t.function,parameters:stripSchemaExtras(t.function.parameters)}}));
+ }
  if(!isNativeGemini&&c.protocol==='openai_compatible'&&endpoint.hostname==='api.cohere.ai'){
   body.tools=tools.map(t=>({...t,function:{...t.function,strict:true}}));
   body.reasoning_effort='none';
