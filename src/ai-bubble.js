@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=2496fd24d03b02d45ac3ca920abf3928591ee39d';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=2496fd24d03b02d45ac3ca920abf3928591ee39d';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=2496fd24d03b02d45ac3ca920abf3928591ee39d';
+import {esc} from './utils.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=7e9fb95fdfc6f24cfd783aaffafaa2bcf16129b3';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -617,16 +617,20 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   if(sendBtn)sendBtn.disabled=true;
   try{
    const history=messages.slice(-40,-1).map(m=>({role:m.role==='user'?'user':'assistant',text:m.text}));
-   let res;
-   try{
-    res=await ask(sendText,history,attachments,activeMode);
-   }catch(firstErr){
-    const msg=String(firstErr?.message||firstErr||'');
-    if(!/503|504|429|timed out|network|fetch/i.test(msg))throw firstErr;
-    if(subEl)subEl.textContent='Reintentando conexión con Gemini…';
-    await new Promise(r=>setTimeout(r,1200));
-    res=await ask(sendText,history,attachments,activeMode);
+   let res,lastNetErr=null;
+   for(let attempt=0;attempt<3;attempt++){
+    try{
+     res=await ask(sendText,history,attachments,activeMode);
+     lastNetErr=null;break;
+    }catch(err){
+     lastNetErr=err;
+     const msg=String(err?.message||err||'');
+     if(attempt===2||!/500|502|503|504|429|timed out|network|fetch|high demand|saturad/i.test(msg))throw err;
+     if(subEl)subEl.textContent='Cambiando a servidor de respaldo…';
+     await new Promise(r=>setTimeout(r,900*(attempt+1)));
+    }
    }
+   if(lastNetErr)throw lastNetErr;
    const reply=String(res?.reply||'Sin respuesta.').trim();
    const filesOut=Array.isArray(res?.files)?res.files:[];
    messages.push({role:'assistant',text:reply,imageUrl:res?.imageUrl||null,imageName:res?.imageName||null,files:filesOut});
