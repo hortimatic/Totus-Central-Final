@@ -13,7 +13,7 @@ const CAPABILITY_ITEMS=[
 
 export const DEFAULT_AI_ZONE_CONFIG={
  identity_name:'Totus IA',
- model:'gemini-2.5-pro',
+ model:'gemini-2.5-flash',
  character:'Cercano, claro, resolutivo y preciso. Habla siempre en español de España y va al grano sin rodeos.',
  role:'Asistente operativo de TotusCentral para productos, gastos, facturación, cotejos, cajas, colas de sincronización y ayuda al equipo.',
  rules:'- Nunca inventes importes, fechas, referencias ni resultados.\n- No borres registros ni cambies permisos sin petición expresa.\n- Si un dato no aparece tras consultar, dilo claramente.\n- Antes de aprobar pagos o gastos definitivos, deja constancia para revisión.',
@@ -56,7 +56,7 @@ export function normalizeAiZoneConfig(raw){
   :def.bubble.quick_actions;
  return {
   identity_name:String(src.identity_name||def.identity_name).trim()||def.identity_name,
-  model:['gemini-2.5-pro','gemini-2.5-flash','gemini-2.5-flash-lite'].includes(String(src.model||''))?String(src.model):def.model,
+  model:['gemini-2.5-flash','gemini-3.8-flash','gemini-2.5-flash-lite'].includes(String(src.model||''))?String(src.model):def.model,
   character:String(src.character??def.character),
   role:String(src.role??def.role),
   rules:String(src.rules??def.rules),
@@ -125,8 +125,8 @@ export function createAiZoneUI({rpc,actor,allowed,speakNeural=null,onOpenApis=()
        <label class="wide">Nombre de la asistenta<input name="identity_name" maxlength="80" value="${esc(config.identity_name)}" required></label>
        <label class="wide">Motor Gemini (potencia de razonamiento)
         <select name="model">
-         <option value="gemini-2.5-pro" ${config.model==='gemini-2.5-pro'?'selected':''}>🧠 Gemini 2.5 Pro · Máxima potencia y razonamiento (recomendado de pago)</option>
-         <option value="gemini-2.5-flash" ${config.model==='gemini-2.5-flash'?'selected':''}>⚡ Gemini 2.5 Flash · Rápida y equilibrada</option>
+         <option value="gemini-2.5-flash" ${config.model==='gemini-2.5-flash'?'selected':''}>⚡ Gemini 2.5 Flash · Rápida, inteligente y estable (recomendado)</option>
+         <option value="gemini-3.8-flash" ${config.model==='gemini-3.8-flash'?'selected':''}>🚀 Gemini 3.8 Flash · Última generación</option>
          <option value="gemini-2.5-flash-lite" ${config.model==='gemini-2.5-flash-lite'?'selected':''}>🪶 Gemini 2.5 Flash-Lite · Ligera</option>
         </select>
        </label>
@@ -226,7 +226,7 @@ export function createAiZoneUI({rpc,actor,allowed,speakNeural=null,onOpenApis=()
   })).filter(q=>q.label&&q.prompt).slice(0,6);
   return normalizeAiZoneConfig({
    identity_name:String(fd.get('identity_name')||'').trim(),
-   model:String(fd.get('model')||'gemini-2.5-pro').trim(),
+   model:String(fd.get('model')||'gemini-2.5-flash').trim(),
    character:String(fd.get('character')||''),
    role:String(fd.get('role')||''),
    rules:String(fd.get('rules')||''),
