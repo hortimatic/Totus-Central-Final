@@ -49,9 +49,6 @@ export async function speakPiper(text,voiceId='piper:female',onProgress=null){
 export function playPiperAudio({wav,pitchFactor=1.0},userRate=1.0,onEnded=null,onError=null){
  const url=URL.createObjectURL(wav);
  const audio=new Audio(url);
- audio.preservesPitch=false;
- audio.mozPreservesPitch=false;
- audio.webkitPreservesPitch=false;
  audio.playbackRate=Math.min(1.5,Math.max(0.75,pitchFactor*(Number(userRate)||1.0)));
  audio.onended=()=>{URL.revokeObjectURL(url);onEnded?.();};
  audio.onerror=()=>{URL.revokeObjectURL(url);onError?.();};

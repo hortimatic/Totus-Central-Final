@@ -1,6 +1,6 @@
 import {esc} from './utils.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
 import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=064cf73b164bac4d137b10a8958bc6cd026f46bd';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=20261208voz1';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -405,6 +405,19 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
   }
  }
 
+ function showVoiceNotice(msg){
+  const subEl=panel?.querySelector('[data-bubble-subtitle]');
+  if(!subEl)return;
+  subEl.dataset.voiceNotice='1';
+  subEl.textContent=msg;
+  setTimeout(()=>{
+   if(subEl.isConnected&&subEl.textContent===msg){
+    delete subEl.dataset.voiceNotice;
+    if(!busy)subEl.textContent='Secretaria IA · En línea';
+   }
+  },4500);
+ }
+
  async function speak(text,force=false){
   if(!voiceOn&&!force)return;
   const clean=cleanSpeechText(text);
@@ -425,36 +438,18 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    );
    await activeAudio.play();
    return;
-  }catch{}
-  if(typeof window==='undefined'||!('speechSynthesis' in window)){fab?.classList.remove('is-speaking');return;}
-  const chunks=splitSpeechChunks(clean);
-  try{
-   const voices=window.speechSynthesis.getVoices?.()||[];
-   const chosen=pickSpanishVoice(voices,'');
-   const speakAt=idx=>{
-    if(token!==speechToken||!voiceOn||idx>=chunks.length){
-     if(token===speechToken)fab?.classList.remove('is-speaking');
-     return;
-    }
-    const utt=new SpeechSynthesisUtterance(chunks[idx]);
-    utt.lang=chosen?.lang||'es-ES';
-    utt.rate=config.bubble.voice_rate||1.0;
-    utt.pitch=config.bubble.voice_pitch||1.0;
-    if(chosen)utt.voice=chosen;
-    utt.onstart=()=>{if(token===speechToken)fab?.classList.add('is-speaking');};
-    utt.onend=()=>speakAt(idx+1);
-    utt.onerror=()=>{if(token===speechToken)fab?.classList.remove('is-speaking');};
-    window.speechSynthesis.speak(utt);
-   };
-   speakAt(0);
-  }catch{fab?.classList.remove('is-speaking');}
+  }catch(err){
+   if(token===speechToken)fab?.classList.remove('is-speaking');
+   activeAudio=null;
+   console.warn('totus_ai_voice_error',err);
+   showVoiceNotice(err?.name==='NotAllowedError'?'Pulsa 🔊 Escuchar para oír la respuesta':'Voz Piper no disponible ahora');
+  }
  }
 
  function stopVoice(bumpToken=true){
   if(bumpToken)speechToken++;
   if(activeAudio){try{activeAudio.pause();activeAudio.currentTime=0;}catch{}activeAudio=null;}
   fab?.classList.remove('is-speaking');
-  try{if(typeof window!=='undefined'&&'speechSynthesis' in window)window.speechSynthesis.cancel();}catch{}
  }
 
  function formatBubbleText(text){
@@ -709,7 +704,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
     const stFin=config.bubble.mascot_style||'cat_real';
     if(!fab?.classList.contains('pet-idea')&&!fab?.classList.contains('pet-snack'))setMascotPose((stFin==='chico_gafas'||stFin==='chica_rock')?'think':'idle');
     if(wp)wp.hidden=true;
-    if(subEl)subEl.textContent='Secretaria IA · En línea';
+    if(subEl&&!subEl.dataset.voiceNotice)subEl.textContent='Secretaria IA · En línea';
     if(sendBtn)sendBtn.disabled=false;
     resetIdleTimer();
     input?.focus();
@@ -755,7 +750,6 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    if(voiceBar)voiceBar.hidden=true;
    const textToSend=(input?.value||'').trim();
    if(finalText.trim()&&textToSend&&!busy){
-    if(!voiceOn){voiceOn=true;saveUserPrefs({voice_enabled:true});renderPanelContent();}
     void sendPrompt(textToSend);
    }
   };
@@ -894,7 +888,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
     renderQuickSettings();positionElements();return;
    }
    if(e.target.closest('[data-bs-full-zone]')){open=false;panel.hidden=true;onNavigate('zona_ia');return;}
-   if(e.target.closest('[data-bubble-voice]')){voiceOn=!voiceOn;saveUserPrefs({voice_enabled:voiceOn});if(!voiceOn)stopVoice();renderPanelContent();return;}
+   if(e.target.closest('[data-bubble-voice]')){voiceOn=!voiceOn;if(!voiceOn)stopVoice();renderPanelContent();return;}
    if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){messages=[];persistThread();renderMessages();}return;}
    if(e.target.closest('[data-bubble-antic]')){triggerPetAntic();return;}
    if(e.target.closest('[data-bubble-mic]')){toggleVoiceInput();return;}
@@ -1258,11 +1252,11 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
     ...(userPrefs.mascot_size?{mascot_size:userPrefs.mascot_size}:{}),
     ...(userPrefs.voice_name!==undefined?{voice_name:userPrefs.voice_name}:{}),
     ...(userPrefs.voice_rate?{voice_rate:userPrefs.voice_rate}:{}),
-    ...(typeof userPrefs.proactive_alerts==='boolean'?{proactive_alerts:userPrefs.proactive_alerts}:{}),
-    ...(typeof userPrefs.voice_enabled==='boolean'?{voice_enabled:userPrefs.voice_enabled}:{})
+    ...(typeof userPrefs.proactive_alerts==='boolean'?{proactive_alerts:userPrefs.proactive_alerts}:{})
    }
   };
   voiceOn=config.bubble.voice_enabled===true;
+  if(!voiceOn)stopVoice();
   if(!config.bubble.enabled){
    if(root)root.hidden=true;
    stopVoice();
