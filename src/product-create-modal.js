@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {WEBSITE_CHOICES} from './website-registry.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
-import {normalizeProductImage} from './productos-image-editor.js?v=966f148286c279d23d08c84aa09eb65591d2e66b';
+import {esc} from './utils.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {WEBSITE_CHOICES} from './website-registry.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {normalizeProductImage} from './productos-image-editor.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -996,7 +996,7 @@ function mountOdooCard(container, {
         </div>
         <div class="odoo-actions">
           ${onBack ? '<button type="button" class="odoo-btn" data-odoo-action="back">← Volver</button>' : ''}
-          ${initialProduct?.source_id && typeof onPullNow === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="pull-now" ${state.busy ? 'disabled' : ''} title="Releer ahora mismo los datos completos desde PrestaShop">↻ Sincronizar</button>` : ''}
+          ${initialProduct?.source_id && typeof onPullNow === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="pull-now" ${state.busy ? 'disabled' : ''} title="Sincronización bidireccional: trae los últimos cambios de PrestaShop y sincroniza Central ↔ PrestaShop">⇄ Sincronizar</button>` : ''}
           ${initialProduct?.source_id && typeof onOpenShop === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="view-shop" ${state.busy ? 'disabled' : ''} title="Abrir ficha pública en la tienda web">Ver en tienda</button>` : ''}
           ${initialProduct?.source_id && typeof onOpenPrestashop === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="view-prestashop" ${state.busy ? 'disabled' : ''} title="Abrir ficha en el administrador de PrestaShop">Ver en PrestaShop</button>` : ''}
           <button type="button" class="odoo-btn primary" data-odoo-action="save-central" ${state.busy ? 'disabled' : ''}>Guardar en Central</button>
@@ -1374,7 +1374,7 @@ function mountOdooCard(container, {
       }
       if (action === 'pull-now' && typeof onPullNow === 'function') {
         state.busy = true;
-        state.status = 'Sincronizando ficha completa desde PrestaShop...';
+        state.status = 'Sincronizando PrestaShop ↔ Central...';
         state.statusKind = '';
         render();
         try {
@@ -1402,6 +1402,7 @@ function mountOdooCard(container, {
               state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
             }
             if (fd.taxRulesGroupId) state.taxGroupId = String(fd.taxRulesGroupId);
+            if (Array.isArray(fd.specificPrices)) state.specificPrices = fd.specificPrices.map(sp => ({ ...sp }));
             // Tras Sincronizar se conserva (o se actualiza) todo lo demás: nunca se vacía Activo, Marca, Proveedor, peso ni medidas.
             if (fresh.brand_id) state.brandId = String(fresh.brand_id);
             if (fresh.supplier_id) state.supplierId = String(fresh.supplier_id);
@@ -1413,10 +1414,16 @@ function mountOdooCard(container, {
             // La revisión esperada se renueva para que el siguiente guardado no falle con "La ficha ha cambiado".
             if (fresh.updated_at) state.expectedRevisionByStore[pullStoreId] = fresh.updated_at;
           }
-          state.status = 'Ficha sincronizada al momento desde PrestaShop.';
+          if (typeof onPublish === 'function') {
+            const saved = await saveToCentral();
+            await onPublish(saved, state);
+            for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
+            await onSaved(saved);
+          }
+          state.status = 'Sincronización bidireccional completada (PrestaShop ↔ Central).';
           state.statusKind = 'ok';
         } catch (err) {
-          state.status = err?.message || 'No se pudo sincronizar desde PrestaShop.';
+          state.status = err?.message || 'No se pudo completar la sincronización bidireccional.';
           state.statusKind = 'error';
         } finally {
           state.busy = false;
