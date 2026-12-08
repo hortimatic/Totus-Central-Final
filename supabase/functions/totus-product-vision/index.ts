@@ -405,6 +405,27 @@ export function loginParams(form:string,username:string,password:string){
  return {params,userSet,passSet};
 }
 
+export function loginLinkCandidates(html:string,origin:string){
+ const out:string[]=[];
+ for(const m of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]{0,200}?)<\/a>/gi)){
+  const href=m[1].replace(/&amp;/g,'&'),text=stripTags(m[2]),tag=m[0];
+  if(!/iniciar|acceso|entrar|login|mi cuenta|my account|identif|sign in/i.test(text+' '+(tag.match(/\b(?:class|title)=["'][^"']*["']/gi)||[]).join(' ')))continue;
+  try{const u=new URL(href,origin);if(u.origin===origin&&!/logout|registro|register|create/i.test(u.href))out.push(u.href);}catch{/* enlace roto */}
+ }
+ return out.slice(0,3);
+}
+
+// Mensaje de error visible tras un acceso fallido (PrestaShop 1.6/1.7, WooCommerce).
+export function loginErrorText(html:string){
+ const blocks=[...html.matchAll(/<(div|ul|section)\b[^>]*class=["'][^"']*(?:alert-danger|woocommerce-error|help-block|alert alert-error)[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi)]
+  .filter(m=>!/display\s*:\s*none/i.test(m[0].slice(0,300)));
+ const text=blocks.map(m=>{
+  const items=[...m[2].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(li=>stripTags(li[1])).filter(Boolean);
+  return items.length?items.join(' · '):stripTags(m[2]);
+ }).map(t=>t.replace(/\s+/g,' ').trim()).filter(Boolean).join(' · ');
+ return text.slice(0,240)||null;
+}
+
 const captchaPattern=/g-recaptcha|h-captcha|cf-turnstile|data-sitekey|recaptcha\/api\.js|hcaptcha\.com|challenges\.cloudflare\.com/i;
 
 async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,manualCookie='',credentialLookup?:(host:string)=>Promise<any>):Promise<{cookie:string,debug:any}>{
@@ -457,9 +478,23 @@ async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,m
    }
    throw Error('demasiadas redirecciones');
   };
-  const page=await go(cred.login_url,{method:'GET'},'login_get');
+  let page=await go(cred.login_url,{method:'GET'},'login_get');
   if([403,429,503].includes(page.status)&&/cloudflare|cf-chl|just a moment|attention required/i.test(page.html))
    return {cookie:'',debug:{...debug,reason:'blocked'}};
+  // Si la dirección guardada en APIs no tiene formulario (p. ej. 404), se buscan otras:
+  // enlaces de la propia página ("Iniciar sesión", "Mi cuenta") y rutas típicas.
+  if(!findLoginForm(page.html)&&!pageShowsLogin(page.html)){
+   const origin=new URL(cred.login_url).origin;
+   const candidates=[...loginLinkCandidates(page.html,origin),
+    origin+'/mi-cuenta',origin+'/index.php?controller=authentication&back=my-account',origin+'/my-account',origin+'/autenticacion',origin+'/login',origin+'/mi-cuenta/']
+    .filter((u,i,a)=>a.indexOf(u)===i&&u.replace(/\/$/,'')!==page.url.href.replace(/\/$/,'')).slice(0,5);
+   for(const candidate of candidates){
+    try{
+     const next=await go(candidate,{method:'GET'},'login_discover');
+     if(findLoginForm(next.html)){page=next;debug.discoveredLoginPath=next.url.pathname+next.url.search;break;}
+    }catch{/* se prueba la siguiente */}
+   }
+  }
   const form=findLoginForm(page.html);
   debug.hasForm=Boolean(form);
   if(!form){
@@ -479,7 +514,7 @@ async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,m
   if(pageShowsLogin(after.html))return {cookie:cookieStr(),debug:{...debug,reason:null}};
   const stillForm=Boolean(findLoginForm(after.html));
   if(stillForm){
-   debug.errorText=stripTags(after.html.match(/<(?:div|p|li|ul)\b[^>]*class=["'][^"']*(?:alert-danger|error|woocommerce-error|alert)[^"']*["'][^>]*>([\s\S]*?)<\/(?:div|p|li|ul)>/i)?.[1]??'').slice(0,160);
+   debug.errorText=loginErrorText(after.html);
    return {cookie:'',debug:{...debug,reason:captchaPattern.test(after.html)?'captcha':'auth_failed'}};
   }
   // Sin formulario y sin marcas claras: se confirma en la ficha del producto.
@@ -814,7 +849,7 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
   priceSource:product?.wholesale_source||null,
   priceUncertain:Boolean(product?.wholesale_uncertain),
   // Diagnóstico sin credenciales: pasos HTTP, campos del formulario y error que mostró la web.
-  diagnostic:{steps:(b2b.debug?.steps||[]).slice(0,14),form:b2b.debug?.form||null,errorText:b2b.debug?.errorText||null,cookieNames:b2b.debug?.cookieNames||[],err:b2b.debug?.err||null}
+  diagnostic:{steps:(b2b.debug?.steps||[]).slice(0,14),form:b2b.debug?.form||null,loginPath:b2b.debug?.discoveredLoginPath||null,errorText:b2b.debug?.errorText||null,cookieNames:b2b.debug?.cookieNames||[],err:b2b.debug?.err||null}
  };
  const plan:any=(buildPricePlan as any)({
   taxPct,groups:groups.groups,reference:bestRef,

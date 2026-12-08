@@ -203,3 +203,51 @@ Deno.test('precio mostrado: IVA según el texto junto al precio', () => {
   assertEquals(readLoggedInPrice('<p class="price"><span>10,00 €</span> (sin IVA)</p>', 1.21).net, 10);
   assertEquals(readLoggedInPrice('<p class="price"><span>10,00 €</span></p>', 1.21).uncertain, true);
 });
+
+import { loginErrorText, loginLinkCandidates } from '../supabase/functions/totus-product-vision/index.ts';
+
+const ps16Login = `<form action="https://shop16.test/index.php?controller=authentication" method="post" id="login_form" class="box">
+ <input class="is_required validate account_input form-control" data-validate="isEmail" type="email" id="email" name="email" value="" />
+ <input class="is_required validate account_input form-control" type="password" data-validate="isPasswd" id="passwd" name="passwd" value="" />
+ <input type="hidden" class="hidden" name="back" value="my-account" />
+ <button type="submit" id="SubmitLogin" name="SubmitLogin" class="button btn btn-default button-medium"><span>Iniciar sesión</span></button>
+</form>`;
+const ps16Error = '<div class="alert alert-danger"><p>Hay 1 error</p><ol><li>Error de autenticación.</li></ol></div>';
+
+Deno.test('mensaje de error PS 1.6: se lee el motivo, no "Hay 1 error"', () => {
+  assertEquals(loginErrorText(ps16Error + ps16Login), 'Error de autenticación.');
+  assertEquals(loginErrorText('<div class="alert alert-danger" style="display:none">x</div>'), null);
+});
+
+Deno.test('enlaces de acceso: "Mi cuenta" sí, "Inicio" y "Cerrar sesión" no', () => {
+  const html = '<a href="/">Inicio</a><a class="login" href="https://shop16.test/mi-cuenta" title="Acceda a su cuenta de cliente">Iniciar sesión</a><a href="/?mylogout=">Cerrar sesión</a><a href="https://otra.test/login">Login</a>';
+  assertEquals(loginLinkCandidates(html, 'https://shop16.test'), ['https://shop16.test/mi-cuenta']);
+});
+
+Deno.test('PrestaShop 1.6: la dirección de APIs da 404 y se encuentra el login en /mi-cuenta', async () => {
+  const posts: URLSearchParams[] = [];
+  const fetcher = async (href: string, init?: RequestInit) => {
+    const u = new URL(href);
+    const cookie = new Headers(init?.headers).get('cookie') || '';
+    if (u.pathname === '/iniciar-sesion') return new Response('<h1>Página no encontrada</h1><a href="/">Inicio</a><a class="login" href="/mi-cuenta">Iniciar sesión</a>', { status: 404, headers: { 'content-type': 'text/html' } });
+    if (u.pathname === '/mi-cuenta' && !cookie.includes('customer')) return new Response(ps16Login, { headers: { 'content-type': 'text/html', 'set-cookie': 'PrestaShop-16=guest; path=/' } });
+    if (u.pathname === '/index.php' && init?.method === 'POST') {
+      const body = new URLSearchParams(String(init.body)); posts.push(body);
+      if (body.get('passwd') !== 'buena') return new Response(ps16Error + ps16Login, { headers: { 'content-type': 'text/html' } });
+      return new Response(null, { status: 302, headers: { location: '/mi-cuenta', 'set-cookie': 'PrestaShop-16=customer; path=/' } });
+    }
+    if (u.pathname === '/mi-cuenta') return new Response('<a class="logout" href="/?mylogout=">Cerrar sesión</a>', { headers: { 'content-type': 'text/html' } });
+    if (u.pathname === '/cazoleta-106.html') return new Response(ps17Product(cookie.includes('customer')), { headers: { 'content-type': 'text/html' } });
+    return new Response('no', { status: 404 });
+  };
+  const deps = (pw: string) => ({ ...ps17Deps(pw), credentialLookup: async () => ({ login_url: 'https://shop16.test/iniciar-sesion', username: 'diego@example.com', password: pw }) });
+  const inp = { ...ps17Input, source_url: 'https://shop16.test/cazoleta-106.html' };
+  const ok: any = await importSupplierProduct(inp, fetcher, deps('buena'));
+  assertEquals(ok.b2b.loggedIn, true);
+  assertEquals(ok.b2b.diagnostic.loginPath, '/mi-cuenta');
+  assertEquals(posts[0].get('SubmitLogin'), '1');
+  assertEquals(posts[0].get('back'), 'my-account');
+  const bad: any = await importSupplierProduct(inp, fetcher, deps('mala'));
+  assertEquals(bad.b2b.reason, 'auth_failed');
+  assertEquals(bad.b2b.diagnostic.errorText, 'Error de autenticación.');
+});
