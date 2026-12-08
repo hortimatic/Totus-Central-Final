@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
-import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=719e4ef6f1ae57188cafb02fcd3d41d37e6acb35';
+import {esc} from './utils.js?v=2496fd24d03b02d45ac3ca920abf3928591ee39d';
+import {normalizeAiZoneConfig} from './ai-zone-ui.js?v=2496fd24d03b02d45ac3ca920abf3928591ee39d';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=2496fd24d03b02d45ac3ca920abf3928591ee39d';
 
 const POS_KEY='totus-ai-bubble-pos';
 const USER_PREFS_KEY='totus-ai-bubble-user-prefs';
@@ -163,9 +163,13 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
  const THREAD_KEY='totus_ai_bubble_thread_v1';
  let messages=(()=>{try{const r=JSON.parse(localStorage.getItem(THREAD_KEY)||'null');return Array.isArray(r)?r.slice(-40):[];}catch{return [];}})(),alerts=[],pendingFiles=[],threadLoadedRemote=false;
  function persistThread(){
-  const clean=messages.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.text==='string').slice(-40).map(m=>({role:m.role,text:m.text}));
-  try{localStorage.setItem(THREAD_KEY,JSON.stringify(clean));}catch{}
-  if(saveThread)void Promise.resolve(saveThread(clean)).catch(()=>{});
+  const packFiles=fs=>Array.isArray(fs)?fs.filter(f=>f&&f.base64&&String(f.base64).length<=220000).slice(0,4).map(f=>({name:f.name,mime:f.mime,size:f.size,base64:f.base64})):undefined;
+  const full=messages.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.text==='string').slice(-40).map(m=>{const files=packFiles(m.files);return {role:m.role,text:m.text,...(files?.length?{files}:{})};});
+  try{localStorage.setItem(THREAD_KEY,JSON.stringify(full));}catch{
+   const slim=full.map(m=>({role:m.role,text:m.text}));
+   try{localStorage.setItem(THREAD_KEY,JSON.stringify(slim));}catch{}
+  }
+  if(saveThread)void Promise.resolve(saveThread(full.map(m=>({role:m.role,text:m.text})))).catch(()=>{});
  }
 
  function loadUserPrefs(){
@@ -470,8 +474,10 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
     const icon=/pdf/i.test(f.mime)?'📄':/html/i.test(f.mime)?'🧾':/image/i.test(f.mime)?'🖼':'📊';
     return '<div class="totus-ai-bubble-file-card"><div><strong>'+icon+' '+esc(f.name||'documento')+'</strong><small>'+(f.size?Math.max(1,Math.round(f.size/1024))+' KB':'Listo para descargar')+'</small></div><div class="inline-actions">'+(canPreview?'<button type="button" class="btn secondary" data-file-preview="'+idx+':'+fIdx+'">👁 Vista previa</button>':'')+(f.blobUrl?'<a class="btn primary" download="'+esc(f.name||'documento')+'" href="'+esc(f.blobUrl)+'">⬇ Descargar</a>':'')+'</div></div>';
    }).join(''):'';
-   const speakBtn=m.role==='assistant'&&m.text?'<div class="totus-ai-bubble-msg-foot"><button type="button" class="totus-ai-bubble-msg-speak" data-msg-speak="'+idx+'" title="Escuchar respuesta">🔊 Escuchar</button></div>':'';
-   return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+formatBubbleText(m.text)+imgHtml+filesHtml+speakBtn+'</div>';
+   const delBtn='<button type="button" class="totus-ai-bubble-msg-del" data-msg-del="'+idx+'" title="Quitar este mensaje">🗑 Quitar</button>';
+   const speakBtn=m.role==='assistant'&&m.text?'<button type="button" class="totus-ai-bubble-msg-speak" data-msg-speak="'+idx+'" title="Escuchar respuesta">🔊 Escuchar</button>':'';
+   const footHtml='<div class="totus-ai-bubble-msg-foot">'+speakBtn+delBtn+'</div>';
+   return '<div class="totus-ai-bubble-msg '+esc(m.role)+'">'+formatBubbleText(m.text)+imgHtml+filesHtml+footHtml+'</div>';
   }).join('');
   box.querySelectorAll('[data-file-preview]').forEach(btn=>{
    btn.onclick=()=>{const [mi,fi]=btn.dataset.filePreview.split(':').map(Number);const file=messages[mi]?.files?.[fi];if(file)openFilePreview(file);};
@@ -727,7 +733,7 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
      </div>
      <div class="totus-ai-bubble-head-actions">
       <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-antic title="Hacer una gracia">🎭</button>
-      <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-clear title="Nueva conversación">🗑</button>
+      <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-clear title="Limpiar toda la conversación">🧹</button>
       <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-voice aria-pressed="false" title="Leer respuestas en voz alta">🔇 Voz</button>
       <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-zone aria-pressed="false" title="Ajustes de mascota y voz">⚙</button>
       <button type="button" class="totus-ai-bubble-icon-btn" data-bubble-close title="Cerrar">✕</button>
@@ -825,9 +831,11 @@ export function createAiBubble({ask,speakNeural=null,onNavigate=()=>{},loadThrea
    }
    if(e.target.closest('[data-bs-full-zone]')){open=false;panel.hidden=true;onNavigate('zona_ia');return;}
    if(e.target.closest('[data-bubble-voice]')){voiceOn=!voiceOn;saveUserPrefs({voice_enabled:voiceOn});if(!voiceOn)stopVoice();renderPanelContent();return;}
-   if(e.target.closest('[data-bubble-clear]')){messages=[];persistThread();renderMessages();return;}
+   if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){messages=[];persistThread();renderMessages();}return;}
    if(e.target.closest('[data-bubble-antic]')){triggerPetAntic();return;}
    if(e.target.closest('[data-bubble-mic]')){toggleVoiceInput();return;}
+   const delBtn=e.target.closest('[data-msg-del]');
+   if(delBtn){const i=Number(delBtn.dataset.msgDel);if(Number.isInteger(i)&&i>=0&&i<messages.length){messages.splice(i,1);persistThread();renderMessages();}return;}
    const spkBtn=e.target.closest('[data-msg-speak]');
    if(spkBtn){const m=messages[Number(spkBtn.dataset.msgSpeak)];if(m?.text)void speak(m.text,true);return;}
    if(e.target.closest('[data-bubble-attach]')){fileInput.click();return;}
