@@ -251,3 +251,29 @@ Deno.test('PrestaShop 1.6: la dirección de APIs da 404 y se encuentra el login 
   assertEquals(bad.b2b.reason, 'auth_failed');
   assertEquals(bad.b2b.diagnostic.errorText, 'Error de autenticación.');
 });
+
+Deno.test('sesión recordada: la pegada se guarda, se reutiliza y se borra al caducar', async () => {
+  const site = ps17Site('buena');
+  const mem = new Map<string, string>();
+  const store = { get: async (h: string) => mem.get(h) || '', set: async (h: string, c: string) => { mem.set(h, c); }, clear: async (h: string) => { mem.delete(h); } };
+  const deps = { ...ps17Deps('mala'), sessionStore: store };
+  // 1) Se pega a mano una sesión válida: entra y queda guardada.
+  const first: any = await importSupplierProduct({ ...ps17Input, user_hints: { ...ps17Input.user_hints, b2bCookie: 'PrestaShop-1=customer' } }, site.fetcher, deps);
+  assertEquals(first.b2b.loggedIn, true);
+  assertEquals(first.b2b.session, 'stored');
+  assertEquals(mem.get('shop17.test'), 'PrestaShop-1=customer');
+  // 2) Sin pegar nada: usa la guardada, sin login.
+  const second: any = await importSupplierProduct(ps17Input, site.fetcher, deps);
+  assertEquals(second.b2b.loggedIn, true);
+  assertEquals(second.b2b.saved, true);
+  assertEquals(site.posts.length, 0);
+  assertEquals(second.plan.costNet, 18.5);
+  // 3) La guardada deja de valer: se borra, se intenta el login (contraseña mala) y el coste queda vacío.
+  mem.set('shop17.test', 'PrestaShop-1=guest');
+  const third: any = await importSupplierProduct(ps17Input, site.fetcher, deps);
+  assertEquals(third.b2b.loggedIn, false);
+  assertEquals(third.b2b.session, 'expired');
+  assertEquals(mem.has('shop17.test'), false);
+  assertEquals(third.plan.costNet, null);
+  assert(!JSON.stringify(third).includes('customer'), 'la sesión no sale en la respuesta');
+});

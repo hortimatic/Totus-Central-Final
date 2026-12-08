@@ -522,7 +522,7 @@ function mountOdooCard(container, {
         </div>
         <details class="odoo-field stack" style="margin-top:10px" ${state.importB2bCookie || state.importReview?.b2b?.reason === 'captcha' ? 'open' : ''}>
           <summary style="cursor:pointer;font-weight:600">Sesión B2B manual (solo si la web pide captcha)</summary>
-          <p class="odoo-inline-note" style="margin:6px 0">Inicia sesión tú en la web de la proveedora. En esa pestaña pulsa F12 › Red, recarga, abre la primera petición y copia el valor de <strong>Cookie</strong>. Pégalo aquí: se usa solo para esta importación y no se guarda.</p>
+          <p class="odoo-inline-note" style="margin:6px 0">Inicia sesión tú en la web de la proveedora. En esa pestaña pulsa F12 › Red, recarga, abre la primera petición y copia el valor de <strong>Cookie</strong>. Pégalo aquí. Si da acceso, Totus la guarda cifrada y la reutiliza en las próximas importaciones de esa web hasta que caduque (máx. 14 días); solo hay que volver a pegarla cuando lo pida.</p>
           <input type="password" autocomplete="off" data-odoo-field="importB2bCookie" value="${h(state.importB2bCookie)}" placeholder="PrestaShop-xxxx=...; PHPSESSID=...">
         </details>
       </div>

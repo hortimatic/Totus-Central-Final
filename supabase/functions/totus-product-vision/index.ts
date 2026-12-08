@@ -426,6 +426,19 @@ export function loginErrorText(html:string){
  return text.slice(0,240)||null;
 }
 
+// Sesión B2B recordada por dominio, cifrada en Vault (solo la usa el servidor; caduca a los 14 días).
+type SessionStore={get:(host:string)=>Promise<string>,set:(host:string,cookie:string)=>Promise<void>,clear:(host:string)=>Promise<void>};
+function defaultSessionStore():SessionStore{
+ const call=async(action:string,host:string,cookie:string|null=null)=>{
+  const admin=await adminClient();
+  if(!admin)return '';
+  const {data,error}=await admin.rpc('totus_supplier_b2b_session',{p_action:action,p_domain:host,p_cookie:cookie});
+  if(error)throw Error(error.message);
+  return typeof data==='string'?data:'';
+ };
+ return {get:h=>call('get',h),set:async(h,c)=>{await call('set',h,c.slice(0,4000));},clear:async h=>{await call('clear',h);}};
+}
+
 const captchaPattern=/g-recaptcha|h-captcha|cf-turnstile|data-sitekey|recaptcha\/api\.js|hcaptcha\.com|challenges\.cloudflare\.com/i;
 
 async function resolveSupplierB2BCookie(sourceUrl:string,request:SupplierFetch,manualCookie='',credentialLookup?:(host:string)=>Promise<any>):Promise<{cookie:string,debug:any}>{
@@ -771,15 +784,36 @@ async function activeCaller(admin:any,request:Request):Promise<{ok:boolean,userI
  * precio deterministas + validaciones. Devuelve un plan que el navegador enseña
  * para revisar antes de aplicar.
  */
-export async function importSupplierProduct(input:any,supplierFetch:SupplierFetch,deps:{fetcher?:typeof fetch,admin?:any,gemini?:{apiKey:string,instructions:string},references?:{matchedBrand:any,references:any[]},userId?:string|null,credentialLookup?:(host:string)=>Promise<any>}={}){
+export async function importSupplierProduct(input:any,supplierFetch:SupplierFetch,deps:{fetcher?:typeof fetch,admin?:any,gemini?:{apiKey:string,instructions:string},references?:{matchedBrand:any,references:any[]},userId?:string|null,credentialLookup?:(host:string)=>Promise<any>,sessionStore?:SessionStore|null}={}){
  const started=Date.now();
  const hints=input.user_hints&&typeof input.user_hints==='object'?input.user_hints:{};
  const taxPct:any=hints.taxPct!==undefined&&hints.taxPct!==null&&hints.taxPct!==''&&Number.isFinite(Number(hints.taxPct))?Number(hints.taxPct):null;
  const mode=input.remove_background==='true'?true:input.remove_background==='false'?false:'auto';
  const sourceUrl=checkedUrl(input.source_url).href;
- const b2b=await resolveSupplierB2BCookie(sourceUrl,supplierFetch,typeof hints.b2bCookie==='string'?hints.b2bCookie:'',deps.credentialLookup);
- const gallery=await readSupplierGallery(sourceUrl,supplierFetch,50,b2b.cookie);
- const product:any=await readSupplierProductPage(sourceUrl,supplierFetch,b2b.cookie,b2b.debug?.reason||'',taxPct??21,gallery);
+ // Sesión B2B: la pegada a mano; si no, la guardada (cifrada) de otra vez; si no, login con APIs.
+ const host=new URL(sourceUrl).hostname.replace(/^www\./,'').toLowerCase();
+ const store=deps.sessionStore===undefined?defaultSessionStore():deps.sessionStore;
+ const manualCookie=typeof hints.b2bCookie==='string'?hints.b2bCookie:'';
+ const readAll=async(b2b:{cookie:string,debug:any})=>{
+  const gallery=await readSupplierGallery(sourceUrl,supplierFetch,50,b2b.cookie);
+  const product:any=await readSupplierProductPage(sourceUrl,supplierFetch,b2b.cookie,b2b.debug?.reason||'',taxPct??21,gallery);
+  return {gallery,product};
+ };
+ let b2b:{cookie:string,debug:any}|null=null,read:any=null,sessionNote:string|null=null;
+ const saved=!manualCookie.trim()&&store?await store.get(host).catch(()=>''):'';
+ if(saved){
+  b2b={cookie:saved,debug:{steps:[],saved:true,account:true}};
+  read=await readAll(b2b);
+  if(!read.product?.b2b_logged_in){await store!.clear(host).catch(()=>{});sessionNote='expired';b2b=null;read=null;}
+ }
+ if(!b2b){
+  b2b=await resolveSupplierB2BCookie(sourceUrl,supplierFetch,manualCookie,deps.credentialLookup);
+  read=await readAll(b2b);
+ }
+ const {gallery,product}=read;
+ if(product?.b2b_logged_in&&!b2b.debug?.saved&&b2b.cookie&&store){
+  sessionNote=await store.set(host,b2b.cookie).then(()=>'stored').catch(()=>sessionNote);
+ }
  const photos:any[]=await (collectProductSourcePhotos as any)(sourceUrl,{request:supplierFetch,removeBackground:mode,limit:6,gallery:b2b.cookie?null:gallery}).catch((e:unknown)=>[{error:e instanceof Error?e.message:String(e)}]);
  const catalogContext=input.catalog_context&&typeof input.catalog_context==='object'?input.catalog_context:{};
  const brands=Array.isArray(catalogContext.brands)?catalogContext.brands.slice(0,400):[];
@@ -845,6 +879,8 @@ export async function importSupplierProduct(input:any,supplierFetch:SupplierFetc
   account:Boolean(b2b.debug?.account),
   loggedIn:Boolean(product?.b2b_logged_in),
   manual:Boolean(b2b.debug?.manual),
+  saved:Boolean(b2b.debug?.saved),
+  session:sessionNote,
   reason:product?.b2b_logged_in?null:(b2b.debug?.reason&&b2b.debug.reason!=='not_confirmed'?b2b.debug.reason:(product?.b2b_reason||(b2b.debug?.account?'not_confirmed':'no_account'))),
   priceSource:product?.wholesale_source||null,
   priceUncertain:Boolean(product?.wholesale_uncertain),
