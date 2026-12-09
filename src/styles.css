@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb');
-@import url('./totustpv/central-cash.css?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb');
+@import url('./totustpv/billing.css?v=3bda84094615b0fe85cd8bf1528f5498438ae195');
+@import url('./totustpv/central-cash.css?v=3bda84094615b0fe85cd8bf1528f5498438ae195');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -624,6 +624,9 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:
 .report-blocks{display:grid;gap:20px}.report-movable-block{min-width:0}.report-block-controls{padding:0 4px 6px;color:var(--muted);font-size:12px}
 .report-block-controls .btn{padding:5px 9px;min-height:30px;font-size:12px}
 .report-block-controls .btn:disabled{opacity:.4;cursor:default}.report-blocks .card{margin:0}
+.report-period-presets{grid-column:1/-1;min-width:0}
+.report-period-presets>summary{cursor:pointer;width:fit-content;font-weight:650}
+.report-period-presets .gestor-period-picker{margin:8px 0 0}
 .gestor-period-picker{display:grid;grid-template-columns:minmax(110px,.65fr) repeat(2,minmax(230px,1.5fr));align-items:end;gap:16px;margin:20px 0}
 .gestor-period-picker label{display:flex;flex-direction:column;gap:7px;min-width:0;color:#52627a;font-size:13px;font-weight:600}
 .gestor-period-option{display:grid;grid-template-columns:minmax(110px,1fr) auto;align-items:end;gap:10px}

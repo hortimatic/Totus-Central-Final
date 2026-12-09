@@ -1,17 +1,17 @@
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {openContactAddresses} from './contact-address-ui.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {esc,csv,download} from './utils.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {createDirectorySession} from './contact-directory-session.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {attachProductTableLayout} from './productos-table-layout.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {openTableViewProfiles} from './table-view-profiles.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
-import {tablePagination} from './table-pagination.js?v=143ba9460fc368f0741c1ab1d1c9cabec222ebcb';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {openContactAddresses} from './contact-address-ui.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {esc,csv,download} from './utils.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {createDirectorySession} from './contact-directory-session.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {attachProductTableLayout} from './productos-table-layout.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {openTableViewProfiles} from './table-view-profiles.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {tablePagination} from './table-pagination.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
 
 export function directoryPageHtml(kind,local){
  return '<section class="directory-workspace" data-directory-root data-directory-kind="'+kind+'"><nav class="directory-sources" aria-label="Origen del directorio">'+WEBSITE_CHOICES.map(s=>'<button type="button" data-directory-source="'+esc(s.key)+'" aria-pressed="false">'+esc(s.name)+'</button>').join('')+''+(kind==='clientes'?'<button type="button" data-directory-source="both" aria-pressed="false">Ambas tiendas</button>':'')+'</nav><details class="directory-internal-tools"><summary>Opciones del directorio</summary><button type="button" class="btn secondary" data-directory-source="local" aria-pressed="false">Referencias internas de Totus</button><p class="small muted">Datos internos utilizados por Gastos, Facturación y los estudios de Precio.</p></details><div data-directory-local>'+local+'</div><div data-directory-shop hidden></div></section>';
