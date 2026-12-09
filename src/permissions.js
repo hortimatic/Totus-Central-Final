@@ -75,8 +75,13 @@ export function rolePermissions(role,module){
  return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,saved['can_'+action]===true]));
 }
 export const CONTACT_PERMISSION_SOURCE={clientes:'facturacion',proveedores:'gastos',marcas:'productos',stock:'productos',cotejos:'documentos'};
+export const permissionModule=module=>module==='pricing'?'productos':module;
+const zoneCapabilities={productos:'products',stock:'products',marcas:'products',gastos:'expenses',proveedores:'expenses',cotejos:'receipts',cajas:'cash_closing',informes:'reports'};
+export const permissionCapability=module=>zoneCapabilities[permissionModule(module)]||null;
 export function permissionsFor(user,module,entries=[]){
- if(user?.role==='admin')return {view:true,create:true,edit:true,delete:true,export:true};
+ if(!user||user.active===false)return {view:false,create:false,edit:false,delete:false,export:false};
+ module=permissionModule(module);
+ if(user.role==='admin')return {view:true,create:true,edit:true,delete:true,export:true};
  const email=String(user?.email||'').toLowerCase();
  const explicitRow=entries.find(p=>p.module===module&&String(p.email||'').toLowerCase()===email);
  if(explicitRow)return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,explicitRow['can_'+action]===true]));
@@ -93,3 +98,15 @@ export function permissionsFor(user,module,entries=[]){
  return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,row['can_'+action]===true]));
 }
 export const canUser=(user,module,action,entries=[])=>{const p=permissionsFor(user,module,entries);return p.view===true&&p[action]===true};
+export function canModuleAction(user,module,action='view',entries=[],zone=null){
+ if(!user||user.active===false)return false;
+ const capability=permissionCapability(module);
+ if(capability&&zone?.capabilities?.[capability]===false)return false;
+ if(module==='apis'||module==='zona_ia')return user.role==='admin'&&canUser(user,'configuracion','edit',entries);
+ if(module==='stock'){
+  const specified=entries.some(row=>row.module==='stock'&&String(row.email||'').toLowerCase()===String(user.email||'').toLowerCase())||roleStore.rows.some(row=>row.module==='stock'&&row.role===user.role);
+  return canUser(user,'productos',action==='view'?'view':'edit',entries)&&(!specified||canUser(user,'stock',action,entries));
+ }
+ if(module==='prestashop')return canUser(user,module,action,entries)||(action==='view'&&canUser(user,'documentos','view',entries));
+ return canUser(user,module==='cotejos'?'documentos':module,action,entries);
+}

@@ -1,9 +1,1 @@
-{
-  "environment": "final",
-  "commit": "22e045f90505ce88132ae3fb8e7e283b4beb854d",
-  "domain": "totuscentralfinal.totuscode.com",
-  "backend": "ltwfmhilbvpzqdgjhvjb",
-  "interfaceCommit": "22e045f90505ce88132ae3fb8e7e283b4beb854d",
-  "baseCommit": "f00c5858",
-  "backendChanged": false
-}
+{"environment":"final","commit":"72c704352d8a3b0f61dfba038d0022f41c1e9484","domain":"totuscentralfinal.totuscode.com","backend":"ltwfmhilbvpzqdgjhvjb","interfaceCommit":"72c704352d8a3b0f61dfba038d0022f41c1e9484","baseCommit":"f00c5858","backendChanged":false}

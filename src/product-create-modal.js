@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {WEBSITE_CHOICES} from './website-registry.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {normalizeProductImage} from './productos-image-editor.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {validateProductDraft} from './product-import-validate.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
+import {esc} from './utils.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {WEBSITE_CHOICES} from './website-registry.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {normalizeProductImage} from './productos-image-editor.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {validateProductDraft} from './product-import-validate.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -58,6 +58,8 @@ function mountOdooCard(container, {
   initialProduct = null,
   rpc,
   importSupplierUrl = null,
+  startImport = false,
+  initialImportUrl = '',
   catalogLookup = null,
   onSaved = async () => {},
   onPublish = null,
@@ -147,10 +149,10 @@ function mountOdooCard(container, {
   };
 
   const state = {
-    tab: 'general',
+    tab: startImport && typeof importSupplierUrl === 'function' ? 'import' : 'general',
     editingVariantIndex: null,
     busy: false,
-    importUrl: '',
+    importUrl: initialImportUrl || '',
     status: '',
     statusKind: '',
     selectedStores: new Set(firstStore ? [firstStore] : []),

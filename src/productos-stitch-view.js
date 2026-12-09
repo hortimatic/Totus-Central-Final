@@ -1,14 +1,14 @@
-import {productDisplayId} from './record-identifiers.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {columnSettingsRow} from './column-settings.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {productGallery} from './productos-gallery.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {esc} from './utils.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
-import {fieldHelp} from './components.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
+import {productDisplayId} from './record-identifiers.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {columnSettingsRow} from './column-settings.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {productGallery} from './productos-gallery.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {STITCH_VIEWS} from './productos-stitch-template.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {esc} from './utils.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
+import {fieldHelp} from './components.js?v=72c704352d8a3b0f61dfba038d0022f41c1e9484';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.
@@ -37,11 +37,12 @@ function compactStitchHeader({store,mode,status,count,product,pending,connected,
  for(const n of header.querySelectorAll('span'))if(n.textContent==='v4.0')n.remove();
  const connection=[...header.querySelectorAll('span')].find(n=>n.textContent.includes('Conexión lista'));if(connection){const badge=connection.parentElement;badge.className='prd-v4-connection';badge.textContent=central?'● Datos de Central':connected?'● Conectada':'○ Revisar';badge.title=central?'Catálogo guardado en Central, independiente de la conexión web':connected?'Conexión API verificada':'Revisar la conexión API en Configuración';}
  for(const b of header.querySelectorAll('button')){if(b.title==='Sincronizar'&&mode!=='catalogo'){action(b,'catalog-load');b.setAttribute('aria-label','Actualizar catálogo');}else b.remove();}
- const names=['1. Catálogo General','2. Ficha y Edición','3. Copiar entre Tiendas','4. Alta Asistida & ChatGPT','5. Historial de cambios'];
- [...nav.querySelectorAll('.master-tab-btn')].forEach((b,i)=>{action(b,'mode');b.dataset.mode=modes[i];b.setAttribute('role','tab');b.setAttribute('aria-label',names[i]);b.title=names[i];if(i===4)label(b,'Historial');b.disabled=!!pending;const active=mode===modes[i]||i===1&&['variantes','bulk'].includes(mode);b.setAttribute('aria-selected',String(active));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');for(const extra of [...b.querySelectorAll('span')].slice(2))extra.remove();if(i===0)b.insertAdjacentHTML('beforeend','<span class="prd-tab-count">'+count+'</span>');});
+ const names=['1. Catálogo General','2. Ficha y Edición','3. Copiar entre Tiendas','4. Alta asistida','5. Historial de cambios'];
+ [...nav.querySelectorAll('.master-tab-btn')].forEach((b,i)=>{action(b,'mode');b.dataset.mode=modes[i];b.setAttribute('role','tab');b.setAttribute('aria-label',names[i]);b.title=names[i];if(i===3)label(b,'Alta asistida');if(i===4)label(b,'Historial');b.disabled=!!pending;const active=mode===modes[i]||i===1&&['variantes','bulk'].includes(mode);b.setAttribute('aria-selected',String(active));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');for(const extra of [...b.querySelectorAll('span')].slice(2))extra.remove();if(i===0)b.insertAdjacentHTML('beforeend','<span class="prd-tab-count">'+count+'</span>');});
  nav.lastElementChild?.remove();
- const attributes=nav.querySelector('.master-tab-btn').cloneNode(true);attributes.id='nav-btn-atributos';attributes.dataset.mode='atributos';attributes.setAttribute('aria-label','Atributos y características');attributes.title='Atributos y características de la tienda';attributes.setAttribute('aria-selected',String(mode==='atributos'));attributes.removeAttribute('aria-current');if(mode==='atributos')attributes.setAttribute('aria-current','page');attributes.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">category</span><span>Atributos</span>';nav.querySelector('.master-tab-btn').parentElement.append(attributes);
- if(central){const categories=attributes.cloneNode(true);categories.id='nav-btn-categorias';categories.dataset.mode='categorias';categories.setAttribute('aria-label','Categorías y subcategorías');categories.title='Categorías y subcategorías de la tienda';categories.setAttribute('aria-selected',String(mode==='categorias'));categories.removeAttribute('aria-current');if(mode==='categorias')categories.setAttribute('aria-current','page');categories.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">account_tree</span><span>Categorías</span>';attributes.before(categories);}
+ const tools=document.createElement('div');tools.className='prd-v4-tools';tools.setAttribute('role','group');tools.setAttribute('aria-label','Gestionar catálogo');nav.after(tools);
+ const attributes=nav.querySelector('.master-tab-btn').cloneNode(true);attributes.id='nav-btn-atributos';attributes.dataset.mode='atributos';attributes.setAttribute('aria-label','Atributos y características');attributes.title='Atributos y características de la tienda';attributes.setAttribute('aria-selected',String(mode==='atributos'));attributes.removeAttribute('aria-current');if(mode==='atributos')attributes.setAttribute('aria-current','page');attributes.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">category</span><span>Atributos</span>';attributes.removeAttribute('role');attributes.removeAttribute('aria-selected');tools.append(attributes);
+ if(central){const categories=attributes.cloneNode(true);categories.id='nav-btn-categorias';categories.dataset.mode='categorias';categories.setAttribute('aria-label','Categorías y subcategorías');categories.title='Categorías y subcategorías de la tienda';categories.removeAttribute('aria-selected');categories.removeAttribute('aria-current');if(mode==='categorias')categories.setAttribute('aria-current','page');categories.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">account_tree</span><span>Categorías</span>';attributes.before(categories);}
  const live=document.createElement('p');live.className='prd-v4-status';live.setAttribute('role','status');live.textContent=status;f.append(live);
  return serialize(f);
 }
@@ -418,30 +419,6 @@ function adoptDesignControls(scope){
   node.className='px-space-md py-space-sm rounded bg-primary-container text-on-primary font-label-md text-label-md shadow-sm';
  }
 }
-export function stitchRequest({legacyHtml,output}){
- const f=fragment(STITCH_VIEWS['tab-alta']),view=f.firstElementChild,actual=fragment(legacyHtml),operation=actual.querySelector('[data-pr-request=operation]')?.value||'url';
- view.classList.remove('hidden');view.classList.add('flex');
- const cards=[...view.children[1].children];
- const title=(node,text)=>{const h=document.createElement('h3');h.className='font-headline-md text-headline-md text-on-surface';h.textContent=text;node.replaceChildren(h);};
- title(cards[0],'1. Origen y destino');title(cards[1],'2. Encargo para ChatGPT');title(cards[2],'3. Datos propios y revisión');
- cards[0].dataset.prRequestOrigin='';
- for(const key of ['operation','source_store','store','product_id','url']){const node=actual.querySelector('[data-pr-request="'+key+'"]')?.closest('label');if(node)cards[0].append(node);}
- const info=document.createElement('p');info.className='font-body-sm text-body-sm text-on-surface-variant';info.textContent='Completa los datos que conozcas. ChatGPT comprobará el proveedor y las dos tiendas; no se inventan datos ni se envía un alta al copiar el encargo.';cards[0].append(info);
- const build=actual.querySelector('[data-pr-action="request-build"]');if(build)cards[1].append(build);
- const alert=actual.querySelector('[role="alert"]');if(alert)cards[1].append(alert);
- const prompt=actual.querySelector('textarea[readonly]')||document.createElement('textarea');prompt.readOnly=true;prompt.rows=14;prompt.textContent=output||'';prompt.setAttribute('aria-label','Encargo completo para ChatGPT');cards[1].append(prompt);
- let copy=actual.querySelector('[data-pr-action="request-copy"]');if(!copy){copy=document.createElement('button');copy.textContent='Copiar para ChatGPT';action(copy,'request-copy');}copy.disabled=!output;cards[1].append(copy);
- const fields=document.createElement('div');fields.className='grid grid-cols-2 gap-space-md';
- for(const node of [...actual.querySelectorAll('[data-pr-request]')]){const label=node.closest('label');if(label&&actual.contains(label))fields.append(label);}
- cards[2].append(fields);
- // The original demo pasted JSON and pretended to validate a product. The live
- // module prepares a documented human-readable request, never a fake API call.
- const steps=view.firstElementChild;steps.textContent=operation==='copy'?'Origen y destino → seleccionar producto → preparar encargo → revisar copia en Productos':operation==='edit'||operation==='variation'?'Tienda e ID → indicar cambios → preparar encargo → revisar en Productos':'URL del proveedor → completar datos propios → preparar encargo → revisar en Productos';steps.classList.add('font-label-md','text-label-md');
- const last=view.children[2];last.replaceChildren();const notice=document.createElement('p');notice.className='font-body-sm text-body-sm text-on-surface-variant';notice.textContent='Las imágenes se toman de la URL autorizada o de archivos adjuntos. Preparar el encargo no crea el producto ni activa compras. El resultado se verifica en la ficha y sus etapas de guardado.';last.append(notice);
- adoptDesignControls(view);
- return serialize(f);
-}
-
 export function stitchSaved({record,legacyHtml,queue=[],drafts=[]}){
  const f=fragment(STITCH_VIEWS['tab-borradores']),view=f.firstElementChild;
  view.classList.remove('hidden');view.classList.add('flex');

@@ -4,5 +4,19 @@ export function accountNotebook(input=[]){
  if(!Array.isArray(input)||input.length>50)throw Error('El cuaderno admite hasta 50 notas.');const seen=new Set();
  return input.map(note=>{if(!note||!uuid.test(note.id||'')||seen.has(note.id.toLowerCase()))throw Error('Una nota tiene un identificador inválido o duplicado.');seen.add(note.id.toLowerCase());const clean={id:note.id.toLowerCase(),title:String(note.title||'Sin título').trim(),body:String(note.body||''),category:String(note.category||'General').trim(),pinned:note.pinned===true,archived:note.archived===true,created_at:String(note.created_at||''),updated_at:String(note.updated_at||'')};if(clean.title.length>120||clean.body.length>4000||clean.category.length>60||!Number.isFinite(Date.parse(clean.created_at))||!Number.isFinite(Date.parse(clean.updated_at))||Date.parse(clean.updated_at)<Date.parse(clean.created_at))throw Error('Revisa el título, texto o fechas de la nota.');return clean;});
 }
+export function mergeLegacyAccountNote(notebook, legacyNotes) {
+ const notes=accountNotebook(notebook);
+ let text=String(legacyNotes||'');
+ const parts=[];
+ while(text.length>4000){
+  const end=/[\uD800-\uDBFF]/.test(text[3999])?3999:4000;
+  parts.push(text.slice(0,end));text=text.slice(end);
+ }
+ if(text)parts.push(text);
+ if(notes.length+parts.length>50)return {notebook:notes,remaining:legacyNotes};
+ const now=new Date().toISOString();
+ const migrated=parts.map((body,index)=>({id:crypto.randomUUID(),title:parts.length===1?"Nota general anterior":"Nota general anterior · "+(index+1),body,category:"General",pinned:false,archived:false,created_at:now,updated_at:now}));
+ return {notebook:[...migrated,...notes],remaining:""};
+}
 export function accountProfileFields(input={}){return Object.fromEntries(Object.entries(ACCOUNT_PROFILE_FIELDS).map(([key,[,limit]])=>[key,String(input[key]||'').trim().slice(0,limit)]));}
 export function filteredAccountNotes(notes,{query='',archived=false}={}){const text=String(query).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');return notes.filter(n=>n.archived===archived&&(!text||[n.title,n.body,n.category].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').includes(text))).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updated_at.localeCompare(a.updated_at));}

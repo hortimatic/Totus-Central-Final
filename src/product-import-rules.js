@@ -14,6 +14,10 @@ const round = (value, digits = 6) => {
   return Math.round((n + Number.EPSILON) * f) / f;
 };
 export const round2 = value => round(value, 2);
+
+export function importMarginPct(net, cost) {
+  return net > 0 && cost > 0 ? round2(((net - cost) / net) * 100) : null;
+}
 export const num = value => {
   if (value === null || value === undefined || value === '') return null;
   const n = Number(typeof value === 'string' ? value.replace(',', '.').replace(/[^\d.+-]/g, '') : value);
@@ -166,7 +170,7 @@ export function familyPriceTable(ref, taxPct = DEFAULT_TAX_PCT) {
     });
   }
   const values = new Set(variants.flatMap(v => Object.values(v.attributes).map(canonValue)));
-  return { baseNet: base ? round(base) : null, impacts, costs, values, approximate: !single, referenceName: ref?.name || '' };
+  return { baseNet: base || null, impacts, costs, values, approximate: !single, referenceName: ref?.name || '' };
 }
 
 // "Nicotina: 10 mg: 1.5", "10 mg: 1.5" o {"10 mg": 1.5} -> impactos manuales
@@ -248,7 +252,8 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     baseNet = userGross / factor - (mode === 'max' ? maxImpact : 0);
     baseSource = mode === 'max' ? 'usuario (PVP de la variación más cara)' : 'usuario (PVP base)';
   } else if (family?.baseNet) {
-    baseNet = family.baseNet;
+    const catalogGross = positive(reference?.current_pvp);
+    baseNet = !rows.length && !(reference?.variants || []).length && catalogGross ? catalogGross / factor : family.baseNet;
     baseSource = `catálogo (${family.referenceName})`;
   }
   // Regla de Diego (08/12): el PVP sale SIEMPRE del catálogo de la tienda de destino (o lo pone el usuario).
@@ -280,12 +285,12 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   };
   const minMargin = num(hints?.minMarginPct) ?? 0;
   const priced = rows.map(r => {
-    const priceNet = baseNet === null ? null : round(baseNet + r.impactNet);
+    const priceNet = baseNet === null ? null : baseNet + r.impactNet;
     const cost = costFor(r.attributes);
-    const marginPct = priceNet && cost.amount ? round2(((priceNet - cost.amount) / priceNet) * 100) : null;
+    const marginPct = importMarginPct(priceNet, cost.amount);
     return {
       ...r,
-      priceNet,
+      priceNet: priceNet === null ? null : round(priceNet),
       priceGross: priceNet === null ? null : round2(priceNet * factor),
       costNet: cost.amount === null ? null : round2(cost.amount),
       costSource: cost.source,
@@ -308,7 +313,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     warnings.push({ code: 'no_b2b_cost', message: suggestion.amount ? `Coste tomado del catálogo (${round2(suggestion.amount)} €): ${why}${supplier.host ? ` en ${supplier.host}` : ''}.` : `Coste vacío: ${why}${supplier.host ? ` en ${supplier.host}` : ''}. Indícalo a mano.` });
   }
   const simple = !priced.length;
-  const simpleMargin = simple && baseNet && simpleCost.amount ? round2(((baseNet - simpleCost.amount) / baseNet) * 100) : null;
+  const simpleMargin = simple ? importMarginPct(baseNet, simpleCost.amount) : null;
   if (simple && simpleMargin !== null && simpleMargin < 0) errors.push({ code: 'negative_margin', message: 'El PVP queda por debajo del coste.' });
   if (!simpleCost.amount && simple && catalogCostAllowed) warnings.push({ code: 'no_cost', message: 'No hay coste neto: indícalo para controlar el margen.' });
 

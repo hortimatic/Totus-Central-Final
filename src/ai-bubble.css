@@ -254,3 +254,63 @@
  .totus-ai-bubble-head-left{gap:4px}
  .totus-ai-bubble-icon-btn{padding-inline:7px}.totus-ai-bubble-chips{flex-wrap:nowrap;overflow-x:auto}.totus-ai-bubble-messages{padding:8px}
 }
+
+/* 4. Burbuja IA: cabecera uniforme, pestañas con margen y compositor alineado */
+.totus-ai-bubble-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.totus-ai-bubble-head-actions .totus-ai-bubble-icon-btn {
+  width: auto;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+}
+
+.totus-ai-bubble-modes {
+  padding-right: 12px;
+  box-sizing: border-box;
+}
+
+.totus-ai-bubble-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.totus-ai-bubble-form textarea[data-bubble-input] {
+  min-height: 36px;
+  height: 36px;
+  line-height: 1.3;
+  box-sizing: border-box;
+}
+
+.totus-ai-bubble-form :is([data-bubble-attach], [data-bubble-mic], [data-bubble-send]) {
+  min-height: 36px;
+  height: 36px;
+  box-sizing: border-box;
+}
+
+.totus-ai-bubble-form :is([data-bubble-attach], [data-bubble-mic]) {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mascota flotante: anclaje inferior derecho por defecto y debajo de modales */
+.totus-ai-bubble-fab {
+  z-index: 40;
+}
+
+.totus-ai-mascot {
+  pointer-events: auto;
+}

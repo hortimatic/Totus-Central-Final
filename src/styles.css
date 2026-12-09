@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=22e045f90505ce88132ae3fb8e7e283b4beb854d');
-@import url('./totustpv/central-cash.css?v=22e045f90505ce88132ae3fb8e7e283b4beb854d');
+@import url('./totustpv/billing.css?v=72c704352d8a3b0f61dfba038d0022f41c1e9484');
+@import url('./totustpv/central-cash.css?v=72c704352d8a3b0f61dfba038d0022f41c1e9484');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -926,3 +926,98 @@ input[type="color"]{min-height:36px;height:36px;padding:3px;cursor:pointer}
 .prd-catalog-table{padding-bottom:44px}
 .filter-actions{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .document-filters .filters .filter-actions{grid-column:1/-1;justify-content:flex-start}
+
+/* 1. Ritmo uniforme (36px) en barras de filtros y herramientas */
+:where(.filters, .toolbar, .record-toolbar, .inline-actions) :is(
+  button.btn,
+  a.btn,
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"])
+) {
+  min-height: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  vertical-align: middle;
+}
+
+:where(.filters, .toolbar, .record-toolbar, .inline-actions) select {
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 34px;
+}
+
+/* Separación uniforme en acciones de filas (Cajas, Directorios) */
+td .inline-actions,
+.row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 2. Simetría de tarjetas y botones anclados al pie */
+.home-grid,
+.prestashop-summary-grid,
+.tax-compare-grid,
+.aiz-capabilities-grid {
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+
+.tax-compare-grid > .card,
+.tax-compare-grid > section,
+.home-grid > .card,
+.prestashop-summary-grid > .card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.tax-compare-grid > :is(.card, section) > :is(.inline-actions, .btn, button):last-child {
+  margin-top: auto;
+}
+
+/* APIs: cabecera de tarjeta sin salto del badge de estado */
+.api-connection-card .section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+.api-connection-card .section-head .badge {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 3. Tarjetas de Stock: evitar solape SKU vs precio */
+.stock-grid .stock-card,
+.tpv-catalogue-grid .tpv-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.stock-grid .stock-card :is(.sku, .ref, .muted),
+.tpv-catalogue-grid .tpv-card :is(.sku, .ref, .muted) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Tablas con columna fija Acciones: margen limpio y sin cortes de palabra */
+.table-wrap table td,
+.table-wrap table th {
+  padding-right: 12px;
+}
+
+.table-wrap td.email-cell,
+.table-wrap td[data-col="email"] {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
