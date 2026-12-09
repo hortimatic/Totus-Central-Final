@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
-import {PIPER_VOICES} from './piper-tts.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
+import {esc} from './utils.js?v=377da2d5c548a2c65fe2ff630eeec18ff8559b30';
+import {PIPER_VOICES} from './piper-tts.js?v=377da2d5c548a2c65fe2ff630eeec18ff8559b30';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -98,6 +98,7 @@ export function extractMascotSettings(config){
   mascot_size:Number(b.mascot_size)||128,
   label:b.label||'Totus IA',
   mascot_role:b.mascot_role||'',
+  mascot_outfit:b.mascot_outfit||'auto',
   proactive_alerts:b.proactive_alerts!==false,
   voice_enabled:b.voice_enabled===true,
   voice_name:b.voice_name||'piper:female',
@@ -125,6 +126,13 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
     </label>
     <label>Rol visible
      <input type="text" maxlength="80" data-ms-field="mascot_role" value="${esc(s.mascot_role)}">
+    </label>
+    <label>Outfit / Disfraz
+     <select data-ms-field="mascot_outfit">
+      <option value="auto" ${s.mascot_outfit==='auto'?'selected':''}>Automático según fecha</option>
+      <option value="normal" ${s.mascot_outfit==='normal'?'selected':''}>Normal (todo el año)</option>
+      <option value="navidad" ${s.mascot_outfit==='navidad'?'selected':''}>🎅 Navidad (Papá Noel)</option>
+     </select>
     </label>
     <label><span>Tamaño (<span data-ms-size-val>${s.mascot_size}</span> px)</span>
      <input type="range" min="80" max="200" step="1" data-ms-field="mascot_size" value="${s.mascot_size}">

@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
-import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
+import {esc} from './utils.js?v=377da2d5c548a2c65fe2ff630eeec18ff8559b30';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=377da2d5c548a2c65fe2ff630eeec18ff8559b30';
+import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=377da2d5c548a2c65fe2ff630eeec18ff8559b30';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=377da2d5c548a2c65fe2ff630eeec18ff8559b30';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -34,10 +34,22 @@ const WORK_MODES=[
  {id:'cash_queues',label:'💰 Cajas y colas'}
 ];
 
-function mascotPoseUrl(style,pose='idle'){
+const NAVIDAD_DIEGITO_POSES=new Set(['idle','think','think_mid','idea','laptop','laptop1','laptop2','sleep','kitty','kitty1','kitty2','bocata','bocata1','bocata2','bocata3','bocata4','break','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8','dance9','dance10','dance11','dance12','smoke','peta','peta1','peta2','peta3','beer','beer1','beer2']);
+function resolveMascotOutfit(pref='auto'){
+ if(pref&&pref!=='auto')return pref;
+ const d=new Date(),m=d.getMonth()+1,day=d.getDate();
+ if(m===12||(m===1&&day<=6))return 'navidad';
+ return 'normal';
+}
+
+function mascotPoseUrl(style,pose='idle',outfit='normal'){
  if(style==='chica_rock'||style==='chico_gafas'){
   const map={idle:'',laptop:'_laptop1',laptop1:'_laptop1',laptop2:'_laptop2',smoke:'_smoke',peta:'_peta1',peta1:'_peta1',peta2:'_peta2',peta3:'_peta3',beer:'_beer1',beer1:'_beer1',beer2:'_beer2',bocata:'_bocata1',bocata1:'_bocata1',bocata2:'_bocata2',bocata3:'_bocata3',bocata4:'_bocata4',kitty:'_kitty1',kitty1:'_kitty1',kitty2:'_kitty2',sleep:'_sleep',think:'_think',think_mid:'_think_mid',idea:'_idea',walk:'_walk1',walk1:'_walk1',walk2:'_walk2',walk3:'_walk3',walk4:'_walk4',dance:'_dance',dance1:'_dance1',dance2:'_dance2',dance3:'_dance3',dance4:'_dance4',dance5:'_dance5',dance6:'_dance6',dance7:'_dance7',dance8:'_dance8',dance9:'_dance9',dance10:'_dance10',dance11:'_dance11',dance12:'_dance12',break:'_bocata1'};
-  return new URL(`../assets/mascots/${style}${map[pose]??''}.png`,import.meta.url).href;
+  const suffix=map[pose]??'';
+  if(outfit==='navidad'&&style==='chico_gafas'&&NAVIDAD_DIEGITO_POSES.has(pose)){
+   return new URL(`../assets/mascots/navidad/${style}${suffix}.png`,import.meta.url).href;
+  }
+  return new URL(`../assets/mascots/${style}${suffix}.png`,import.meta.url).href;
  }
  if(style==='cat_real'){
   const map={idle:'',laptop:'_laptop1',laptop1:'_laptop1',laptop2:'_laptop2',sleep:'_sleep',break:'_groom1',boss:'_boss1',boss1:'_boss1',boss2:'_boss2',boss3:'_boss3',boss4:'_boss4',curl1:'_curl1',curl2:'_curl2',curl3:'_curl3',curl4:'_curl4',bocata:'_groom1',smoke:'_boss1',think:'_boss1',idea:'_boss4',play:'_boss4',stretch:'_boss1',dance:'_dance1',dance1:'_dance1',dance2:'_dance2',dance3:'_dance3',dance4:'_dance4',dance5:'_dance5',dance6:'_dance6',dance7:'_dance7',groom1:'_groom1',groom2:'_groom2',groom3:'_groom3',groom4:'_groom4',groom5:'_groom5',groom6:'_groom6',walk:'_walk1',walk1:'_walk1',walk2:'_walk2',walk3:'_walk3',walk4:'_walk2'};
@@ -53,9 +65,9 @@ function preloadMascotPoses(style){
  for(const p of list){const i=new Image();i.src=mascotPoseUrl(style,p);}
 }
 
-function mascotMarkup(style='cat_real',pose='idle',articulated=true){
+function mascotMarkup(style='cat_real',pose='idle',articulated=true,outfit='normal'){
  if(PHOTO_MASCOTS.has(style)){
-  const src=POSE_MASCOTS.has(style)?mascotPoseUrl(style,pose):new URL(`../assets/mascots/${style}.png`,import.meta.url).href;
+  const src=POSE_MASCOTS.has(style)?mascotPoseUrl(style,pose,outfit):new URL(`../assets/mascots/${style}.png`,import.meta.url).href;
   if(!articulated)return `<img src="${esc(src)}" alt="${esc(style)}" draggable="false">`;
   if(style==='chico_gafas'||style==='chica_rock'||style==='cat_real'){
    return `<div class="totus-ai-mascot-layer full"><img class="cur" src="${esc(src)}" alt="${esc(style)}" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div>`;
@@ -269,8 +281,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   if(!POSE_MASCOTS.has(style))return;
   curPose=poseA;
   targetPoseScale=getPoseScale(style,poseA);
-  const srcA=mascotPoseUrl(style,poseA);
-  const srcB=poseB?mascotPoseUrl(style,poseB):srcA;
+  const outfit=resolveMascotOutfit(config.bubble.mascot_outfit||'auto');
+  const srcA=mascotPoseUrl(style,poseA,outfit);
+  const srcB=poseB?mascotPoseUrl(style,poseB,outfit):srcA;
   const layers=fab?.querySelectorAll('.totus-ai-mascot-layer')||[];
   layers.forEach(layer=>{
    const curImg=layer.querySelector('img.cur');
@@ -286,7 +299,8 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function setMascotPose(pose='idle'){
   const style=config.bubble.mascot_style||'cat_real';
   if(!POSE_MASCOTS.has(style))return;
-  const nextSrc=mascotPoseUrl(style,pose);
+  const outfit=resolveMascotOutfit(config.bubble.mascot_outfit||'auto');
+  const nextSrc=mascotPoseUrl(style,pose,outfit);
   const prevPose=curPose;
   curPose=pose;
   targetPoseScale=getPoseScale(style,pose);
@@ -699,7 +713,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function personalMascot(){
   try{
    const saved=JSON.parse(localStorage.getItem('totus_ai_user_mascot_v1:'+threadOwner)||'{}');
-   const keys=['mascot_style','mascot_size','label','mascot_role','proactive_alerts','voice_enabled','voice_name','voice_rate','mascot_schedules'];
+   const keys=['mascot_style','mascot_size','label','mascot_role','mascot_outfit','proactive_alerts','voice_enabled','voice_name','voice_rate','mascot_schedules'];
    return Object.fromEntries(keys.filter(key=>Object.hasOwn(saved,key)).map(key=>[key,saved[key]]));
   }catch{return {};}
  }
@@ -897,10 +911,11 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   curPose=initPose;
   poseScale=targetPoseScale=getPoseScale(style,initPose);
   fab?.style.setProperty('--ai-pose-scale',poseScale.toFixed(3));
+  const outfit=resolveMascotOutfit(config.bubble.mascot_outfit||'auto');
   const fabMascot=fab?.querySelector('[data-bubble-mascot]');
-  if(fabMascot)fabMascot.innerHTML=mascotMarkup(style,initPose,true);
+  if(fabMascot)fabMascot.innerHTML=mascotMarkup(style,initPose,true,outfit);
   const headMascot=panel?.querySelector('[data-bubble-mascot]');
-  if(headMascot)headMascot.innerHTML=mascotMarkup(style,'idle',false);
+  if(headMascot)headMascot.innerHTML=mascotMarkup(style,'idle',false,outfit);
   const labelEl=fab?.querySelector('[data-bubble-label]');
   if(labelEl)labelEl.textContent=[config.bubble.label||config.identity_name||'Totus IA',config.bubble.mascot_role].filter(Boolean).join(' · ');
   const titleEl=panel?.querySelector('[data-bubble-title]');
@@ -1271,6 +1286,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    }else if(t.matches?.('[data-ms-field="voice_rate"]')){
     const out=panel.querySelector('[data-ms-rate-val]');
     if(out)out.textContent=(Number(t.value)||1).toFixed(2);
+   }else if(t.matches?.('[data-ms-field="mascot_outfit"]')){
+    config.bubble.mascot_outfit=t.value||'auto';
+    setMascotPose(curPose);
    }else if(t.matches?.('[data-ms-field="mascot_style"]')){
     const box=panel.querySelector('[data-ms-schedules-box]');
     if(box)box.innerHTML=renderMascotSchedulesMarkup(t.value||'cat_real',config.bubble?.mascot_schedules);

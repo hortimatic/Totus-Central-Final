@@ -1,4 +1,4 @@
-import {esc} from '../utils.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
+import {esc} from '../utils.js?v=377da2d5c548a2c65fe2ff630eeec18ff8559b30';
 export function chooseNativeCustomer({adapter,current}){
  return new Promise((resolve,reject)=>{
   const dialog=document.createElement('dialog');dialog.className='tpv-variant-dialog';dialog.setAttribute('aria-label','Elegir cliente de esta tienda');let offset=0,search='',rows=[],more=false,busy=false,closed=false;
