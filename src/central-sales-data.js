@@ -1,4 +1,4 @@
-import {saleDisplayReference} from './record-identifiers.js?v=1b6eaefbb7f4c9a458a6857639b9d1117888c23b';
+import {saleDisplayReference} from './record-identifiers.js?v=858647d079c3d34b6fbadb8e91d974fa155211e2';
 const methodNames={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 const decimal=cents=>(Number(cents)/100).toFixed(2);
 export const centralSalesDate=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
@@ -18,6 +18,11 @@ export function mergeCentralSales(sales,connected){
  const native=connected.filter(row=>!known.has(row.id));
  const linked=new Set(connected.flatMap(row=>[row.id,row.mirror_id]).filter(Boolean));
  return [...sales.filter(row=>row.drawer_id||!linked.has(row.id)),...native];
+}
+export async function readCentralSalesPeriod(source,{store,from,to}){
+ if(!from||!to||to<from)throw Error('Revisa el periodo de consulta.');
+ const [base,activity]=await Promise.all([source.sales({store}),source.salesActivity?.({store,from,to})]);
+ return {base,activity,items:activity?mergeCentralSales(base,activity.items):base};
 }
 export function centralSaleLines(sale){return sale.snapshot.lines.map((line,index)=>({id:sale.id+':'+index,id_order:sale.id,product_id:line.productId,
  product_attribute_id:'0',product_name:line.name,product_reference:line.reference||'',product_quantity:line.qty,
