@@ -13,7 +13,7 @@ export function createMobileNavigation(){
   if(opened){sidebar.setAttribute('role','dialog');sidebar.setAttribute('aria-modal','true');sidebar.setAttribute('aria-label','Módulos de Totus Central');}
   else{sidebar.removeAttribute('role');sidebar.removeAttribute('aria-modal');sidebar.removeAttribute('aria-label');}
  };
- const close=(focus=true)=>{expanded=false;sync();if(focus&&media.matches)trigger.focus();};
+ const close=(focus=true)=>{expanded=false;sync();if(focus&&media.matches)trigger.focus({preventScroll:true});};
  shade.onclick=()=>close();dismiss.onclick=()=>close();
  document.addEventListener('keydown',event=>{
   if(!media.matches||!expanded)return;
@@ -25,5 +25,5 @@ export function createMobileNavigation(){
   }
  });
  media.addEventListener('change',()=>{expanded=false;sync();});sync();
- return {toggle(){if(!media.matches)return;expanded=!expanded;sync();if(expanded)dismiss.focus();else trigger.focus();},close,reset(){close(false);document.documentElement.classList.remove('navigation-compact');collapse.setAttribute('aria-label','Minimizar navegación');collapse.setAttribute('aria-expanded','true');}};
+ return {toggle(){if(!media.matches)return;expanded=!expanded;sync();(expanded?dismiss:trigger).focus({preventScroll:true});},close,reset(){close(false);document.documentElement.classList.remove('navigation-compact');collapse.setAttribute('aria-label','Minimizar navegación');collapse.setAttribute('aria-expanded','true');}};
 }

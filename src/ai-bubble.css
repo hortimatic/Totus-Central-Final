@@ -8,7 +8,7 @@
 .ai-zone-quick-row{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;align-items:center}
 [data-aiz-form]{padding-bottom:calc(var(--ai-mascot-size,128px) + 48px)}
 .ai-zone-actions{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:10px}
-@media (max-width:800px){[data-aiz-form]{padding-bottom:calc(var(--ai-mascot-size,128px) + 108px)}}
+@media (max-width:640px){[data-aiz-form]{padding-bottom:84px}}
 @media (max-width:680px){.ai-zone-quick-row{grid-template-columns:1fr}}
 
 @keyframes totusFloat{0%,100%{transform:translateY(0px)}50%{transform:translateY(-6px)}}
@@ -339,6 +339,15 @@
 
 
 body:has(dialog[open]) .totus-ai-bubble-root [data-bubble-fab]{visibility:hidden}
+body.menu-open .totus-ai-bubble-root{visibility:hidden}
+@media (max-width:640px) {
+ .totus-ai-bubble-fab{--ai-mascot-size:64px;cursor:pointer;touch-action:manipulation}
+ .totus-ai-bubble-root:has([data-bubble-panel]:not([hidden])) [data-bubble-fab]{visibility:hidden}
+ .totus-ai-bubble-head-actions{flex-wrap:nowrap;max-width:none;gap:4px}
+ .totus-ai-bubble-head-actions .totus-ai-bubble-icon-btn{padding-inline:4px}
+ .totus-ai-bubble-modes{flex-wrap:nowrap;overflow-x:auto}
+ .totus-ai-bubble-mode{flex-shrink:0}
+}
 .totus-ai-bubble-base-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line,#dfe4ec)}
 .totus-ai-bubble-base-tabs [aria-selected="true"]{background:var(--ai-bubble-accent);color:#fff}
 .totus-ai-bubble-panel > .totus-ai-bubble-ops{min-height:0;overflow:auto;flex:1 1 auto;padding:12px}

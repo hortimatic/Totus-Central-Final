@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
-import {formatProductImportPrice} from './product-url-import.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {esc} from './utils.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {formatProductImportPrice} from './product-url-import.js?v=775d722935baf7b32fe48441e933b91adc519b84';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -476,18 +476,20 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function savePanelSize(sz){try{localStorage.setItem(SIZE_KEY+':'+threadOwner,JSON.stringify(sz));}catch{}}
  function resetPosition(){try{localStorage.removeItem(POS_KEY+':'+threadOwner);}catch{}positionElements();}
 
+ const compactLauncher=()=>window.innerWidth<=640;
  function clampPos(x,y){
   const sz=config.bubble.mascot_size||128;
   const w=fab?.offsetWidth||sz,h=fab?.offsetHeight||sz;
-  const bottomPad=window.innerWidth<=800?84:12;
+  const rail=window.innerWidth>800?document.querySelector('.app:not(.hidden) .sidebar')?.getBoundingClientRect():null;
+  const left=Math.max(12,(rail?.right||0)+12);
   return {
-   x:Math.max(12,Math.min(window.innerWidth-w-12,x)),
-   y:Math.max(12,Math.min(window.innerHeight-h-bottomPad,y))
+   x:Math.min(window.innerWidth-w-12,Math.max(left,x)),
+   y:Math.max(12,Math.min(window.innerHeight-h-12,y))
   };
  }
 
- function avoidZoneControls(pos,w,h){
-  const controls=[...document.querySelectorAll('[data-ai-zone] .section-head > .inline-actions, [data-aiz-form] button[type="submit"]')]
+ function avoidPageControls(pos,w,h){
+  const controls=[...document.querySelectorAll('.topbar, #content .module-actions, #content .section-head > .inline-actions, #content .form-actions, [data-ai-zone] .section-head > .inline-actions, [data-aiz-form] button[type="submit"]')]
    .map(el=>el.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<window.innerHeight);
   const pad=12;
   const fits=p=>controls.every(r=>p.x>=r.right+pad||p.x+w<=r.left-pad||p.y>=r.bottom+pad||p.y+h<=r.top-pad);
@@ -500,14 +502,14 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
 
  function positionElements(overridePos=null){
   if(!fab)return;
-  const saved=overridePos||loadPos();
+  const compact=compactLauncher();
+  const saved=compact?null:overridePos||loadPos();
   const sz=config.bubble.mascot_size||128;
   const w=fab.offsetWidth||sz,h=fab.offsetHeight||sz;
-  const bottomPad=window.innerWidth<=800?84:18;
-  const defX=config.bubble.position==='bottom-left'?18:Math.max(18,window.innerWidth-w-18);
-  const defY=Math.max(18,window.innerHeight-h-bottomPad);
+  const defX=!compact&&config.bubble.position==='bottom-left'?18:Math.max(12,window.innerWidth-w-12);
+  const defY=Math.max(12,window.innerHeight-h-12);
   let pos=clampPos(saved?saved.x:defX,saved?saved.y:defY);
-  pos=avoidZoneControls(pos,w,h);
+  pos=avoidPageControls(pos,w,h);
   fab.style.left=pos.x+'px';
   fab.style.top=pos.y+'px';
   if(panel&&!panel.hidden&&!resizing){
@@ -535,7 +537,14 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const bestV=Math.max(spaceAbove,spaceBelow);
    const bestH=Math.max(spaceLeft,spaceRight);
    let x,y;
-   if(bestV>=minVComfort||(bestH<prefW&&(bestV>=300||(bestV>=240&&bestH<280)))){
+   if(compact){
+    panel.style.width=Math.min(prefW,right-left)+'px';
+    panel.style.maxWidth='';
+    panel.style.height=savedSize?fullH+'px':'';
+    panel.style.maxHeight=fullH+'px';
+    x=right-panel.offsetWidth;
+    y=bottom-panel.offsetHeight;
+   }else if(bestV>=minVComfort||(bestH<prefW&&(bestV>=300||(bestV>=240&&bestH<280)))){
     const placeAbove=spaceAbove>=300||spaceAbove>=spaceBelow;
     const maxH=Math.min(prefH,placeAbove?spaceAbove:spaceBelow);
     panel.style.width=savedSize?Math.min(prefW,right-left)+'px':'';
@@ -1228,7 +1237,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
 
   let drag=null,suppressClick=false;
   fab.addEventListener('pointerdown',e=>{
-   if(e.button!==0)return;
+   if(e.button!==0||compactLauncher())return;
    resetIdleTimer();
    const rect=fab.getBoundingClientRect();
    drag={startX:e.clientX,startY:e.clientY,origX:rect.left,origY:rect.top,moved:false};
@@ -1239,7 +1248,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
    if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;fab.classList.add('dragging');}
    if(drag.moved){
-    const pos=avoidZoneControls(clampPos(drag.origX+dx,drag.origY+dy),fab.offsetWidth,fab.offsetHeight);
+    const pos=avoidPageControls(clampPos(drag.origX+dx,drag.origY+dy),fab.offsetWidth,fab.offsetHeight);
     fab.style.left=pos.x+'px';
     fab.style.top=pos.y+'px';
     if(!panel.hidden)positionElements(pos);
@@ -1401,6 +1410,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   fab._triggerSquash=(amt=0.1)=>{velSquash+=amt;};
   fab._stopWalk=()=>{walkTargetX=null;walkReturnX=null;};
   fab._triggerWalkDemo=()=>{
+   if(compactLauncher())return;
    const rect=fab.getBoundingClientRect();
    const dir=rect.left>window.innerWidth*0.5?-1:1;
    const clamped=clampPos(rect.left+dir*130,rect.top);
@@ -1416,7 +1426,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    clearTimeout(roamTimer);
    roamTimer=setTimeout(()=>{
     const style=config.bubble.mascot_style||'cat_real';
-    if(!document.querySelector('[data-ai-zone]')&&!SEATED_MASCOTS.has(style)&&!open&&!busy&&!dragging&&fab&&!root?.hidden){
+    if(!compactLauncher()&&!document.querySelector('[data-ai-zone]')&&!SEATED_MASCOTS.has(style)&&!open&&!busy&&!dragging&&fab&&!root?.hidden){
      const rect=fab.getBoundingClientRect();
      const delta=(Math.random()>.5?1:-1)*(65+Math.random()*95);
      const clamped=clampPos(rect.left+delta,rect.top);
@@ -1716,20 +1726,23 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    targetLeanX=(dx/dist)*Math.min(6,dist/40);
    if(dist<260&&!walkTargetX&&!SEATED_MASCOTS.has(config.bubble.mascot_style)&&!(config.bubble.mascot_style==='cat_real'&&(fab.classList.contains('pet-snack')||fab.classList.contains('pet-sleep')||fab.classList.contains('pet-stretch')||fab.classList.contains('pet-laptop'))))walkFacing=dx<-18?-1:dx>18?1:walkFacing;
   };
-  const repositionZoneControls=()=>{if(document.querySelector('[data-ai-zone]'))fab?._stopWalk?.();positionElements();};
-  const onZoneScroll=()=>{if(document.querySelector('[data-ai-zone]'))repositionZoneControls();};
+  let scrollFrame=0;
+  const onPageScroll=()=>{
+   if(scrollFrame)return;
+   scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;fab?._stopWalk?.();positionElements();});
+  };
   window.addEventListener('pointermove',onCursorMove,{passive:true});
-  const reposition=()=>positionElements();
+  const reposition=()=>{fab?._stopWalk?.();positionElements();};
   window.addEventListener('resize',reposition);
   window.visualViewport?.addEventListener('resize',reposition);
   window.visualViewport?.addEventListener('scroll',reposition);
   const panelObserver=new ResizeObserver(reposition);
   panelObserver.observe(panel);
-  window.addEventListener('scroll',onZoneScroll,{capture:true,passive:true});
+  window.addEventListener('scroll',onPageScroll,{capture:true,passive:true});
   resetIdleTimer();
   scheduleNextAntic();
   scheduleRoam();
-  fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);window.removeEventListener('scroll',onZoneScroll,true);panelObserver.disconnect();window.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('scroll',reposition);};
+  fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);cancelAnimationFrame(scrollFrame);clearTimeout(roamTimer);window.removeEventListener('scroll',onPageScroll,true);panelObserver.disconnect();window.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('scroll',reposition);};
   if(loadThread&&threadOwner&&!threadLoadedRemote){
    threadLoadedRemote=true;
    void refreshThread();

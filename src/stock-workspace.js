@@ -1,7 +1,7 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
-import { createStockManagePanel } from './stock-manage-panel.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import { createStockManagePanel } from './stock-manage-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
