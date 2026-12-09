@@ -436,3 +436,6 @@ details.field-help>[role="note"]{
  #content .module-tabs:not(.tpv-main-nav){flex-wrap:wrap!important;overflow-x:visible!important;padding-inline:4px!important}
  #content .module-tabs:not(.tpv-main-nav)>.tab{flex:0 1 auto!important;min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
 }
+.totus-table-pagination,.totus-table-pagination-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.totus-table-pagination-nav label{margin:0}
+.totus-table-pagination-nav button{white-space:nowrap}

@@ -1,14 +1,17 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {concurrentRead} from './concurrent-read.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {createDirectorySession} from './contact-directory-session.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {concurrentRead} from './concurrent-read.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {createDirectorySession} from './contact-directory-session.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 
 // One read path for individual and combined directories; never merges native IDs.
 export async function readDirectorySnapshot(session,kind,{languageTask=null,current=()=>true,onRows=()=>{}}={}){
  const ensure=()=>{if(!current())throw Error('La vista ha cambiado.');};
- const [result,inventory]=await Promise.all([session.read(DIRECTORY_RESOURCES[kind]),languageTask||session.read('languages',{}, {cached:true})]);ensure();
+ const language=Promise.resolve(languageTask||session.read('languages',{}, {cached:true})).catch(()=>({rows:[]}));
+ const result=await session.read(DIRECTORY_RESOURCES[kind]);ensure();
+ onRows(result.rows,null);
+ const inventory=await language;ensure();
  const languageId=String((inventory.rows.find(l=>l.iso_code==='es'&&String(l.active)==='1')||inventory.rows.find(l=>String(l.active)==='1'))?.id||'');
- let rows=result.rows,contactsError='';const metadata={countries:[],states:[]};onRows(rows,languageId);
+ let rows=result.rows,contactsError='';const metadata={countries:[],states:[]};if(languageId)onRows(rows,languageId);
  try{
   const filterKey={clientes:'customer_ids',proveedores:'supplier_ids',marcas:'manufacturer_ids'}[kind];
   if(filterKey){

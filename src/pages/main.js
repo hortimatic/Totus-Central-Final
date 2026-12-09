@@ -1,42 +1,42 @@
-import {localStoreHost} from '../local-store-workspace.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {WEBSITE_CHOICES} from '../website-registry.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {directoryPageHtml} from '../contact-directory-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {apiManagerHtml} from '../api-manager.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {aiZoneHtml} from '../ai-zone-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {automationsPage} from '../automations-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {prestashopWorkspacePage} from '../prestashop-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {productosWorkspacePage} from '../productos-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {appearancePage} from '../appearance-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {discountScenarios} from '../pricing-discounts.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {draftVariantRow} from '../pricing-drafts.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {stockPage} from '../stock-ui.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {normalizeReportOrder} from '../report-layout.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {taxExpenseRecord} from '../tax-expense.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {incomeBreakdown} from '../income-breakdown.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {planStorage} from '../storage-planning.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {SUPABASE_URL} from '../config.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {expenseAttachedInvoices} from '../expense-register.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {selectExpenses} from '../expense-selection.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {localStoreHost} from '../local-store-workspace.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {WEBSITE_CHOICES} from '../website-registry.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {directoryPageHtml} from '../contact-directory-ui.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {apiManagerHtml} from '../api-manager.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {aiZoneHtml} from '../ai-zone-ui.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {automationsPage} from '../automations-ui.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {prestashopWorkspacePage} from '../prestashop-ui.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {productosWorkspacePage} from '../productos-ui.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {appearancePage} from '../appearance-ui.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {discountScenarios} from '../pricing-discounts.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {draftVariantRow} from '../pricing-drafts.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {stockPage} from '../stock-ui.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {normalizeReportOrder} from '../report-layout.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {taxExpenseRecord} from '../tax-expense.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {incomeBreakdown} from '../income-breakdown.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {planStorage} from '../storage-planning.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {SUPABASE_URL} from '../config.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {expenseAttachedInvoices} from '../expense-register.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {selectExpenses} from '../expense-selection.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 
 const stores=()=>state.data.stores.filter(x=>x.active!==false);
-const storeName=id=>state.data.stores.find(x=>x.id===id)?.name||'—';
+const storeName=id=>storeDisplayName(state.data.stores.find(x=>x.id===id)?.name)||'—';
 const acceptedExpense=row=>archiveAccepted(state.data.settings,row,'expense');
 const acceptedClosing=row=>archiveAccepted(state.data.settings,row,'closing')||sourceClosingReconciled(row)||manualClosingReconciled(row);
 const acceptedBadge='<span class="badge good">Conciliado y aceptado</span>';
@@ -108,7 +108,7 @@ export function homeStorageAlertHtml(){
 export function homeStorageMetricsHtml(){
  const {u,valid,used,limit,pct,files,filesOk}=homeStorageValues();
  const missing=u.status==='pending'?'Consultando…':u.status==='stale'?'Sin actualizar':'No disponible';
- return `<div class="summary-row"><span>Archivos en Supabase</span><strong>${filesOk?(files/1048576).toFixed(1).replace('.',',')+' MB':missing}</strong></div>
+ return `<div class="summary-row"><span>Archivos en la nube</span><strong>${filesOk?(files/1048576).toFixed(1).replace('.',',')+' MB':missing}</strong></div>
  <div class="summary-row"><span>Documentos y logos en Supabase</span><strong>${valid?(used/1048576).toFixed(1).replace('.',',')+' MB':missing}</strong></div>
  <div class="summary-row"><span>Base de datos · por separado</span><strong>${valid&&u.database_bytes!=null&&Number.isFinite(Number(u.database_bytes))?(Number(u.database_bytes)/1048576).toFixed(1).replace('.',',')+' MB':missing}</strong></div>
  <div class="summary-row"><span>Ocupación del límite interno</span><strong class="${valid&&pct>=95?'danger-text':valid&&pct>=85?'warn-text':''}">${valid?pct.toFixed(1).replace('.',',')+' % de '+(limit/1048576).toFixed(0)+' MB':'Sin medir'}</strong></div>`;
@@ -301,14 +301,14 @@ export function gastos(){
  const pending=rows.filter(x=>!acceptedExpense(x)&&(isUnreconciledPayment(x)||x.paid_status!=='pagado')).length;
  const linkedPayments=rows.filter(x=>isUnreconciledPayment(x)&&expensePaymentRelation(x)).length;
  const headers=expenseTableColumns();
- const extras=`<div class="field"><label>Tipo</label><select id="gastosKind"><option value="all" ${kind==='all'?'selected':''}>Todos</option><option value="fiscal" ${kind==='fiscal'?'selected':''}>Fiscal</option><option value="payment" ${kind==='payment'?'selected':''}>Pagos del Excel</option><option value="internal" ${kind==='internal'?'selected':''}>Solo interno</option></select></div><div class="field"><label>Pago</label><select id="gastosPaid"><option value="all" ${paid==='all'?'selected':''}>Todos</option><option value="pagado" ${paid==='pagado'?'selected':''}>Pagado</option><option value="pendiente" ${paid==='pendiente'?'selected':''}>Pendiente</option><option value="parcial" ${paid==='parcial'?'selected':''}>Parcial</option></select></div>`;
+ const extras=`<div class="field"><label>Tipo</label><select id="gastosKind"><option value="all" ${kind==='all'?'selected':''}>Todos</option><option value="fiscal" ${kind==='fiscal'?'selected':''}>Fiscal</option><option value="payment" ${kind==='payment'?'selected':''}>Pagos importados</option><option value="internal" ${kind==='internal'?'selected':''}>Solo interno</option></select></div><div class="field"><label>Pago</label><select id="gastosPaid"><option value="all" ${paid==='all'?'selected':''}>Todos</option><option value="pagado" ${paid==='pagado'?'selected':''}>Pagado</option><option value="pendiente" ${paid==='pendiente'?'selected':''}>Pendiente</option><option value="parcial" ${paid==='parcial'?'selected':''}>Parcial</option></select></div>`;
  return `<div class="page expense-page">
   ${expenseTabs('registros')}
   ${rows.some(x=>isUnreconciledPayment(x)&&!acceptedExpense(x))?`<p class="note warn">${rows.filter(x=>isUnreconciledPayment(x)&&!acceptedExpense(x)).length} pagos en revisión${linkedPayments?`: ${linkedPayments} con factura vinculada`:''}. Los importes del Excel se conservan como pagos y no duplican el gasto fiscal.</p>`:''}
   <div class="kpis">${kpi('Gasto del periodo',money(total),'Los pagos por conciliar no se duplican como gasto')}${kpi('Solo control interno',money(internal+taxInformation),'Incluye impuestos pagados; no reduce el beneficio fiscal')}${kpi('Registros',String(rows.length))}${kpi('Registros pendientes',String(pending),'Factura, pago o diferencia por comprobar')}</div>
   ${(kind==='all'||kind==='internal')?taxPaymentInformationHtml({...f,paid}):''}
   <section class="card table-card expense-register-card">
-   <div class="section-head card-pad"><div><h2>Gastos</h2><p>Accede a cada factura desde su gasto o consulta el archivo ordenado en «Facturas y justificantes».</p></div><div class="inline-actions">${btn('Exportar','export-expenses-current','secondary')}${btn('+ Nuevo gasto','expense-new','primary')}</div></div>
+   <div class="section-head card-pad"><div><p>Accede a cada factura desde su gasto o consulta el archivo ordenado en «Facturas y justificantes».</p></div><div class="inline-actions">${btn('Exportar Excel','export-expenses-current','secondary')}${btn('+ Nuevo gasto','expense-new','primary')}</div></div>
    ${dateFilters({...f,stores:state.data.stores},'gastos',extras)}
    ${table(headers,rows.filter(r=>!r.management_only||isExpensePaymentEvidence(r)),{emptyTitle:kind==='internal'?'Consulta el detalle de control interno':'No hay gastos',emptyText:'No existen otros gastos para los filtros seleccionados.'})}
   </section>
@@ -335,6 +335,15 @@ function expenseSuppliersHtml(){
   {label:'Acciones',html:s=>`<div class="inline-actions">${canUser(state.user,'gastos','edit',state.data.userPermissions||[])?btn('Editar','expense-supplier-edit','secondary',`data-id="${s.id}"`):''}${canUser(state.user,'gastos','delete',state.data.userPermissions||[])?btn('Eliminar','expense-supplier-delete','danger',`data-id="${s.id}"`):''}</div>`}
  ];
  return `<div class="page">${state.route==='proveedores'?'':expenseTabs('proveedores')}<section class="card table-card"><div class="section-head card-pad"><div><h2>Proveedores de gastos</h2><p>Compras, servicios y arrendadores. Sus datos se reutilizan al registrar una factura.</p></div>${canUser(state.user,'gastos','create',state.data.userPermissions||[])?btn('+ Nuevo proveedor','expense-supplier-new','primary'):''}</div><div class="toolbar card-pad"><label class="field">Buscar proveedor<input id="expenseSuppliersQuery" value="${esc(query)}" placeholder="Nombre, NIF, correo o teléfono"></label><label class="check-field"><input id="expenseSuppliersInactive" type="checkbox" ${showInactive?'checked':''}> Mostrar inactivos</label>${btn('Buscar','expense-suppliers-search','secondary')}</div>${table(headers,suppliers,{emptyTitle:'Sin proveedores',emptyText:'Crea un proveedor o cambia la búsqueda.'})}</section></div>`;
+}
+function suppliersDirectory(){
+ if(!canUser(state.user,'gastos','view',state.data.userPermissions||[]))return directoryPageHtml('proveedores','');
+ const expenses=getView('proveedores').section==='expenses';
+ return '<div class="page"><nav class="tabs module-tabs" aria-label="Secciones de proveedores">'
+  +[['shop','Directorio de tienda'],['expenses','Proveedores de gastos']].map(([section,label])=>{
+   const active=(section==='expenses')===expenses;
+   return '<button type="button" class="tab'+(active?' active':'')+'" data-action="supplier-directory-section" data-section="'+section+'" aria-pressed="'+active+'">'+label+'</button>';
+  }).join('')+'</nav>'+(expenses?expenseSuppliersHtml():directoryPageHtml('proveedores',''))+'</div>';
 }
 function expenseInvoiceSectionHtml(){
  const f=getFilters('gastos'),kind=f.kind||'all',paid=f.paid||'all',attachment=f.attachment||'all';
@@ -374,7 +383,7 @@ function expenseInvoiceSectionHtml(){
    ${r.expense?btn('Eliminar gasto','expense-delete','danger',`data-id="${esc(r.expense.id)}"`):''}
    </div>`}
  ];
- const extras=`<div class="field"><label for="gastosKind">Tipo</label><select id="gastosKind"><option value="all" ${kind==='all'?'selected':''}>Todos</option><option value="fiscal" ${kind==='fiscal'?'selected':''}>Fiscal</option><option value="payment" ${kind==='payment'?'selected':''}>Pagos del Excel</option><option value="internal" ${kind==='internal'?'selected':''}>Interno</option></select></div>
+ const extras=`<div class="field"><label for="gastosKind">Tipo</label><select id="gastosKind"><option value="all" ${kind==='all'?'selected':''}>Todos</option><option value="fiscal" ${kind==='fiscal'?'selected':''}>Fiscal</option><option value="payment" ${kind==='payment'?'selected':''}>Pagos importados</option><option value="internal" ${kind==='internal'?'selected':''}>Interno</option></select></div>
  <div class="field"><label for="gastosPaid">Pago</label><select id="gastosPaid"><option value="all" ${paid==='all'?'selected':''}>Todos</option><option value="pagado" ${paid==='pagado'?'selected':''}>Pagado</option><option value="pendiente" ${paid==='pendiente'?'selected':''}>Pendiente</option><option value="parcial" ${paid==='parcial'?'selected':''}>Parcial</option></select></div>
  <div class="field"><label for="gastosAttachment">Archivo</label><select id="gastosAttachment"><option value="all" ${attachment==='all'?'selected':''}>Todos</option><option value="attached" ${attachment==='attached'?'selected':''}>Con archivo</option><option value="missing" ${attachment==='missing'?'selected':''}>Sin archivo</option></select></div>`;
  return `<div class="page expense-page">
@@ -417,7 +426,7 @@ export function facturacion(){
   ${tabs}
   <div class="kpis">${kpi('Documentos',String(rows.length))}${kpi('Facturado',money(sum(rows.filter(x=>x.document_type==='factura'&&x.status==='emitida'),x=>x.total_amount)))}${kpi('Pendiente de cobro',money(sum(rows.filter(x=>x.document_type==='factura'&&x.status==='emitida'&&x.paid_status!=='pagada'),x=>Math.max(0,Number(x.total_amount||0)-Number(x.paid_amount||0)))))}${kpi('Borradores',String(rows.filter(x=>x.status==='borrador').length))}${rows.some(isInvoiceRefund)?kpi('Pendiente de devolver',money(sum(rows.filter(x=>x.status==='emitida'&&isInvoiceRefund(x)),invoiceOutstanding))):''}</div>
   <section class="card table-card">
-   <div class="section-head card-pad"><div><h2>Facturación</h2><p>Facturas, rectificativas, externas y proformas.</p></div><div class="inline-actions">${btn('Factura externa','external-invoice-new','secondary')}${btn('Rectificativa','rectifying-new','secondary')}${btn('Proforma','proforma-new','secondary')}${btn('+ Nueva factura','invoice-new','primary')}</div></div>
+   <div class="section-head card-pad"><div><p>Facturas, rectificativas, externas y proformas.</p></div><div class="inline-actions">${btn('Factura externa','external-invoice-new','secondary')}${btn('Rectificativa','rectifying-new','secondary')}${btn('Proforma','proforma-new','secondary')}${btn('+ Nueva factura','invoice-new','primary')}</div></div>
    ${dateFilters({...f,stores:state.data.stores},'facturas')}
    ${table(headers,rows,{emptyTitle:'No hay documentos',emptyText:'No existen documentos para estas fechas.'})}
   </section>
@@ -567,7 +576,7 @@ export function fiscalidad(){
   <section class="card">${dateFilters({...f,stores:state.data.stores},'fiscal',`<div class="field"><label>Acceso rápido</label><div class="inline-actions">${quarterButtons}</div></div>`)}</section>
   ${pendingFiscal.length?`<p class="note warn fiscal-pending-review" role="status"><b>${pendingFiscal.length} gasto${pendingFiscal.length===1?' fiscal sin revisar':'s fiscales sin revisar'}</b> · No incluido${pendingFiscal.length===1?'':'s'} en esta previsión. Abre cada gasto, comprueba la factura y marca «He cotejado el documento, sus conceptos e impuestos» para incluirlo. El aviso abarca desde enero hasta la fecha de cálculo.</p>`:''}
   <div class="kpis">${kpi('Ingresos del periodo',money(periodIncome))}${kpi('Gastos que reducen el IRPF',money(periodDed),'Importe fiscal; puede diferir del total de la factura')}${kpi('Beneficio para calcular el IRPF',money(periodIncome-periodDed),'Ingresos menos gastos deducibles; antes de deducciones y anticipos del modelo 130')}${kpi('Gastos internos · solo información',money(internal+taxInformation),'Incluye impuestos pagados; no se resta del beneficio fiscal ni reduce el IRPF')}</div>
-  ${incomeBreakdownHtml(periodClose,periodIncome-sum(periodClose,closingIncomeAmount))}
+  ${fieldHelp('De dónde salen los ingresos','El total reúne ingresos de cajas, facturas y ajustes del periodo. Consulta el detalle por origen en Informes.')}
   <div class="split">
    <section class="card card-pad fiscal-forecast"><div class="section-head"><div><h2>Previsión de impuestos · ${quarter}T ${year}</h2><p>Se actualiza con tus cierres, facturas y gastos. No utiliza las cifras de gestoría para calcular este trimestre ni supone ventas o gastos que todavía no has registrado.</p></div></div><div class="fiscal-declaration-grid">${forecastCards}</div><div class="summary-row"><b>Total que conviene reservar para este trimestre</b><strong>${money(reserve)}</strong></div><p class="small muted">El 130 acumula desde enero; el 111 y el 115 suman las retenciones de este trimestre. Los gastos internos no reducen estos impuestos.</p>${prior130.estimated>0?`<p class="note">Para planificar se han usado ${money(prior130.estimated)} de anticipos anteriores calculados por la herramienta, todavía sin pago anotado. Al registrar sus liquidaciones reales se actualizará la previsión.</p>`:''}${f.store!=='all'?'<p class="note warn">Has seleccionado una tienda. Para planificar los impuestos del autónomo, selecciona «Todas».</p>':''}</section>
    <section class="card card-pad fiscal-calculation"><div class="section-head"><div><h2>Cálculo de impuestos con los datos registrados</h2><p>Modelo 130 · ${quarter}T ${year}. El IRPF se calcula desde enero hasta ${fmtDate(calculationTo)}, descontando los anticipos anteriores anotados. El resultado es una estimación; el importe presentado por gestoría aparece en su apartado.</p></div></div>
@@ -610,19 +619,19 @@ export function informes(){
  const taxInformation=sum(informationalTaxPayments(state.data.taxPayments,f),x=>x.amount);
  const saved=state.data.profiles.find(p=>p.id===state.user?.id)?.ui_preferences?.report_blocks;
  const order=normalizeReportOrder(saved),month=Number(String(f.to||isoToday()).slice(5,7)),quarter=Math.ceil(month/3);
- const blocks={
- income:{title:'Desglose de ingresos',html:incomeBreakdownHtml(c,sales-sum(c,closingIncomeAmount))},
- internal:{title:'Control interno',html:taxPaymentInformationHtml(f)},
- monthly:{title:'Diarios mensuales',html:`<section class="card card-pad"><div class="section-head"><div><h2>Diarios mensuales de gastos y ventas</h2><p>Todos los meses del periodo aplicado. Cada archivo incluye solo las fechas, tienda y búsqueda seleccionadas.</p></div></div><div class="monthly-reports">${periods.map(period=>`<section class="monthly-report"><h3>${esc(period.label)}</h3>${reportDiaryStores(state.data.stores,selected.expenses).filter(s=>f.store==='all'||s.id===f.store).map(s=>`<div class="summary-row"><b>${esc(s.name)}</b><div class="inline-actions">${btn('Vista previa','report-store-preview','secondary',`data-store="${s.id??'__common__'}" data-year="${period.year}" data-month="${period.month}"`)}${btn('Descargar Excel','export-store-book','primary',`data-store="${s.id??'__common__'}" data-year="${period.year}" data-month="${period.month}"`)}</div></div>`).join('')}</section>`).join('')}</div></section>`},
- gestor:{title:'Gestoría y auditoría',html:`<section class="card card-pad"><div class="section-head"><div><h2>Gestoría y auditoría</h2><p>Elige un mes o trimestre de cualquier año. La tabla y el paquete usan las mismas fechas, tienda y búsqueda aplicadas arriba. Solo los gastos fiscales revisados entran en la tabla de gestoría; el control interno se entrega separado.</p></div></div>
- <div class="gestor-period-picker" role="group" aria-label="Elegir periodo para gestoría">
+ const periodPresets=`<div class="gestor-period-picker" role="group" aria-label="Elegir periodo para gestoría">
  <div class="gestor-period-year">${formField('Año del informe','reportPeriodYear',year,'number','min="2000" max="2199" data-draft-ignore')}</div>
  <div class="gestor-period-option">
  ${selectField('Trimestre','reportPeriodQuarter',[1,2,3,4].map(q=>({value:String(q),label:q+'º trimestre'})),String(quarter),'data-draft-ignore')}
  ${btn('Aplicar trimestre','report-period-quarter','secondary')}</div>
  <div class="gestor-period-option">
- ${selectField('Mes','reportPeriodMonth',Array.from({length:12},(_,i)=>({value:String(i+1),label:new Date(2026,i,1).toLocaleDateString('es-ES',{month:'long'})})),String(month),'data-draft-ignore')}
- ${btn('Aplicar mes','report-period-month','secondary')}</div></div>
+ ${selectField('Mes','reportPeriodMonth',Array.from({length:12},(_,i)=>({value:String(i+1),label:capitalize(new Date(2026,i,1).toLocaleDateString('es-ES',{month:'long'}))})),String(month),'data-draft-ignore')}
+ ${btn('Aplicar mes','report-period-month','secondary')}</div></div>`;
+ const blocks={
+ income:{title:'Desglose de ingresos',html:incomeBreakdownHtml(c,sales-sum(c,closingIncomeAmount))},
+ internal:{title:'Control interno',html:taxPaymentInformationHtml(f)},
+ monthly:{title:'Diarios mensuales',html:`<section class="card card-pad"><div class="section-head"><div><h2>Diarios mensuales de gastos y ventas</h2><p>Todos los meses del periodo aplicado. Cada archivo incluye solo las fechas, tienda y búsqueda seleccionadas.</p></div></div><div class="monthly-reports">${periods.map(period=>`<section class="monthly-report"><h3>${esc(period.label)}</h3>${reportDiaryStores(state.data.stores,selected.expenses).filter(s=>f.store==='all'||s.id===f.store).map(s=>`<div class="summary-row"><b>${esc(s.name)}</b><div class="inline-actions">${btn('Vista previa','report-store-preview','secondary',`data-store="${s.id??'__common__'}" data-year="${period.year}" data-month="${period.month}"`)}${btn('Descargar Excel','export-store-book','primary',`data-store="${s.id??'__common__'}" data-year="${period.year}" data-month="${period.month}"`)}</div></div>`).join('')}</section>`).join('')}</div></section>`},
+ gestor:{title:'Gestoría y auditoría',html:`<section class="card card-pad"><div class="section-head"><div><h2>Gestoría y auditoría</h2><p>Elige un mes o trimestre de cualquier año. La tabla y el paquete usan las mismas fechas, tienda y búsqueda aplicadas arriba. Solo los gastos fiscales revisados entran en la tabla de gestoría; el control interno se entrega separado.</p></div></div>
  <p class="note" role="status">Periodo para descargar: <b>${fmtDate(f.from)} → ${fmtDate(f.to)}</b> · ${f.store==='all'?'Todas las tiendas':esc(storeName(f.store))}${f.query?' · Búsqueda: '+esc(f.query):''}</p>
  <div class="report-actions">${btn('Ver tabla de gestoría','report-gestor-source-preview','secondary')}${btn('Descargar tabla Excel','export-gestor-source','primary')}${btn('Imprimir / guardar PDF','report-gestor-source-print','secondary')}${btn('Descargar paquete del periodo ZIP','export-gestor-period-package','primary')}</div>
  <p class="small muted">El ZIP incluye la tabla de gestoría, los ingresos, los diarios del periodo y los justificantes vinculados a los gastos y facturas de clientes. Incluye un listado de registros sin adjunto para que puedas completarlos. Nºfra.rec. y Rt quedan para la gestoría.</p>
@@ -634,7 +643,7 @@ export function informes(){
  </div></section>`}
  };
  const visible=order.filter(id=>blocks[id]?.html),content=visible.map((id,index)=>`<div class="report-movable-block" data-report-block="${id}"><div class="report-block-controls"><span>${blocks[id].title}</span><div class="inline-actions">${btn('↑ Subir','report-block-up','secondary',`data-block="${id}" aria-label="Subir ${blocks[id].title}" ${index===0?'disabled':''}`)}${btn('↓ Bajar','report-block-down','secondary',`data-block="${id}" aria-label="Bajar ${blocks[id].title}" ${index===visible.length-1?'disabled':''}`)}</div></div>${blocks[id].html}</div>`).join('');
- return `<div class="page reports-page"><section class="card">${dateFilters({...f,stores:state.data.stores},'informes')}</section>
+ return `<div class="page reports-page"><section class="card">${dateFilters({...f,stores:state.data.stores},'informes')}${periodPresets}</section>
  ${g.some(x=>isUnreconciledPayment(x)&&!acceptedExpense(x))?'<p class="note warn">Hay pagos del Excel pendientes de vincular o desglosar. Se conservan para consulta, sin volver a restarlos como gasto. El resultado es provisional.</p>':''}
  <div class="kpis">${kpi('Ventas del periodo',money(sales))}${kpi('Gastos registrados',money(accounting))}${kpi('Gastos internos · solo información',money(internal+taxInformation),'Incluye los impuestos pagados, mostrados en el detalle inferior')}${kpi('Resultado antes de pagar impuestos',money(sales-accounting),'No descuenta control interno ni impuestos pagados. Para el IRPF, consulta Fiscalidad')}</div>
  ${unreviewed?`<div class="note">${unreviewed} gastos pendientes de revisión están incluidos en el resultado real, pero excluidos de las deducciones del modelo 130 y del libro fiscal de gestoría hasta cotejar sus facturas.</div>`:''}
@@ -1053,7 +1062,7 @@ export function providerCost(row){
 
 
 function contactBrandsPage(){return '<div class="page contact-brands-page"><section class="card card-pad"><div class="section-head"><div><h2>Marcas</h2><p>Directorio compartido por las familias y los productos.</p></div>'+btn('+ Nueva marca','brand-new','primary')+'</div>'+table([{label:'Marca',html:b=>'<b>'+esc(b.name)+'</b>'},{label:'Contacto',html:b=>esc([b.website,b.email,b.phone].filter(Boolean).join(' · ')||'—')},{label:'Familias',html:b=>String(state.data.families.filter(f=>f.brand_id===b.id).length)},{label:'Acciones',html:b=>'<div class="inline-actions">'+btn('Editar','brand-edit','secondary','data-id="'+b.id+'"')+btn('Eliminar','brand-delete','danger','data-id="'+b.id+'"')+'</div>'}],state.data.brands,{emptyTitle:'Sin marcas'})+'</section></div>';}
-export const renderers={totustpv:()=>'<div class="page totustpv-page"><section id="totusTpvRoot" class="totus-tpv" aria-label="TotusTPV"></section></div>',stock:()=>'<div class="page totustpv-page"><section id="stockRoot" class="totus-tpv tpv-active totus-stock-module" aria-label="Stock"></section></div>',apis:()=>'<div class="page"><section id="connectionsRoot" aria-label="APIs y conexiones">'+apiManagerHtml()+'</section></div>',zona_ia:()=>'<div class="page"><section id="aiZoneRoot" aria-label="Zona IA">'+aiZoneHtml()+'</section></div>',automatizaciones:automationsPage,ventas:()=>'<div class="page prestashop-page sales-page"><section id="salesRoot" aria-label="Ventas"><p role="status">Consultando las ventas guardadas en Central…</p></section></div>',prestashop:prestashopWorkspacePage,productos:()=>productosWorkspacePage(),clientes:()=>directoryPageHtml('clientes',''),proveedores:()=>directoryPageHtml('proveedores','')+(canUser(state.user,'gastos','view',state.data.userPermissions||[])?expenseSuppliersHtml():''),marcas:()=>directoryPageHtml('marcas',''),configuracion:appearancePage,tareas:()=>'<div class="page tasks-module-page"><section id="tasksRoot" aria-label="Tareas del equipo"><div class="card card-pad" role="status"><h2>Tareas del equipo</h2><p>Cargando el calendario y las tareas disponibles para tu cuenta…</p></div></section></div>',equipo:()=>'<div class="page chat-module-page"><section id="teamChatRoot" aria-label="Chat"><div class="card card-pad" role="status"><h2>Chat</h2><p>Cargando los canales disponibles para tu cuenta…</p></div></section></div>',cotejos:stockPage,inicio:()=>localStoreHost('summary')+inicio(),pricing,cajas,gastos,facturacion,documentos,fiscalidad,informes,administracion};
+export const renderers={totustpv:()=>'<div class="page totustpv-page"><section id="totusTpvRoot" class="totus-tpv" aria-label="TotusTPV"></section></div>',stock:()=>'<div class="page totustpv-page"><section id="stockRoot" class="totus-tpv tpv-active totus-stock-module" aria-label="Stock"></section></div>',apis:()=>'<div class="page"><section id="connectionsRoot" aria-label="APIs y conexiones">'+apiManagerHtml()+'</section></div>',zona_ia:()=>'<div class="page"><section id="aiZoneRoot" aria-label="Zona IA">'+aiZoneHtml()+'</section></div>',automatizaciones:automationsPage,ventas:()=>'<div class="page prestashop-page sales-page"><section id="salesRoot" aria-label="Ventas"><p role="status">Consultando las ventas guardadas en Central…</p></section></div>',prestashop:prestashopWorkspacePage,productos:()=>productosWorkspacePage(),clientes:()=>directoryPageHtml('clientes',''),proveedores:suppliersDirectory,marcas:()=>directoryPageHtml('marcas',''),configuracion:appearancePage,tareas:()=>'<div class="page tasks-module-page"><section id="tasksRoot" aria-label="Tareas del equipo"><div class="card card-pad" role="status"><h2>Tareas del equipo</h2><p>Cargando el calendario y las tareas disponibles para tu cuenta…</p></div></section></div>',equipo:()=>'<div class="page chat-module-page"><section id="teamChatRoot" aria-label="Chat"><div class="card card-pad" role="status"><h2>Chat</h2><p>Cargando los canales disponibles para tu cuenta…</p></div></section></div>',cotejos:stockPage,inicio:()=>localStoreHost('summary')+inicio(),pricing,cajas,gastos,facturacion,documentos,fiscalidad,informes,administracion};
 
 export function openingDrawerCash(storeId,drawerId,targetDate=isoToday()){
  const drawer=state.data.drawers.find(x=>x.id===drawerId);

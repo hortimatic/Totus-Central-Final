@@ -9,6 +9,9 @@
 .directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .directory-heading h2{margin:0;font-size:1.12rem}
 .directory-heading p{margin:5px 0 0;font-size:.85rem;color:var(--muted,#627184)}
+.directory-loading{display:inline-block;width:1em;height:1em;margin-inline-end:.5em;vertical-align:-.1em;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:directory-loading .8s linear infinite}
+@keyframes directory-loading{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.directory-loading{animation:none}}
 .directory-toolbar{display:grid;grid-template-columns:minmax(180px,2fr) minmax(120px,1fr);gap:10px}
 .directory-toolbar label,.directory-pagination label{display:grid;gap:5px;font-size:.85rem;min-width:0}
 .directory-toolbar input,.directory-toolbar select,.directory-pagination input,.directory-pagination select,.directory-dialog input:not([type=checkbox]),.directory-dialog select,.directory-dialog textarea{box-sizing:border-box;width:100%;min-width:0;min-height:36px;border:1px solid var(--line,#ccd5df);border-radius:var(--r,8px);padding:7px 10px;background:var(--input-bg,var(--panel,#fff));color:var(--text,#19283a);font:inherit}

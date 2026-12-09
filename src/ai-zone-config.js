@@ -31,7 +31,7 @@ export const DEFAULT_AI_ZONE_CONFIG={
   voice_rate:1.0,
   voice_pitch:1.0,
   quick_actions:[
-   {label:'Buscar producto',prompt:'Busca un producto por descripción o demo: '},
+   {label:'Buscar producto',prompt:'Busca un producto por nombre, descripción o referencia: '},
    {label:'Consultar cajas',prompt:'¿Cómo están las cajas de hoy?'},
    {label:'Revisar colas',prompt:'Comprueba si hay pedidos o productos atascados en la cola de sincronización.'},
    {label:'¿Cómo se hace...?',prompt:'Explícame paso a paso cómo hacer '}

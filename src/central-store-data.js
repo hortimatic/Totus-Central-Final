@@ -1,3 +1,5 @@
+import {storeDisplayName} from './utils.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+
 // Shared access to Central-owned records. A website is an optional connection,
 // never the identity of a shop or a prerequisite for reading its saved data.
 const kinds=new Set(['products','customers','suppliers','brands']);
@@ -25,7 +27,8 @@ export function createCentralStoreData({rpc,actor,fastSales=false}){
   return result.stores.map(store=>{
    if(!uuid(store.id)||seen.has(store.id)||typeof store.name!=='string'||!store.name.trim())throw Error('Listado de tiendas no válido.');
    seen.add(store.id);
-   return {...store,key:store.id,label:store.name};
+   const name=storeDisplayName(store.name);
+   return {...store,key:store.id,name,label:name};
   });
  }
  async function page({store,kind,search='',after=null,limit=100,id=null}){

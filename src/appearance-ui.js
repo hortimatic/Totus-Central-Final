@@ -1,12 +1,12 @@
-import {initialInterfaceStyle,styleName,interfaceStyleLibrary} from './appearance-styles.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {navigationEditor,bindNavigationEditor} from './navigation-preferences.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {installAppearanceTools} from './appearance-tools.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {appearanceContrastChecks,improveAppearanceContrast} from './appearance-contrast.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {renderAppearancePreview,updateAppearancePreview} from './appearance-preview-lab.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {exportSharedInterfaceStyle,applySharedInterfaceStyle,importSharedInterfaceStyle} from './appearance-style-share.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {APPEARANCE_EXTENDED_KEYS,appearanceExtendedDefaults,APPEARANCE_FIELDS,APPEARANCE_PRESETS,appearanceValues,appearanceVariables,loginVariables} from './appearance-core.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {prepareChatBackground} from './chat-preferences.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {enhancePasswordVisibility} from './login-controls.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {initialInterfaceStyle,styleName,interfaceStyleLibrary} from './appearance-styles.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {navigationEditor,bindNavigationEditor} from './navigation-preferences.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {installAppearanceTools} from './appearance-tools.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {appearanceContrastChecks,improveAppearanceContrast} from './appearance-contrast.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {renderAppearancePreview,updateAppearancePreview} from './appearance-preview-lab.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {exportSharedInterfaceStyle,applySharedInterfaceStyle,importSharedInterfaceStyle} from './appearance-style-share.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {APPEARANCE_EXTENDED_KEYS,appearanceExtendedDefaults,APPEARANCE_FIELDS,APPEARANCE_PRESETS,appearanceValues,appearanceVariables,loginVariables} from './appearance-core.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {prepareChatBackground} from './chat-preferences.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {enhancePasswordVisibility} from './login-controls.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asset=name=>new URL(name,new URL('../',import.meta.url)).href;
 const style=(element,variables)=>{for(const [key,value] of Object.entries(variables))element.style.setProperty(key,value);};
@@ -59,7 +59,8 @@ export function createAppearanceUI({settings,save,actor,canEdit,confirm,styles:p
    const checks=appearanceContrastChecks(values),bad=checks.filter(check=>!check.ok);
    const output=host.querySelector('[data-contrast-result]');
    if(output){
-    output.textContent=bad.length?bad.length+' combinaciones de texto con contraste insuficiente: '+bad.map(check=>check.label+' ('+check.ratio.toFixed(1)+':1)').join('; '):'Contraste de los textos analizados correcto (mínimo 4,5:1).';
+    const warning=bad.length===1?'1 combinación de texto con contraste insuficiente':bad.length+' combinaciones de texto con contraste insuficiente';
+    output.textContent=bad.length?warning+': '+bad.map(check=>check.label+' ('+check.ratio.toFixed(1)+':1)').join('; '):'Contraste de los textos analizados correcto (mínimo 4,5:1).';
     output.dataset.contrastStatus=bad.length?'warning':'ok';
    }
   }

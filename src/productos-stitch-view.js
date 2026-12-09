@@ -1,14 +1,15 @@
-import {productDisplayId} from './record-identifiers.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {columnSettingsRow} from './column-settings.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {productGallery} from './productos-gallery.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {esc} from './utils.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {fieldHelp} from './components.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {productDisplayId} from './record-identifiers.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {columnSettingsRow} from './column-settings.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {productGallery} from './productos-gallery.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {STITCH_VIEWS} from './productos-stitch-template.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {esc,pct} from './utils.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {fieldHelp} from './components.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {tablePagination} from './table-pagination.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.
@@ -122,12 +123,17 @@ export function stitchCatalog({stores=WEBSITE_CHOICES,central=false,sort={field:
  footer?.classList.add('prd-catalog-footer');
  const arrows=document.createElement('div');arrows.className='prd-table-navigation';arrows.innerHTML='<label class="prd-column-position">Recorrer columnas <input type="range" min="0" max="1000" value="0" data-pr-table-position aria-label="Posición horizontal del catálogo"></label><button type="button" data-pr-action="catalog-scroll" data-direction="-1" aria-label="Ver columnas anteriores">←</button><button type="button" data-pr-action="catalog-scroll" data-direction="1" aria-label="Ver columnas siguientes">→</button>';const floatingArrows=document.createElement('div');floatingArrows.className='prd-table-arrows';floatingArrows.setAttribute('aria-label','Mover columnas');for(const button of arrows.querySelectorAll('button'))floatingArrows.append(button);table.parentElement.before(arrows);table.parentElement.after(floatingArrows);
 
- if(footer){footer.innerHTML='<span>'+filtered.length+' resultados · página <input type="number" min="1" max="'+pages+'" value="'+(page+1)+'" data-pr-page-number aria-label="Número de página del catálogo"> de '+pages+'</span><div class="flex items-center gap-space-sm"><label>Mostrar <select data-pr-page-size>'+[10,20,50,100,Number.MAX_SAFE_INTEGER].map(n=>'<option value="'+n+'" '+(size===n?'selected':'')+'>'+(n===Number.MAX_SAFE_INTEGER?'Todos':n)+'</option>').join('')+'</select></label><button type="button" data-pr-action="catalog-prev" '+(page===0?'disabled':'')+'>Anterior</button><button type="button" data-pr-action="catalog-next" '+(page+1>=pages&&!hasMore?'disabled':'')+'>Siguiente</button></div>';}
+ if(footer)footer.innerHTML=tablePagination({
+  label:'Paginación del catálogo',
+  controls:'<span>'+filtered.length+' resultados</span><label>Mostrar <select data-pr-page-size>'+[10,20,50,100,Number.MAX_SAFE_INTEGER].map(n=>'<option value="'+n+'" '+(size===n?'selected':'')+'>'+(n===Number.MAX_SAFE_INTEGER?'Todos':n)+'</option>').join('')+'</select></label>',
+  position:'<label>Página <input type="number" min="1" max="'+pages+'" value="'+(page+1)+'" data-pr-page-number aria-label="Número de página del catálogo"></label><span>de '+pages+'</span>',
+  previous:{attributes:'data-pr-action="catalog-prev"',disabled:page===0},
+  next:{attributes:'data-pr-action="catalog-next"',disabled:page+1>=pages&&!hasMore},
+ });
  if(pricingMode){
   shop.closest('label')?.remove();
   for(const button of [tools[2],tools[3],...f.querySelectorAll('[data-pr-action="catalog-team-views"]')])button?.remove();
   for(const button of f.querySelectorAll('[data-pr-action="catalog-price-batch"],[data-pr-action="catalog-offer-batch"]')){button.classList.remove('secondary');button.classList.add('primary');}
-  const category=filterControls.querySelector('#catalogo-category-filter')?.closest('label');if(category)category.firstChild.textContent='Familia / categoría';
   for(const button of loading.querySelectorAll('[data-pr-action="catalog-complete"]'))button.remove();
   const note=document.createElement('p');note.className='note';note.textContent='1. Filtra y selecciona productos. 2. Ajusta precios o prepara descuentos. 3. Revisa y publica en la tienda seleccionada. Precio base sin IVA; PVP con IVA. Las ofertas no sustituyen el precio base.';controls.prepend(note);
  }
@@ -261,7 +267,7 @@ export function stitchFiche({galleryDraft={},record,backendUrl='',store,central=
  const price=f.querySelector('#sticky-pvp-display');setText(price,textValue(overrides.price??record.price)?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(overrides.price??record.price)):'—');
  if(amounts?.gross!==null&&amounts?.gross!==undefined){setText(price,new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(amounts.gross));if(price?.previousElementSibling)setText(price.previousElementSibling,'PVP base IVA España:');}else if(price?.previousElementSibling)setText(price.previousElementSibling,'Precio base sin IVA:');
  const costText=textValue(overrides.wholesale_price??record.wholesale_price);setText(f.querySelector('#sticky-cost-display'),costText!==''&&Number.isFinite(Number(costText))?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(costText)):'Sin coste');
- setText(f.querySelector('#sticky-margin-display'),amounts?.marginPct!==null&&amounts?.marginPct!==undefined?amounts.marginPct.toFixed(1)+' % aprox.':'Sin coste verificado');
+ setText(f.querySelector('#sticky-margin-display'),amounts?.marginPct!==null&&amounts?.marginPct!==undefined?pct(amounts.marginPct)+' aprox.':'Sin coste verificado');
  const stockText=[...f.querySelectorAll('div,span')].find(n=>n.children.length===0&&n.textContent.includes('Stock Global Sumado:'));
  if(stockText){
   setText(stockText,'Existencias:');setText(stockText.nextElementSibling,stock===null?'No verificadas':String(stock)+' unidades');

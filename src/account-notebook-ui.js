@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {accountNotebook,filteredAccountNotes} from './account-profile.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {confirmProductDialog} from './productos-dialogs.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {esc} from './utils.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {accountNotebook,filteredAccountNotes} from './account-profile.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {confirmProductDialog} from './productos-dialogs.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 export function mountAccountNotebook(form,initial){
  let notes=accountNotebook(initial),selected=notes.find(n=>!n.archived)?.id||null,query='',archived=false;
  const host=form.querySelector('[data-account-notebook]'),state=form.elements.notebook_state;

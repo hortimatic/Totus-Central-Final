@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {esc} from './utils.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
@@ -73,7 +73,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReadin
     +(reading?.supplier===row.supplier
      ?'<p data-b2b-browser-reading>Lectura desde tu navegador · '+esc(reading.title||reading.reference||'1 ficha')+' · '+esc(quote(reading.costNet))+'</p>'
       +'<p class="small muted">Cobertura actual: una ficha. Acceso del servidor: '+esc(details)+'.</p>'
-     :'<p>'+esc(details)+' <span class="small muted">('+esc(row.reason)+')</span></p>')
+     :'<p>'+esc(details)+'</p>')
     +(row.checked_at?'<p class="small">Última comprobación '+esc(formatDate(row.checked_at))+'</p>':'')
     +'<div class="inline-actions"><button type="button" class="btn secondary" data-b2b-apis>'
     +esc(row.domain?'Sistema > APIs · '+row.domain:'Abrir Sistema > APIs')+'</button>'

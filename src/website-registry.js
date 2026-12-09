@@ -1,3 +1,5 @@
+import {storeDisplayName} from './utils.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+
 // Explicit website identities. A physical business may have several websites.
 // Construct one registry per authorized context; never share mutable credentials
 // or a request's website configuration through a process-global registry.
@@ -17,7 +19,10 @@ export function resetWebsiteChoices(){WEBSITE_CHOICES=emptyWebsites;}
 export function installWebsiteContext(context){
  if(!context||!Array.isArray(context.websites))return;
  const registry=createWebsiteRegistry(context.websites);
- WEBSITE_CHOICES=Object.freeze(registry.all.filter(s=>s.status!=='retired').map(s=>Object.freeze({...s,label:s.name})));
+ WEBSITE_CHOICES=Object.freeze(registry.all.filter(s=>s.status!=='retired').map(s=>{
+  const name=storeDisplayName(s.name);
+  return Object.freeze({...s,name,label:name});
+ }));
 }
 export function connectionWebsite(connection,key){
  if(!connection||!websiteKey(key)||connection.store_key!==key||!connection.website_origin||!connection.website_name)throw Error('La conexión no corresponde a la tienda seleccionada.');

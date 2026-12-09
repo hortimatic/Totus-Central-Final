@@ -4,6 +4,10 @@ export const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;'
 export const n=v=>{let s=String(v??'').trim().replace(/\s/g,'');if(!s)return 0;if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(s.includes(',')){s=s.replace(',','.')}const x=Number(s);return Number.isFinite(x)?x:0};
 export const money=(v,options={})=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',...options}).format(n(v));
 export const pct=v=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n(v))+' %';
+export const capitalize=v=>String(v??'').replace(/^\p{L}/u,c=>c.toLocaleUpperCase('es'));
+export function storeDisplayName(value){
+ return String(value??'').replace(/\bhotimatic\b/gi,'Hortimatic').replace(/\bnewoldsmok\b/gi,'NewOldSmok');
+}
 export const isoToday=()=>{const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;};
 export const fmtDate=v=>{if(!v)return'—';const s=String(v).slice(0,10),[y,m,d]=s.split('-');return y&&m&&d?`${d}/${m}/${y}`:String(v)};
 export const fmtDateTime=v=>v?new Date(v).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}):'—';

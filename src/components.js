@@ -1,6 +1,6 @@
-import {captureFormDraft} from './form-drafts.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {interfaceIcon,metricIcon} from './interface-icons.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import {esc,fmtDate,money,statusClass} from './utils.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import {captureFormDraft} from './form-drafts.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {interfaceIcon,metricIcon} from './interface-icons.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {capitalize,esc,fmtDate,money,statusClass,storeDisplayName} from './utils.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 
 // Contextual help follows the viewport. A MutationObserver runs at the
 // open-attribute microtask, avoiding the delayed native <details> toggle event.
@@ -63,7 +63,7 @@ export const dateFilters=({from,to,store='all',stores=[],query=''},prefix='filte
  <div class="filters" data-filter-prefix="${prefix}">
   <div class="field"><label for="${prefix}From">Desde</label><input type="date" id="${prefix}From" value="${esc(from)}"></div>
   <div class="field"><label for="${prefix}To">Hasta</label><input type="date" id="${prefix}To" value="${esc(to)}"></div>
-  <div class="field"><label for="${prefix}Store">Tienda</label><select id="${prefix}Store"><option value="all">Todas</option>${stores.map(s=>`<option value="${s.id}" ${store===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+  <div class="field"><label for="${prefix}Store">Tienda</label><select id="${prefix}Store"><option value="all">Todas</option>${stores.map(s=>`<option value="${s.id}" ${store===s.id?'selected':''}>${esc(storeDisplayName(s.name))}</option>`).join('')}</select></div>
   <div class="field search" ${prefix==='fiscal'?'hidden':''}><label for="${prefix}Query">Buscar</label><input id="${prefix}Query" value="${esc(query||'')}" placeholder="Buscar por texto"></div>
   ${extraFields}
   <div class="filter-actions inline-actions">${btn('Aplicar',prefix+'-apply','primary')}${btn('Este mes',prefix+'-month','secondary')}${btn('Limpiar',prefix+'-clear','secondary')}</div>
@@ -316,4 +316,4 @@ export function confirmAction(message,{phrase='',title='Confirmar eliminación',
 export function toast(message,type=''){const host=document.getElementById('toastHost'),el=document.createElement('div');el.className=`toast ${type}`;el.textContent=message;host.appendChild(el);setTimeout(()=>el.remove(),3500)}
 export const moneyCell=v=>`<span class="money">${money(v)}</span>`;
 export const dateCell=v=>`<span class="date-display">${fmtDate(v)}</span>`;
-export const stateBadge=s=>badge(s||'—',statusClass(s));
+export const stateBadge=s=>badge(capitalize(String(s||'—').replaceAll('_',' ')),statusClass(s));

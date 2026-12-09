@@ -1,7 +1,8 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import { createStockManagePanel } from './stock-manage-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=775d722935baf7b32fe48441e933b91adc519b84';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import { createStockManagePanel } from './stock-manage-panel.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {tablePagination} from './table-pagination.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -645,10 +646,15 @@ export function createStockWorkspace({
   function pagerHtml(compact = false) {
     const size = Number(pageSize) || 50;
     const totalPages = Math.max(1, Math.ceil(totalProducts / size));
-    if (compact) {
-      return `<div class="tpv-cat-pager tpv-cat-pager-compact"><select data-stock-page-size aria-label="Productos por página" title="Productos por página">${[['10', '10'], ['20', '20'], ['50', '50']].map(([v, l]) => `<option value="${v}" ${String(pageSize) === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="small muted">${products.length}/${totalProducts}</span><button type="button" class="btn secondary" data-stock-page="prev" aria-label="Anterior" title="Anterior" ${page <= 0 ? 'disabled' : ''}>‹</button><select data-stock-page-pick aria-label="Ir a página" title="Página">${Array.from({ length: totalPages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i + 1}</option>`).join('')}</select><button type="button" class="btn secondary" data-stock-page="next" aria-label="Siguiente" title="Siguiente" ${(page + 1) >= totalPages ? 'disabled' : ''}>›</button></div>`;
-    }
-    return `<div class="tpv-cat-pager"><label class="tpv-cat-size">Mostrar<select data-stock-page-size aria-label="Productos por página">${[['10', '10'], ['20', '20'], ['50', '50']].map(([v, l]) => `<option value="${v}" ${String(pageSize) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label><span class="small muted">${products.length} de ${totalProducts} prod.</span><div class="tpv-cat-pager-nav"><button type="button" class="btn secondary" data-stock-page="prev" ${page <= 0 ? 'disabled' : ''}>Anterior</button><label class="tpv-cat-page-pick">Pág.<select data-stock-page-pick aria-label="Ir a página">${Array.from({ length: totalPages }, (_, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></label><button type="button" class="btn secondary" data-stock-page="next" ${(page + 1) >= totalPages ? 'disabled' : ''}>Siguiente</button></div></div>`;
+    const sizes = [10, 20, 50].map(n => '<option value="'+n+'" '+(n===size?'selected':'')+'>'+n+'</option>').join('');
+    const pages = Array.from({length:totalPages},(_,i) => '<option value="'+i+'" '+(i===page?'selected':'')+'>'+(i+1)+'</option>').join('');
+    return tablePagination({
+      label:'Paginación de productos',classes:'tpv-cat-pager'+(compact?' tpv-cat-pager-compact':''),compact,
+      controls:'<label class="tpv-cat-size">Mostrar<select data-stock-page-size aria-label="Productos por página">'+sizes+'</select></label><span class="small muted">'+products.length+' de '+totalProducts+' productos</span>',
+      position:'<label class="tpv-cat-page-pick">Página<select data-stock-page-pick aria-label="Ir a página">'+pages+'</select></label>',
+      previous:{attributes:'data-stock-page="prev"',disabled:page===0},
+      next:{attributes:'data-stock-page="next"',disabled:page+1>=totalPages}
+    });
   }
 
   function catalogueControlsHtml() {
