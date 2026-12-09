@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {esc} from './utils.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {esc,fmtDate,money} from './utils.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -11,10 +11,10 @@ const CAPABILITY_ITEMS=[
  {key:'cash_closing',label:'Consulta y revisión de cajas',desc:'Consultar cierres diarios, cajones y diferencias por tienda.'},
  {key:'reports',label:'Informes y diarios Excel',desc:'Generar resúmenes de periodo y diarios mensuales en Excel.'},
  {key:'queues',label:'Colas de sincronización',desc:'Detectar pedidos o productos atascados en cola y reintentar envíos.'},
- {key:'help',label:'Ayuda de TotusCentral',desc:'Explicar paso a paso cómo usar cualquier módulo o flujo de la aplicación.'}
+ {key:'help',label:'Ayuda de Totus Central',desc:'Explicar paso a paso cómo usar cualquier módulo o flujo de la aplicación.'}
 ];
 
-export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Zona IA · Asistenta y Burbuja</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en TotusCentral.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div><section class="card-pad" data-aiz-supplier-login></section></article>';
+export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Totus IA</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en Totus Central.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div><section class="card-pad" data-aiz-supplier-login></section></article>';
 
 export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,browserReading=()=>null,onOpenApis=()=>{},onOpenChat=()=>{},onOpenTeamChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
  let host=null,epoch=0,busy=false,dirty=false,revision=null,config=normalizeAiZoneConfig(null),usageSummary=null,knowledge=null,preview=null,voiceRequest=0;
@@ -59,8 +59,8 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
        ||(bu.daily_call_limit>0&&dayCalls>=bu.daily_call_limit*bu.warn_at_pct/100);
       return `
        <div class="ai-zone-grid" style="margin-top:10px">
-        <div class="note ${dayWarn?'warn':''}"><strong>Hoy (${esc(usageSummary?.today_date||'hoy')})</strong><br>${Number(t.calls_count||0)} consultas · ${Number(t.tts_calls_count||0)} audios de voz<br>${Number(t.input_tokens||0).toLocaleString('es-ES')} entrada · ${Number(t.output_tokens||0).toLocaleString('es-ES')} salida<br><strong>Gasto estimado hoy: ${Number(t.estimated_cost_eur||0).toFixed(4)} €</strong></div>
-        <div class="note ${warn?'warn':''}"><strong>Acumulado del mes</strong><br>${Number(m.calls_count||0)} consultas · ${Number(m.tts_calls_count||0)} audios de voz<br>${(Number(m.input_tokens||0)+Number(m.output_tokens||0)).toLocaleString('es-ES')} tokens totales<br><strong>Gasto estimado mes: ${monthEur.toFixed(4)} €</strong>${maxMonth>0?` (${pct}% de ${maxMonth.toFixed(2)} €)`:''}</div>
+        <div class="note ${dayWarn?'warn':''}"><strong>Hoy${usageSummary?.today_date?' ('+esc(fmtDate(usageSummary.today_date))+')':''}</strong><br>${Number(t.calls_count||0)} consultas · ${Number(t.tts_calls_count||0)} audios de voz<br>${Number(t.input_tokens||0).toLocaleString('es-ES')} entrada · ${Number(t.output_tokens||0).toLocaleString('es-ES')} salida<br><strong>Gasto estimado hoy: ${money(t.estimated_cost_eur||0)}</strong></div>
+        <div class="note ${warn?'warn':''}"><strong>Acumulado del mes</strong><br>${Number(m.calls_count||0)} consultas · ${Number(m.tts_calls_count||0)} audios de voz<br>${(Number(m.input_tokens||0)+Number(m.output_tokens||0)).toLocaleString('es-ES')} tokens totales<br><strong>Gasto estimado mes: ${money(monthEur)}</strong>${maxMonth>0?` (${pct}% de ${money(maxMonth)})`:''}</div>
        </div>`;
  }
 
@@ -82,7 +82,7 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
         <span class="small muted">Se aplica a las conversaciones que usan Gemini. En APIs puedes cambiar el proveedor.</span>
        </label>
        <label class="wide">Carácter y tono de trato<textarea name="character" rows="3" maxlength="2000" placeholder="Ej.: Cercana, directa, amable y clara...">${esc(config.character)}</textarea></label>
-       <label class="wide">Rol en TotusCentral<textarea name="role" rows="3" maxlength="2000" placeholder="Ej.: Asistenta operativa para productos, gastos, cotejos...">${esc(config.role)}</textarea></label>
+       <label class="wide">Rol en Totus Central<textarea name="role" rows="3" maxlength="2000" placeholder="Ej.: Asistenta operativa para productos, gastos, cotejos...">${esc(config.role)}</textarea></label>
       </div>
      </section>
      <section class="card card-pad">

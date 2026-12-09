@@ -1,8 +1,8 @@
-import {fieldHelp} from './components.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {esc} from './utils.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {createSyncQueueGateway} from './central-product-sync-client.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {createSupplierB2BGateway} from './supplier-access.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {fieldHelp} from './components.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {esc} from './utils.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {createSyncQueueGateway} from './central-product-sync-client.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {createSupplierB2BGateway} from './supplier-access.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic'],['gemini','Google Gemini']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Conexiones externas y APIs</h2><p>Conecta tus tiendas online, asistentes de IA y proveedores de forma segura. Cada tarjeta muestra qué hace la conexión y si está lista para usarse.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Tus claves se guardan cifradas en el servidor y nunca vuelven al navegador.</p></article>';
@@ -313,12 +313,12 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         if(ca==='prepare-native'){
-         void import('./website-native-catalogue-ui.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         void import('./website-native-catalogue-ui.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
          return;
         }
         if(ca==='open-import'){
          void run(async()=>{
-          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195')]);
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9')]);
           if(!d.isConnected)return;
           const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
           sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});

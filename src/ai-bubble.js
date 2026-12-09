@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
-import {formatProductImportPrice} from './product-url-import.js?v=3bda84094615b0fe85cd8bf1528f5498438ae195';
+import {esc} from './utils.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
+import {formatProductImportPrice} from './product-url-import.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -69,11 +69,11 @@ function preloadMascotPoses(style){
 function mascotMarkup(style='cat_real',pose='idle',articulated=true,outfit='normal'){
  if(PHOTO_MASCOTS.has(style)){
   const src=POSE_MASCOTS.has(style)?mascotPoseUrl(style,pose,outfit):new URL(`../assets/mascots/${style}.png`,import.meta.url).href;
-  if(!articulated)return `<img src="${esc(src)}" alt="${esc(style)}" draggable="false">`;
+  if(!articulated)return `<img src="${esc(src)}" alt="" draggable="false">`;
   if(style==='chico_gafas'||style==='chica_rock'||style==='cat_real'){
-   return `<div class="totus-ai-mascot-layer full"><img class="cur" src="${esc(src)}" alt="${esc(style)}" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div>`;
+   return `<div class="totus-ai-mascot-layer full"><img class="cur" src="${esc(src)}" alt="" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div>`;
   }
-  return `<div class="totus-ai-mascot-layer lower"><img class="cur" src="${esc(src)}" alt="" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div><div class="totus-ai-mascot-layer upper"><img class="cur" src="${esc(src)}" alt="${esc(style)}" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div>`;
+  return `<div class="totus-ai-mascot-layer lower"><img class="cur" src="${esc(src)}" alt="" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div><div class="totus-ai-mascot-layer upper"><img class="cur" src="${esc(src)}" alt="" draggable="false"><img class="blend" src="${esc(src)}" alt="" draggable="false"></div>`;
  }
  if(style==='orb'){
   return `<svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
@@ -653,7 +653,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function renderMessages(){
   const box=panel?.querySelector('[data-bubble-messages]');if(!box)return;
   if(!messages.length){
-   box.innerHTML='<div class="totus-ai-bubble-msg assistant">Hola, soy <strong>'+esc(config.identity_name)+'</strong>, tu secretaria en TotusCentral. Pulsa <strong>🎙</strong> para hablarme directamente, activa <strong>🔊 Voz</strong> para que te responda hablando, o adjunta una factura/albarán (📎).</div>';
+   box.innerHTML='<div class="totus-ai-bubble-msg assistant">Hola, soy <strong>'+esc(config.identity_name)+'</strong>, tu asistente en Totus Central. Pulsa <strong>🎙</strong> para hablarme directamente, activa <strong>🔊 Voz</strong> para que te responda hablando, o adjunta una factura/albarán (📎).</div>';
    return;
   }
   const b64ToBlobUrl=(b64,mime)=>{
