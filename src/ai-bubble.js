@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
+import {esc} from './utils.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
 
 const POS_KEY='totus-ai-bubble-pos';
 const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['notebook','Cuaderno'],['actions','Acciones']];
@@ -160,7 +160,7 @@ async function removeUniformBgCanvas(dataUrl){
  });
 }
 
-export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,loadThread=null,saveThread=null,refreshConfig=null,canUse=()=>true,memoryAction=null,loadTasks=null,openTask=null,onImport=null,voiceEngine={speakPiper,playPiperAudio}}){
+export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,loadThread=null,saveThread=null,refreshConfig=null,canUse=()=>true,memoryAction=null,loadTasks=null,openTask=null,taskCalendar=null,onImport=null,voiceEngine={speakPiper,playPiperAudio}}){
  let root=null,fab=null,panel=null,config=normalizeAiZoneConfig(null);
  let open=false,busy=false,listening=false,recognition=null,speechToken=0,idleTimer=null,anticTimer=null,anticClearTimer=null,activeAudio=null,activeMode='general';
  const THREAD_KEY='totus_ai_bubble_thread_v3:';
@@ -613,12 +613,13 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function personalMascot(){
   try{
    const saved=JSON.parse(localStorage.getItem('totus_ai_user_mascot_v1:'+threadOwner)||'{}');
-   const keys=['mascot_style','mascot_size','label','proactive_alerts','voice_enabled','voice_name','voice_rate'];
+   const keys=['mascot_style','mascot_size','label','mascot_role','proactive_alerts','voice_enabled','voice_name','voice_rate'];
    return Object.fromEntries(keys.filter(key=>Object.hasOwn(saved,key)).map(key=>[key,saved[key]]));
   }catch{return {};}
  }
  async function selectBaseTab(tab){
   if(!panel)return;
+  taskCalendar?.dispose();
   baseTab=tab;
   const stamp=++operationsStamp,owner=threadOwner,ops=panel.querySelector('[data-bubble-ops]');
   const chat=tab==='chat';
@@ -641,8 +642,8 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    if(tab==='tasks'){
     const rows=loadTasks?await loadTasks(owner):[];
     markup='<h3>Tareas de la IA</h3>'+(openTask&&canUse('tareas','create')?'<button class="btn primary" data-ops-action="task">Nueva tarea para la IA</button>':'')+
-     (canUse('tareas','view')?'<button class="btn secondary" data-ops-action="calendar">Abrir calendario de Tareas</button>':'')+
-     (rows.length?'<ul class="totus-ai-nb-list">'+rows.map(row=>'<li><span><b>'+esc(row.title)+'</b> · '+esc(row.scheduled_on)+'</span></li>').join('')+'</ul>':'<p>No hay tareas de la IA visibles en el periodo.</p>');
+     (taskCalendar&&canUse('tareas','view')?'<button class="btn secondary" data-ops-action="calendar">Calendario personal</button><div data-bubble-task-calendar hidden></div>':'')+
+     (rows.length?'<ul class="totus-ai-nb-list">'+rows.map(row=>'<li><span><b>'+esc(row.title)+'</b> · '+esc(row.scheduled_on)+(row.state==='done'&&row.result?' · '+esc(row.result):'')+'</span></li>').join('')+'</ul>':'<p>No hay tareas de la IA visibles en el periodo.</p>');
    }
    if(tab==='notebook'){
     const result=noteSection==='avisos'?null:await memoryAction?.(owner,{action:'memory_list'});
@@ -673,12 +674,18 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    return true;
   }
   const action=target.closest('[data-ops-action]')?.dataset.opsAction;
+  if(action==='calendar'&&taskCalendar&&canUse('tareas','view')){
+   const host=panel.querySelector('[data-bubble-task-calendar]');
+   host.hidden=false;
+   taskCalendar.mount(host);
+   positionElements();
+   return true;
+  }
   if(action){
    open=false;panel.hidden=true;stopVoice();
    if(action==='import')await onImport?.();
    if(action==='products')onNavigate('productos');
    if(action==='zone'&&canConfigure())onNavigate('zona_ia');
-   if(action==='calendar')onNavigate('tareas');
    if(action==='task')await openTask?.();
    return true;
   }
@@ -735,7 +742,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const headMascot=panel?.querySelector('[data-bubble-mascot]');
   if(headMascot)headMascot.innerHTML=mascotMarkup(style,'idle',false);
   const labelEl=fab?.querySelector('[data-bubble-label]');
-  if(labelEl)labelEl.textContent=config.bubble.label||config.identity_name||'Totus IA';
+  if(labelEl)labelEl.textContent=[config.bubble.label||config.identity_name||'Totus IA',config.bubble.mascot_role].filter(Boolean).join(' · ');
   const titleEl=panel?.querySelector('[data-bubble-title]');
   if(titleEl)titleEl.textContent=config.identity_name||'Totus IA';
   const voiceBtn=panel?.querySelector('[data-bubble-voice]');
@@ -1448,6 +1455,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  }
 
  function destroy(){
+  taskCalendar?.reset();
   threadRevision++;
   operationsStamp++;
   operationBusy=false;

@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
-import {PIPER_VOICES} from './piper-tts.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
+import {esc} from './utils.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
+import {PIPER_VOICES} from './piper-tts.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -41,6 +41,7 @@ export function extractMascotSettings(config){
   mascot_style:b.mascot_style||'cat_real',
   mascot_size:Number(b.mascot_size)||128,
   label:b.label||'Totus IA',
+  mascot_role:b.mascot_role||'',
   proactive_alerts:b.proactive_alerts!==false,
   voice_enabled:b.voice_enabled===true,
   voice_name:b.voice_name||'piper:female',
@@ -64,6 +65,9 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
     </label>
     <label>Nombre visible
      <input type="text" maxlength="40" data-ms-field="label" value="${esc(s.label)}">
+    </label>
+    <label>Rol visible
+     <input type="text" maxlength="80" data-ms-field="mascot_role" value="${esc(s.mascot_role)}">
     </label>
     <label>Tamaño (${s.mascot_size} px)
      <input type="range" min="80" max="200" step="4" data-ms-field="mascot_size" value="${s.mascot_size}">
