@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
-import {WEBSITE_CHOICES} from './website-registry.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
-import {normalizeProductImage} from './productos-image-editor.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
-import {validateProductDraft} from './product-import-validate.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import {esc} from './utils.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {WEBSITE_CHOICES} from './website-registry.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {normalizeProductImage} from './productos-image-editor.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {validateProductDraft} from './product-import-validate.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();

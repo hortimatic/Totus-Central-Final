@@ -241,6 +241,7 @@
 .totus-ai-bubble-panel{
  box-sizing:border-box;
  width:min(480px,calc(var(--ai-visible-width,100vw) - 24px));
+ height:min(640px,calc(var(--ai-visible-height,100dvh) - 24px));
  max-height:min(700px,calc(var(--ai-visible-height,100dvh) - 24px));
  overflow:auto;
 }
@@ -312,6 +313,16 @@
 }
 .totus-ai-bubble-panel {
   z-index: 40;
+}
+.totus-ai-resize{position:absolute;z-index:6;touch-action:none}
+.totus-ai-resize-n{top:0;left:10px;right:10px;height:6px;cursor:ns-resize}
+.totus-ai-resize-s{bottom:0;left:10px;right:10px;height:6px;cursor:ns-resize}
+.totus-ai-resize-e{top:10px;bottom:10px;right:0;width:6px;cursor:ew-resize}
+.totus-ai-resize-w{top:10px;bottom:10px;left:0;width:6px;cursor:ew-resize}
+.totus-ai-resize-nw{top:0;left:0;width:12px;height:12px;cursor:nwse-resize}
+.totus-ai-resize-ne{top:0;right:0;width:12px;height:12px;cursor:nesw-resize}
+.totus-ai-resize-sw{bottom:0;left:0;width:12px;height:12px;cursor:nesw-resize}
+.totus-ai-resize-se{bottom:0;right:0;width:12px;height:12px;cursor:nwse-resize
 }
 
 .totus-ai-mascot {

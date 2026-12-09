@@ -1,9 +1,10 @@
-import {esc} from './utils.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import {esc} from './utils.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
 
 const POS_KEY='totus-ai-bubble-pos';
+const SIZE_KEY='totus-ai-bubble-size';
 const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['notebook','Cuaderno'],['actions','Acciones']];
 const PHOTO_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas','cat','rottweiler','ferret','turtle']);
 const POSE_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas']);
@@ -162,7 +163,7 @@ async function removeUniformBgCanvas(dataUrl){
 
 export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,loadThread=null,saveThread=null,refreshConfig=null,canUse=()=>true,memoryAction=null,loadTasks=null,openTask=null,taskCalendar=null,onImport=null,voiceEngine={speakPiper,playPiperAudio}}){
  let root=null,fab=null,panel=null,config=normalizeAiZoneConfig(null);
- let open=false,busy=false,listening=false,recognition=null,speechToken=0,idleTimer=null,anticTimer=null,anticClearTimer=null,activeAudio=null,activeMode='general';
+ let open=false,resizing=false,busy=false,listening=false,recognition=null,speechToken=0,idleTimer=null,anticTimer=null,anticClearTimer=null,activeAudio=null,activeMode='general';
  const THREAD_KEY='totus_ai_bubble_thread_v3:';
  let threadOwner=null,threadRevision=0,threadLoadedRemote=false,serverRevision=null,privateChat=false;
  let messages=[],alerts=[],pendingFiles=[];
@@ -414,6 +415,14 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   return null;
  }
  function savePos(pos){try{localStorage.setItem(POS_KEY+':'+threadOwner,JSON.stringify(pos));}catch{}}
+ function loadPanelSize(){
+  try{
+   const raw=JSON.parse(localStorage.getItem(SIZE_KEY+':'+threadOwner)||'null');
+   if(raw&&Number.isFinite(raw.w)&&Number.isFinite(raw.h))return {w:Math.max(300,Math.min(960,raw.w)),h:Math.max(280,Math.min(1000,raw.h))};
+  }catch{}
+  return null;
+ }
+ function savePanelSize(sz){try{localStorage.setItem(SIZE_KEY+':'+threadOwner,JSON.stringify(sz));}catch{}}
  function resetPosition(){try{localStorage.removeItem(POS_KEY+':'+threadOwner);}catch{}positionElements();}
 
  function clampPos(x,y){
@@ -454,12 +463,15 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   if(!overridePos)pos=avoidSaveOverlap(pos,w,h);
   fab.style.left=pos.x+'px';
   fab.style.top=pos.y+'px';
-  if(panel&&!panel.hidden){
+  if(panel&&!panel.hidden&&!resizing){
    const viewport=window.visualViewport;
    const visible={left:viewport?.offsetLeft||0,top:viewport?.offsetTop||0,
     width:viewport?.width||window.innerWidth,height:viewport?.height||window.innerHeight};
    panel.style.setProperty('--ai-visible-width',visible.width+'px');
    panel.style.setProperty('--ai-visible-height',visible.height+'px');
+   const savedSize=loadPanelSize();
+   const prefW=savedSize?savedSize.w:480;
+   const prefH=savedSize?savedSize.h:640;
    const margin=12,gap=14;
    const poseScale=Math.max(1,parseFloat(fab.style.getPropertyValue('--ai-pose-scale'))||1);
    const extraTop=Math.round(h*(poseScale-1));
@@ -471,13 +483,15 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const spaceBelow=Math.max(0,bottom-(pos.y+h+gap));
    const spaceLeft=Math.max(0,mLeft-gap-left);
    const spaceRight=Math.max(0,right-(mRight+gap));
-   const fullH=Math.min(700,bottom-top);
+   const fullH=Math.min(prefH,bottom-top);
    const bestV=Math.max(spaceAbove,spaceBelow);
    const bestH=Math.max(spaceLeft,spaceRight);
    let x,y;
-   if(bestV>=fullH||(bestH<480&&(bestV>=300||(bestV>=240&&bestH<280)))){
+   if(bestV>=fullH||(bestH<prefW&&(bestV>=300||(bestV>=240&&bestH<280)))){
     const placeAbove=spaceAbove>=300||spaceAbove>=spaceBelow;
-    const maxH=Math.min(700,placeAbove?spaceAbove:spaceBelow);
+    const maxH=Math.min(prefH,placeAbove?spaceAbove:spaceBelow);
+    panel.style.width=savedSize?Math.min(prefW,right-left)+'px':'';
+    panel.style.height=savedSize?maxH+'px':'';
     panel.style.maxWidth='';
     panel.style.maxHeight=maxH+'px';
     const pw=panel.offsetWidth,ph=panel.offsetHeight;
@@ -486,16 +500,21 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     y=placeAbove?mTop-gap-ph:pos.y+h+gap;
    }else if(bestH>=280){
     const placeLeft=spaceLeft>=spaceRight;
-    const maxW=Math.min(480,placeLeft?spaceLeft:spaceRight);
-    const maxH=Math.min(700,bottom-top);
+    const maxW=Math.min(prefW,placeLeft?spaceLeft:spaceRight);
+    const maxH=Math.min(prefH,bottom-top);
+    panel.style.width=savedSize?maxW+'px':'';
+    panel.style.height=savedSize?maxH+'px':'';
     panel.style.maxWidth=maxW+'px';
     panel.style.maxHeight=maxH+'px';
     const pw=panel.offsetWidth,ph=panel.offsetHeight;
     x=placeLeft?mLeft-gap-pw:mRight+gap;
     y=Math.max(top,Math.min(bottom-ph,pos.y+h-ph));
    }else{
+    const maxH=Math.min(prefH,bottom-top);
+    panel.style.width=savedSize?Math.min(prefW,right-left)+'px':'';
+    panel.style.height=savedSize?maxH+'px':'';
     panel.style.maxWidth='';
-    panel.style.maxHeight=Math.min(700,bottom-top)+'px';
+    panel.style.maxHeight=maxH+'px';
     const pw=panel.offsetWidth,ph=panel.offsetHeight;
     const prefX=pos.x+w/2>visible.left+visible.width/2?pos.x+w-pw:pos.x;
     x=Math.max(left,Math.min(right-pw,prefX));
@@ -1007,6 +1026,14 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     <span class="totus-ai-bubble-badge" data-bubble-badge hidden>0</span>
    </button>
    <section class="totus-ai-bubble-panel" data-bubble-panel hidden aria-label="Asistenta Totus IA">
+    <div class="totus-ai-resize totus-ai-resize-n" data-resize="n"></div>
+    <div class="totus-ai-resize totus-ai-resize-s" data-resize="s"></div>
+    <div class="totus-ai-resize totus-ai-resize-e" data-resize="e"></div>
+    <div class="totus-ai-resize totus-ai-resize-w" data-resize="w"></div>
+    <div class="totus-ai-resize totus-ai-resize-nw" data-resize="nw"></div>
+    <div class="totus-ai-resize totus-ai-resize-ne" data-resize="ne"></div>
+    <div class="totus-ai-resize totus-ai-resize-sw" data-resize="sw"></div>
+    <div class="totus-ai-resize totus-ai-resize-se" data-resize="se"></div>
     <header class="totus-ai-bubble-head">
      <div class="totus-ai-bubble-head-left">
       <span class="totus-ai-mascot" data-bubble-mascot></span>
@@ -1084,6 +1111,45 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    panel.hidden=!open;
    resetIdleTimer();
    if(open){privateChat=false;void selectBaseTab('chat');void refreshThread();positionElements();panel.querySelector('[data-bubble-input]')?.focus();}
+  });
+
+  panel.addEventListener('pointerdown',e=>{
+   const handle=e.target.closest('[data-resize]');
+   if(!handle||e.button!==0)return;
+   e.preventDefault();e.stopPropagation();
+   const dir=handle.dataset.resize,r=panel.getBoundingClientRect();
+   const sx=e.clientX,sy=e.clientY;
+   const vp=window.visualViewport;
+   const vLeft=(vp?.offsetLeft||0)+12,vTop=(vp?.offsetTop||0)+12;
+   const vRight=(vp?.offsetLeft||0)+(vp?.width||window.innerWidth)-12;
+   const vBottom=(vp?.offsetTop||0)+(vp?.height||window.innerHeight)-12;
+   const minW=Math.min(300,vRight-vLeft),minH=Math.min(280,vBottom-vTop);
+   resizing=true;
+   handle.setPointerCapture(e.pointerId);
+   const onMove=ev=>{
+    const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    let L=r.left,T=r.top,R=r.right,B=r.bottom;
+    if(dir.includes('e'))R=Math.min(vRight,Math.max(L+minW,r.right+dx));
+    if(dir.includes('w'))L=Math.max(vLeft,Math.min(R-minW,r.left+dx));
+    if(dir.includes('s'))B=Math.min(vBottom,Math.max(T+minH,r.bottom+dy));
+    if(dir.includes('n'))T=Math.max(vTop,Math.min(B-minH,r.top+dy));
+    const nw=Math.min(960,R-L),nh=Math.min(1000,B-T);
+    if(dir.includes('w'))L=R-nw;
+    if(dir.includes('n'))T=B-nh;
+    panel.style.left=L+'px';panel.style.top=T+'px';
+    panel.style.width=nw+'px';panel.style.height=nh+'px';
+    panel.style.maxWidth=nw+'px';panel.style.maxHeight=nh+'px';
+   };
+   const onUp=()=>{
+    resizing=false;
+    handle.removeEventListener('pointermove',onMove);
+    handle.removeEventListener('pointerup',onUp);
+    handle.removeEventListener('pointercancel',onUp);
+    savePanelSize({w:Math.round(panel.offsetWidth),h:Math.round(panel.offsetHeight)});
+   };
+   handle.addEventListener('pointermove',onMove);
+   handle.addEventListener('pointerup',onUp);
+   handle.addEventListener('pointercancel',onUp);
   });
 
   panel.addEventListener('dragover',e=>{e.preventDefault();panel.classList.add('drag-over');});
