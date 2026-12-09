@@ -1,8 +1,9 @@
-import {bindChatViewport} from './chat-viewport.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
+import {bindChatViewport} from './chat-viewport.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {storeDisplayName} from './utils.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chatIcons={'mobile-channels':'←','channel-files':'▱','search-toggle':'⌕','refresh':'↻'};
 const chatButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-chat="'+action+'" '+attrs+(chatIcons[action]&&!attrs.includes('title=')?' title="'+esc(label)+'"':'')+'>'+(chatIcons[action]?'<span class="chat-action-icon" aria-hidden="true">'+chatIcons[action]+'</span><span class="chat-action-label">'+esc(label)+'</span>':esc(label))+'</button>';
@@ -51,7 +52,7 @@ export function createTeamChat({rpc:rawRpc,actor,can=()=>true,onError=()=>{},con
  const onReadScroll=e=>{if(e.target.matches?.('.chat-messages'))scheduleRead();};
  const onVisible=()=>{if(document.visibilityState==='visible')scheduleRead();};
  const acceptFiles='.pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.docx,.csv,.txt,.md,.zip';
- const person=email=>email==='automatizaciones@totuscentral.invalid'?'Avisos de PrestaShop':email==='chatgpt@totuscentral.invalid'?'ChatGPT':data.directory.find(p=>p.email===email)?.name||data.members.find(p=>p.email===email)?.display_name||email;
+ const person=email=>email==='automatizaciones@totuscentral.invalid'?'Avisos de PrestaShop':email==='chatgpt@totuscentral.invalid'?'ChatGPT':storeDisplayName(data.directory.find(p=>p.email===email)?.name||data.members.find(p=>p.email===email)?.display_name)||email;
  const fileSize=value=>Number(value)<1048576?Math.ceil(Number(value)/1024)+' KB':(Number(value)/1048576).toFixed(1).replace('.',',')+' MB';
  function fileHtml(f,mine){
   const id='data-file="'+esc(f.id)+'"';

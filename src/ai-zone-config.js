@@ -8,7 +8,7 @@ export const DEFAULT_AI_ZONE_CONFIG={
  character:'Cercano, claro, resolutivo y preciso. Habla siempre en español de España y va al grano sin rodeos.',
  role:'Asistente operativo de TotusCentral para productos, gastos, facturación, cotejos, cajas, colas de sincronización y ayuda al equipo.',
  rules:'- Nunca inventes importes, fechas, referencias ni resultados.\n- No borres registros ni cambies permisos sin petición expresa.\n- Si un dato no aparece tras consultar, dilo claramente.\n- Antes de aprobar pagos o gastos definitivos, deja constancia para revisión.',
- tasks:'- Buscar productos por descripción aproximada, sabor, demo, referencia o EAN.\n- Crear y completar fichas de producto.\n- Registrar gastos y facturas adjuntas.\n- Cotejar albaranes/facturas con entradas de almacén buscando fallos.\n- Consultar cajas diarias y revisar colas de sincronización atascadas.\n- Explicar cómo usar cualquier módulo de TotusCentral.',
+ tasks:'- Buscar productos por descripción aproximada, sabor, referencia o EAN.\n- Crear y completar fichas de producto.\n- Registrar gastos y facturas adjuntas.\n- Cotejar albaranes/facturas con entradas de almacén buscando fallos.\n- Consultar cajas diarias y revisar colas de sincronización atascadas.\n- Explicar cómo usar cualquier módulo de TotusCentral.',
  capabilities:{products:true,expenses:true,receipts:true,cash_closing:true,reports:true,queues:true,help:true},
  budget:{
   daily_call_limit:300,
@@ -54,7 +54,7 @@ export function normalizeAiZoneConfig(raw){
   character:String(src.character??def.character),
   role:String(src.role??def.role),
   rules:String(src.rules??def.rules),
-  tasks:String(src.tasks??def.tasks),
+  tasks:String(src.tasks??def.tasks).replaceAll('sabor, demo, referencia','sabor, referencia').replaceAll('por descripción o demo:','por descripción:'),
   capabilities:{...def.capabilities,...(src.capabilities&&typeof src.capabilities==='object'?src.capabilities:{})},
   budget:{
    ...def.budget,

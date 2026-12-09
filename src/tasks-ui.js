@@ -1,6 +1,6 @@
-import {capitalize,storeDisplayName} from './utils.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {fieldHelp} from './components.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
+import {capitalize,storeDisplayName} from './utils.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {fieldHelp} from './components.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,label,selected)=>'<option value="'+esc(v)+'" '+(String(v??'')===String(selected??'')?'selected':'')+'>'+esc(label)+'</option>';
 const taskButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-task="'+action+'" '+attrs+'>'+esc(label)+'</button>';
@@ -9,7 +9,7 @@ const display=d=>new Date(d+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numer
 export function createTasks({rpc,actor,can=()=>true,onError=()=>{},onSource=()=>{},confirm=async()=>false}){
  const btn=(label,action,attrs='',kind='secondary')=>{const permission=['new','day-new'].includes(action)?'create':['archive','restore','delete','deleted','delete-archived','recover-deleted'].includes(action)?'delete':action==='edit'?'edit':'view';return can(permission)?taskButton(label,action,attrs,kind):'';};
  let host=null,dialog=null,busy=false,epoch=0,anchor=taskToday(),view='month',filter={store:'',person:'',status:'',query:''},data={rows:[],stores:[],people:[]},timer=null,owner='';
- const person=e=>data.people.find(p=>p.email===e)?.name||e||'Sin asignar';
+ const person=e=>storeDisplayName(data.people.find(p=>p.email===e)?.name)||e||'Sin asignar';
  const store=id=>storeDisplayName(data.stores.find(s=>s.id===id)?.name||'General');
  const row=(id,d)=>data.rows.find(r=>r.task_id===id&&r.scheduled_on===d);
  const visible=()=>taskVisibleRows(data.rows,filter);

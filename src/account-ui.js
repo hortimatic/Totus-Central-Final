@@ -1,15 +1,15 @@
-import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook,mergeLegacyAccountNote} from './account-profile.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {mountAccountNotebook} from './account-notebook-ui.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {taskToday,taskMonth,fetchTasks,TASK_STATES} from './tasks-core.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {esc,fmtDate} from './utils.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {modal,closeModal,btn} from './components.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
-import {prepareChatBackground} from './chat-preferences.js?v=74088bb9e20f9a9fc839dad1a4d6fea30a52a44c';
+import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook,mergeLegacyAccountNote} from './account-profile.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {mountAccountNotebook} from './account-notebook-ui.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {taskToday,taskMonth,fetchTasks,TASK_STATES} from './tasks-core.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {esc,fmtDate,storeDisplayName} from './utils.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {modal,closeModal,btn} from './components.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
+import {prepareChatBackground} from './chat-preferences.js?v=dbfee205523978eb03815e451d2890132cd2e6ad';
 
 export function accountValues(input={}){
  const photo=typeof input.photo==='string'&&input.photo.length<=350000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(input.photo)?input.photo:'';
  return {...accountProfileFields(input),notebook:accountNotebook(input.notebook||[]),display_name:String(input.display_name||'').trim().slice(0,90),phone:String(input.phone||'').trim().slice(0,40),photo,notes:Array.from(String(input.notes||'')).slice(0,10000).join('')};
 }
-const displayName=(values,user)=>values.display_name||user?.full_name||user?.email||'Mi cuenta';
+const displayName=(values,user)=>storeDisplayName(values.display_name||user?.full_name)||user?.email||'Mi cuenta';
 function badge(values,name){
  return values.photo?'<img src="'+esc(values.photo)+'" alt="">':'<span aria-hidden="true">'+esc(name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</span>';
 }
