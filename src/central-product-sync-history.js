@@ -1,4 +1,4 @@
-import {esc} from './utils.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {esc} from './utils.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d';
 const h=value=>esc(String(value??''));
 const labels={pending:'Pendiente',running:'Comprobando',conflict:'Conflicto: revisar',needs_configuration:'Requiere revisión',uncertain:'Resultado por comprobar',completed:'Comprobado en la web',cancelled:'Envío retirado'};
 const formatDate=iso=>{if(!iso)return '';const d=new Date(iso);return Number.isNaN(d.getTime())?String(iso):d.toLocaleString('es-ES',{timeZone:'Europe/Madrid'});};

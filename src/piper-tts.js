@@ -16,7 +16,7 @@ const sessions=new Map();
 
 async function getPiper(){
  if(!piperMod){
-  piperMod=await import('./vendor/piper/piper-tts-web.js?v=66141021c4f159a51a1fe67434c744541354d9cc');
+  piperMod=await import('./vendor/piper/piper-tts-web.js?v=22e045f90505ce88132ae3fb8e7e283b4beb854d');
  }
  return piperMod;
 }
@@ -49,7 +49,11 @@ export async function speakPiper(text,voiceId='piper:female',onProgress=null){
 export function playPiperAudio({wav,pitchFactor=1.0},userRate=1.0,onEnded=null,onError=null){
  const url=URL.createObjectURL(wav);
  const audio=new Audio(url);
- audio.playbackRate=Math.min(1.5,Math.max(0.75,pitchFactor*(Number(userRate)||1.0)));
+ const shiftPitch=Math.abs((Number(pitchFactor)||1.0)-1.0)>0.01;
+ if('preservesPitch' in audio)audio.preservesPitch=!shiftPitch;
+ if('mozPreservesPitch' in audio)audio.mozPreservesPitch=!shiftPitch;
+ if('webkitPreservesPitch' in audio)audio.webkitPreservesPitch=!shiftPitch;
+ audio.playbackRate=Math.min(1.4,Math.max(0.75,(Number(pitchFactor)||1.0)*(Number(userRate)||1.0)));
  audio.onended=()=>{URL.revokeObjectURL(url);onEnded?.();};
  audio.onerror=()=>{URL.revokeObjectURL(url);onError?.();};
  return audio;

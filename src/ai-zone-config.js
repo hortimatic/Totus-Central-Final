@@ -28,6 +28,7 @@ export const DEFAULT_AI_ZONE_CONFIG={
   voice_enabled:false,
   voice_name:'piper:female',
   voice_rate:1.0,
+  voice_pitch:1.0,
   quick_actions:[
    {label:'Buscar producto',prompt:'Busca un producto por descripción o demo: '},
    {label:'Consultar cajas',prompt:'¿Cómo están las cajas de hoy?'},
@@ -72,6 +73,7 @@ export function normalizeAiZoneConfig(raw){
    voice_enabled:bubble.voice_enabled===true,
    voice_name:String(bubble.voice_name||def.bubble.voice_name).slice(0,160),
    voice_rate:Number.isFinite(Number(bubble.voice_rate))?Math.min(1.5,Math.max(0.7,Number(bubble.voice_rate))):def.bubble.voice_rate,
+   voice_pitch:Number.isFinite(Number(bubble.voice_pitch))?Math.min(1.35,Math.max(0.75,Number(bubble.voice_pitch))):def.bubble.voice_pitch,
    quick_actions:quick
   }
  };
