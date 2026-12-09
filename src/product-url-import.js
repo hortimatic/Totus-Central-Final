@@ -26,6 +26,11 @@ export function supplierBrowserReading(value,sourceUrl=value?.sourceUrl,now=Date
  * Entrada: URL + tienda (storeId). Salida: borrador completo (plan con PVP,
  * coste neto, margen e impactos por combinación, fields, draft, b2b, photos).
  * Usada por Tarjeta (Crear producto > Importar IA / URL), Burbuja y Chat.
+ * @template T
+ * @param {(body: Record<string, unknown>, headers?: Record<string, string>) => Promise<T>} invoke
+ * @param {{sourceUrl?: string, storeId?: string|null, removeBackground?: string,
+ * catalogContext?: unknown, userHints?: unknown, browserReading?: unknown, requestId?: string|null,
+ * delegatedActorId?: string|null, delegatedJobId?: string|null, delegation?: string}} [options]
  */
 export async function importProductFromUrl(
   invoke,

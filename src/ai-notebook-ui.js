@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {PIPER_VOICES} from './piper-tts.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
+import {esc} from './utils.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {PIPER_VOICES} from './piper-tts.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -14,9 +14,11 @@ export const MASCOT_CHOICES=[
 
 export const NOTEBOOK_SECTIONS=[
  {id:'notas',label:'Notas'},
+ {id:'mejoras',label:'Mejoras'},
  {id:'avisos',label:'Avisos y mantenimiento'},
  {id:'informes',label:'Informes de fallo'}
 ];
+export const improvementPrefix='Mejora: ';
 
 export function formatFailureReport({title='',moduleName='',symptom='',impact='',cause='',steps=''}={}){
  const t=String(title||'Incidencia sin título').trim();
@@ -177,7 +179,15 @@ export function renderAiNotebookPanel({
 }={}){
  const tabs=NOTEBOOK_SECTIONS.map(s=>`<button type="button" class="totus-ai-bubble-mode ${section===s.id?'active':''}" data-nb-tab="${s.id}">${esc(s.label)}</button>`).join('');
  let body='';
- if(section==='notas'){
+ if(section==='mejoras'){
+  body=`
+   <div class="totus-ai-nb-form">
+    <input type="text" data-nb-note-input placeholder="Proponer una mejora…" maxlength="480">
+    <button type="button" class="btn primary" data-nb-add-note>Guardar mejora</button>
+   </div>
+   ${notes.length?`<ul class="totus-ai-nb-list">${notes.map(n=>`<li><span>${esc(n.content.slice(improvementPrefix.length))}</span><button type="button" aria-label="Eliminar mejora" data-nb-del-note="${esc(n.id)}">✕</button></li>`).join('')}</ul>`:'<p class="small muted">Sin mejoras registradas.</p>'}
+  `;
+ }else if(section==='notas'){
   body=`
    <div class="totus-ai-nb-form">
     <input type="text" data-nb-note-input placeholder="Añadir nota al cuaderno de la IA…" maxlength="500">

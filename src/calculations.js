@@ -69,6 +69,10 @@ export function validateInvoiceSettlement(total,amount,status,date,today){
  return true;
 }
 
+export const netFromGross=(gross,vat)=>gross/(1+vat/100);
+export const grossFromNet=(net,vat,surcharge=0)=>net*(1+vat/100+surcharge/100);
+export const marginPercent=(sale,cost)=>sale===0?null:(sale-cost)/sale*100;
+
 export function quickPriceStudy({cost=0,pvp=0,competitor=0,discount=0,vat=21,re=5.2}={}){
  cost=parseDecimal(cost);pvp=parseDecimal(pvp);competitor=parseDecimal(competitor);
  discount=parseDecimal(discount);
@@ -78,12 +82,12 @@ export function quickPriceStudy({cost=0,pvp=0,competitor=0,discount=0,vat=21,re=
  for(const [label,value] of [['Descuento',discount],['IVA',vat],['Recargo',re]])
   if(value<0||value>100)throw new Error(label+': indica un porcentaje entre 0 y 100.');
  const finalSale=pvp*(1-discount/100);
- const saleNet=finalSale/(1+vat/100);
- const costReal=cost*(1+vat/100+re/100);
+ const saleNet=netFromGross(finalSale,vat);
+ const costReal=grossFromNet(cost,vat,re);
  // Recargo de equivalencia: purchase VAT and RE are not recoverable.
  // Economic margin is the gross amount collected minus the actual purchase outflow.
  const margin=finalSale-costReal;
- const marginPct=finalSale>0?margin/finalSale*100:0;
+ const marginPct=marginPercent(finalSale,costReal)??0;
  const competitorDiff=competitor>0?finalSale-competitor:null;
  if(![finalSale,saleNet,costReal,margin,marginPct].every(Number.isFinite)||(competitorDiff!==null&&!Number.isFinite(competitorDiff)))
   throw new Error('Los importes son demasiado grandes para calcular un resultado válido.');

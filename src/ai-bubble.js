@@ -1,12 +1,12 @@
-import {esc} from './utils.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {formatProductImportPrice} from './product-url-import.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
+import {esc} from './utils.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {formatProductImportPrice} from './product-url-import.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
-const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['notebook','Cuaderno'],['actions','Acciones']];
+const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['calendar','Calendario'],['notebook','Cuaderno'],['actions','Acciones']];
 const PHOTO_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas','cat','rottweiler','ferret','turtle']);
 const POSE_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas']);
 const SEATED_MASCOTS=new Set();
@@ -176,19 +176,24 @@ async function removeUniformBgCanvas(dataUrl){
  });
 }
 
-export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,loadThread=null,saveThread=null,refreshConfig=null,canUse=()=>true,memoryAction=null,loadTasks=null,openTask=null,taskCalendar=null,onImport=null,voiceEngine={speakPiper,playPiperAudio}}){
+export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,loadThread=null,saveThread=null,refreshConfig=null,canUse=()=>true,memoryAction=null,loadTasks=null,openTask=null,taskCalendar=null,onImport=null,mascotStore=null,voiceEngine={speakPiper,playPiperAudio}}){
  let root=null,fab=null,panel=null,config=normalizeAiZoneConfig(null);
  let open=false,resizing=false,busy=false,listening=false,recognition=null,speechToken=0,idleTimer=null,anticTimer=null,anticClearTimer=null,activeAudio=null,activeMode='general';
  const THREAD_KEY='totus_ai_bubble_thread_v3:';
  let threadOwner=null,threadRevision=0,threadLoadedRemote=false,serverRevision=null,privateChat=false;
  let messages=[],alerts=[],pendingFiles=[];
  let zoneConfig=config,baseTab='chat',noteSection='notas',operationsStamp=0,operationBusy=false;
+ let mascotPreferences={config:{},revision:0},mascotLoading=null;
  function setThreadOwner(owner){
   if(threadOwner===owner)return;
   destroy();
   threadOwner=owner;
   if(!owner)return;
   try{const saved=JSON.parse(localStorage.getItem(THREAD_KEY+owner)||'null');if(Array.isArray(saved))messages=saved.slice(-40);}catch{}
+  if(mascotStore){
+   const stamp=threadRevision;
+   mascotLoading=loadPersonalMascot(owner,stamp).catch(()=>{});
+  }
  }
  function persistThread(){
   const owner=threadOwner;
@@ -707,12 +712,27 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  }
 
 
- function personalMascot(){
-  try{
-   const saved=JSON.parse(localStorage.getItem('totus_ai_user_mascot_v1:'+threadOwner)||'{}');
+ function personalMascot(){return mascotPreferences.config;}
+ async function loadPersonalMascot(owner,stamp){
+  const active=()=>owner===threadOwner&&stamp===threadRevision;
+  const legacyKey='totus_ai_user_mascot_v1:'+owner;
+  let saved=await mascotStore(owner);
+  if(!active())return;
+  if(!Number.isSafeInteger(saved?.revision)||!saved.config)throw Error('No se pudieron leer los ajustes personales.');
+  if(saved.revision===0){
+   let previous={};
+   try{previous=JSON.parse(localStorage.getItem(legacyKey)||'{}')||{};}catch{}
    const keys=['mascot_style','mascot_size','label','mascot_role','mascot_outfit','proactive_alerts','voice_enabled','voice_name','voice_rate','mascot_schedules'];
-   return Object.fromEntries(keys.filter(key=>Object.hasOwn(saved,key)).map(key=>[key,saved[key]]));
-  }catch{return {};}
+   const values=Object.fromEntries(keys.filter(key=>Object.hasOwn(previous,key)).map(key=>[key,previous[key]]));
+   if(Object.keys(values).length){
+    try{saved=await mascotStore(owner,values,0);}catch{saved=await mascotStore(owner);}
+   }
+  }
+  if(!active())return;
+  if(!Number.isSafeInteger(saved?.revision)||!saved.config)throw Error('No se pudieron leer los ajustes personales.');
+  mascotPreferences=saved;
+  if(saved.revision>0)try{localStorage.removeItem(legacyKey);}catch{}
+  updateConfig(zoneConfig);
  }
  async function selectBaseTab(tab){
   if(!panel)return;
@@ -746,17 +766,22 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    if(tab==='tasks'){
     const rows=loadTasks?await loadTasks(owner):[];
     markup='<h3>Tareas de la IA</h3>'+(openTask&&canUse('tareas','create')?'<button class="btn primary" data-ops-action="task">Nueva tarea para la IA</button>':'')+
-     (taskCalendar&&canUse('tareas','view')?'<button class="btn secondary" data-ops-action="calendar">Calendario personal</button><div data-bubble-task-calendar hidden></div>':'')+
-     (rows.length?'<ul class="totus-ai-nb-list">'+rows.map(row=>'<li><span><b>'+esc(row.title)+'</b> · '+esc(row.scheduled_on)+(row.state==='done'&&row.result?' · '+esc(row.result):'')+'</span></li>').join('')+'</ul>':'<p>No hay tareas de la IA visibles en el periodo.</p>');
+     (rows.length?'<ul class="totus-ai-nb-list">'+rows.map(row=>'<li><span><b>'+esc(row.title)+'</b> · '+esc(row.scheduled_on)+(row.starts_time?' · '+esc(row.starts_time):'')+(row.state==='done'&&row.result?' · '+esc(row.result):'')+'</span>'+
+      (row.executable&&memoryAction?'<button class="btn secondary" data-run-task="'+esc(row.task_id)+'" data-run-date="'+esc(row.scheduled_on)+'">Ejecutar</button>':'')+'</li>').join('')+'</ul>':'<p>No hay tareas de la IA visibles en el periodo.</p>');
+   }
+   if(tab==='calendar'){
+    markup=taskCalendar&&canUse('tareas','view')?'<div data-bubble-task-calendar></div>':'<p>Tu cuenta no tiene acceso al calendario.</p>';
    }
    if(tab==='notebook'){
     const result=noteSection==='avisos'?null:await memoryAction?.(owner,{action:'memory_list'});
     if(noteSection!=='avisos'&&!memoryAction)throw Error('El cuaderno no está disponible.');
     const rows=Array.isArray(result?.memories)?result.memories.filter(row=>row.scope==='user'):[];
-    markup=renderAiNotebookPanel({section:noteSection,notes:rows.filter(row=>['nota','regla','proveedor','hecho','preferencia'].includes(row.category)),reports:rows.filter(row=>row.category==='incidencia'),alerts});
+    const notes=rows.filter(row=>['nota','regla','proveedor','hecho','preferencia'].includes(row.category));
+    markup=renderAiNotebookPanel({section:noteSection,notes:notes.filter(row=>String(row.content||'').startsWith(improvementPrefix)===(noteSection==='mejoras')),reports:rows.filter(row=>row.category==='incidencia'),alerts});
    }
    if(stamp!==operationsStamp||owner!==threadOwner)return;
    ops.innerHTML=markup;
+   if(tab==='calendar'&&taskCalendar&&canUse('tareas','view'))taskCalendar.mount(ops.querySelector('[data-bubble-task-calendar]'));
    positionElements();
   }catch(error){if(stamp===operationsStamp&&owner===threadOwner)ops.innerHTML='<p role="alert">'+esc(error?.message||'No se pudo completar la consulta.')+'</p>';}
  }
@@ -818,6 +843,10 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    return true;
   }
   if(target.closest('[data-mascot-save]')){
+   const owner=threadOwner,stamp=threadRevision;
+   const button=target.closest('[data-mascot-save]');
+   if(button.disabled)return true;
+   button.disabled=true;
    const settings=panel.querySelector('[data-mascot-settings]');
    const values=Object.fromEntries([...settings.querySelectorAll('[data-ms-field]')].map(field=>[field.dataset.msField,field.type==='checkbox'?field.checked:(field.dataset.msField==='mascot_size'||field.dataset.msField==='voice_rate')?Number(field.value):field.value]));
    const schedules={...(config.bubble?.mascot_schedules&&typeof config.bubble.mascot_schedules==='object'?config.bubble.mascot_schedules:{})};
@@ -833,22 +862,42 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    });
    values.mascot_schedules=schedules;
    try{
-    localStorage.setItem('totus_ai_user_mascot_v1:'+threadOwner,JSON.stringify(values));
+    if(!mascotStore)throw Error('El guardado de mascota personal no está disponible.');
+    await mascotLoading;
+    if(owner!==threadOwner||stamp!==threadRevision)return true;
+    const saved=await mascotStore(owner,values,mascotPreferences.revision);
+    if(owner!==threadOwner||stamp!==threadRevision)return true;
+    mascotPreferences=saved;
     updateConfig(zoneConfig);
     await selectBaseTab('chat');
-   }catch{
-    const note=document.createElement('p');note.setAttribute('role','alert');note.textContent='No se pudieron guardar los ajustes en este navegador.';settings.append(note);
-   }
+   }catch(error){
+    if(owner===threadOwner&&stamp===threadRevision){
+     const note=document.createElement('p');note.setAttribute('role','alert');note.textContent=error?.message||'No se pudieron guardar los ajustes personales.';settings.append(note);
+    }
+   }finally{button.disabled=false;}
+   return true;
+  }
+  const runTask=target.closest('[data-run-task]');
+  if(runTask){
+   if(runTask.disabled)return true;
+   const owner=threadOwner;
+   const row=runTask.closest('li');
+   row.querySelector('[role="alert"]')?.remove();
+   runTask.disabled=true;
+   try{
+    await memoryAction(owner,{action:'task_execute',task_id:runTask.dataset.runTask,fecha:runTask.dataset.runDate});
+    if(owner===threadOwner&&runTask.isConnected)await selectBaseTab('tasks');
+   }catch(error){
+    if(owner===threadOwner&&runTask.isConnected){
+     const note=document.createElement('span');
+     note.setAttribute('role','alert');
+     note.textContent=error?.message||'No se pudo ejecutar esta tarea.';
+     row.append(note);
+    }
+   }finally{runTask.disabled=false;}
    return true;
   }
   const action=target.closest('[data-ops-action]')?.dataset.opsAction;
-  if(action==='calendar'&&taskCalendar&&canUse('tareas','view')){
-   const host=panel.querySelector('[data-bubble-task-calendar]');
-   host.hidden=false;
-   taskCalendar.mount(host);
-   positionElements();
-   return true;
-  }
   if(action){
    open=false;panel.hidden=true;stopVoice();
    if(action==='import')await onImport?.();
@@ -882,7 +931,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   }else{
    const content=value('[data-nb-note-input]');
    if(!content){ops.querySelector('[data-nb-note-input]').focus();return true;}
-   input={action:'memory_save',scope:'user',category:'nota',content};
+   input={action:'memory_save',scope:'user',category:'nota',content:noteSection==='mejoras'?improvementPrefix+content:content};
   }
   operationBusy=true;mutation.disabled=true;
   try{
@@ -1020,7 +1069,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
      for(let i=0;i<24&&typeof window.totusOpenProductCreateModal!=='function';i++)await new Promise(r=>setTimeout(r,150));
      if(revision===threadRevision&&typeof window.totusOpenProductCreateModal==='function'){
       const url=res.ui_action.url||'';
-      await window.totusOpenProductCreateModal({startImport:Boolean(url),initialImportUrl:url,onImportReview:data=>{
+      await window.totusOpenProductCreateModal({startImport:Boolean(url),initialImportUrl:url,initialDraft:res.ui_action.draft||null,onImportReview:data=>{
        const summary=formatProductImportPrice(data);
        if(!summary||revision!==threadRevision)return;
        messages.push({role:'notice',text:summary});
@@ -1729,6 +1778,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   operationBusy=false;
   baseTab='chat';noteSection='notas';
   threadOwner=null;
+  mascotPreferences={config:{},revision:0};mascotLoading=null;
   config=normalizeAiZoneConfig(null);
   threadLoadedRemote=false;
   serverRevision=null;

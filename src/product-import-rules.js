@@ -1,3 +1,5 @@
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
 // variación, coste y márgenes) se calcula aquí, siempre igual para los mismos
@@ -16,7 +18,7 @@ const round = (value, digits = 6) => {
 export const round2 = value => round(value, 2);
 
 export function importMarginPct(net, cost) {
-  return net > 0 && cost > 0 ? round2(((net - cost) / net) * 100) : null;
+  return net > 0 && cost > 0 ? round2(marginPercent(net,cost)) : null;
 }
 export const num = value => {
   if (value === null || value === undefined || value === '') return null;
@@ -134,15 +136,15 @@ const impactKey = (group, value) => `${canonGroup(group)}|${canonValue(value)}`;
  * @param {{base_price_net?:number, current_pvp?:number, variants?:{attributes:object, pvp?:number, cost_net?:number, priceImpact?:number}[]}} ref
  */
 export function familyPriceTable(ref, taxPct = DEFAULT_TAX_PCT) {
-  const factor = 1 + (num(taxPct) ?? DEFAULT_TAX_PCT) / 100;
+  const vat = num(taxPct) ?? DEFAULT_TAX_PCT;
   const variants = (ref?.variants || []).filter(v => v?.attributes && typeof v.attributes === 'object' && Object.keys(v.attributes).length);
   const nets = variants.map(v => {
     const pvp = positive(v.pvp);
-    return pvp ? pvp / factor : null;
+    return pvp ? netFromGross(pvp,vat) : null;
   });
   let base = positive(ref?.base_price_net);
   if (!base && nets.some(n => n)) base = Math.min(...nets.filter(Boolean));
-  if (!base && positive(ref?.current_pvp)) base = positive(ref.current_pvp) / factor;
+  if (!base && positive(ref?.current_pvp)) base = netFromGross(positive(ref.current_pvp),vat);
   const impacts = {};
   const costs = {};
   const single = variants.every(v => Object.keys(v.attributes).length === 1);
@@ -211,7 +213,6 @@ export function parseManualImpacts(input) {
  */
 export function buildPricePlan({ taxPct, groups = [], reference = null, hints = {}, supplier = {}, familyImpacts = null, aiImpacts = null } = {}) {
   const tax = num(taxPct) ?? DEFAULT_TAX_PCT;
-  const factor = 1 + tax / 100;
   const errors = [];
   const warnings = [];
   if (num(taxPct) === null) warnings.push({ code: 'tax_default', message: `No se ha indicado el IVA; se usa el ${DEFAULT_TAX_PCT} %.` });
@@ -249,11 +250,11 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   const userGross = positive(hints?.priceGross);
   const mode = hints?.priceGrossMode === 'base' ? 'base' : 'max';
   if (userGross) {
-    baseNet = userGross / factor - (mode === 'max' ? maxImpact : 0);
+    baseNet = netFromGross(userGross,tax) - (mode === 'max' ? maxImpact : 0);
     baseSource = mode === 'max' ? 'usuario (PVP de la variación más cara)' : 'usuario (PVP base)';
   } else if (family?.baseNet) {
     const catalogGross = positive(reference?.current_pvp);
-    baseNet = !rows.length && !(reference?.variants || []).length && catalogGross ? catalogGross / factor : family.baseNet;
+    baseNet = !rows.length && !(reference?.variants || []).length && catalogGross ? netFromGross(catalogGross,tax) : family.baseNet;
     baseSource = `catálogo (${family.referenceName})`;
   }
   // Regla de Diego (08/12): el PVP sale SIEMPRE del catálogo de la tienda de destino (o lo pone el usuario).
@@ -292,7 +293,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     return {
       ...r,
       priceNet: priceNet === null ? null : round(priceNet),
-      priceGross: priceNet === null ? null : round2(priceNet * factor),
+      priceGross: priceNet === null ? null : round2(grossFromNet(priceNet,tax)),
       costNet: cost.amount === null ? null : round2(cost.amount),
       costSource: cost.source,
       marginPct
@@ -332,7 +333,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     taxPct: tax,
     priceGrossMode: mode,
     baseNet: baseNet === null ? null : round(baseNet),
-    baseGross: baseNet === null ? null : round2(baseNet * factor),
+    baseGross: baseNet === null ? null : round2(grossFromNet(baseNet,tax)),
     baseSource,
     costNet: simpleCost.amount === null ? null : round2(simpleCost.amount),
     costSource: simpleCost.source,

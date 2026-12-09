@@ -339,7 +339,7 @@
 
 
 body:has(dialog[open]) .totus-ai-bubble-root [data-bubble-fab]{visibility:hidden}
-.totus-ai-bubble-base-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px;border-bottom:1px solid var(--line,#dfe4ec)}
+.totus-ai-bubble-base-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);overflow-x:auto;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line,#dfe4ec)}
 .totus-ai-bubble-base-tabs [aria-selected="true"]{background:var(--ai-bubble-accent);color:#fff}
 .totus-ai-bubble-panel > .totus-ai-bubble-ops{min-height:0;overflow:auto;flex:1 1 auto;padding:12px}
 .totus-ai-bubble-panel > [hidden]{display:none}

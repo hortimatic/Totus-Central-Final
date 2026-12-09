@@ -1,3 +1,5 @@
+import {marginPercent} from './calculations.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+
 /* A gate over independently verified, normalized PrestaShop order-product lines.
    NO prices/costs are read or estimated in this module. The real adapter must
    prove the ex-tax bases, discounts, refunds, currency and historical cost. */
@@ -20,6 +22,6 @@ export function verifiedProductMargin(lines,{currency='EUR'}={}){
  }
  totals.marginCents=totals.saleCents-totals.costCents;
  const status=totals.eligibleLines===0?'empty':totals.verifiedLines===0?'unavailable':totals.unverifiedLines?'partial':'verified';
- return {...totals,status,currency,marginPct:status==='verified'&&totals.saleCents!==0?100*totals.marginCents/totals.saleCents:null,
+ return {...totals,status,currency,marginPct:status==='verified'?marginPercent(totals.saleCents,totals.costCents):null,
    displayTotal:status==='verified'?totals.marginCents:null,warnings:[...failures]};
 }

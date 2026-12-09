@@ -1,8 +1,10 @@
-import {esc} from './utils.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {WEBSITE_CHOICES} from './website-registry.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {normalizeProductImage} from './productos-image-editor.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {validateProductDraft} from './product-import-validate.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
+import {esc} from './utils.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {WEBSITE_CHOICES} from './website-registry.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {normalizeProductImage} from './productos-image-editor.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {validateProductDraft} from './product-import-validate.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -56,6 +58,7 @@ function mountOdooCard(container, {
   stores = [],
   defaultStore = '',
   initialProduct = null,
+  initialDraft = null,
   rpc,
   importSupplierUrl = null,
   startImport = false,
@@ -76,28 +79,33 @@ function mountOdooCard(container, {
   const availableStores = (stores || []).filter(s => s && s.key);
   const firstStore = availableStores.find(s => s.key === defaultStore)?.key || availableStores[0]?.key || '';
 
-  const initDetails = initialProduct?.details || {};
+  const review = initialProduct ? {} : productReviewFields(initialDraft);
+  const initDetails = initialProduct?.details || review;
   const initRaw = initDetails.sourceData || {};
-  const initName = locStr(initialProduct?.name || initRaw.name || '');
-  const initRef = initialProduct?.sku || initialProduct?.reference || '';
+  const initName = locStr(initialProduct?.name || initRaw.name || review.name || '');
+  const initRef = initialProduct?.sku || initialProduct?.reference || review.reference || '';
   const initCatalogue = Array.isArray(initialProduct?.catalogue) ? initialProduct.catalogue : [];
   const initCatBase = initCatalogue.find(c => !c.variant_id && Number(c.price_cents) > 0) || initCatalogue.find(c => Number(c.price_cents) > 0) || null;
-  const initTaxPct = initialProduct?.__taxBasisPoints != null
+  const initTaxPct = review.taxBasisPoints!==undefined
+    ? review.taxBasisPoints / 100
+    : initialProduct?.__taxBasisPoints != null
     ? initialProduct.__taxBasisPoints / 100
     : (initCatBase && Number.isFinite(Number(initCatBase.tax_basis_points)) && Number(initCatBase.tax_basis_points) > 0 ? Number(initCatBase.tax_basis_points) / 100 : 21);
   const rawBaseNet = initDetails.basePriceNet ?? initRaw.price;
   const hasRawBaseNet = rawBaseNet !== undefined && rawBaseNet !== null && rawBaseNet !== '' && Number.isFinite(Number(rawBaseNet)) && Number(rawBaseNet) > 0;
   // El precio nunca debe quedar a 0 por no haber leído la ficha: se recurre al PVP de Central y, si falta, al del catálogo.
-  const initFallbackGross = initialProduct?.current_pvp != null && Number(initialProduct.current_pvp) > 0
+  const initFallbackGross = review.priceCents!==undefined
+    ? review.priceCents / 100
+    : initialProduct?.current_pvp != null && Number(initialProduct.current_pvp) > 0
     ? round2(initialProduct.current_pvp)
     : (initialProduct?.__grossCents != null && Number(initialProduct.__grossCents) > 0
       ? round2(initialProduct.__grossCents / 100)
       : (initCatBase ? round2(Number(initCatBase.price_cents) / 100) : 0));
   const initNet = hasRawBaseNet
     ? Number(Number(rawBaseNet).toFixed(6))
-    : (initFallbackGross > 0 ? round2(initFallbackGross / (1 + initTaxPct / 100)) : 0);
+    : (initFallbackGross > 0 ? netFromGross(initFallbackGross,initTaxPct) : 0);
   const initGross = hasRawBaseNet
-    ? round2(initNet * (1 + initTaxPct / 100))
+    ? round2(grossFromNet(initNet,initTaxPct))
     : initFallbackGross;
   const initCost = toNum(initDetails.wholesalePrice ?? initDetails.suppliers?.[0]?.costNet ?? initialProduct?.wholesale_price ?? initRaw.wholesale_price ?? 0);
 
@@ -244,8 +252,8 @@ function mountOdooCard(container, {
                 if (!catEntry || !Number.isFinite(Number(catEntry.price_cents))) return 0;
                 const baseCents = Math.round(initGross * 100);
                 if (Number(catEntry.price_cents) === baseCents) return 0;
-                const rawBaseNet = initGross / (1 + initTaxPct / 100);
-                const diff = ((Number(catEntry.price_cents) / 100) / (1 + initTaxPct / 100)) - rawBaseNet;
+                const rawBaseNet = netFromGross(initGross,initTaxPct);
+                const diff = netFromGross(Number(catEntry.price_cents) / 100,initTaxPct) - rawBaseNet;
                 return Math.abs(diff) < 0.0005 ? 0 : Number(diff.toFixed(6));
               })(),
               weight: toNum(meta.weightImpact ?? v.weight_impact ?? 0),
@@ -543,15 +551,32 @@ function mountOdooCard(container, {
     </div>`;
   }
 
-  function renderGeneralTab() {
-    const meta = currentStoreMeta();
+  function generalMargin() {
     const defVar = state.productType === 'variants' && state.variants.length
       ? (state.variants.find(v => v.isDefault) || state.variants[0])
       : null;
-    const effectiveSellNet = round2(toNum(state.priceNet) + (defVar ? toNum(defVar.impactNet) : 0));
+    const effectiveSellNet = toNum(state.priceNet) + (defVar ? toNum(defVar.impactNet) : 0);
     const effectiveCostNet = toNum(defVar?.costNet) > 0 ? toNum(defVar.costNet) : toNum(state.costNet);
-    const marginEur = round2(effectiveSellNet - effectiveCostNet);
-    const marginPct = effectiveSellNet > 0 ? round2((marginEur / effectiveSellNet) * 100) : 0;
+    const percent = effectiveSellNet > 0 ? marginPercent(effectiveSellNet,effectiveCostNet) : 0;
+    return {
+      amount: (effectiveSellNet - effectiveCostNet).toFixed(2) + ' €',
+      percent: percent.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}) + ' %'
+    };
+  }
+
+  function refreshGeneralPrices() {
+    const labels = generalMargin();
+    for (const [field,text] of Object.entries(labels)) {
+      const label = dialog.querySelector('[data-odoo-margin="'+field+'"]');
+      if (label) label.textContent = text;
+    }
+    const note = dialog.querySelector('[data-odoo-gross-note]');
+    if (note) note.textContent = '(= '+state.priceGross.toFixed(2)+' € impuestos incluidos)';
+  }
+
+  function renderGeneralTab() {
+    const meta = currentStoreMeta();
+    const margin = generalMargin();
 
     return `<div class="odoo-grid-2">
       <div class="odoo-col">
@@ -617,8 +642,8 @@ function mountOdooCard(container, {
         <div class="odoo-field">
           <span>Precio venta (sin IVA)</span>
           <div>
-            <input type="number" step="0.01" min="0" data-odoo-price="net" value="${h(state.priceNet)}">
-            <p class="odoo-inline-note">(= ${h(state.priceGross.toFixed(2))} € impuestos incluidos)</p>
+            <input type="number" step="0.01" min="0" data-odoo-price="net" value="${h(round2(state.priceNet))}">
+            <p class="odoo-inline-note" data-odoo-gross-note>(= ${h(state.priceGross.toFixed(2))} € impuestos incluidos)</p>
           </div>
         </div>
         <div class="odoo-field">
@@ -641,7 +666,7 @@ function mountOdooCard(container, {
         <div class="odoo-field">
           <span>Margen estimado</span>
           <div>
-            <strong>${h(marginEur.toFixed(2))} €</strong> · <strong>${h(marginPct.toFixed(1))} %</strong>
+            <strong data-odoo-margin="amount">${h(margin.amount)}</strong> · <strong data-odoo-margin="percent">${h(margin.percent)}</strong>
             <label style="margin-left:12px;font-weight:500"><input type="checkbox" data-odoo-check="onSale" ${state.onSale ? 'checked' : ''}> Indicador ¡En oferta!</label>
           </div>
         </div>
@@ -1224,7 +1249,7 @@ function mountOdooCard(container, {
           ...(variantIdFor(v, idx) ? { id: variantIdFor(v, idx) } : {}),
           reference: (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(),
           attributes: parseAttributes(v.attributesText),
-          priceCents: Math.max(0, Math.round((toNum(state.priceNet) + toNum(v.impactNet)) * (1 + toNum(state.taxPct) / 100) * 100)),
+          priceCents: Math.max(0, Math.round(grossFromNet(toNum(state.priceNet) + toNum(v.impactNet),toNum(state.taxPct)) * 100)),
           costNet: String(toNum(v.costNet) || effectiveCostNet),
           stock: Math.round(toNum(v.stock)),
           ean: (v.ean || '').trim(),
@@ -1235,12 +1260,8 @@ function mountOdooCard(container, {
       if (existingId && state.expectedRevisionByStore[storeId]) {
         payload.expectedRevision = state.expectedRevisionByStore[storeId];
       }
-      const res = await rpc('totus_central_product_save', {
-        p_store: storeId,
-        p_id: existingId,
-        p_request: crypto.randomUUID(),
-        p_data: payload,
-        p_changes: []
+      const res = await saveCentralProduct(rpc,{
+        store:storeId,id:existingId,requestId:crypto.randomUUID(),data:payload
       });
       if (res?.id) state.productIdByStore[storeId] = res.id;
       const savedId = res?.id || existingId;
@@ -1451,7 +1472,7 @@ function mountOdooCard(container, {
             if (Array.isArray(fd.categories) && fd.categories.length) state.categories = fd.categories.map(String);
             if (fd.basePriceNet !== undefined && Number.isFinite(Number(fd.basePriceNet)) && Number(fd.basePriceNet) > 0) {
               state.priceNet = Number(Number(fd.basePriceNet).toFixed(6));
-              state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
+              state.priceGross = round2(grossFromNet(state.priceNet,toNum(state.taxPct)));
             }
             if (fd.taxRulesGroupId) state.taxGroupId = String(fd.taxRulesGroupId);
             if (Array.isArray(fd.specificPrices)) state.specificPrices = fd.specificPrices.map(sp => ({ ...sp }));
@@ -1565,7 +1586,7 @@ function mountOdooCard(container, {
             const gross = round2(toNum(rawGross));
             if (gross > 0) {
               state.priceGross = gross;
-              state.priceNet = Number(ai?.priceNet) > 0 ? Number(Number(ai.priceNet).toFixed(6)) : Number((gross / (1 + toNum(state.taxPct) / 100)).toFixed(6));
+              state.priceNet = Number(ai?.priceNet) > 0 ? Number(Number(ai.priceNet).toFixed(6)) : netFromGross(gross,toNum(state.taxPct));
             }
           }
           const importedCost = toNum(state.importHintCost) > 0
@@ -1741,7 +1762,7 @@ function mountOdooCard(container, {
           if (!toNum(state.importHintCost) && toNum(state.costNet) > 0) state.importHintCost = String(state.costNet);
           const maxVarImpact = state.variants.reduce((m, v) => Math.max(m, toNum(v.impactNet)), 0);
           const effectiveHintPvp = maxVarImpact > 0
-            ? round2((toNum(state.priceNet) + maxVarImpact) * (1 + toNum(state.taxPct) / 100))
+            ? round2(grossFromNet(toNum(state.priceNet) + maxVarImpact,toNum(state.taxPct)))
             : toNum(state.priceGross);
           if (!toNum(state.importHintPrice) && effectiveHintPvp > 0) state.importHintPrice = String(effectiveHintPvp);
           if (!state.importHintBrandId && state.brandId) state.importHintBrandId = state.brandId;
@@ -1865,16 +1886,18 @@ function mountOdooCard(container, {
     const t = e.target;
     if (t.dataset.odooPrice === 'net') {
       state.priceNet = toNum(t.value);
-      state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
+      state.priceGross = round2(grossFromNet(state.priceNet,toNum(state.taxPct)));
       const grossInput = dialog.querySelector('[data-odoo-price="gross"]');
       if (grossInput) grossInput.value = state.priceGross;
+      refreshGeneralPrices();
       return;
     }
     if (t.dataset.odooPrice === 'gross') {
       state.priceGross = toNum(t.value);
-      state.priceNet = round2(state.priceGross / (1 + toNum(state.taxPct) / 100));
+      state.priceNet = netFromGross(state.priceGross,toNum(state.taxPct));
       const netInput = dialog.querySelector('[data-odoo-price="net"]');
-      if (netInput) netInput.value = state.priceNet;
+      if (netInput) netInput.value = round2(state.priceNet);
+      refreshGeneralPrices();
       return;
     }
     if (t.dataset.odooOffer !== undefined) {
@@ -1908,6 +1931,7 @@ function mountOdooCard(container, {
         state.variants.forEach(v => {
           if (!toNum(v.costNet) || toNum(v.costNet) === prevCost) v.costNet = nextCost;
         });
+        refreshGeneralPrices();
       }
       if (t.dataset.odooField === 'supplierId' && t.value) {
         if (!state.suppliers.some(s => String(s.supplierId || '') === String(t.value))) {
@@ -1924,7 +1948,7 @@ function mountOdooCard(container, {
         return;
       }
       if (t.dataset.odooField === 'taxPct') {
-        state.priceGross = round2(state.priceNet * (1 + toNum(state.taxPct) / 100));
+        state.priceGross = round2(grossFromNet(state.priceNet,toNum(state.taxPct)));
         render();
       }
       return;
@@ -1934,8 +1958,7 @@ function mountOdooCard(container, {
       const v = state.variants[idx];
       if (!v) return;
       const targetPvp = toNum(t.value);
-      const taxFactor = 1 + toNum(state.taxPct) / 100;
-      const targetNet = targetPvp / taxFactor;
+      const targetNet = netFromGross(targetPvp,toNum(state.taxPct));
       const nextImpact = Number((targetNet - toNum(state.priceNet)).toFixed(6));
       v.impactNet = nextImpact;
       const impInput = dialog.querySelector(`[data-odoo-var="${idx}"][data-key="impactNet"]`);
@@ -1951,7 +1974,7 @@ function mountOdooCard(container, {
       state.variants[idx][t.dataset.key] = t.value;
       if (t.dataset.key === 'impactNet') {
         const finalNet = toNum(state.priceNet) + toNum(t.value);
-        const finalGross = round2(finalNet * (1 + toNum(state.taxPct) / 100));
+        const finalGross = round2(grossFromNet(finalNet,toNum(state.taxPct)));
         const pvpInput = dialog.querySelector(`[data-odoo-var-pvp="${idx}"]`);
         if (pvpInput) pvpInput.value = finalGross.toFixed(2);
         const netLabel = dialog.querySelector(`[data-odoo-var-final-net="${idx}"]`);

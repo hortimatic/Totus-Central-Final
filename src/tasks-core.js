@@ -1,6 +1,7 @@
 // Dates are civil dates in Madrid; recurrence never depends on the device timezone.
 export const TASK_STATES={pending:'Pendiente',working:'En curso',done:'Completada',cancelled:'Cancelada'};
 export const TASK_PRIORITIES={normal:'Normal',high:'Alta',low:'Baja'};
+export const runTaskCommand=(rpc,action,data)=>rpc('totus_task_command',{p_action:action,p_data:data});
 export function taskToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date());}
 export function taskDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')||new Date(value+'T12:00:00Z').toISOString().slice(0,10)!==value)throw new Error('Fecha no válida.');return value;}
 export function addTaskDays(date,n){const d=new Date(taskDate(date)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
@@ -15,7 +16,7 @@ export async function fetchTasks(rpc,{from,to,home=false,assignedEmail=null}){
  const result=await rpc(home?'totus_home_tasks_context':'totus_tasks_context',{p_from:from,p_to:to});
  if(!Array.isArray(result?.rows))throw Error('Respuesta de calendario incompleta.');
  const owner=String(assignedEmail||'').trim().toLowerCase();
- return owner?{...result,rows:result.rows.filter(row=>String(row.assigned_email||'').toLowerCase()===owner)}:result;
+ return owner?{...result,rows:result.rows.filter(row=>row.is_creator===true||String(row.assigned_email||'').toLowerCase()===owner)}:result;
 }
 export function taskRange(anchor,view='month'){
  taskDate(anchor);if(view==='day')return {from:anchor,to:anchor};const d=new Date(anchor+'T12:00:00Z');
@@ -44,7 +45,10 @@ export function taskInput(v){
  const checklist=Array.isArray(v.checklist)?v.checklist:String(v.checklist||'').split('\n').map(x=>x.trim()).filter(Boolean);
  if(checklist.length>30||checklist.some(x=>typeof x!=='string'||!x.trim()||x.length>300))throw new Error('Máximo 30 pasos de 300 caracteres.');
  if(repeat_kind==='weekly'&&ends_on&&!Array.from({length:7},(_,i)=>addTaskDays(starts_on,i)).some(d=>d<=ends_on&&weekdays.includes(new Date(d+'T12:00Z').getUTCDay())))throw new Error('No hay ningún día de tarea entre las fechas elegidas.');
- return {title,description,starts_on,ends_on,repeat_kind,repeat_every,weekdays,checklist,priority:v.priority||'normal',store_id:v.store_id||null,assigned_email:String(v.assigned_email||'').trim().toLowerCase()||null};
+ const starts_time=String(v.starts_time||'').trim();
+ if(starts_time&&!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(starts_time))throw Error('Introduce una hora válida.');
+ return {title,description,starts_on,ends_on,repeat_kind,repeat_every,weekdays,checklist,priority:v.priority||'normal',store_id:v.store_id||null,assigned_email:String(v.assigned_email||'').trim().toLowerCase()||null,
+  ...(Object.hasOwn(v,'starts_time')?{starts_time:starts_time||null}:{})};
 }
 export function taskVisibleRows(rows,{store='',person='',status='',query=''}={}){
  const q=query.trim().toLocaleLowerCase('es');return rows.filter(r=>(!store||r.store_id===store)&&(!person||r.assigned_email===person)&&(!status||r.state===status)&&(!q||(r.title+' '+r.description+' '+(r.assigned_email||'')).toLocaleLowerCase('es').includes(q)));

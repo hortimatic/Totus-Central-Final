@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=d0ddf46bb29d96a648ceee4aa13f83398e4250a2';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -17,7 +17,7 @@ export async function isWebProductAbsent(remoteId,invoke){
  if(stock.rows.length)throw Error('La ficha no aparece en la web, pero conserva filas de stock.');
  return true;
 }
-function combinationSupplierTerms(details,variant,supplier){
+export function combinationSupplierTerms(details,variant,supplier){
  if(!variant)return supplier;
  const meta=details.variantMeta?.[variant.id]||details.variantMeta?.[variant.sku];
  const override=meta?.suppliers?.[supplier.supplierId];
@@ -28,7 +28,10 @@ function supplierCurrencyLookup(invoke,relations){
  let catalogue;
  return async terms=>{
   const code=supplierCurrencyCode(terms);
-  if(!code)return String(relations.currency_id||'1');
+  if(!code){
+   if(!numericId(relations.currency_id))throw Error('Falta verificar la moneda nativa de esta tienda.');
+   return String(relations.currency_id);
+  }
   if(!/^[A-Z]{3}$/.test(code))throw Error('Código de moneda del proveedor no válido.');
   catalogue??=invoke('prestashop_read',{resource:'currencies',page:0,page_size:100,sort:'oldest'});
   const data=await catalogue;
