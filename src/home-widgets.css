@@ -395,7 +395,7 @@
 
 /* Inicio profesional · inspector contextual no redimensiona ni recoloca el tablero. */
 .dashboard-page.home-edit-mode .home-widget-shell{grid-template-columns:minmax(0,1fr)!important}
-.dashboard-page .home-toolbar-actions .home-edit-tool{display:none}
+#content .dashboard-page:not(.home-edit-mode) .home-toolbar-actions .home-edit-tool{display:none!important}
 .dashboard-page.home-edit-mode .home-toolbar-actions .home-edit-tool{display:inline-flex;align-items:center}
 .dashboard-page.home-edit-mode .home-dashboard-toolbar{
  position:sticky;top:64px;z-index:16;

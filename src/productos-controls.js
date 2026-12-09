@@ -1,5 +1,5 @@
-import {positionColumnPanel} from './column-settings.js?v=c2cd3a784f224e6b028ba7d964ef12751cdbe4f6';
-import {standardizeColumnPanels} from './column-settings.js?v=c2cd3a784f224e6b028ba7d964ef12751cdbe4f6';
+import {positionColumnPanel} from './column-settings.js?v=767319d99276c2b3115fc432d5429e1745556622';
+import {standardizeColumnPanels} from './column-settings.js?v=767319d99276c2b3115fc432d5429e1745556622';
 // Preserve the select as the form's source of truth; stage multi-selection
 // inside one keyboard-accessible dialog before dispatching the form change.
 const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
@@ -33,8 +33,8 @@ export function sortEntitySelect(select){
 }
 export function enhanceSearchableSelects(root){
  for(const select of root.querySelectorAll('select')){
-  const preserveOrder=select.hasAttribute('data-preserve-option-order');
-  const entity=preserveOrder?false:sortEntitySelect(select);
+  if(select.hasAttribute('data-preserve-option-order'))continue;
+  const entity=sortEntitySelect(select);
   if((select.options.length<12&&(!entity||select.options.length<3))||select.closest('.prd-columns,.tc-settings-panel,.prd-select-control'))continue;
   const title=select.getAttribute('aria-label')||select.closest('label')?.querySelector('b,span')?.textContent?.trim()||select.closest('label')?.childNodes[0]?.textContent?.trim()||select.name||'Opciones';
   const wrap=document.createElement('div');wrap.className='prd-select-control';select.before(wrap);wrap.append(select);
@@ -42,7 +42,7 @@ export function enhanceSearchableSelects(root){
   const open=(initialSearch='')=>{
    if(select.disabled)return;
    document.querySelectorAll('.tpv-catalogue-options[open]').forEach(el=>el.open=false);
-   if(!preserveOrder)sortEntitySelect(select);
+   sortEntitySelect(select);
    const dialog=document.createElement('dialog');dialog.className='prd-select-dialog';dialog.setAttribute('aria-label',title);
    const header=document.createElement('header'),heading=document.createElement('h3'),close=document.createElement('button');heading.textContent=title;close.type='button';close.textContent='×';close.setAttribute('aria-label','Cerrar selector');header.append(heading,close);
    const search=document.createElement('input');search.type='search';search.dataset.draftIgnore='';search.dataset.prSelectSearch='';search.className='prd-select-search';search.placeholder='Buscar por nombre…';search.setAttribute('aria-label','Filtrar '+title);search.value=initialSearch;
