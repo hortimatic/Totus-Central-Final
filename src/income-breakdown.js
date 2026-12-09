@@ -1,4 +1,4 @@
-import {closingIncomeAmount,closingContributesIncome} from './calculations.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {closingIncomeAmount,closingContributesIncome} from './calculations.js?v=f25630f83109aa97c4e0add0cf6c0f3b0c29cb4e';
 const sum=(rows,key)=>rows.reduce((s,r)=>s+Number(typeof key==='function'?key(r):r[key]||0),0);
 const cents=v=>Math.round((v+Number.EPSILON)*100)/100;
 export function incomeBreakdown(closings=[],additional=0){
