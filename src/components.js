@@ -1,6 +1,6 @@
-import {captureFormDraft} from './form-drafts.js?v=f25630f83109aa97c4e0add0cf6c0f3b0c29cb4e';
-import {interfaceIcon,metricIcon} from './interface-icons.js?v=f25630f83109aa97c4e0add0cf6c0f3b0c29cb4e';
-import {esc,fmtDate,money,statusClass} from './utils.js?v=f25630f83109aa97c4e0add0cf6c0f3b0c29cb4e';
+import {captureFormDraft} from './form-drafts.js?v=1b6eaefbb7f4c9a458a6857639b9d1117888c23b';
+import {interfaceIcon,metricIcon} from './interface-icons.js?v=1b6eaefbb7f4c9a458a6857639b9d1117888c23b';
+import {esc,fmtDate,money,statusClass} from './utils.js?v=1b6eaefbb7f4c9a458a6857639b9d1117888c23b';
 
 // Contextual help follows the viewport. A MutationObserver runs at the
 // open-attribute microtask, avoiding the delayed native <details> toggle event.
@@ -293,7 +293,9 @@ export function modal(title,body,{small=false}={}){
  const host=document.getElementById('modalHost');
  document.dispatchEvent(new CustomEvent('totus-modal-closing',{detail:{panel:host.querySelector('[data-modal-content]')}}));
  host.innerHTML=`<div class="modal-backdrop" data-action="close-modal"><section class="modal ${small?'small-modal':''}" data-modal-content="true"><div class="modal-head"><h2>${esc(title)}</h2><button class="close-btn" data-action="close-modal">×</button></div><div class="modal-body">${body}</div></section></div>`;
- const panel=host.querySelector('[data-modal-content]');queueMicrotask(()=>{if(panel?.isConnected)captureFormDraft(panel)});
+ const panel=host.querySelector('[data-modal-content]');
+ document.dispatchEvent(new CustomEvent('totus-modal-opened',{detail:{panel}}));
+ queueMicrotask(()=>{if(panel?.isConnected)captureFormDraft(panel)});
 }
 export function closeModal(){const host=document.getElementById('modalHost');document.dispatchEvent(new CustomEvent('totus-modal-closing',{detail:{panel:host.querySelector('[data-modal-content]')}}));host.innerHTML=''}
 export function confirmAction(message,{phrase='',title='Confirmar eliminación',acceptLabel='Eliminar definitivamente',acceptTone='danger'}={}){

@@ -50,7 +50,7 @@ export function setRolePermissions(rows=[]){roleStore.rows=Array.isArray(rows)?r
 export function defaultRolePermissions(role,module){
  if(!role||!PERMISSION_MODULES.some(([code])=>code===module))return {view:false,create:false,edit:false,delete:false,export:false};
  if(role==='admin')return {view:true,create:true,edit:true,delete:true,export:true};
- if(['prestashop','automatizaciones','productos','ventas'].includes(module))return {view:false,create:false,edit:false,delete:false,export:false};
+ if(['prestashop','automatizaciones','productos','ventas','totustpv','stock'].includes(module))return {view:false,create:false,edit:false,delete:false,export:false};
  if(module==='configuracion')return {view:true,create:false,edit:false,delete:false,export:false};
  if(['equipo','tareas'].includes(module))return {view:true,create:true,edit:true,delete:true,export:true};
  if(role==='gerente')return module==='fiscalidad'
@@ -74,7 +74,7 @@ export function rolePermissions(role,module){
  if(!saved)return base;
  return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,saved['can_'+action]===true]));
 }
-export const CONTACT_PERMISSION_SOURCE={clientes:'facturacion',proveedores:'gastos',marcas:'productos',stock:'productos',cotejos:'documentos'};
+export const CONTACT_PERMISSION_SOURCE={clientes:'facturacion',proveedores:'gastos',marcas:'productos',cotejos:'documentos'};
 export const permissionModule=module=>module==='pricing'?'productos':module;
 const zoneCapabilities={productos:'products',stock:'products',marcas:'products',gastos:'expenses',proveedores:'expenses',cotejos:'receipts',cajas:'cash_closing',informes:'reports'};
 export const permissionCapability=module=>zoneCapabilities[permissionModule(module)]||null;
@@ -87,10 +87,6 @@ export function permissionsFor(user,module,entries=[]){
  if(explicitRow)return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,explicitRow['can_'+action]===true]));
  const explicitRole=roleStore.rows.find(row=>row.role===user?.role&&row.module===module);
  if(explicitRole)return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,explicitRole['can_'+action]===true]));
- if(module==='totustpv'){
-  const sales=permissionsFor(user,'ventas',entries),cash=permissionsFor(user,'cajas',entries);
-  return Object.fromEntries(PERMISSION_ACTIONS.map(([action])=>[action,sales.view===true&&cash.view===true&&sales[action]===true&&cash[action]===true]));
- }
  module=CONTACT_PERMISSION_SOURCE[module]||module;
  const original=rolePermissions(user?.role,module);
  const row=entries.find(p=>p.module===module&&String(p.email||'').toLowerCase()===email);
@@ -103,10 +99,6 @@ export function canModuleAction(user,module,action='view',entries=[],zone=null){
  const capability=permissionCapability(module);
  if(capability&&zone?.capabilities?.[capability]===false)return false;
  if(module==='apis'||module==='zona_ia')return user.role==='admin'&&canUser(user,'configuracion','edit',entries);
- if(module==='stock'){
-  const specified=entries.some(row=>row.module==='stock'&&String(row.email||'').toLowerCase()===String(user.email||'').toLowerCase())||roleStore.rows.some(row=>row.module==='stock'&&row.role===user.role);
-  return canUser(user,'productos',action==='view'?'view':'edit',entries)&&(!specified||canUser(user,'stock',action,entries));
- }
  if(module==='prestashop')return canUser(user,module,action,entries)||(action==='view'&&canUser(user,'documentos','view',entries));
  return canUser(user,module==='cotejos'?'documentos':module,action,entries);
 }
