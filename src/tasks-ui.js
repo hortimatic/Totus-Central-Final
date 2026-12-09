@@ -1,5 +1,5 @@
-import {fieldHelp} from './components.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
-import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES} from './tasks-core.js?v=273d8ad7e688ad08714ee3a36bae5c5be0bab159';
+import {fieldHelp} from './components.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
+import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,label,selected)=>'<option value="'+esc(v)+'" '+(String(v??'')===String(selected??'')?'selected':'')+'>'+esc(label)+'</option>';
 const taskButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-task="'+action+'" '+attrs+'>'+esc(label)+'</button>';
@@ -44,8 +44,16 @@ export function createTasks({rpc,actor,can=()=>true,onError=()=>{},onSource=()=>
   async form=>{const v=Object.fromEntries(new FormData(form));v.weekdays=[...form.querySelectorAll('[name="weekday"]:checked')].map(x=>Number(x.value));if(r&&v.scope==='one'){Object.assign(v,{...r,title:v.title,description:v.description});}
    const input=taskInput(v);await command('save',{client_id,task_id:r?.task_id||null,occurrence_version:r?.occurrence_version||null,task_version:r?.task_version||null,scheduled_on:r?.scheduled_on||null,scope:v.scope||'future',source_message_id:source?.id||null,task:input});
   });
-  const update=()=>{const scope=dialog.querySelector('[name="scope"]')?.value||'future',disabled=scope==='one';dialog.querySelectorAll('[data-series] input,[data-series] select,[data-series] textarea').forEach(x=>x.disabled=disabled);const kind=dialog.querySelector('[name="repeat_kind"]').value;dialog.querySelector('[data-weekdays]').hidden=kind!=='weekly';};
-  dialog.querySelector('[name="scope"]')?.addEventListener('change',update);dialog.querySelector('[name="repeat_kind"]').addEventListener('change',update);update();
+  const series=dialog.querySelector('[data-series]');
+  const scheduleNote=document.createElement('p');scheduleNote.className='note';scheduleNote.textContent='Gemini IA consultará la tienda elegida a la hora indicada. Escribe «ventas de hoy» o «stock de [producto]» y deja vacíos los pasos.';
+  series.querySelector('.form-grid').after(scheduleNote);
+  const update=()=>{
+   const disabled=dialog.querySelector('[name="scope"]')?.value==='one';
+   series.querySelectorAll('input,select,textarea').forEach(field=>field.disabled=disabled);
+   series.querySelector('[data-weekdays]').hidden=series.querySelector('[name="repeat_kind"]').value!=='weekly';
+   scheduleNote.hidden=disabled||series.querySelector('[name="assigned_email"]').value!==GEMINI_TASK_ASSIGNEE;
+  };
+  dialog.addEventListener('change',update);update();
  }
  function detail(r){
   const canWork=can('edit')&&(r.can_manage||r.assigned_email===actor());

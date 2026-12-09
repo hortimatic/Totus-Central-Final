@@ -1,5 +1,8 @@
+import {taskReadIntent} from './assistant-read-intent.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
+
 // Dates are civil dates in Madrid; recurrence never depends on the device timezone.
 export const TASK_STATES={pending:'Pendiente',working:'En curso',done:'Completada',cancelled:'Cancelada'};
+export const GEMINI_TASK_ASSIGNEE='gemini@totuscentral.invalid';
 export const TASK_PRIORITIES={normal:'Normal',high:'Alta',low:'Baja'};
 export const runTaskCommand=(rpc,action,data)=>rpc('totus_task_command',{p_action:action,p_data:data});
 export function taskToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date());}
@@ -47,7 +50,13 @@ export function taskInput(v){
  if(repeat_kind==='weekly'&&ends_on&&!Array.from({length:7},(_,i)=>addTaskDays(starts_on,i)).some(d=>d<=ends_on&&weekdays.includes(new Date(d+'T12:00Z').getUTCDay())))throw new Error('No hay ningún día de tarea entre las fechas elegidas.');
  const starts_time=String(v.starts_time||'').trim();
  if(starts_time&&!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(starts_time))throw Error('Introduce una hora válida.');
- return {title,description,starts_on,ends_on,repeat_kind,repeat_every,weekdays,checklist,priority:v.priority||'normal',store_id:v.store_id||null,assigned_email:String(v.assigned_email||'').trim().toLowerCase()||null,
+ const assigned_email=String(v.assigned_email||'').trim().toLowerCase()||null;
+ if(starts_time&&assigned_email===GEMINI_TASK_ASSIGNEE){
+  if(!v.store_id)throw Error('Elige una tienda para que Gemini IA pueda ejecutar la tarea a la hora indicada.');
+  if(checklist.length)throw Error('Para ejecutar la tarea automáticamente, deja vacíos los pasos de comprobación.');
+  if(!taskReadIntent({title,description}))throw Error('Indica una consulta como «Ventas de hoy» o «Stock de [producto]» en la descripción o el título.');
+ }
+ return {title,description,starts_on,ends_on,repeat_kind,repeat_every,weekdays,checklist,priority:v.priority||'normal',store_id:v.store_id||null,assigned_email,
   ...(Object.hasOwn(v,'starts_time')?{starts_time:starts_time||null}:{})};
 }
 export function taskVisibleRows(rows,{store='',person='',status='',query=''}={}){
