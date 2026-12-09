@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
+import {esc} from './utils.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -820,7 +820,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const labelEl=fab?.querySelector('[data-bubble-label]');
   if(labelEl)labelEl.textContent=[config.bubble.label||config.identity_name||'Totus IA',config.bubble.mascot_role].filter(Boolean).join(' · ');
   const titleEl=panel?.querySelector('[data-bubble-title]');
-  if(titleEl)titleEl.textContent=config.identity_name||'Totus IA';
+  if(titleEl)titleEl.textContent=config.bubble.label||config.identity_name||'Totus IA';
   const voiceBtn=panel?.querySelector('[data-bubble-voice]');
   if(voiceBtn){
    const vOn=config.bubble.voice_enabled===true;
@@ -829,7 +829,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    voiceBtn.title=vOn?'Voz activa (pulsa para silenciar audio en curso)':'Activa la voz en Ajustes de la mascota';
   }
   const subEl=panel?.querySelector('[data-bubble-subtitle]');
-  if(subEl)subEl.textContent=busy?'Trabajando en tu petición…':'Secretaria IA · En línea';
+  if(subEl)subEl.textContent=busy?'Trabajando en tu petición…':(config.bubble.mascot_role||'Secretaria IA')+' · En línea';
   const chips=panel?.querySelector('[data-bubble-chips]');
   if(chips){
    chips.innerHTML=(config.bubble.quick_actions||[]).map((q,i)=>'<button type="button" class="totus-ai-bubble-chip" data-bubble-chip="'+i+'">'+esc(q.label)+'</button>').join('');

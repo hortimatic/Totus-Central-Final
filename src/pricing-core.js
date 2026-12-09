@@ -1,4 +1,4 @@
-import {previewQuickPriceStudy,parseDecimal} from './calculations.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
+import {previewQuickPriceStudy,parseDecimal} from './calculations.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
 
 export function parseVariantAttributes(text){
  const entries=String(text||'').split(/[;·\n]/).map(s=>s.trim()).filter(Boolean);

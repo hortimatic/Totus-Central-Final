@@ -1,4 +1,4 @@
-import {esc,download} from '../utils.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
+import {esc,download} from '../utils.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
 const amount=(cents,currency='EUR')=>new Intl.NumberFormat('es-ES',{style:'currency',currency}).format(cents/100);
 const date=value=>new Date(value).toLocaleString('es-ES');
 /** Existing native documents, through the same authenticated Central session.
