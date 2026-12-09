@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {WEBSITE_CHOICES} from './website-registry.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {normalizeProductImage} from './productos-image-editor.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {validateProductDraft} from './product-import-validate.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {esc} from './utils.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {WEBSITE_CHOICES} from './website-registry.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {normalizeProductImage} from './productos-image-editor.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {validateProductDraft} from './product-import-validate.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -59,6 +59,7 @@ function mountOdooCard(container, {
   defaultStore = '',
   initialProduct = null,
   initialDraft = null,
+  inlineDraft = null,
   rpc,
   importSupplierUrl = null,
   startImport = false,
@@ -334,6 +335,46 @@ function mountOdooCard(container, {
   };
 
   const dialog = container;
+  // Preserve editable fields across product selection and rendering. Connection
+  // metadata and supplier-session credentials stay with the current card.
+  const editableFields = [
+    'name', 'reference', 'ean', 'mpn', 'upc', 'isbn', 'productType', 'active', 'availableForOrder',
+    'showPrice', 'onlineOnly', 'visibility', 'condition', 'taxPct', 'priceNet', 'priceGross', 'costNet',
+    'onSale', 'ecotax', 'specificPrices', 'brandId', 'supplierId', 'taxGroupId', 'defaultCategory',
+    'categories', 'descriptionShort', 'description', 'metaTitle', 'metaDescription', 'slug',
+    'shortIndexTitle', 'tags', 'relatedProductIds', 'perStoreOverrides', 'variants', 'images', 'suppliers',
+    'weight', 'width', 'height', 'depth', 'additionalShippingCost', 'additionalDeliveryTimes',
+    'deliveryInStock', 'deliveryOutStock', 'stock', 'minimalQuantity', 'lowStockThreshold', 'lowStockAlert',
+    'outOfStock', 'availableNow', 'availableLater', 'availableDate', 'location', 'redirectType',
+    'redirectTargetId', 'notes'
+  ];
+  const editableState = () => ({
+    ...Object.fromEntries(editableFields.map(key => [key, state[key]])),
+    selectedStores: [...state.selectedStores]
+  });
+  let originalDraft = isModal ? null : structuredClone(editableState());
+  if (!isModal) {
+    if (inlineDraft) {
+      for (const key of editableFields) if (Object.hasOwn(inlineDraft.fields, key)) state[key] = structuredClone(inlineDraft.fields[key]);
+      const permitted = new Set(availableStores.map(item => item.key));
+      if (inlineDraft.fields.selectedStores) {
+        const selected = inlineDraft.fields.selectedStores.filter(key => permitted.has(key));
+        if (selected.length) state.selectedStores = new Set(selected);
+      }
+      state.activeStoreTab = state.selectedStores.has(inlineDraft.store) ? inlineDraft.store : [...state.selectedStores][0];
+      if (!startPrices) state.tab = inlineDraft.tab;
+      state.expectedRevisionByStore = {...state.expectedRevisionByStore, ...inlineDraft.expectedRevisionByStore};
+      state.catalogueRevisionsByStore = structuredClone({...state.catalogueRevisionsByStore, ...inlineDraft.catalogueRevisionsByStore});
+    }
+    dialog.getProductDraft = () => {
+      const fields = Object.fromEntries(Object.entries(editableState()).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(originalDraft[key])));
+      return Object.keys(fields).length ? structuredClone({
+        fields, store: state.activeStoreTab, tab: state.tab,
+        expectedRevisionByStore: state.expectedRevisionByStore, catalogueRevisionsByStore: state.catalogueRevisionsByStore
+      }) : null;
+    };
+    dialog.isProductBusy = () => state.busy;
+  }
 
   const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [], attributes: [] };
 
@@ -1498,6 +1539,7 @@ function mountOdooCard(container, {
             const saved = await saveToCentral();
             await onPublish(saved, state);
             for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
+            if (!isModal) originalDraft = structuredClone(editableState());
             await onSaved(saved);
           }
           state.status = 'Sincronización bidireccional completada (PrestaShop ↔ Central).';
@@ -1812,6 +1854,7 @@ function mountOdooCard(container, {
             await onPublish(saved, state);
             for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
           }
+          if (!isModal) originalDraft = structuredClone(editableState());
           await onSaved(saved);
           if (state.importAppliedId && typeof rpc === 'function') {
             // Registro de lo que se guardó frente a lo propuesto (si la migración aún no existe, no pasa nada).
@@ -2092,7 +2135,8 @@ function mountOdooCard(container, {
       void rpc('totus_central_product_detail', { p_store: firstStore, p_product: initialProduct.id }).then(fresh => {
         if (!fresh?.id) return;
         const fd = fresh.details || {};
-        if (Array.isArray(fresh.variants)) {
+        const draft = dialog.getProductDraft?.();
+        if (Array.isArray(fresh.variants) && !draft?.fields.variants) {
           const defId = String(fd.defaultVariantId || '');
           const anyDef = fresh.variants.some(x => x.is_default || fd.variantMeta?.[x.id]?.isDefault || x.id === defId);
           for (const sv of state.variants) {
@@ -2109,8 +2153,10 @@ function mountOdooCard(container, {
             if (wImp != null && sv.weight === 0) sv.weight = toNum(wImp);
           }
         }
-        if (Array.isArray(fd.specificPrices) && !state.specificPrices.length) {
+        if (originalDraft && !draft?.fields.variants) originalDraft.variants = structuredClone(state.variants);
+        if (Array.isArray(fd.specificPrices) && !draft?.fields.specificPrices && !state.specificPrices.length) {
           state.specificPrices = fd.specificPrices.map(sp => ({ ...sp }));
+          if (originalDraft) originalDraft.specificPrices = structuredClone(state.specificPrices);
         }
         render();
       }).catch(() => {});

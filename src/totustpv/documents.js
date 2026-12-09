@@ -1,17 +1,17 @@
-import {code128Modules} from './code128.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {barcodeSvg} from './barcode-labels.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {promotionReceiptHtml} from './promotions.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {loyaltyReceiptHtml} from './loyalty.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {ticketLogoData} from './ticket-branding.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {taxSummaryHtml} from './tax-summary.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {receiptNumber} from './receipt-series.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {documentPaymentReferences} from './payment-reference.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {marginPercent} from '../calculations.js?v=974d342aa304360e9db81677852992f98b01156b';
-import {money as euros} from '../utils.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {code128Modules} from './code128.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {barcodeSvg} from './barcode-labels.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {promotionReceiptHtml} from './promotions.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {loyaltyReceiptHtml} from './loyalty.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {ticketLogoData} from './ticket-branding.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {taxSummaryHtml} from './tax-summary.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {receiptNumber} from './receipt-series.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {documentPaymentReferences} from './payment-reference.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {marginPercent} from '../calculations.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
+import {money as euros} from '../utils.js?v=cb80d9572310150b83224977a009be3bb882d4e7';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>euros(value/100);
 const unitMoney=value=>euros(value/1000000,{minimumFractionDigits:2,maximumFractionDigits:6});
@@ -122,7 +122,7 @@ export function thermalReturnDocument(sale,refund,id){
 }
 export function receiptPreviewSampleDocument(merchant={}){
  const sample=receiptPreviewDocument();
- return {...sample,merchant:{...sample.merchant,...merchant},merchant_origin:null,customer:null,operator_name:'Operador de muestra',reference:'MUESTRA',lines:sample.lines.map(line=>({...line,name:'Bolsa pequeña',base_name:'Bolsa pequeña',variant_name:'Transparente'})),central_sale:true};
+ return {...sample,merchant:{...sample.merchant,...merchant},merchant_origin:null,operator_name:'Operador de muestra',reference:'MUESTRA',lines:sample.lines.map(line=>({...line,name:'Bolsa pequeña',base_name:'Bolsa pequeña',variant_name:'Transparente'})),central_sale:true};
 }
 export function receiptPaperPreview(options,{kind='receipt',document=null,empty=false,sampleProduct=false,merchant={}}={}){
  const sample=receiptPreviewDocument();

@@ -432,6 +432,8 @@
 .tpv-inv-gun-match>b{color:var(--accent,#1773c9);font-size:12px;white-space:nowrap}
 .tpv-inv-delete-btn{color:#b91c1c!important;border-color:#fecaca!important}
 .tpv-inv-delete-btn:hover{background:#fef2f2!important}
+:is(#content,main) .totus-tpv.tpv-active .tpv-catalogue-controls{position:relative}
+:is(#content,main) .totus-tpv.tpv-active .tpv-catalogue-controls .tpv-catalogue-options{position:static}
 .tpv-catalogue-options>div{width:248px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:12px!important;display:grid;gap:10px}
 .tpv-catalogue-options>div label,.tpv-catalogue-options>div select,.tpv-catalogue-options>div button{width:100%;max-width:100%;box-sizing:border-box;margin:0}
 .tpv-catalogue-options>div label.tpv-check{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}
@@ -461,7 +463,6 @@
 .totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product strong{font-size:9.8px!important;line-height:1.1!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
 .totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-card-reference{font-size:8.5px!important;line-height:1.05;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center}
 .totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product>b{font-size:10.5px!important;line-height:1.05;text-align:center}
-:is(#content,main) .totus-tpv.totus-stock-module .tpv-stock-catalogue .tpv-product-info-button{width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;font-size:11px!important;line-height:18px!important;top:4px!important;right:4px!important;border-radius:999px!important}
 .tpv-inv-last-scan{display:inline-flex;align-items:center;gap:10px;padding:6px 10px;background:#fff;border:1px solid var(--line,#cbd5e1);border-radius:8px}
 .tpv-inv-last-scan img{width:36px;height:36px;object-fit:contain;border-radius:6px}
 .tpv-inv-last-scan strong{display:block;font-size:13px;line-height:1.2}
@@ -503,7 +504,6 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
 .totus-tpv:not(.totus-stock-module) .tpv-catalogue .tpv-view-grid .tpv-product strong{font-size:9.8px!important;line-height:1.1!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
 .totus-tpv:not(.totus-stock-module) .tpv-catalogue .tpv-view-grid .tpv-card-reference{font-size:8.5px!important;line-height:1.05;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-align:center}
 .totus-tpv:not(.totus-stock-module) .tpv-catalogue .tpv-view-grid .tpv-product>b{font-size:10.5px!important;line-height:1.05;text-align:center;margin-bottom:3px}
-:is(#content,main) .totus-tpv:not(.totus-stock-module) .tpv-catalogue .tpv-product-info-button{width:20px!important;min-width:20px!important;height:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;font-size:11px!important;line-height:18px!important;top:4px!important;right:4px!important;border-radius:999px!important}
 .totus-tpv:not(.totus-stock-module) .tpv-catalogue-controls select[data-tpv-category]{min-width:155px}
 .totus-tpv:not(.totus-stock-module) .prd-select-trigger{font-size:16px!important;color:#1e293b!important;font-weight:700!important}
 .totus-stock-module .tpv-stock-history-action .btn{padding:4px 8px;font-size:.76rem;white-space:nowrap}
