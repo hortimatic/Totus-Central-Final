@@ -1,5 +1,5 @@
-import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=8001ff6bcd470629a03a1afc78813780f34780ba';
-import {assertQaTarget} from './qa-policy.js?v=8001ff6bcd470629a03a1afc78813780f34780ba';
+import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
+import {assertQaTarget} from './qa-policy.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
 const need=(value,code)=>{if(!value)throw Error(code);};
 /** Server-owned targets only. This is not an input schema for browser requests.
  * Registering a target does not assign users, configure a native profile or
