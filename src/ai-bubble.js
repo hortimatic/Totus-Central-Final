@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
-import {formatProductImportPrice} from './product-url-import.js?v=8c1f838f28034de03d9ba046709c494b0b3a499a';
+import {esc} from './utils.js?v=ce4a4cd178550ed806755430c640cb6722f5b776';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=ce4a4cd178550ed806755430c640cb6722f5b776';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=ce4a4cd178550ed806755430c640cb6722f5b776';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=ce4a4cd178550ed806755430c640cb6722f5b776';
+import {formatProductImportPrice} from './product-url-import.js?v=ce4a4cd178550ed806755430c640cb6722f5b776';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';

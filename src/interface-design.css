@@ -109,6 +109,10 @@
     .record-main .form-actions { bottom: 0; }
     .mobile-card-table::before { display: none; }
   }
+  @media (max-width: 480px) {
+    #app .topbar .session-logout-mobile { display: none; }
+    .topbar .account-menu { flex-shrink: 0; }
+  }
   .account-menu { flex: 0 0 auto; }
   .account-trigger { display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 12px; padding: 6px 9px; }
   .account-trigger-text { display: grid; gap: 2px; text-align: left; max-width: 145px; }
