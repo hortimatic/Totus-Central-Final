@@ -39,12 +39,16 @@ export const DEFAULT_AI_ZONE_CONFIG={
  }
 };
 
+function operationalPrompt(value){
+ return String(value??'').replaceAll('sabor, demo, referencia','sabor, referencia').replaceAll('por descripción o demo:','por descripción:');
+}
+
 export function normalizeAiZoneConfig(raw){
  const src=raw&&typeof raw==='object'?raw:{};
  const def=DEFAULT_AI_ZONE_CONFIG;
  const bubble=src.bubble&&typeof src.bubble==='object'?src.bubble:{};
  const quick=Array.isArray(bubble.quick_actions)
-  ?bubble.quick_actions.slice(0,6).map(q=>({label:String(q?.label||'').trim().slice(0,40),prompt:String(q?.prompt||'').trim().slice(0,240)})).filter(q=>q.label&&q.prompt)
+  ?bubble.quick_actions.slice(0,6).map(q=>({label:String(q?.label||'').trim().slice(0,40),prompt:operationalPrompt(q?.prompt).trim().slice(0,240)})).filter(q=>q.label&&q.prompt)
   :def.bubble.quick_actions;
  return {
   identity_name:String(src.identity_name||def.identity_name).trim()||def.identity_name,
@@ -54,7 +58,7 @@ export function normalizeAiZoneConfig(raw){
   character:String(src.character??def.character),
   role:String(src.role??def.role),
   rules:String(src.rules??def.rules),
-  tasks:String(src.tasks??def.tasks).replaceAll('sabor, demo, referencia','sabor, referencia').replaceAll('por descripción o demo:','por descripción:'),
+  tasks:operationalPrompt(src.tasks??def.tasks),
   capabilities:{...def.capabilities,...(src.capabilities&&typeof src.capabilities==='object'?src.capabilities:{})},
   budget:{
    ...def.budget,

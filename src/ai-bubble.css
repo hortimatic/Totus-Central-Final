@@ -389,14 +389,16 @@ body.menu-open .totus-ai-bubble-root{visibility:hidden}
 }
 
 .topbar .totus-ai-bubble-docked{position:static;inset:auto;flex:0 0 auto;z-index:auto}
+.topbar .totus-ai-bubble-docked-end{order:1}
 .topbar .totus-ai-bubble-docked [data-bubble-fab]{position:relative;width:44px;height:44px;cursor:pointer;touch-action:manipulation;overflow:hidden}
 .topbar .totus-ai-bubble-docked [data-bubble-fab] .totus-ai-mascot{width:44px;height:44px}
 .topbar .totus-ai-bubble-docked [data-bubble-panel]{z-index:1200}
 @media(max-width:640px){
- .topbar:has(.totus-ai-bubble-docked:not([hidden])){flex-wrap:wrap;row-gap:4px}
- .topbar:has(.totus-ai-bubble-docked:not([hidden])) > div:has(#pageTitle){flex:1 1 60%}
- .topbar:has(.totus-ai-bubble-docked:not([hidden])) #pageTitle{white-space:normal;overflow-wrap:anywhere}
- .topbar:has(.totus-ai-bubble-docked:not([hidden])) #headerTools{flex:1 1 220px;flex-wrap:wrap}
+ .topbar{flex-wrap:wrap;row-gap:4px}
+ .topbar .totus-ai-bubble-docked-end{order:0}
+ .topbar > div:has(#pageTitle){flex:1 1 60%}
+ .topbar #pageTitle{white-space:normal;overflow-wrap:anywhere}
+ .topbar #headerTools{flex:1 1 220px;flex-wrap:wrap}
  .totus-ai-bubble-base-tabs{display:flex;flex-wrap:wrap;gap:4px}
  .totus-ai-bubble-base-tabs button{flex:1 1 auto}
 }
