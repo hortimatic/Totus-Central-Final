@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=404a616efd623443b758c9c6cbfddc0bd4ccd813';
+import {esc} from './utils.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -383,15 +383,28 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   anticClearTimer=setTimeout(clearPetAntic,dur);
  }
 
+ function toMins(hhmm,fallback){
+  const m=String(hhmm||'').match(/^(\d{1,2}):(\d{2})$/);
+  if(!m)return fallback;
+  return Math.max(0,Math.min(1439,Number(m[1])*60+Number(m[2])));
+ }
+ function inRange(mins,start,end){
+  return start<=end?(mins>=start&&mins<end):(mins>=start||mins<end);
+ }
  function schedulePoolForHour(stAuto){
   const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+  const b=config.bubble||{};
+  const workS=toMins(b.schedule_work_start,540),workE=toMins(b.schedule_work_end,1200);
+  const snackS=toMins(b.schedule_snack_start,630),snackE=toMins(b.schedule_snack_end,675);
+  const lunchS=toMins(b.schedule_lunch_start,810),lunchE=toMins(b.schedule_lunch_end,960);
+  const isBreak=inRange(mins,snackS,snackE)||inRange(mins,lunchS,lunchE);
   if(stAuto==='cat_real'){
-   if((mins>=630&&mins<675)||(mins>=810&&mins<960))return ['snack','snack','walk','dance'];
-   if(mins>=540&&mins<1200)return ['laptop','walk','snack','dance'];
+   if(isBreak)return ['snack','snack','walk','dance'];
+   if(inRange(mins,workS,workE))return ['laptop','walk','snack','dance'];
    return ['sleep','sleep','snack','dance'];
   }
-  if((mins>=630&&mins<675)||(mins>=810&&mins<960))return ['bocata','bocata','smoke','kitty'];
-  if(mins>=540&&mins<1200)return ['laptop','think','walk','smoke','idea'];
+  if(isBreak)return ['bocata','bocata','smoke','kitty'];
+  if(inRange(mins,workS,workE))return ['laptop','think','walk','smoke','idea'];
   return ['sleep','sleep','dance','smoke'];
  }
 
@@ -679,7 +692,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function personalMascot(){
   try{
    const saved=JSON.parse(localStorage.getItem('totus_ai_user_mascot_v1:'+threadOwner)||'{}');
-   const keys=['mascot_style','mascot_size','label','mascot_role','proactive_alerts','voice_enabled','voice_name','voice_rate'];
+   const keys=['mascot_style','mascot_size','label','mascot_role','proactive_alerts','voice_enabled','voice_name','voice_rate','schedule_work_start','schedule_work_end','schedule_snack_start','schedule_snack_end','schedule_lunch_start','schedule_lunch_end'];
    return Object.fromEntries(keys.filter(key=>Object.hasOwn(saved,key)).map(key=>[key,saved[key]]));
   }catch{return {};}
  }
