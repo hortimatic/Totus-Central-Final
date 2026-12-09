@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
-import {PIPER_VOICES} from './piper-tts.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
+import {esc} from './utils.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
+import {PIPER_VOICES} from './piper-tts.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -36,14 +36,14 @@ export function formatFailureReport({title='',moduleName='',symptom='',impact=''
 }
 
 export const DEFAULT_MOVEMENT_SCHEDULES=[
- {id:'laptop',label:'Trabajando (portátil)',enabled:true,ranges:[{start:'09:00',end:'14:00'},{start:'17:00',end:'20:00'}]},
- {id:'think',label:'Pensando / Idea',enabled:true,ranges:[{start:'09:00',end:'14:00'},{start:'17:00',end:'20:00'}]},
- {id:'walk',label:'Caminando',enabled:true,ranges:[{start:'09:00',end:'20:00'}]},
- {id:'bocata',label:'Almuerzo / Merienda',enabled:true,ranges:[{start:'10:30',end:'11:15'},{start:'14:00',end:'17:00'}]},
- {id:'smoke',label:'Liando un pitillo',enabled:true,ranges:[{start:'10:00',end:'20:00'}]},
- {id:'kitty',label:'Acariciando a Kitty',enabled:true,ranges:[{start:'12:00',end:'20:00'}]},
- {id:'sleep',label:'Descansando',enabled:true,ranges:[{start:'20:00',end:'09:00'}]},
- {id:'dance',label:'Bailando',enabled:true,ranges:[{start:'19:00',end:'02:00'}]}
+ {id:'sleep',group:'idle',label:'Descansando',enabled:true,ranges:[]},
+ {id:'dance',group:'idle',label:'Bailando',enabled:true,ranges:[]},
+ {id:'smoke',group:'idle',label:'Liando un pitillo',enabled:true,ranges:[]},
+ {id:'kitty',group:'idle',label:'Acariciando a Kitty',enabled:true,ranges:[]},
+ {id:'walk',group:'idle',label:'Caminando',enabled:true,ranges:[]},
+ {id:'bocata',group:'idle',label:'Almuerzo / Merienda',enabled:true,ranges:[]},
+ {id:'laptop',group:'work',label:'Trabajando (portátil)',enabled:true,ranges:[]},
+ {id:'think',group:'work',label:'Pensando / Idea',enabled:true,ranges:[]}
 ];
 
 export function normalizeMovementSchedules(raw){
@@ -54,8 +54,7 @@ export function normalizeMovementSchedules(raw){
   if(!ranges.length&&/^\d{2}:\d{2}$/.test(cur.start||'')&&/^\d{2}:\d{2}$/.test(cur.end||'')){
    ranges=[{start:cur.start,end:cur.end}];
   }
-  if(!ranges.length)ranges=d.ranges.map(r=>({...r}));
-  return {id:d.id,label:d.label,enabled:cur.enabled!==false,ranges};
+  return {id:d.id,group:d.group,label:d.label,enabled:cur.enabled!==false,ranges};
  });
 }
 
@@ -114,22 +113,29 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
      <input type="range" min="0.7" max="1.5" step="0.05" data-ms-field="voice_rate" value="${s.voice_rate}">
     </label>
     <div class="totus-ai-mascot-schedules">
-     <strong>Horarios por movimiento</strong>
-     ${s.mascot_schedules.map(m=>`<div class="totus-ai-schedule-item" data-ms-sched="${esc(m.id)}">
-      <div class="totus-ai-schedule-head">
-       <label class="totus-ai-schedule-name"><input type="checkbox" data-ms-sched-on ${m.enabled?'checked':''}><span>${esc(m.label)}</span></label>
-       <button type="button" class="totus-ai-sched-add" data-ms-sched-add title="Añadir otra franja horaria">+ Franja</button>
-      </div>
-      <div class="totus-ai-schedule-slots" data-ms-sched-slots>
-       ${m.ranges.map(r=>`<div class="totus-ai-schedule-slot" data-ms-sched-slot>
-        <input type="time" data-ms-sched-start value="${esc(r.start)}">
-        <span>–</span>
-        <input type="time" data-ms-sched-end value="${esc(r.end)}">
-        <button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>
+     <strong>Protocolo y horarios por movimiento</strong>
+     <small class="muted">Sin franjas horarias: al pedirle tareas usa <b>Trabajando / Pensando / Idea</b>; en espera rota entre los movimientos activos de reposo.</small>
+     ${[['idle','En espera (sin peticiones)'],['work','Al pedirle tareas / funciones']].map(([grp,title])=>`
+      <div class="totus-ai-schedule-group">
+       <span class="totus-ai-schedule-group-title">${esc(title)}</span>
+       ${s.mascot_schedules.filter(m=>m.group===grp).map(m=>`<div class="totus-ai-schedule-item" data-ms-sched="${esc(m.id)}">
+        <div class="totus-ai-schedule-head">
+         <label class="totus-ai-schedule-name"><input type="checkbox" data-ms-sched-on ${m.enabled?'checked':''}><span>${esc(m.label)}</span></label>
+         <span class="totus-ai-sched-mode" data-ms-sched-mode>${m.ranges.length?'Con horario':'Según actividad'}</span>
+         <button type="button" class="totus-ai-sched-play" data-ms-sched-play="${esc(m.id)}" title="Ver este movimiento">▶</button>
+         <button type="button" class="totus-ai-sched-add" data-ms-sched-add title="Añadir franja horaria">+ Franja</button>
+        </div>
+        <div class="totus-ai-schedule-slots" data-ms-sched-slots${m.ranges.length?'':' hidden'}>
+         ${m.ranges.map(r=>`<div class="totus-ai-schedule-slot" data-ms-sched-slot>
+          <input type="time" data-ms-sched-start value="${esc(r.start)}">
+          <span>–</span>
+          <input type="time" data-ms-sched-end value="${esc(r.end)}">
+          <button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>
+         </div>`).join('')}
+        </div>
        </div>`).join('')}
       </div>
-     </div>`).join('')}
-     <small class="muted">Cada movimiento autónomo se activará en sus franjas horarias.</small>
+     `).join('')}
     </div>
    </div>
    <footer class="totus-ai-mascot-settings-foot">

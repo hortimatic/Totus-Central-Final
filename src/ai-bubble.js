@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
-import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
+import {esc} from './utils.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
+import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -395,20 +395,23 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const now=new Date(),mins=now.getHours()*60+now.getMinutes();
   const list=normalizeMovementSchedules(config.bubble?.mascot_schedules);
   const catMap={laptop:'laptop',walk:'walk',bocata:'snack',sleep:'sleep',dance:'dance'};
-  const active=[];
+  const scheduled=[],idlePool=[];
   for(const item of list){
    if(!item.enabled)continue;
-   const matches=Array.isArray(item.ranges)&&item.ranges.some(r=>inRange(mins,toMins(r.start,0),toMins(r.end,1439)));
-   if(!matches)continue;
-   if(stAuto==='cat_real'){
-    if(catMap[item.id])active.push(catMap[item.id]);
-   }else{
-    active.push(item.id==='think'?'think_to_idea':item.id);
+   const id=stAuto==='cat_real'?catMap[item.id]:(item.id==='think'?'think_to_idea':item.id);
+   if(!id)continue;
+   if(Array.isArray(item.ranges)&&item.ranges.length){
+    if(item.ranges.some(r=>inRange(mins,toMins(r.start,0),toMins(r.end,1439))))scheduled.push(id);
+   }else if(item.group==='idle'&&item.id!=='bocata'){
+    idlePool.push(id);
    }
   }
-  return active.length?active:[stAuto==='cat_real'?'sleep':'sleep'];
+  if(scheduled.length)return scheduled;
+  if(idlePool.length)return idlePool;
+  return stAuto==='cat_real'?['sleep','dance','walk']:['sleep','dance','smoke','kitty','walk'];
  }
 
+ let autoTurnIdx=0;
  function scheduleNextAntic(){
   clearTimeout(anticTimer);
   const delay=14000+Math.floor(Math.random()*12000);
@@ -416,7 +419,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    if(!open&&!busy&&fab&&!root?.hidden){
     const stAuto=config.bubble.mascot_style||'cat_real';
     const pool=schedulePoolForHour(stAuto);
-    triggerPetAntic(pool[Math.floor(Math.random()*pool.length)]);
+    triggerPetAntic(pool[(autoTurnIdx++)%pool.length]);
    }
    scheduleNextAntic();
   },delay);
@@ -748,22 +751,41 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   if(pane){await selectBaseTab(pane.dataset.bubbleBase);return true;}
   if(target.closest('[data-bubble-zone],[data-ops-action="mascot"]')){await selectBaseTab('mascot');return true;}
   if(target.closest('[data-mascot-close]')){await selectBaseTab('chat');return true;}
+  const playBtn=target.closest('[data-ms-sched-play]');
+  if(playBtn){
+   const rawId=playBtn.dataset.msSchedPlay;
+   const st=config.bubble?.mascot_style||'cat_real';
+   const mapped=rawId==='think'?'think_to_idea':(rawId==='bocata'&&st==='cat_real')?'snack':rawId;
+   triggerPetAntic(mapped);
+   return true;
+  }
   if(target.closest('[data-ms-sched-add]')){
    const item=target.closest('[data-ms-sched]');
    const slots=item?.querySelector('[data-ms-sched-slots]');
    if(slots){
+    slots.hidden=false;
     const div=document.createElement('div');
     div.className='totus-ai-schedule-slot';
     div.setAttribute('data-ms-sched-slot','');
-    div.innerHTML='<input type="time" data-ms-sched-start value="17:00"><span>–</span><input type="time" data-ms-sched-end value="20:00"><button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>';
+    div.innerHTML='<input type="time" data-ms-sched-start value="09:00"><span>–</span><input type="time" data-ms-sched-end value="14:00"><button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>';
     slots.append(div);
+    const mode=item.querySelector('[data-ms-sched-mode]');
+    if(mode)mode.textContent='Con horario';
    }
    return true;
   }
   if(target.closest('[data-ms-sched-del]')){
    const slot=target.closest('[data-ms-sched-slot]');
+   const item=slot?.closest('[data-ms-sched]');
    const slots=slot?.parentElement;
-   if(slot&&slots&&slots.querySelectorAll('[data-ms-sched-slot]').length>1)slot.remove();
+   if(slot&&slots){
+    slot.remove();
+    if(!slots.querySelector('[data-ms-sched-slot]')){
+     slots.hidden=true;
+     const mode=item?.querySelector('[data-ms-sched-mode]');
+     if(mode)mode.textContent='Según actividad';
+    }
+   }
    return true;
   }
   if(target.closest('[data-mascot-save]')){
