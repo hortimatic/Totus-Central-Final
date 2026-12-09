@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
-import {esc} from './utils.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
+import {esc} from './utils.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -139,7 +139,7 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,on
       <label class="wide check-field"><input type="checkbox" name="bubble_voice_enabled" ${b.voice_enabled?'checked':''}>Activar voz de la asistenta (lee sus respuestas en voz alta)</label>
       <label>Etiqueta del botón<input name="bubble_label" maxlength="32" value="${esc(b.label)}"></label>
       <label>Posición inicial<select name="bubble_position"><option value="bottom-right" ${b.position==='bottom-right'?'selected':''}>Abajo derecha</option><option value="bottom-left" ${b.position==='bottom-left'?'selected':''}>Abajo izquierda</option></select></label>
-      <label>Tamaño de mascota (${esc(String(b.mascot_size||128))} px)<input type="range" name="bubble_mascot_size" min="80" max="200" step="1" value="${esc(String(b.mascot_size||128))}"></label>
+      <label>Tamaño de mascota (<span data-aiz-size-val>${esc(String(b.mascot_size||128))}</span> px)<input type="range" name="bubble_mascot_size" min="80" max="200" step="1" value="${esc(String(b.mascot_size||128))}"></label>
       <label>Mascota de la burbuja<select name="bubble_mascot_style"><option value="cat_real" ${b.mascot_style==='cat_real'?'selected':''}>🐱 Kitty</option><option value="chica_rock" ${b.mascot_style==='chica_rock'?'selected':''}>🤘 Davinia</option><option value="colega_barba" ${b.mascot_style==='colega_barba'?'selected':''}>🧔 Kinki</option><option value="chico_gafas" ${b.mascot_style==='chico_gafas'?'selected':''}>😎 Diegito</option><option value="cat" ${b.mascot_style==='cat'?'selected':''}>Gatito 3D</option><option value="rottweiler" ${b.mascot_style==='rottweiler'?'selected':''}>Rottweiler simpático</option><option value="ferret" ${b.mascot_style==='ferret'?'selected':''}>Hurón</option><option value="turtle" ${b.mascot_style==='turtle'?'selected':''}>Tortuga chula</option><option value="robot" ${b.mascot_style==='robot'||!b.mascot_style?'selected':''}>Robotín Totus</option><option value="orb" ${b.mascot_style==='orb'?'selected':''}>Órbita Cósmica</option><option value="owl" ${b.mascot_style==='owl'?'selected':''}>Búho Sabio</option></select></label>
       <label>Color de acento<input type="color" name="bubble_accent" value="${esc(b.accent||'#2563eb')}"></label>
       <label>Velocidad de voz<input type="number" name="bubble_voice_rate" min="0.7" max="1.5" step="any" value="${esc(String(b.voice_rate??1.05))}"></label>
@@ -237,7 +237,7 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,on
    }catch(e){if(active(element,gen,owner)&&status)status.textContent=e.message||String(e);}
    finally{if(active(element,gen,owner)){busy=false;controls.forEach(control=>{control.disabled=false;});}}
   };
-  element.oninput=e=>{if(!e.target.closest('[data-aiz-form]'))return;dirty=true;if(e.target.name==='bubble_voice_enabled'&&!e.target.checked)stopPreview();};
+  element.oninput=e=>{if(!e.target.closest('[data-aiz-form]'))return;dirty=true;if(e.target.name==='bubble_mascot_size'){const out=element.querySelector('[data-aiz-size-val]');if(out)out.textContent=String(e.target.value||128);}if(e.target.name==='bubble_voice_enabled'&&!e.target.checked)stopPreview();};
   element.onsubmit=e=>{if(e.target.matches('[data-aiz-form]')){e.preventDefault();void saveNow();}};
   element.onclick=e=>{
    const btn=e.target.closest('[data-aiz]');if(!btn||busy)return;

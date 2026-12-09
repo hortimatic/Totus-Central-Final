@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
+import {esc} from './utils.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
 
 const POS_KEY='totus-ai-bubble-pos';
 const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['notebook','Cuaderno'],['actions','Acciones']];
@@ -460,13 +460,17 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     width:viewport?.width||window.innerWidth,height:viewport?.height||window.innerHeight};
    panel.style.setProperty('--ai-visible-width',visible.width+'px');
    panel.style.setProperty('--ai-visible-height',visible.height+'px');
-   const margin=12,gap=10;
+   const margin=12,gap=14;
+   const poseScale=Math.max(1,parseFloat(fab.style.getPropertyValue('--ai-pose-scale'))||1);
+   const extraTop=Math.round(h*(poseScale-1));
+   const extraSide=Math.round(w*(poseScale-1)/2);
+   const mTop=pos.y-extraTop,mLeft=pos.x-extraSide,mRight=pos.x+w+extraSide;
    const right=visible.left+visible.width-margin,bottom=visible.top+visible.height-margin;
    const left=visible.left+margin,top=visible.top+margin;
-   const spaceAbove=Math.max(0,pos.y-gap-top);
+   const spaceAbove=Math.max(0,mTop-gap-top);
    const spaceBelow=Math.max(0,bottom-(pos.y+h+gap));
-   const spaceLeft=Math.max(0,pos.x-gap-left);
-   const spaceRight=Math.max(0,right-(pos.x+w+gap));
+   const spaceLeft=Math.max(0,mLeft-gap-left);
+   const spaceRight=Math.max(0,right-(mRight+gap));
    const bestV=Math.max(spaceAbove,spaceBelow);
    const bestH=Math.max(spaceLeft,spaceRight);
    let x,y;
@@ -478,7 +482,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     const pw=panel.offsetWidth,ph=panel.offsetHeight;
     const prefX=pos.x+w/2>visible.left+visible.width/2?pos.x+w-pw:pos.x;
     x=Math.max(left,Math.min(right-pw,prefX));
-    y=placeAbove?pos.y-gap-ph:pos.y+h+gap;
+    y=placeAbove?mTop-gap-ph:pos.y+h+gap;
    }else if(bestH>=280){
     const placeLeft=spaceLeft>=spaceRight;
     const maxW=Math.min(480,placeLeft?spaceLeft:spaceRight);
@@ -486,7 +490,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     panel.style.maxWidth=maxW+'px';
     panel.style.maxHeight=maxH+'px';
     const pw=panel.offsetWidth,ph=panel.offsetHeight;
-    x=placeLeft?pos.x-gap-pw:pos.x+w+gap;
+    x=placeLeft?mLeft-gap-pw:mRight+gap;
     y=Math.max(top,Math.min(bottom-ph,pos.y+h-ph));
    }else{
     panel.style.maxWidth='';
@@ -650,6 +654,13 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  async function selectBaseTab(tab){
   if(!panel)return;
   taskCalendar?.dispose();
+  if(baseTab==='mascot'&&tab!=='mascot'){
+   const restored=normalizeAiZoneConfig({...zoneConfig,bubble:{...zoneConfig.bubble,...personalMascot()}});
+   if(config.bubble.mascot_size!==restored.bubble.mascot_size){
+    config.bubble.mascot_size=restored.bubble.mascot_size;
+    root?.style.setProperty('--ai-mascot-size',config.bubble.mascot_size+'px');
+   }
+  }
   baseTab=tab;
   const stamp=++operationsStamp,owner=threadOwner,ops=panel.querySelector('[data-bubble-ops]');
   const chat=tab==='chat';
@@ -693,7 +704,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   if(target.closest('[data-mascot-close]')){await selectBaseTab('chat');return true;}
   if(target.closest('[data-mascot-save]')){
    const settings=panel.querySelector('[data-mascot-settings]');
-   const values=Object.fromEntries([...settings.querySelectorAll('[data-ms-field]')].map(field=>[field.dataset.msField,field.type==='checkbox'?field.checked:field.value]));
+   const values=Object.fromEntries([...settings.querySelectorAll('[data-ms-field]')].map(field=>[field.dataset.msField,field.type==='checkbox'?field.checked:(field.dataset.msField==='mascot_size'||field.dataset.msField==='voice_rate')?Number(field.value):field.value]));
    try{
     localStorage.setItem('totus_ai_user_mascot_v1:'+threadOwner,JSON.stringify(values));
     updateConfig(zoneConfig);
@@ -1081,9 +1092,24 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const fileInput=panel.querySelector('[data-bubble-file]');
   fileInput.addEventListener('change',e=>{if(e.target.files?.length)void addFiles(e.target.files);e.target.value='';});
 
+  panel.addEventListener('input',e=>{
+   const t=e.target;
+   if(t.matches?.('[data-ms-field="mascot_size"]')){
+    const val=Math.min(200,Math.max(80,Math.round(Number(t.value)||128)));
+    const out=panel.querySelector('[data-ms-size-val]');
+    if(out)out.textContent=String(val);
+    config.bubble.mascot_size=val;
+    root?.style.setProperty('--ai-mascot-size',val+'px');
+    positionElements();
+   }else if(t.matches?.('[data-ms-field="voice_rate"]')){
+    const out=panel.querySelector('[data-ms-rate-val]');
+    if(out)out.textContent=(Number(t.value)||1).toFixed(2);
+   }
+  });
+
   panel.addEventListener('click',async e=>{
    resetIdleTimer();
-   if(e.target.closest('[data-bubble-close]')){open=false;panel.hidden=true;stopVoice();resetIdleTimer();return;}
+   if(e.target.closest('[data-bubble-close]')){if(baseTab==='mascot'){const restored=normalizeAiZoneConfig({...zoneConfig,bubble:{...zoneConfig.bubble,...personalMascot()}});if(config.bubble.mascot_size!==restored.bubble.mascot_size){config.bubble.mascot_size=restored.bubble.mascot_size;root?.style.setProperty('--ai-mascot-size',config.bubble.mascot_size+'px');positionElements();}}open=false;panel.hidden=true;stopVoice();resetIdleTimer();return;}
    if(e.target.closest('[data-bubble-voice]')){if(activeAudio){stopVoice();showVoiceNotice('Audio detenido.');}else if(!config.bubble.voice_enabled){showVoiceNotice('Activa la voz en Ajustes de la mascota (⚙).');}return;}
    try{if(await handleBaseAction(e.target))return;}catch(error){showVoiceNotice(String(error?.message||error));return;}
    if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){void editThread(null);}return;}
@@ -1392,7 +1418,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
      upX=curLeanX*0.55;
     }
 
+    const prevPoseScale=parseFloat(fab.style.getPropertyValue('--ai-pose-scale'))||1;
     fab.style.setProperty('--ai-pose-scale',poseScale.toFixed(3));
+    if(panel&&!panel.hidden&&Math.abs(poseScale-prevPoseScale)>0.02)positionElements();
     if(upper&&lower){
      const sx=(1+squash)*walkFacing;
      const sy=1-squash*0.8;

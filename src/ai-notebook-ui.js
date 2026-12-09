@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
-import {PIPER_VOICES} from './piper-tts.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
+import {esc} from './utils.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
+import {PIPER_VOICES} from './piper-tts.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -69,8 +69,8 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
     <label>Rol visible
      <input type="text" maxlength="80" data-ms-field="mascot_role" value="${esc(s.mascot_role)}">
     </label>
-    <label>Tamaño (${s.mascot_size} px)
-     <input type="range" min="80" max="200" step="4" data-ms-field="mascot_size" value="${s.mascot_size}">
+    <label>Tamaño (<span data-ms-size-val>${s.mascot_size}</span> px)
+     <input type="range" min="80" max="200" step="1" data-ms-field="mascot_size" value="${s.mascot_size}">
     </label>
     <label class="check-field">
      <input type="checkbox" data-ms-field="proactive_alerts" ${s.proactive_alerts?'checked':''}>
@@ -85,7 +85,7 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
       ${PIPER_VOICES.map(v=>`<option value="${esc(v.id)}" ${v.id===s.voice_name?'selected':''}>${esc(v.label)}</option>`).join('')}
      </select>
     </label>
-    <label>Velocidad (${s.voice_rate.toFixed(2)}x)
+    <label>Velocidad (<span data-ms-rate-val>${s.voice_rate.toFixed(2)}</span>x)
      <input type="range" min="0.7" max="1.5" step="0.05" data-ms-field="voice_rate" value="${s.voice_rate}">
     </label>
    </div>
