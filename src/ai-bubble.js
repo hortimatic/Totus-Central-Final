@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
+import {esc} from './utils.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
+import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -393,19 +393,20 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  }
  function schedulePoolForHour(stAuto){
   const now=new Date(),mins=now.getHours()*60+now.getMinutes();
-  const b=config.bubble||{};
-  const workS=toMins(b.schedule_work_start,540),workE=toMins(b.schedule_work_end,1200);
-  const snackS=toMins(b.schedule_snack_start,630),snackE=toMins(b.schedule_snack_end,675);
-  const lunchS=toMins(b.schedule_lunch_start,810),lunchE=toMins(b.schedule_lunch_end,960);
-  const isBreak=inRange(mins,snackS,snackE)||inRange(mins,lunchS,lunchE);
-  if(stAuto==='cat_real'){
-   if(isBreak)return ['snack','snack','walk','dance'];
-   if(inRange(mins,workS,workE))return ['laptop','walk','snack','dance'];
-   return ['sleep','sleep','snack','dance'];
+  const list=normalizeMovementSchedules(config.bubble?.mascot_schedules);
+  const catMap={laptop:'laptop',walk:'walk',bocata:'snack',sleep:'sleep',dance:'dance'};
+  const active=[];
+  for(const item of list){
+   if(!item.enabled)continue;
+   const start=toMins(item.start,0),end=toMins(item.end,1439);
+   if(!inRange(mins,start,end))continue;
+   if(stAuto==='cat_real'){
+    if(catMap[item.id])active.push(catMap[item.id]);
+   }else{
+    active.push(item.id==='think'?'think_to_idea':item.id);
+   }
   }
-  if(isBreak)return ['bocata','bocata','smoke','kitty'];
-  if(inRange(mins,workS,workE))return ['laptop','think','walk','smoke','idea'];
-  return ['sleep','sleep','dance','smoke'];
+  return active.length?active:[stAuto==='cat_real'?'sleep':'sleep'];
  }
 
  function scheduleNextAntic(){
@@ -692,7 +693,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  function personalMascot(){
   try{
    const saved=JSON.parse(localStorage.getItem('totus_ai_user_mascot_v1:'+threadOwner)||'{}');
-   const keys=['mascot_style','mascot_size','label','mascot_role','proactive_alerts','voice_enabled','voice_name','voice_rate','schedule_work_start','schedule_work_end','schedule_snack_start','schedule_snack_end','schedule_lunch_start','schedule_lunch_end'];
+   const keys=['mascot_style','mascot_size','label','mascot_role','proactive_alerts','voice_enabled','voice_name','voice_rate','mascot_schedules'];
    return Object.fromEntries(keys.filter(key=>Object.hasOwn(saved,key)).map(key=>[key,saved[key]]));
   }catch{return {};}
  }
@@ -750,6 +751,15 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   if(target.closest('[data-mascot-save]')){
    const settings=panel.querySelector('[data-mascot-settings]');
    const values=Object.fromEntries([...settings.querySelectorAll('[data-ms-field]')].map(field=>[field.dataset.msField,field.type==='checkbox'?field.checked:(field.dataset.msField==='mascot_size'||field.dataset.msField==='voice_rate')?Number(field.value):field.value]));
+   const schedules={};
+   settings.querySelectorAll('[data-ms-sched]').forEach(row=>{
+    schedules[row.dataset.msSched]={
+     enabled:row.querySelector('[data-ms-sched-on]')?.checked!==false,
+     start:row.querySelector('[data-ms-sched-start]')?.value||'09:00',
+     end:row.querySelector('[data-ms-sched-end]')?.value||'20:00'
+    };
+   });
+   values.mascot_schedules=schedules;
    try{
     localStorage.setItem('totus_ai_user_mascot_v1:'+threadOwner,JSON.stringify(values));
     updateConfig(zoneConfig);

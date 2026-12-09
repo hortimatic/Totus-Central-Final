@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
-import {PIPER_VOICES} from './piper-tts.js?v=10e6d3416879f057d87e4680db9c94319c6b79aa';
+import {esc} from './utils.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
+import {PIPER_VOICES} from './piper-tts.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -35,6 +35,31 @@ export function formatFailureReport({title='',moduleName='',symptom='',impact=''
  ].join('\n');
 }
 
+export const DEFAULT_MOVEMENT_SCHEDULES=[
+ {id:'laptop',label:'Trabajando (portátil)',enabled:true,start:'09:00',end:'20:00'},
+ {id:'think',label:'Pensando / Idea',enabled:true,start:'09:00',end:'20:00'},
+ {id:'walk',label:'Caminando',enabled:true,start:'09:00',end:'20:00'},
+ {id:'bocata',label:'Almuerzo / Merienda',enabled:true,start:'10:30',end:'16:00'},
+ {id:'smoke',label:'Liando un pitillo',enabled:true,start:'10:00',end:'20:00'},
+ {id:'kitty',label:'Acariciando a Kitty',enabled:true,start:'12:00',end:'20:00'},
+ {id:'sleep',label:'Descansando',enabled:true,start:'20:00',end:'09:00'},
+ {id:'dance',label:'Bailando',enabled:true,start:'19:00',end:'02:00'}
+];
+
+export function normalizeMovementSchedules(raw){
+ const map=raw&&typeof raw==='object'?raw:{};
+ return DEFAULT_MOVEMENT_SCHEDULES.map(d=>{
+  const cur=map[d.id]&&typeof map[d.id]==='object'?map[d.id]:{};
+  return {
+   id:d.id,
+   label:d.label,
+   enabled:cur.enabled!==false,
+   start:/^\d{2}:\d{2}$/.test(cur.start||'')?cur.start:d.start,
+   end:/^\d{2}:\d{2}$/.test(cur.end||'')?cur.end:d.end
+  };
+ });
+}
+
 export function extractMascotSettings(config){
  const b=config?.bubble||{};
  return {
@@ -46,12 +71,7 @@ export function extractMascotSettings(config){
   voice_enabled:b.voice_enabled===true,
   voice_name:b.voice_name||'piper:female',
   voice_rate:Number(b.voice_rate)||1.0,
-  schedule_work_start:b.schedule_work_start||'09:00',
-  schedule_work_end:b.schedule_work_end||'20:00',
-  schedule_snack_start:b.schedule_snack_start||'10:30',
-  schedule_snack_end:b.schedule_snack_end||'11:15',
-  schedule_lunch_start:b.schedule_lunch_start||'13:30',
-  schedule_lunch_end:b.schedule_lunch_end||'16:00'
+  mascot_schedules:normalizeMovementSchedules(b.mascot_schedules)
  };
 }
 
@@ -95,23 +115,13 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
      <input type="range" min="0.7" max="1.5" step="0.05" data-ms-field="voice_rate" value="${s.voice_rate}">
     </label>
     <div class="totus-ai-mascot-schedules">
-     <strong>Horarios de movimientos</strong>
-     <div class="totus-ai-schedule-row">
-      <span>Trabajo</span>
-      <input type="time" data-ms-field="schedule_work_start" value="${esc(s.schedule_work_start)}">
-      <input type="time" data-ms-field="schedule_work_end" value="${esc(s.schedule_work_end)}">
-     </div>
-     <div class="totus-ai-schedule-row">
-      <span>Almuerzo</span>
-      <input type="time" data-ms-field="schedule_snack_start" value="${esc(s.schedule_snack_start)}">
-      <input type="time" data-ms-field="schedule_snack_end" value="${esc(s.schedule_snack_end)}">
-     </div>
-     <div class="totus-ai-schedule-row">
-      <span>Comida</span>
-      <input type="time" data-ms-field="schedule_lunch_start" value="${esc(s.schedule_lunch_start)}">
-      <input type="time" data-ms-field="schedule_lunch_end" value="${esc(s.schedule_lunch_end)}">
-     </div>
-     <small class="muted">Fuera de estos tramos entra en descanso (dormir / bailar).</small>
+     <strong>Horarios por movimiento</strong>
+     ${s.mascot_schedules.map(m=>`<div class="totus-ai-schedule-row" data-ms-sched="${esc(m.id)}">
+      <label class="totus-ai-schedule-name"><input type="checkbox" data-ms-sched-on ${m.enabled?'checked':''}><span>${esc(m.label)}</span></label>
+      <input type="time" data-ms-sched-start value="${esc(m.start)}">
+      <input type="time" data-ms-sched-end value="${esc(m.end)}">
+     </div>`).join('')}
+     <small class="muted">Cada movimiento autónomo se activará en su tramo horario.</small>
     </div>
    </div>
    <footer class="totus-ai-mascot-settings-foot">
