@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=430eb13693164c3add0484f0b3849edeed7feab4';
+import {esc} from './utils.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=83b28ddbd0f5ad3b9426817bb782decf311fe7c0';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -383,13 +383,25 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   anticClearTimer=setTimeout(clearPetAntic,dur);
  }
 
+ function schedulePoolForHour(stAuto){
+  const now=new Date(),mins=now.getHours()*60+now.getMinutes();
+  if(stAuto==='cat_real'){
+   if((mins>=630&&mins<675)||(mins>=810&&mins<960))return ['snack','snack','walk','dance'];
+   if(mins>=540&&mins<1200)return ['laptop','walk','snack','dance'];
+   return ['sleep','sleep','snack','dance'];
+  }
+  if((mins>=630&&mins<675)||(mins>=810&&mins<960))return ['bocata','bocata','smoke','kitty'];
+  if(mins>=540&&mins<1200)return ['laptop','think','walk','smoke','idea'];
+  return ['sleep','sleep','dance','smoke'];
+ }
+
  function scheduleNextAntic(){
   clearTimeout(anticTimer);
   const delay=14000+Math.floor(Math.random()*12000);
   anticTimer=setTimeout(()=>{
    if(!open&&!busy&&fab&&!root?.hidden){
     const stAuto=config.bubble.mascot_style||'cat_real';
-    const pool=stAuto==='cat_real'?['snack','walk','sleep','dance']:['think','smoke','bocata','sleep','dance'];
+    const pool=schedulePoolForHour(stAuto);
     triggerPetAntic(pool[Math.floor(Math.random()*pool.length)]);
    }
    scheduleNextAntic();
