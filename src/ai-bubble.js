@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b99051fbb20c4b11306a6e30407da72b4cb93fd0';
+import {esc} from './utils.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=fa5ed335b4ad1975bac5fab1ea2cc06577036fdc';
 
 const POS_KEY='totus-ai-bubble-pos';
 const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['notebook','Cuaderno'],['actions','Acciones']];
@@ -460,14 +460,44 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     width:viewport?.width||window.innerWidth,height:viewport?.height||window.innerHeight};
    panel.style.setProperty('--ai-visible-width',visible.width+'px');
    panel.style.setProperty('--ai-visible-height',visible.height+'px');
-   const pw=panel.offsetWidth,ph=panel.offsetHeight;
-   const right=visible.left+visible.width-12,bottom=visible.top+visible.height-12;
-   const left=visible.left+12,top=visible.top+12;
-   const x=pos.x+w/2>visible.left+visible.width/2?pos.x+w-pw:pos.x;
-   const above=pos.y-ph-10,below=pos.y+h+10;
-   const y=above>=top?above:below+ph<=bottom?below:bottom-ph;
-   panel.style.left=Math.max(left,Math.min(right-pw,x))+'px';
-   panel.style.top=Math.max(top,Math.min(bottom-ph,y))+'px';
+   const margin=12,gap=10;
+   const right=visible.left+visible.width-margin,bottom=visible.top+visible.height-margin;
+   const left=visible.left+margin,top=visible.top+margin;
+   const spaceAbove=Math.max(0,pos.y-gap-top);
+   const spaceBelow=Math.max(0,bottom-(pos.y+h+gap));
+   const spaceLeft=Math.max(0,pos.x-gap-left);
+   const spaceRight=Math.max(0,right-(pos.x+w+gap));
+   const bestV=Math.max(spaceAbove,spaceBelow);
+   const bestH=Math.max(spaceLeft,spaceRight);
+   let x,y;
+   if(bestV>=300||(bestV>=240&&bestH<280)){
+    const placeAbove=spaceAbove>=300||spaceAbove>=spaceBelow;
+    const maxH=Math.min(700,placeAbove?spaceAbove:spaceBelow);
+    panel.style.maxWidth='';
+    panel.style.maxHeight=maxH+'px';
+    const pw=panel.offsetWidth,ph=panel.offsetHeight;
+    const prefX=pos.x+w/2>visible.left+visible.width/2?pos.x+w-pw:pos.x;
+    x=Math.max(left,Math.min(right-pw,prefX));
+    y=placeAbove?pos.y-gap-ph:pos.y+h+gap;
+   }else if(bestH>=280){
+    const placeLeft=spaceLeft>=spaceRight;
+    const maxW=Math.min(480,placeLeft?spaceLeft:spaceRight);
+    const maxH=Math.min(700,bottom-top);
+    panel.style.maxWidth=maxW+'px';
+    panel.style.maxHeight=maxH+'px';
+    const pw=panel.offsetWidth,ph=panel.offsetHeight;
+    x=placeLeft?pos.x-gap-pw:pos.x+w+gap;
+    y=Math.max(top,Math.min(bottom-ph,pos.y+h-ph));
+   }else{
+    panel.style.maxWidth='';
+    panel.style.maxHeight=Math.min(700,bottom-top)+'px';
+    const pw=panel.offsetWidth,ph=panel.offsetHeight;
+    const prefX=pos.x+w/2>visible.left+visible.width/2?pos.x+w-pw:pos.x;
+    x=Math.max(left,Math.min(right-pw,prefX));
+    y=Math.max(top,Math.min(bottom-ph,bottom-ph));
+   }
+   panel.style.left=Math.max(left,x)+'px';
+   panel.style.top=Math.max(top,y)+'px';
   }
  }
 

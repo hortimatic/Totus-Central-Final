@@ -308,6 +308,9 @@
 
 /* Mascota flotante: anclaje inferior derecho por defecto y debajo de modales */
 .totus-ai-bubble-fab {
+  z-index: 42;
+}
+.totus-ai-bubble-panel {
   z-index: 40;
 }
 
@@ -315,7 +318,7 @@
   pointer-events: auto;
 }
 
-.totus-ai-bubble-root:has(.totus-ai-bubble-panel:not([hidden])) [data-bubble-fab],
+
 body:has(dialog[open]) .totus-ai-bubble-root [data-bubble-fab]{visibility:hidden}
 .totus-ai-bubble-base-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px;border-bottom:1px solid var(--line,#dfe4ec)}
 .totus-ai-bubble-base-tabs [aria-selected="true"]{background:var(--ai-bubble-accent);color:#fff}
