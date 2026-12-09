@@ -1,4 +1,4 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
 // Product photos stay recognizable in the grid, with one preview per workspace.
 export function attachProductPhotoPreviews(root){
  let preview=null,current=null,dialog=null,suppressFocus=false;

@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
-import {PIPER_VOICES} from './piper-tts.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
+import {esc} from './utils.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
+import {PIPER_VOICES} from './piper-tts.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -36,27 +36,26 @@ export function formatFailureReport({title='',moduleName='',symptom='',impact=''
 }
 
 export const DEFAULT_MOVEMENT_SCHEDULES=[
- {id:'laptop',label:'Trabajando (portátil)',enabled:true,start:'09:00',end:'20:00'},
- {id:'think',label:'Pensando / Idea',enabled:true,start:'09:00',end:'20:00'},
- {id:'walk',label:'Caminando',enabled:true,start:'09:00',end:'20:00'},
- {id:'bocata',label:'Almuerzo / Merienda',enabled:true,start:'10:30',end:'16:00'},
- {id:'smoke',label:'Liando un pitillo',enabled:true,start:'10:00',end:'20:00'},
- {id:'kitty',label:'Acariciando a Kitty',enabled:true,start:'12:00',end:'20:00'},
- {id:'sleep',label:'Descansando',enabled:true,start:'20:00',end:'09:00'},
- {id:'dance',label:'Bailando',enabled:true,start:'19:00',end:'02:00'}
+ {id:'laptop',label:'Trabajando (portátil)',enabled:true,ranges:[{start:'09:00',end:'14:00'},{start:'17:00',end:'20:00'}]},
+ {id:'think',label:'Pensando / Idea',enabled:true,ranges:[{start:'09:00',end:'14:00'},{start:'17:00',end:'20:00'}]},
+ {id:'walk',label:'Caminando',enabled:true,ranges:[{start:'09:00',end:'20:00'}]},
+ {id:'bocata',label:'Almuerzo / Merienda',enabled:true,ranges:[{start:'10:30',end:'11:15'},{start:'14:00',end:'17:00'}]},
+ {id:'smoke',label:'Liando un pitillo',enabled:true,ranges:[{start:'10:00',end:'20:00'}]},
+ {id:'kitty',label:'Acariciando a Kitty',enabled:true,ranges:[{start:'12:00',end:'20:00'}]},
+ {id:'sleep',label:'Descansando',enabled:true,ranges:[{start:'20:00',end:'09:00'}]},
+ {id:'dance',label:'Bailando',enabled:true,ranges:[{start:'19:00',end:'02:00'}]}
 ];
 
 export function normalizeMovementSchedules(raw){
  const map=raw&&typeof raw==='object'?raw:{};
  return DEFAULT_MOVEMENT_SCHEDULES.map(d=>{
   const cur=map[d.id]&&typeof map[d.id]==='object'?map[d.id]:{};
-  return {
-   id:d.id,
-   label:d.label,
-   enabled:cur.enabled!==false,
-   start:/^\d{2}:\d{2}$/.test(cur.start||'')?cur.start:d.start,
-   end:/^\d{2}:\d{2}$/.test(cur.end||'')?cur.end:d.end
-  };
+  let ranges=Array.isArray(cur.ranges)?cur.ranges.filter(r=>r&&/^\d{2}:\d{2}$/.test(r.start||'')&&/^\d{2}:\d{2}$/.test(r.end||'')).map(r=>({start:r.start,end:r.end})):[];
+  if(!ranges.length&&/^\d{2}:\d{2}$/.test(cur.start||'')&&/^\d{2}:\d{2}$/.test(cur.end||'')){
+   ranges=[{start:cur.start,end:cur.end}];
+  }
+  if(!ranges.length)ranges=d.ranges.map(r=>({...r}));
+  return {id:d.id,label:d.label,enabled:cur.enabled!==false,ranges};
  });
 }
 
@@ -116,12 +115,21 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
     </label>
     <div class="totus-ai-mascot-schedules">
      <strong>Horarios por movimiento</strong>
-     ${s.mascot_schedules.map(m=>`<div class="totus-ai-schedule-row" data-ms-sched="${esc(m.id)}">
-      <label class="totus-ai-schedule-name"><input type="checkbox" data-ms-sched-on ${m.enabled?'checked':''}><span>${esc(m.label)}</span></label>
-      <input type="time" data-ms-sched-start value="${esc(m.start)}">
-      <input type="time" data-ms-sched-end value="${esc(m.end)}">
+     ${s.mascot_schedules.map(m=>`<div class="totus-ai-schedule-item" data-ms-sched="${esc(m.id)}">
+      <div class="totus-ai-schedule-head">
+       <label class="totus-ai-schedule-name"><input type="checkbox" data-ms-sched-on ${m.enabled?'checked':''}><span>${esc(m.label)}</span></label>
+       <button type="button" class="totus-ai-sched-add" data-ms-sched-add title="Añadir otra franja horaria">+ Franja</button>
+      </div>
+      <div class="totus-ai-schedule-slots" data-ms-sched-slots>
+       ${m.ranges.map(r=>`<div class="totus-ai-schedule-slot" data-ms-sched-slot>
+        <input type="time" data-ms-sched-start value="${esc(r.start)}">
+        <span>–</span>
+        <input type="time" data-ms-sched-end value="${esc(r.end)}">
+        <button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>
+       </div>`).join('')}
+      </div>
      </div>`).join('')}
-     <small class="muted">Cada movimiento autónomo se activará en su tramo horario.</small>
+     <small class="muted">Cada movimiento autónomo se activará en sus franjas horarias.</small>
     </div>
    </div>
    <footer class="totus-ai-mascot-settings-foot">

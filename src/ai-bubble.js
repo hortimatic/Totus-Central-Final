@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
-import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=2a86bc0575192f7bf936a4a29068607ce849b54e';
+import {esc} from './utils.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
+import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=49681f13f5e385cc144c7f6f1f0088e61f04644d';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -398,8 +398,8 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const active=[];
   for(const item of list){
    if(!item.enabled)continue;
-   const start=toMins(item.start,0),end=toMins(item.end,1439);
-   if(!inRange(mins,start,end))continue;
+   const matches=Array.isArray(item.ranges)&&item.ranges.some(r=>inRange(mins,toMins(r.start,0),toMins(r.end,1439)));
+   if(!matches)continue;
    if(stAuto==='cat_real'){
     if(catMap[item.id])active.push(catMap[item.id]);
    }else{
@@ -748,15 +748,36 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   if(pane){await selectBaseTab(pane.dataset.bubbleBase);return true;}
   if(target.closest('[data-bubble-zone],[data-ops-action="mascot"]')){await selectBaseTab('mascot');return true;}
   if(target.closest('[data-mascot-close]')){await selectBaseTab('chat');return true;}
+  if(target.closest('[data-ms-sched-add]')){
+   const item=target.closest('[data-ms-sched]');
+   const slots=item?.querySelector('[data-ms-sched-slots]');
+   if(slots){
+    const div=document.createElement('div');
+    div.className='totus-ai-schedule-slot';
+    div.setAttribute('data-ms-sched-slot','');
+    div.innerHTML='<input type="time" data-ms-sched-start value="17:00"><span>–</span><input type="time" data-ms-sched-end value="20:00"><button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>';
+    slots.append(div);
+   }
+   return true;
+  }
+  if(target.closest('[data-ms-sched-del]')){
+   const slot=target.closest('[data-ms-sched-slot]');
+   const slots=slot?.parentElement;
+   if(slot&&slots&&slots.querySelectorAll('[data-ms-sched-slot]').length>1)slot.remove();
+   return true;
+  }
   if(target.closest('[data-mascot-save]')){
    const settings=panel.querySelector('[data-mascot-settings]');
    const values=Object.fromEntries([...settings.querySelectorAll('[data-ms-field]')].map(field=>[field.dataset.msField,field.type==='checkbox'?field.checked:(field.dataset.msField==='mascot_size'||field.dataset.msField==='voice_rate')?Number(field.value):field.value]));
    const schedules={};
    settings.querySelectorAll('[data-ms-sched]').forEach(row=>{
+    const ranges=[...row.querySelectorAll('[data-ms-sched-slot]')].map(sl=>({
+     start:sl.querySelector('[data-ms-sched-start]')?.value||'09:00',
+     end:sl.querySelector('[data-ms-sched-end]')?.value||'20:00'
+    }));
     schedules[row.dataset.msSched]={
      enabled:row.querySelector('[data-ms-sched-on]')?.checked!==false,
-     start:row.querySelector('[data-ms-sched-start]')?.value||'09:00',
-     end:row.querySelector('[data-ms-sched-end]')?.value||'20:00'
+     ranges
     };
    });
    values.mascot_schedules=schedules;
