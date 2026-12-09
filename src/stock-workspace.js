@@ -1,7 +1,7 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=01a0c256a04d23553bf3f81648eb95261bb630b5';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=01a0c256a04d23553bf3f81648eb95261bb630b5';
-import { createStockManagePanel } from './stock-manage-panel.js?v=01a0c256a04d23553bf3f81648eb95261bb630b5';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=01a0c256a04d23553bf3f81648eb95261bb630b5';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
+import { createStockManagePanel } from './stock-manage-panel.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=bdfea674a9e9ddeb1a668b7985ffd7365a77dee7';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -64,6 +64,8 @@ export function createStockWorkspace({
   const variantsCache = new Map();
   const sortedStockCache = new Map();
   const cataloguePageCache = new Map();
+  const barcodeIndex = new Map(); // storeId -> Map<codeLower, item | 'ambiguous'>
+  const barcodeWarmStarted = new Set();
   const catCollator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 
   const identity = () => actor()?.id || actor() || '';
@@ -293,6 +295,7 @@ export function createStockWorkspace({
       items.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || String(a.name || '').localeCompare(String(b.name || ''), 'es'));
     }
     for (const item of items) {
+      if (!item.chooseVariant) indexBarcodeItem(targetStoreId, item);
       if (!item.imageUrl) continue;
       productImageMap.set(`${item.nativeProductId}:${item.nativeAttributeId}`, item.imageUrl);
       if (!productImageMap.has(`${item.nativeProductId}:0`)) {
@@ -408,6 +411,72 @@ export function createStockWorkspace({
     categories = buildCategoryTree(Array.isArray(res?.categories) ? res.categories : []);
     categoriesCache.set(selectedStoreId, categories);
     try { storage?.setItem?.(cacheKey, JSON.stringify({ at: Date.now(), items: categories })); } catch {}
+  }
+
+  function indexBarcodeItem(storeId, item) {
+    if (!storeId || !item || item.chooseVariant) return;
+    let map = barcodeIndex.get(storeId);
+    if (!map) { map = new Map(); barcodeIndex.set(storeId, map); }
+    for (const raw of [item.reference, item.barcode, item.ean13, item.upc]) {
+      const code = String(raw || '').trim().toLocaleLowerCase('es');
+      if (!code) continue;
+      const existing = map.get(code);
+      if (!existing) map.set(code, item);
+      else if (existing !== 'ambiguous' && existing.id !== item.id) map.set(code, 'ambiguous');
+    }
+  }
+
+  function warmBarcodeIndex(storeId) {
+    if (!storeId || barcodeWarmStarted.has(storeId)) return;
+    barcodeWarmStarted.add(storeId);
+    const run = generation;
+    try {
+      const cachedRaw = globalThis.sessionStorage?.getItem?.(`totus_stock_bindex_${storeId}`);
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        if (parsed && Array.isArray(parsed.items) && Date.now() - (parsed.at || 0) < 300000) {
+          for (const it of parsed.items) indexBarcodeItem(storeId, it);
+          return;
+        }
+      }
+    } catch {}
+    void (async () => {
+      const collected = [];
+      try {
+        const first = await searchProducts({ storeId, search: '', categoryId: 0, productId: 0, page: 0, pageSize: 50, inventoryOnly: true });
+        if (run !== generation || selectedStoreId !== storeId) return;
+        collected.push(...first.items);
+        const totalPages = Math.min(25, Math.ceil((first.total || first.items.length) / 50));
+        for (let p = 1; p < totalPages; p += 2) {
+          if (run !== generation || selectedStoreId !== storeId) return;
+          const batch = [];
+          for (let k = p; k < Math.min(p + 2, totalPages); k++) {
+            batch.push(searchProducts({ storeId, search: '', categoryId: 0, productId: 0, page: k, pageSize: 50, inventoryOnly: true }).catch(() => null));
+          }
+          const results = await Promise.all(batch);
+          for (const r of results) if (r?.items) collected.push(...r.items);
+        }
+        const varParents = collected.filter(it => it.chooseVariant).slice(0, 60);
+        for (let i = 0; i < varParents.length; i += 4) {
+          if (run !== generation || selectedStoreId !== storeId) return;
+          await Promise.all(varParents.slice(i, i + 4).map(async vp => {
+            const key = `${storeId}:${vp.nativeProductId}`;
+            if (variantsCache.has(key)) return;
+            try {
+              const vr = await searchProducts({ storeId, productId: vp.nativeProductId, page: 0, pageSize: 50, inventoryOnly: true });
+              if (run === generation && selectedStoreId === storeId) {
+                variantsCache.set(key, vr.items);
+                collected.push(...vr.items);
+              }
+            } catch {}
+          }));
+        }
+        try {
+          const compact = collected.filter(it => !it.chooseVariant).slice(0, 1500);
+          globalThis.sessionStorage?.setItem?.(`totus_stock_bindex_${storeId}`, JSON.stringify({ at: Date.now(), items: compact }));
+        } catch {}
+      } catch {}
+    })();
   }
 
   function applyLocalStockUpdates(updates = []) {
@@ -563,6 +632,7 @@ export function createStockWorkspace({
       reloadCatalogue({ backgroundSort: true }),
       tab === 'stock' ? intake.load() : Promise.resolve()
     ]);
+    warmBarcodeIndex(selectedStoreId);
   }
 
   function storeSelectHtml(compact = false) {
@@ -915,6 +985,8 @@ export function createStockWorkspace({
   function findLocalCodeMatch(code) {
     const q = String(code || '').trim().toLocaleLowerCase('es');
     if (!q) return null;
+    const indexed = barcodeIndex.get(selectedStoreId)?.get(q);
+    if (indexed && indexed !== 'ambiguous') return indexed;
     const matchesCode = it => [it.reference, it.barcode, it.ean13, it.upc].some(v => v && String(v).toLocaleLowerCase('es') === q);
     const localPool = [];
     for (const p of products) {
@@ -929,7 +1001,7 @@ export function createStockWorkspace({
   }
 
   async function drainScans() {
-    if (scanning || busy) return;
+    if (scanning) return;
     scanning = true;
     const run = generation;
     try {
@@ -958,8 +1030,9 @@ export function createStockWorkspace({
           gunMatches = [];
           continue;
         }
-        await work(async () => {
+        try {
           const { items } = await searchProducts({ search: code, categoryId: 0, productId: 0, page: 0, inventoryOnly: true });
+          if (run !== generation) return;
           const q = code.toLocaleLowerCase('es');
           const matchesCode = it => [it.reference, it.barcode, it.ean13, it.upc].some(v => v && String(v).toLocaleLowerCase('es') === q);
           const exact = items.filter(it => !it.chooseVariant && matchesCode(it));
@@ -969,6 +1042,7 @@ export function createStockWorkspace({
             let vList = variantsCache.get(cacheKey);
             if (!vList) {
               const vRes = await searchProducts({ productId: items[0].nativeProductId, page: 0, pageSize: 50 });
+              if (run !== generation) return;
               vList = vRes.items;
               variantsCache.set(cacheKey, vList);
             }
@@ -976,10 +1050,18 @@ export function createStockWorkspace({
             if (exactVar.length === 1) picked = exactVar[0];
           }
           if (picked) {
+            indexBarcodeItem(selectedStoreId, picked);
+            const prevSearch = search;
+            search = '';
+            gunMatches = [];
+            page = 0;
+            variantProduct = 0;
             if (tab === 'stock') {
               intake.add(picked);
               void playStockBeep();
               notice = 'Unidad añadida a la entrada de mercancía.';
+              renderIntakeOnly(picked.id);
+              if (prevSearch || !products.length) void reloadCatalogue().then(() => render()).catch(() => {});
             } else {
               if (!Number.isSafeInteger(picked.stock)) {
                 notice = 'Este artículo no tiene existencias verificadas todavía.';
@@ -990,13 +1072,9 @@ export function createStockWorkspace({
                 void playStockBeep();
                 notice = `Escaneado: ${picked.name} (${(prev?.count || 0) + 1} uds.)`;
               }
+              if (prevSearch || !products.length) await reloadCatalogue();
+              render();
             }
-            const prevSearch = search;
-            search = '';
-            gunMatches = [];
-            page = 0;
-            variantProduct = 0;
-            if (prevSearch || !products.length) await reloadCatalogue();
           } else if (items.length === 1 && items[0].chooseVariant) {
             gunMatches = [];
             openVariantsModal(items[0]);
@@ -1008,14 +1086,21 @@ export function createStockWorkspace({
               products = items;
             }
             notice = 'Selecciona el artículo y su variante entre las coincidencias.';
+            render();
           } else {
             search = '';
             page = 0;
             variantProduct = 0;
             notice = `No existe ningún artículo con el código "${code}".`;
-            await reloadCatalogue();
+            render();
+            if (!products.length) void reloadCatalogue().then(() => render()).catch(() => {});
           }
-        });
+        } catch (err) {
+          if (run === generation) {
+            failure = err?.message || 'Error al buscar el código.';
+            render();
+          }
+        }
       }
     } finally {
       if (run === generation) scanning = false;
