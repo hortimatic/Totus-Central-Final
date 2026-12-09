@@ -1,9 +1,9 @@
 {
   "environment": "final",
-  "commit": "be626ea0098089bc29a5b5b2c43aeeb2b84b1854",
+  "commit": "bd6a685a61b7c3369285fe9c975cc86e5cc72243",
   "domain": "totuscentralfinal.totuscode.com",
   "backend": "ltwfmhilbvpzqdgjhvjb",
-  "interfaceCommit": "be626ea0098089bc29a5b5b2c43aeeb2b84b1854",
+  "interfaceCommit": "bd6a685a61b7c3369285fe9c975cc86e5cc72243",
   "baseCommit": "f00c5858",
   "backendChanged": false
 }

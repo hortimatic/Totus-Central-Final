@@ -1,39 +1,39 @@
-import {localStoreHost} from '../local-store-workspace.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {WEBSITE_CHOICES} from '../website-registry.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {directoryPageHtml} from '../contact-directory-ui.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {apiManagerHtml} from '../api-manager.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {aiZoneHtml} from '../ai-zone-ui.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {automationsPage} from '../automations-ui.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {prestashopWorkspacePage} from '../prestashop-ui.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {productosWorkspacePage} from '../productos-ui.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {appearancePage} from '../appearance-ui.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {discountScenarios} from '../pricing-discounts.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {draftVariantRow} from '../pricing-drafts.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {stockPage} from '../stock-ui.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {normalizeReportOrder} from '../report-layout.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {taxExpenseRecord} from '../tax-expense.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {incomeBreakdown} from '../income-breakdown.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {planStorage} from '../storage-planning.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {SUPABASE_URL} from '../config.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {expenseAttachedInvoices} from '../expense-register.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {selectExpenses} from '../expense-selection.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {localStoreHost} from '../local-store-workspace.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {WEBSITE_CHOICES} from '../website-registry.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {directoryPageHtml} from '../contact-directory-ui.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {apiManagerHtml} from '../api-manager.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {aiZoneHtml} from '../ai-zone-ui.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {automationsPage} from '../automations-ui.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {prestashopWorkspacePage} from '../prestashop-ui.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {productosWorkspacePage} from '../productos-ui.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {appearancePage} from '../appearance-ui.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {discountScenarios} from '../pricing-discounts.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {draftVariantRow} from '../pricing-drafts.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {variantStudy,numericRange,formatVariantAttributes,pricingProviderCost,pricingCompetition} from '../pricing-core.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {stockPage} from '../stock-ui.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {normalizeReportOrder} from '../report-layout.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {taxExpenseRecord} from '../tax-expense.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {incomeBreakdown} from '../income-breakdown.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {planStorage} from '../storage-planning.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {SUPABASE_URL} from '../config.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {expenseAttachedInvoices} from '../expense-register.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {selectExpenses} from '../expense-selection.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {quickPriceStudy,isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
 
 const stores=()=>state.data.stores.filter(x=>x.active!==false);
 const storeName=id=>storeDisplayName(state.data.stores.find(x=>x.id===id)?.name)||'—';
@@ -184,7 +184,7 @@ export function inicio(homeData=state.data){
   </div></section>
 
   <section class="home-zone"><div class="home-zone-head"><div><div class="eyebrow">Mesa de trabajo</div><h2>Precios y ventas</h2><p>Consulta un precio al vuelo y controla los cobros abiertos.</p></div></div><div class="dashboard-grid">
-   <article class="card card-pad"><div class="section-head"><div><h3>Consulta rápida de precio</h3>${fieldHelp('Introducir importes','Escribe el precio con coma o punto decimal: 12,50 o 12.50. Para un importe de mil doscientos treinta y cuatro euros con cincuenta céntimos, escribe 1.234,50.')}</div><button class="btn secondary" data-route="pricing">Abrir Precio</button></div><div class="home-quick-grid"><label>Producto o referencia<input id="homePriceQuery" aria-label="Producto o referencia" placeholder="Producto / referencia"></label><label>Coste sin impuestos<input id="homePriceCost" aria-label="Coste de compra sin IVA ni RE" inputmode="decimal" placeholder="Coste sin impuestos"></label><label>PVP final<input id="homePricePvp" aria-label="PVP final" inputmode="decimal" placeholder="PVP final"></label><label>Precio de la competencia<input id="homePriceCompetitor" aria-label="Precio de la competencia" inputmode="decimal" placeholder="Competencia"></label><label>Descuento (%)<input id="homePriceDiscount" aria-label="Descuento de venta en porcentaje" inputmode="decimal" placeholder="Descuento %"></label></div><div class="home-price-metrics"><div><span>Coste real</span><b id="homePriceReal">0,00 €</b></div><div><span>Venta final</span><b id="homePriceSale">0,00 €</b></div><div><span>Margen €</span><b id="homePriceMargin">0,00 €</b></div><div><span>Margen %</span><b id="homePriceMarginPct">0,00 %</b></div><div><span>Vs competencia</span><b id="homePriceCompetition">—</b></div></div><p id="homePriceError" class="small danger-text" role="status" aria-live="polite" hidden></p><div class="form-actions">${btn('Guardar consulta','home-price-save','primary')}</div></article>
+   <article class="card card-pad"><div class="section-head"><div><h3>Consulta rápida de precio</h3>${fieldHelp('Introducir importes','Escribe el precio con coma o punto decimal: 12,50 o 12.50. Para un importe de mil doscientos treinta y cuatro euros con cincuenta céntimos, escribe 1.234,50.')}</div><button type="button" class="btn secondary" data-action="home-open-product">Buscar en Productos</button></div><div class="home-quick-grid"><label>Producto o referencia<input id="homePriceQuery" aria-label="Producto o referencia" placeholder="Producto / referencia"></label><label>Coste sin impuestos<input id="homePriceCost" aria-label="Coste de compra sin IVA ni RE" inputmode="decimal" placeholder="Coste sin impuestos"></label><label>PVP final<input id="homePricePvp" aria-label="PVP final" inputmode="decimal" placeholder="PVP final"></label><label>Precio de la competencia<input id="homePriceCompetitor" aria-label="Precio de la competencia" inputmode="decimal" placeholder="Competencia"></label><label>Descuento (%)<input id="homePriceDiscount" aria-label="Descuento de venta en porcentaje" inputmode="decimal" placeholder="Descuento %"></label></div><div class="home-price-metrics"><div><span>Coste real</span><b id="homePriceReal">0,00 €</b></div><div><span>Venta final</span><b id="homePriceSale">0,00 €</b></div><div><span>Margen €</span><b id="homePriceMargin">0,00 €</b></div><div><span>Margen %</span><b id="homePriceMarginPct">0,00 %</b></div><div><span>Vs competencia</span><b id="homePriceCompetition">—</b></div></div><p id="homePriceError" class="small danger-text" role="status" aria-live="polite" hidden></p><div class="form-actions">${btn('Guardar consulta','home-price-save','primary')}</div></article>
    <article class="card card-pad"><div class="section-head"><div><h3>Facturación y cobros</h3><p>${pendingInvoices.length} factura${pendingInvoices.length===1?'':'s'} pendientes · ${money(pendingInvoiceAmount)}</p></div></div><div class="summary-row"><span>Pendiente de cobro</span><strong>${money(pendingInvoiceAmount)}</strong></div><div class="stack">${invoiceRows||'<div class="empty compact-empty"><strong>Sin cobros pendientes</strong><span>No hay facturas emitidas pendientes de cobro.</span></div>'}</div><div class="dashboard-links"><button class="btn secondary" data-route="facturacion">Abrir facturación</button>${btn('Nueva proforma','proforma-new','secondary')}</div></article>
   </div></section>
 

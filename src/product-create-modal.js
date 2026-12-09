@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {WEBSITE_CHOICES} from './website-registry.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {normalizeProductImage} from './productos-image-editor.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {validateProductDraft} from './product-import-validate.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {esc} from './utils.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {WEBSITE_CHOICES} from './website-registry.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {normalizeProductImage} from './productos-image-editor.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {validateProductDraft} from './product-import-validate.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -62,6 +62,7 @@ function mountOdooCard(container, {
   rpc,
   importSupplierUrl = null,
   startImport = false,
+  startPrices = false,
   initialImportUrl = '',
   onImportReview = null,
   catalogLookup = null,
@@ -158,7 +159,7 @@ function mountOdooCard(container, {
   };
 
   const state = {
-    tab: startImport && typeof importSupplierUrl === 'function' ? 'import' : 'general',
+    tab: startImport && typeof importSupplierUrl === 'function' ? 'import' : startPrices ? 'prices' : 'general',
     editingVariantIndex: null,
     busy: false,
     importUrl: initialImportUrl || '',
@@ -440,6 +441,7 @@ function mountOdooCard(container, {
     const tabs = [
       ...(typeof importSupplierUrl === 'function' ? [['import', 'Importar IA / URL']] : []),
       ['general', 'Información General'],
+      ['prices', 'Precios'],
       ['variants', `Atributos y Variaciones (${state.variants.length})`],
       ['seo', 'Descripciones & SEO'],
       ['gallery', `Galería & Fotos (${state.images.length})`],
@@ -574,9 +576,70 @@ function mountOdooCard(container, {
     if (note) note.textContent = '(= '+state.priceGross.toFixed(2)+' € impuestos incluidos)';
   }
 
+  function renderPriceFields() {
+    const margin = generalMargin();
+    return `        <div class="odoo-field">
+          <span>Precio venta (sin IVA)</span>
+          <div>
+            <input type="number" step="0.01" min="0" data-odoo-price="net" value="${h(round2(state.priceNet))}">
+            <p class="odoo-inline-note" data-odoo-gross-note>(= ${h(state.priceGross.toFixed(2))} € impuestos incluidos)</p>
+          </div>
+        </div>
+        <div class="odoo-field">
+          <span>Impuestos (IVA)</span>
+          <select data-odoo-field="taxPct">
+            <option value="21" ${Number(state.taxPct) === 21 ? 'selected' : ''}>IVA 21 % (General)</option>
+            <option value="10" ${Number(state.taxPct) === 10 ? 'selected' : ''}>IVA 10 % (Reducido)</option>
+            <option value="4" ${Number(state.taxPct) === 4 ? 'selected' : ''}>IVA 4 % (Superreducido)</option>
+            <option value="0" ${Number(state.taxPct) === 0 ? 'selected' : ''}>Exento (0 %)</option>
+          </select>
+        </div>
+        <div class="odoo-field">
+          <span>PVP Final (IVA incl.)</span>
+          <input type="number" step="0.01" min="0" data-odoo-price="gross" value="${h(state.priceGross)}">
+        </div>
+        <div class="odoo-field">
+          <span>Coste neto proveedor (€)</span>
+          <input type="number" step="0.01" min="0" data-odoo-field="costNet" value="${h(state.costNet)}">
+        </div>
+        <div class="odoo-field">
+          <span>Margen estimado</span>
+          <div>
+            <strong data-odoo-margin="amount">${h(margin.amount)}</strong> · <strong data-odoo-margin="percent">${h(margin.percent)}</strong>
+            <label style="margin-left:12px;font-weight:500"><input type="checkbox" data-odoo-check="onSale" ${state.onSale ? 'checked' : ''}> Indicador ¡En oferta!</label>
+          </div>
+        </div>
+        <div class="odoo-field stack">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span>Descuentos y ofertas web</span>
+            <button type="button" class="odoo-btn" data-odoo-action="add-offer" style="padding:3px 8px;font-size:11px">+ Añadir oferta</button>
+          </div>
+          ${state.specificPrices.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+            ${state.specificPrices.map((sp, oi) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              ${state.variants.length ? `<select data-odoo-offer="${oi}" data-key="attributeId" style="max-width:190px" title="Combinación">
+                <option value="0" ${!sp.attributeId || String(sp.attributeId) === '0' ? 'selected' : ''}>Todas las combinaciones</option>
+                ${state.variants.map((v, vi) => { const attrVal = v.sourceId || String(v.id || v.reference || ''); return `<option value="${h(attrVal)}" ${String(sp.attributeId || '0') === attrVal ? 'selected' : ''}>${h(v.attributesText || v.reference || `Variación #${vi + 1}`)}</option>`; }).join('')}
+              </select>` : ''}
+              <input type="number" step="0.01" min="0" data-odoo-offer="${oi}" data-key="reduction" value="${h(sp.reductionType === 'amount' ? sp.reduction : Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(4)))}" style="width:75px" placeholder="0">
+              <select data-odoo-offer="${oi}" data-key="reductionType" style="width:60px">
+                <option value="percentage" ${sp.reductionType !== 'amount' ? 'selected' : ''}>%</option>
+                <option value="amount" ${sp.reductionType === 'amount' ? 'selected' : ''}>€</option>
+              </select>
+              <select data-odoo-offer="${oi}" data-key="reductionTax" style="width:86px" title="Impuestos del descuento">
+                <option value="1" ${sp.reductionTax !== false ? 'selected' : ''}>Con IVA</option>
+                <option value="0" ${sp.reductionTax === false ? 'selected' : ''}>Sin IVA</option>
+              </select>
+              <input type="number" step="1" min="1" data-odoo-offer="${oi}" data-key="fromQuantity" value="${h(sp.fromQuantity || 1)}" style="width:55px" title="Desde unidades">
+              <input type="date" data-odoo-offer="${oi}" data-key="from" value="${h((sp.from || '').slice(0, 10))}" style="width:120px" title="Desde fecha">
+              <input type="date" data-odoo-offer="${oi}" data-key="to" value="${h((sp.to || '').slice(0, 10))}" style="width:120px" title="Hasta fecha">
+              <button type="button" class="odoo-btn" data-odoo-remove-offer="${oi}" style="padding:2px 6px">✕</button>
+            </div>`).join('')}
+          </div>` : '<p class="odoo-inline-note" style="margin:2px 0 0">Sin ofertas activas. Pulsa «+ Añadir oferta» para crear descuentos por % o €.</p>'}
+        </div>`;
+  }
+
   function renderGeneralTab() {
     const meta = currentStoreMeta();
-    const margin = generalMargin();
 
     return `<div class="odoo-grid-2">
       <div class="odoo-col">
@@ -639,64 +702,7 @@ function mountOdooCard(container, {
       </div>
 
       <div class="odoo-col">
-        <div class="odoo-field">
-          <span>Precio venta (sin IVA)</span>
-          <div>
-            <input type="number" step="0.01" min="0" data-odoo-price="net" value="${h(round2(state.priceNet))}">
-            <p class="odoo-inline-note" data-odoo-gross-note>(= ${h(state.priceGross.toFixed(2))} € impuestos incluidos)</p>
-          </div>
-        </div>
-        <div class="odoo-field">
-          <span>Impuestos (IVA)</span>
-          <select data-odoo-field="taxPct">
-            <option value="21" ${Number(state.taxPct) === 21 ? 'selected' : ''}>IVA 21 % (General)</option>
-            <option value="10" ${Number(state.taxPct) === 10 ? 'selected' : ''}>IVA 10 % (Reducido)</option>
-            <option value="4" ${Number(state.taxPct) === 4 ? 'selected' : ''}>IVA 4 % (Superreducido)</option>
-            <option value="0" ${Number(state.taxPct) === 0 ? 'selected' : ''}>Exento (0 %)</option>
-          </select>
-        </div>
-        <div class="odoo-field">
-          <span>PVP Final (IVA incl.)</span>
-          <input type="number" step="0.01" min="0" data-odoo-price="gross" value="${h(state.priceGross)}">
-        </div>
-        <div class="odoo-field">
-          <span>Coste neto proveedor (€)</span>
-          <input type="number" step="0.01" min="0" data-odoo-field="costNet" value="${h(state.costNet)}">
-        </div>
-        <div class="odoo-field">
-          <span>Margen estimado</span>
-          <div>
-            <strong data-odoo-margin="amount">${h(margin.amount)}</strong> · <strong data-odoo-margin="percent">${h(margin.percent)}</strong>
-            <label style="margin-left:12px;font-weight:500"><input type="checkbox" data-odoo-check="onSale" ${state.onSale ? 'checked' : ''}> Indicador ¡En oferta!</label>
-          </div>
-        </div>
-        <div class="odoo-field stack">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <span>Descuentos y ofertas web</span>
-            <button type="button" class="odoo-btn" data-odoo-action="add-offer" style="padding:3px 8px;font-size:11px">+ Añadir oferta</button>
-          </div>
-          ${state.specificPrices.length ? `<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
-            ${state.specificPrices.map((sp, oi) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-              ${state.variants.length ? `<select data-odoo-offer="${oi}" data-key="attributeId" style="max-width:190px" title="Combinación">
-                <option value="0" ${!sp.attributeId || String(sp.attributeId) === '0' ? 'selected' : ''}>Todas las combinaciones</option>
-                ${state.variants.map((v, vi) => { const attrVal = v.sourceId || String(v.id || v.reference || ''); return `<option value="${h(attrVal)}" ${String(sp.attributeId || '0') === attrVal ? 'selected' : ''}>${h(v.attributesText || v.reference || `Variación #${vi + 1}`)}</option>`; }).join('')}
-              </select>` : ''}
-              <input type="number" step="0.01" min="0" data-odoo-offer="${oi}" data-key="reduction" value="${h(sp.reductionType === 'amount' ? sp.reduction : Number((Number(sp.reduction || 0) <= 1 ? Number(sp.reduction || 0) * 100 : Number(sp.reduction || 0)).toFixed(4)))}" style="width:75px" placeholder="0">
-              <select data-odoo-offer="${oi}" data-key="reductionType" style="width:60px">
-                <option value="percentage" ${sp.reductionType !== 'amount' ? 'selected' : ''}>%</option>
-                <option value="amount" ${sp.reductionType === 'amount' ? 'selected' : ''}>€</option>
-              </select>
-              <select data-odoo-offer="${oi}" data-key="reductionTax" style="width:86px" title="Impuestos del descuento">
-                <option value="1" ${sp.reductionTax !== false ? 'selected' : ''}>Con IVA</option>
-                <option value="0" ${sp.reductionTax === false ? 'selected' : ''}>Sin IVA</option>
-              </select>
-              <input type="number" step="1" min="1" data-odoo-offer="${oi}" data-key="fromQuantity" value="${h(sp.fromQuantity || 1)}" style="width:55px" title="Desde unidades">
-              <input type="date" data-odoo-offer="${oi}" data-key="from" value="${h((sp.from || '').slice(0, 10))}" style="width:120px" title="Desde fecha">
-              <input type="date" data-odoo-offer="${oi}" data-key="to" value="${h((sp.to || '').slice(0, 10))}" style="width:120px" title="Hasta fecha">
-              <button type="button" class="odoo-btn" data-odoo-remove-offer="${oi}" style="padding:2px 6px">✕</button>
-            </div>`).join('')}
-          </div>` : '<p class="odoo-inline-note" style="margin:2px 0 0">Sin ofertas activas. Pulsa «+ Añadir oferta» para crear descuentos por % o €.</p>'}
-        </div>
+        ${renderPriceFields()}
         <div class="odoo-field stack">
           <span>Resumen corto (Teaser) ${counterHtml(state.descriptionShort.length, 800)}</span>
           <textarea rows="4" data-odoo-field="descriptionShort" placeholder="Párrafo breve + lista con <strong>palabras clave</strong> y enlace interno a la web...">${h(state.descriptionShort)}</textarea>
@@ -1033,6 +1039,7 @@ function mountOdooCard(container, {
     const bodyByTab = {
       import: renderImportTab,
       general: renderGeneralTab,
+      prices: () => `<div class="odoo-col">${renderPriceFields()}</div>`,
       variants: renderVariantsTab,
       seo: renderSeoTab,
       gallery: renderGalleryTab,

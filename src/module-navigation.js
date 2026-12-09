@@ -1,12 +1,14 @@
-import {websiteKey} from './website-registry.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {websiteKey} from './website-registry.js?v=bd6a685a61b7c3369285fe9c975cc86e5cc72243';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
-export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',pricing:'precio',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
+export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
 const routeSegment=value=>Object.hasOwn(MODULE_PATHS,moduleId(value))||['precio','prestashop'].includes(value);
 const ADMIN_SECTIONS=new Set(['usuarios','roles','negocio','fiscal','storage','backups','log']);
 export function adminSectionFromUrl(href){const section=new URL(href).searchParams.get('section');return ADMIN_SECTIONS.has(section)?section:null;}
 export function drawerManagementUrl(href){const url=new URL(moduleUrl(href,'administracion'));url.searchParams.set('section','negocio');return url.href;}
+export const navigableModule=module=>['pricing','precio'].includes(module)?'productos':module;
 export function moduleUrl(href,module){
+ module=navigableModule(module);
  const url=new URL(href),parts=url.pathname.split('/').filter(Boolean),last=parts.at(-1)||'';
  const section=module==='administracion'?adminSectionFromUrl(href):null;
  url.search='';url.hash='';
@@ -17,7 +19,7 @@ export function moduleUrl(href,module){
  if(routeSegment(parts.at(-1)))parts.pop();
  parts.push(MODULE_PATHS[module]||module);url.pathname='/'+parts.join('/');return url.href;
 }
-export function requestedModule(href,routes,preferred='inicio',internalReturn=false){const url=new URL(href),parts=url.pathname.split('/').filter(Boolean),path=parts.at(-1)==='index.html'?parts.at(-2):parts.at(-1),knownPath=Object.values(MODULE_PATHS).includes(path)||Object.hasOwn(MODULE_PATHS,path),requested=knownPath?path:internalReturn?preferred:url.searchParams.get('module')||preferred,id=moduleId(requested);return routes.some(r=>r.id===id)?id:'inicio';}
+export function requestedModule(href,routes,preferred='inicio',internalReturn=false){const url=new URL(href),parts=url.pathname.split('/').filter(Boolean),path=parts.at(-1)==='index.html'?parts.at(-2):parts.at(-1),knownPath=path==='precio'||Object.values(MODULE_PATHS).includes(path)||Object.hasOwn(MODULE_PATHS,path),requested=knownPath?path:internalReturn?preferred:url.searchParams.get('module')||preferred,id=navigableModule(moduleId(requested));return routes.some(r=>r.id===id)?id:'inicio';}
 export function moduleNavigationState(href,module,previous={}){
  const state=previous?.totusModuleNavigation?{totusModuleNavigation:true}:{},params=new URL(href).searchParams;
  if(module==='ventas'||module==='prestashop'){
