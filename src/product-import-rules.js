@@ -280,6 +280,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   };
   const costFor = attrs => {
     if (positive(hints?.costNet)) return { amount: positive(hints.costNet), source: 'usuario' };
+    if (positive(supplier?.browserNet)) return { amount: positive(supplier.browserNet), source: 'sesión del navegador' };
     if (positive(supplier?.wholesaleNet)) return { amount: positive(supplier.wholesaleNet), source: 'proveedor B2B' };
     return catalogCostFor(attrs);
   };
@@ -307,7 +308,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   if (b2bKnown && supplier.b2b.loggedIn && supplier.b2b.priceUncertain && positive(supplier?.wholesaleNet) && !positive(hints?.costNet)) {
     warnings.push({ code: 'b2b_price_uncertain', message: `Revisa el coste: la web no indica si el precio de mayorista (${round2(supplier.wholesaleNet)} €) lleva IVA; se ha tomado como neto.` });
   }
-  if (!catalogCostAllowed && !positive(hints?.costNet) && !positive(supplier?.wholesaleNet)) {
+  if (!catalogCostAllowed && !positive(hints?.costNet) && !positive(supplier?.browserNet) && !positive(supplier?.wholesaleNet)) {
     const suggestion = catalogCostFor(priced[0]?.attributes || {});
     const why = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña no entran', no_account: 'no hay acceso B2B guardado en APIs', not_confirmed: 'no se pudo confirmar la sesión', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso' }[supplier.b2b.reason] || 'sin sesión B2B';
     warnings.push({ code: 'no_b2b_cost', message: suggestion.amount ? `Coste tomado del catálogo (${round2(suggestion.amount)} €): ${why}${supplier.host ? ` en ${supplier.host}` : ''}.` : `Coste vacío: ${why}${supplier.host ? ` en ${supplier.host}` : ''}. Indícalo a mano.` });

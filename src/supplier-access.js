@@ -20,13 +20,16 @@ export function supplierIntent(prompt){
 export function accessRecovery(reason,{supplier,domain,mode}={}){
  const label=Object.hasOwn(supplierNames,supplier||'')?supplierNames[supplier]:(typeof domain==='string'&&/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(domain)?domain:'la proveedora');
  const web=typeof domain==='string'&&/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(domain)?'https://'+domain:label;
- const session=mode==='import'
-  ?'Abre '+web+', inicia sesión y pega la sesión en «Sesión B2B manual» de Productos → Importar por URL. Después vuelve a importar la ficha.'
-  :'Abre '+web+', inicia sesión y pega la sesión en «Sesión B2B manual» de Zona IA → Estudio de proveedoras. Después pulsa «Estudiar ahora» y vuelve aquí para reintentar.';
+ const useBrowser=['vaperalia','garden-seeds'].includes(supplier)||typeof domain==='string'&&['vaperalia.es','gardenseedstrading.com'].includes(domain.replace(/^www\./,''));
+ const session=useBrowser
+  ?'Abre la ficha en '+web+', inicia sesión en tu navegador y pulsa «Leer la ficha» en el lector de Totus. Vuelve a Totus para revisar el coste.'
+  :mode==='import'
+   ?'Abre '+web+' e inicia sesión en tu navegador. Si puedes ver la tarifa, indica el coste neto al importar la ficha.'
+   :'Abre '+web+' e inicia sesión en tu navegador. Luego vuelve al estudio y comprueba la conexión existente.';
  const rows={
   auth_failed:['La web de '+label+' rechazó el login B2B.','Revisa la contraseña de '+label+' en Sistema > APIs. Cuando la corrijas, puedo volver a comprobarlo.',true,'apis'],
   captcha:[label+' pide resolver un CAPTCHA.','Resuelve el CAPTCHA en tu navegador. '+session,true,'zona_ia'],
-  blocked:[label+' bloqueó esta consulta.','Abre '+web+' y comprueba si puedes entrar con tu cuenta. Si accedes, usa «Sesión B2B manual» en Zona IA y vuelve a consultar. Si sigue bloqueada, pide acceso al proveedor.',true,'zona_ia'],
+  blocked:[label+' bloqueó esta consulta.',useBrowser?session:'Abre '+web+' y comprueba si puedes entrar con tu cuenta. Si sigue bloqueada, pide acceso al proveedor.',true,'zona_ia'],
   session_expired:['La sesión B2B de '+label+' caducó o ya no es válida.',session,true,'zona_ia'],
   not_confirmed:['La web de '+label+' no confirmó que el acceso fuera B2B.',session,true,'zona_ia'],
   no_credential:['Falta una credencial B2B utilizable para '+label+'.','Revisa el vínculo y guarda la contraseña en Sistema > APIs. Después puedo reintentar.',true,'apis'],
@@ -34,7 +37,7 @@ export function accessRecovery(reason,{supplier,domain,mode}={}){
   policy_mismatch:['La URL de acceso de '+label+' difiere de la aprobada para esta tarea.','Revisa con administración la URL guardada en Sistema > APIs y el perfil B2B. Después puedo reintentar.',true,'apis'],
   login_form_missing:[label+' cambió su formulario de login o lo carga con JavaScript.',session,true,'zona_ia'],
   rate_limited:[label+' está limitando las peticiones.','Espera al menos 15 minutos o revisa el aviso en la web. Después puedo reintentar.',true],
-  study_profile_pending:['Falta aprobar las fuentes del estudio de '+label+'.','Pide a administración que complete el perfil con la ficha de la proveedora. Después puedo consultarlo.',false,'zona_ia'],
+  study_profile_pending:['Falta aprobar las fuentes del estudio de '+label+'.',useBrowser?session:'Pide a administración que complete el perfil con la ficha de la proveedora. Después puedo consultarlo.',useBrowser,'zona_ia'],
   study_format:['La web de '+label+' cambió el formato o la cobertura supera el perfil aprobado.','Pide a administración que revise las páginas y el formato de evidencia. Luego puedo volver a estudiar la proveedora.',false,'zona_ia'],
   catalogue_unavailable:['No pude leer el catálogo de Totus para cotejar el estudio.','Comprueba el acceso a Productos y la vinculación de la proveedora. Cuando esté disponible, puedo reintentar.',true,'productos'],
   supplier_unavailable:['La web de '+label+' no respondió a tiempo o dejó de servir el catálogo.','Comprueba que puedes abrir '+web+'. Cuando vuelva a responder, puedo reintentar.',true],

@@ -73,7 +73,9 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
   const color = { error: '#b91c1c', warn: '#b45309', info: '#0369a1' };
   const b2b = review.b2b || null;
   const b2bReason = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña de APIs no entran', no_account: 'no hay acceso B2B guardado en APIs para esta web', not_confirmed: 'no se pudo confirmar que la sesión esté iniciada', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso', blocked: 'la web bloquea las conexiones desde el servidor de Totus', error: 'error de conexión con la web' };
-  const b2bLine = !b2b ? '' : b2b.loggedIn && !b2b.priceSource
+  const b2bLine = !b2b ? '' : b2b.browserReading
+    ? '<p style="margin:8px 0;font-size:13px;color:#047857">Coste leído en tu sesión del navegador. Revísalo antes de aplicar la ficha.</p>'
+    : b2b.loggedIn && !b2b.priceSource
     ? `<p style="margin:8px 0;font-size:13px;color:#b45309">Sesión B2B iniciada, pero no se encontró el precio de mayorista en la ficha: el coste queda vacío.</p>${b2b.priceSnippet ? `<details style="font-size:12px;color:#475569;margin:-4px 0 8px"><summary>Zona de precio leída (para ajustar el lector)</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(b2b.priceSnippet)}</pre></details>` : ''}`
     : b2b.loggedIn
     ? `<p style="margin:8px 0;font-size:13px;color:#047857">Sesión B2B iniciada${b2b.manual ? ' (con la sesión que has pegado)' : b2b.saved ? ' (con la sesión guardada)' : ''}: el coste es el precio de mayorista que ve tu cuenta${b2b.priceUncertain ? ' (revisa si lleva IVA)' : ''}.${b2b.session === 'stored' ? ' La sesión queda guardada cifrada para las próximas importaciones de esta web.' : ''}</p>`

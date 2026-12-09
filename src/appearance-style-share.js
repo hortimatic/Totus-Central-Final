@@ -1,4 +1,4 @@
-import {appearanceValues,APPEARANCE_FIELDS} from './appearance-core.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
+import {appearanceValues,APPEARANCE_FIELDS} from './appearance-core.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
 
 // Portable visual preset: deliberately excludes personal identity, logos, photos and route ordering.
 // The receiver explicitly imports it to their own library; nothing changes in another account silently.

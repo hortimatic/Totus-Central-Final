@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {WEBSITE_CHOICES} from './website-registry.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {normalizeProductImage} from './productos-image-editor.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {validateProductDraft} from './product-import-validate.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
+import {esc} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {WEBSITE_CHOICES} from './website-registry.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {normalizeProductImage} from './productos-image-editor.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {validateProductDraft} from './product-import-validate.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -60,6 +60,7 @@ function mountOdooCard(container, {
   importSupplierUrl = null,
   startImport = false,
   initialImportUrl = '',
+  onImportReview = null,
   catalogLookup = null,
   onSaved = async () => {},
   onPublish = null,
@@ -1532,6 +1533,7 @@ function mountOdooCard(container, {
             const errCount = (res.plan.errors || []).length + (res.validation?.errors || []).length;
             state.status = `Ficha leída: ${(res.photos || []).filter(p => p?.pngUrl).length} foto(s) y ${(res.plan.combinations || []).length} variación(es). ${errCount ? `${errCount} punto(s) a corregir.` : 'Revisa y aplica.'}`;
             state.statusKind = errCount || res.ai_status === 'error' ? 'error' : 'ok';
+            onImportReview?.(res);
             return;
           }
           const p = res?.product || {};
@@ -1755,7 +1757,9 @@ function mountOdooCard(container, {
           const aiNote = res?.ai_status === 'ok'
             ? 'Completado con IA Gemini.'
             : (res?.ai_status === 'no_key' ? 'Falta clave de Gemini en APIs.' : (res?.ai_error ? `IA Gemini falló: ${res.ai_error}` : ''));
-          const b2bNote = p.b2b_logged_in
+          const b2bNote = res?.b2b?.browserReading
+            ? 'Coste leído en tu sesión del navegador.'
+            : p.b2b_logged_in
             ? 'Sesión B2B activa.'
             : (p.b2b_reason === 'captcha' ? 'Login B2B bloqueado por CAPTCHA: introduce el coste neto manualmente.' : '');
           state.status = `Ficha importada: ${importedPhotos.length} foto(s) y ${addedVariants} variación(es). ${b2bNote} ${aiNote}`.replace(/\s+/g, ' ').trim();

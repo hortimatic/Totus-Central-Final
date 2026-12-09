@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {accessRecovery,recoveryText} from './supplier-access.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
+import {esc} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {accessRecovery,recoveryText} from './supplier-access.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
@@ -46,7 +46,7 @@ function studyMarkup(row,study,busy) {
 const MAIN_SUPPLIERS=['gardenseeds','gardenseedstrading','vaperalia','eciglogistica','lionking','lacapsula','shishalogic','coldsmoke'];
 const supplierRank=s=>{const k=String(s?.supplier||s?.domain||s?.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');const idx=MAIN_SUPPLIERS.findIndex(m=>k.includes(m));return idx===-1?999:idx;};
 
-export async function mountSupplierB2B(element,{rpc,probe,runStudy,openApis,active}){
+export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReading=()=>null,openApis,active}){
  let busy=false;
  let rows=[];
  const studies=new Map(),pending=new Map(), messages=new Map();
@@ -57,6 +57,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,openApis,acti
  const results=element.querySelector('[data-b2b-results]');
  const refresh=element.querySelector('[data-b2b-refresh]');
  const render=()=>{
+  const reading=browserReading();
   const ordered=[...rows].sort((a,b)=>supplierRank(a)-supplierRank(b));
   results.innerHTML=ordered.map(login=>{
    const study=studies.get(login.supplier);
@@ -67,7 +68,10 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,openApis,acti
    const details=Object.hasOwn(reasons,row.reason)?reasons[row.reason]:'Estado B2B pendiente';
    const message=messages.get(row.supplier);
    return '<section class="api-connection-card b2b-study-card"><h4>'+esc(row.name)+'</h4>'
-    +'<p>'+esc(details)+' <span class="small muted">('+esc(row.reason)+')</span></p>'
+    +(reading?.supplier===row.supplier
+     ?'<p data-b2b-browser-reading>Lectura desde tu navegador · '+esc(reading.title||reading.reference||'1 ficha')+' · '+esc(quote(reading.costNet))+' netos</p>'
+      +'<p class="small muted">Cobertura actual: una ficha. Acceso del servidor: '+esc(details)+'.</p>'
+     :'<p>'+esc(details)+' <span class="small muted">('+esc(row.reason)+')</span></p>')
     +(row.checked_at?'<p class="small">Última comprobación '+esc(formatDate(row.checked_at))+'</p>':'')
     +'<div class="inline-actions"><button type="button" class="btn secondary" data-b2b-apis>'
     +esc(row.domain?'Sistema > APIs · '+row.domain:'Abrir Sistema > APIs')+'</button>'

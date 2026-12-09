@@ -1,7 +1,8 @@
-import {esc} from './utils.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
+import {esc} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {formatProductImportPrice} from './product-url-import.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -480,20 +481,16 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   };
  }
 
- function avoidSaveOverlap(pos,w,h){
-  const saveBtn=document.querySelector('[data-aiz-form] button[type="submit"]');
-  if(!saveBtn)return pos;
-  const r=saveBtn.getBoundingClientRect();
-  if(r.width<=0||r.height<=0)return pos;
+ function avoidZoneControls(pos,w,h){
+  const controls=[...document.querySelectorAll('[data-ai-zone] .section-head > .inline-actions, [data-aiz-form] button[type="submit"]')]
+   .map(el=>el.getBoundingClientRect()).filter(r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<window.innerHeight);
   const pad=12;
-  const overlaps=pos.x<r.right+pad&&pos.x+w>r.left-pad&&pos.y<r.bottom+pad&&pos.y+h>r.top-pad;
-  if(!overlaps)return pos;
-  if(window.innerWidth-r.right-w-24>=12){
-   return clampPos(window.innerWidth-w-18,pos.y);
-  }
-  const aboveY=r.top-h-pad;
-  if(aboveY>=12)return clampPos(pos.x,aboveY);
-  return clampPos(pos.x,r.bottom+pad);
+  const fits=p=>controls.every(r=>p.x>=r.right+pad||p.x+w<=r.left-pad||p.y>=r.bottom+pad||p.y+h<=r.top-pad);
+  if(fits(pos))return pos;
+  const xs=[pos.x,...controls.flatMap(r=>[r.left-w-pad,r.right+pad])];
+  const ys=[pos.y,...controls.flatMap(r=>[r.top-h-pad,r.bottom+pad])];
+  const distance=p=>Math.hypot(p.x-pos.x,p.y-pos.y);
+  return xs.flatMap(x=>ys.map(y=>clampPos(x,y))).filter(fits).sort((a,b)=>distance(a)-distance(b))[0]||pos;
  }
 
  function positionElements(overridePos=null){
@@ -505,7 +502,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const defX=config.bubble.position==='bottom-left'?18:Math.max(18,window.innerWidth-w-18);
   const defY=Math.max(18,window.innerHeight-h-bottomPad);
   let pos=clampPos(saved?saved.x:defX,saved?saved.y:defY);
-  if(!overridePos)pos=avoidSaveOverlap(pos,w,h);
+  pos=avoidZoneControls(pos,w,h);
   fab.style.left=pos.x+'px';
   fab.style.top=pos.y+'px';
   if(panel&&!panel.hidden&&!resizing){
@@ -1022,19 +1019,14 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     setTimeout(async()=>{
      for(let i=0;i<24&&typeof window.totusOpenProductCreateModal!=='function';i++)await new Promise(r=>setTimeout(r,150));
      if(revision===threadRevision&&typeof window.totusOpenProductCreateModal==='function'){
-      await window.totusOpenProductCreateModal({});
-      if(revision===threadRevision&&res.ui_action.url){
-       document.querySelector('#totusOdooProductModal [data-odoo-tab="import"]')?.click();
-       await new Promise(r=>setTimeout(r,40));
-       if(revision!==threadRevision)return;
-       const urlInput=document.querySelector('#totusOdooProductModal [data-odoo-field="importUrl"]');
-       if(urlInput){
-        urlInput.value=res.ui_action.url;
-        urlInput.dispatchEvent(new Event('input',{bubbles:true}));
-        urlInput.dispatchEvent(new Event('change',{bubbles:true}));
-        if(revision===threadRevision)document.querySelector('#totusOdooProductModal [data-odoo-action="import-url"]')?.click();
-       }
-      }
+      const url=res.ui_action.url||'';
+      await window.totusOpenProductCreateModal({startImport:Boolean(url),initialImportUrl:url,onImportReview:data=>{
+       const summary=formatProductImportPrice(data);
+       if(!summary||revision!==threadRevision)return;
+       messages.push({role:'notice',text:summary});
+       renderMessages();
+      }});
+      if(url&&revision===threadRevision)document.querySelector('#totusOdooProductModal [data-odoo-action="import-url"]')?.click();
      }
     },380);
    }
@@ -1198,7 +1190,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
    if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;fab.classList.add('dragging');}
    if(drag.moved){
-    const pos=clampPos(drag.origX+dx,drag.origY+dy);
+    const pos=avoidZoneControls(clampPos(drag.origX+dx,drag.origY+dy),fab.offsetWidth,fab.offsetHeight);
     fab.style.left=pos.x+'px';
     fab.style.top=pos.y+'px';
     if(!panel.hidden)positionElements(pos);
@@ -1375,7 +1367,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    clearTimeout(roamTimer);
    roamTimer=setTimeout(()=>{
     const style=config.bubble.mascot_style||'cat_real';
-    if(!SEATED_MASCOTS.has(style)&&!open&&!busy&&!dragging&&fab&&!root?.hidden){
+    if(!document.querySelector('[data-ai-zone]')&&!SEATED_MASCOTS.has(style)&&!open&&!busy&&!dragging&&fab&&!root?.hidden){
      const rect=fab.getBoundingClientRect();
      const delta=(Math.random()>.5?1:-1)*(65+Math.random()*95);
      const clamped=clampPos(rect.left+delta,rect.top);
@@ -1675,7 +1667,8 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    targetLeanX=(dx/dist)*Math.min(6,dist/40);
    if(dist<260&&!walkTargetX&&!SEATED_MASCOTS.has(config.bubble.mascot_style)&&!(config.bubble.mascot_style==='cat_real'&&(fab.classList.contains('pet-snack')||fab.classList.contains('pet-sleep')||fab.classList.contains('pet-stretch')||fab.classList.contains('pet-laptop'))))walkFacing=dx<-18?-1:dx>18?1:walkFacing;
   };
-  const onZoneScroll=()=>{if(document.querySelector('[data-aiz-form]'))positionElements();};
+  const repositionZoneControls=()=>{if(document.querySelector('[data-ai-zone]'))fab?._stopWalk?.();positionElements();};
+  const onZoneScroll=()=>{if(document.querySelector('[data-ai-zone]'))repositionZoneControls();};
   window.addEventListener('pointermove',onCursorMove,{passive:true});
   const reposition=()=>positionElements();
   window.addEventListener('resize',reposition);
@@ -1683,11 +1676,11 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   window.visualViewport?.addEventListener('scroll',reposition);
   const panelObserver=new ResizeObserver(reposition);
   panelObserver.observe(panel);
-  window.addEventListener('scroll',onZoneScroll,{passive:true});
+  window.addEventListener('scroll',onZoneScroll,{capture:true,passive:true});
   resetIdleTimer();
   scheduleNextAntic();
   scheduleRoam();
-  fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);window.removeEventListener('scroll',onZoneScroll);panelObserver.disconnect();window.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('scroll',reposition);};
+  fab._cleanupPhysics=()=>{cancelAnimationFrame(rafId);clearTimeout(roamTimer);window.removeEventListener('scroll',onZoneScroll,true);panelObserver.disconnect();window.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('resize',reposition);window.visualViewport?.removeEventListener('scroll',reposition);};
   if(loadThread&&threadOwner&&!threadLoadedRemote){
    threadLoadedRemote=true;
    void refreshThread();
@@ -1750,5 +1743,5 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   root?.remove();root=null;fab=null;panel=null;open=false;messages=[];alerts=[];pendingFiles=[];
  }
 
- return {updateConfig,setAlerts,resetPosition,setThreadOwner,destroy,openPrivateChat,refreshThread};
+ return {updateConfig,setAlerts,resetPosition,reposition:()=>positionElements(),setThreadOwner,destroy,openPrivateChat,refreshThread};
 }

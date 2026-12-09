@@ -1,3 +1,26 @@
+const browserSuppliers={'vaperalia.es':'vaperalia','gardenseedstrading.com':'garden-seeds'};
+const MAX_BROWSER_READING_AGE=15*60*1000;
+
+function supplierProductUrl(value){
+  try {
+    const url=new URL(value);
+    const host=url.hostname.replace(/^www\./,'');
+    if(url.protocol!=='https:'||url.port||url.username||url.password||!Object.hasOwn(browserSuppliers,host))return null;
+    if(host==='vaperalia.es'&&!/\/[^/]+-\d+\.html$/i.test(url.pathname)||host==='gardenseedstrading.com'&&!/^\/producto\/[a-z\d-]+\/?$/i.test(url.pathname))return null;
+    return {supplier:browserSuppliers[host],key:host+url.pathname.replace(/\/$/,'')};
+  } catch { return null; }
+}
+
+export function supplierBrowserReading(value,sourceUrl=value?.sourceUrl,now=Date.now()){
+  const expected=supplierProductUrl(sourceUrl),actual=supplierProductUrl(value?.sourceUrl);
+  if(!expected||expected.key!==actual?.key||value?.loggedIn!==true||
+     typeof value.costNet!=='number'||!Number.isFinite(value.costNet)||value.costNet<=0||value.costNet>100000||
+     !Number.isSafeInteger(value.observedAt)||value.observedAt>now+30000||now-value.observedAt>MAX_BROWSER_READING_AGE)return null;
+  const clean=text=>typeof text==='string'?text.trim().slice(0,200):'';
+  return {sourceUrl:'https://'+actual.key,supplier:actual.supplier,loggedIn:true,costNet:value.costNet,
+    title:clean(value.title),reference:clean(value.reference),observedAt:value.observedAt};
+}
+
 /**
  * Función compartida de importación/creación de producto desde URL.
  * Entrada: URL + tienda (storeId). Salida: borrador completo (plan con PVP,
@@ -12,6 +35,7 @@ export async function importProductFromUrl(
     removeBackground = 'auto',
     catalogContext = null,
     userHints = null,
+    browserReading = null,
     requestId = null,
     delegatedActorId = null,
     delegatedJobId = null,
@@ -22,6 +46,7 @@ export async function importProductFromUrl(
   if (!/^https:\/\/\S+/i.test(url) || url.length > 1000) {
     throw Error('Indica una URL HTTPS válida del producto.');
   }
+  const reading=supplierBrowserReading(browserReading,url);
   const body = {
     action: 'import_supplier_url',
     source_url: url,
@@ -30,6 +55,7 @@ export async function importProductFromUrl(
     remove_background: removeBackground,
     ...(catalogContext ? { catalog_context: catalogContext } : {}),
     user_hints: userHints || null,
+    ...(reading?{browser_reading:reading}:{}),
     ...(delegation && delegatedActorId && delegatedJobId
       ? { delegated_actor_id: delegatedActorId, delegated_job_id: delegatedJobId }
       : {})
@@ -76,4 +102,15 @@ export function compactProductImportResult(data) {
       height: p?.height || null
     }))
   };
+}
+
+export function formatProductImportPrice(data){
+  const plan=data?.plan,format=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+  const money=[['PVP',plan?.baseGross],['Neto sin IVA',plan?.baseNet],['Coste neto',plan?.costNet]]
+    .filter(([,value])=>typeof value==='number'&&Number.isFinite(value))
+    .map(([label,value])=>label+' '+format.format(value));
+  if(typeof plan?.marginPct==='number'&&Number.isFinite(plan.marginPct)){
+    money.push('Margen '+new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(plan.marginPct)+' %');
+  }
+  return money.length?'Borrador de importación preparado para revisar. '+money.join(' · ')+'.':'';
 }

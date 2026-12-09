@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {esc} from './utils.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b3a32242bdc7c427cd568959dba3b9d766974dac';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {esc} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -16,7 +16,7 @@ const CAPABILITY_ITEMS=[
 
 export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Zona IA · Asistenta y Burbuja</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en TotusCentral.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div><section class="card-pad" data-aiz-supplier-login></section></article>';
 
-export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,onOpenApis=()=>{},onOpenChat=()=>{},onOpenTeamChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
+export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,browserReading=()=>null,onOpenApis=()=>{},onOpenChat=()=>{},onOpenTeamChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
  let host=null,epoch=0,busy=false,dirty=false,revision=null,config=normalizeAiZoneConfig(null),usageSummary=null,knowledge=null,preview=null,voiceRequest=0;
  const active=(el,gen,owner)=>host===el&&epoch===gen&&actor()===owner&&allowed()&&el.isConnected;
  const stopPreview=()=>{voiceRequest++;preview?.pause();preview=null;};
@@ -212,7 +212,7 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,on
   host=element;revision=null;const gen=epoch,owner=actor(),status=element.querySelector('[data-aiz-status]');
   const suppliers=element.querySelector('[data-aiz-supplier-login]');
   if(suppliers&&supplierProbe)void mountSupplierB2B(suppliers,{
-   rpc,probe:supplierProbe,runStudy:supplierStudy,openApis:onOpenApis,active:()=>active(element,gen,owner)&&suppliers.isConnected
+   rpc,probe:supplierProbe,runStudy:supplierStudy,browserReading,openApis:onOpenApis,active:()=>active(element,gen,owner)&&suppliers.isConnected
   });
   const saveNow=async()=>{
    if(busy||revision===null||!active(element,gen,owner))return;

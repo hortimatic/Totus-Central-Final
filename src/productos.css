@@ -1,8 +1,8 @@
-@import url("./productos-relations.css?v=b3a32242bdc7c427cd568959dba3b9d766974dac");
-@import url("./productos-professional.css?v=b3a32242bdc7c427cd568959dba3b9d766974dac");
-@import url("./productos-photo-preview.css?v=b3a32242bdc7c427cd568959dba3b9d766974dac");
-@import url("./productos-stitch.css?v=b3a32242bdc7c427cd568959dba3b9d766974dac");
-@import url("./product-categories.css?v=b3a32242bdc7c427cd568959dba3b9d766974dac");
+@import url("./productos-relations.css?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093");
+@import url("./productos-professional.css?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093");
+@import url("./productos-photo-preview.css?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093");
+@import url("./productos-stitch.css?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093");
+@import url("./product-categories.css?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093");
 /* Legacy business controls retained until their individual Stitch mapping is verified. */
 .productos-page{min-width:0}
 .prd-shell{display:grid;gap:16px;min-width:0}
