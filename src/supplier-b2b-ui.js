@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=63783e631f21bd74109fbc7951e13b2cdabf72d2';
-import {accessRecovery,recoveryText} from './supplier-access.js?v=63783e631f21bd74109fbc7951e13b2cdabf72d2';
+import {esc} from './utils.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
+import {accessRecovery,recoveryText} from './supplier-access.js?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',

@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=63783e631f21bd74109fbc7951e13b2cdabf72d2');
-@import url('./totustpv/central-cash.css?v=63783e631f21bd74109fbc7951e13b2cdabf72d2');
+@import url('./totustpv/billing.css?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b');
+@import url('./totustpv/central-cash.css?v=652e6068d3a450cb0c2e8389d62193dbbd0e1e7b');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -1021,3 +1021,6 @@ td .inline-actions,
   overflow-wrap: break-word;
 }
 
+
+.admin-users-page{grid-template-columns:minmax(0,1fr)}
+.admin-user-store-tabs{flex-wrap:wrap}
