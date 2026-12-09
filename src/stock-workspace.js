@@ -1,5 +1,5 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -558,7 +558,7 @@ export function createStockWorkspace({
     const stockBadge = p.chooseVariant
       ? `${Number.isSafeInteger(p.stock) ? 'uds: ' + esc(p.stock) + ' · ' : ''}${p.variantCount ? p.variantCount + ' var.' : 'Variantes'}`
       : `uds: ${esc(p.stock)}`;
-    return `<article class="tpv-catalogue-card"><button type="button" class="tpv-product" data-stock-pick="${esc(p.id)}" ${!canEdit() ? 'disabled' : ''} title="${esc(p.name)}"><small class="tpv-card-units">${stockBadge}</small>${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" decoding="async" width="88" height="88" referrerpolicy="no-referrer">` : `<div class="tpv-product-placeholder">${productIcon}</div>`}<span><strong>${esc(p.name)}</strong>${p.reference ? `<small class="tpv-card-reference">${esc(p.reference)}</small>` : ''}</span><b>${money(p.priceCents)}</b></button><button type="button" class="tpv-product-info-button" data-stock-info="${esc(p.id)}" aria-label="Información del artículo" title="Información de ${esc(p.name)}">i</button></article>`;
+    return `<article class="tpv-catalogue-card"><button type="button" class="tpv-product" data-stock-pick="${esc(p.id)}" ${!canEdit() ? 'disabled' : ''} title="${esc(p.name)}"><small class="tpv-card-units">${stockBadge}</small>${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" decoding="async" width="88" height="88" referrerpolicy="no-referrer">` : `<div class="tpv-product-placeholder">${productIcon}</div>`}<span><strong>${esc(p.name)}</strong></span><b>${money(p.priceCents)}</b></button><button type="button" class="tpv-product-info-button" data-stock-info="${esc(p.id)}" aria-label="Información del artículo" title="Información de ${esc(p.name)}">i</button></article>`;
   }
 
   function openVariantsModal(p) {

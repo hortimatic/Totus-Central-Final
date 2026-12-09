@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
+import {esc} from './utils.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
 
 const POS_KEY='totus-ai-bubble-pos';
 const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['notebook','Cuaderno'],['actions','Acciones']];

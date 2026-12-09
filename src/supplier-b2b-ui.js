@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
-import {accessRecovery,recoveryText} from './supplier-access.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
+import {esc} from './utils.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import {accessRecovery,recoveryText} from './supplier-access.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
@@ -51,7 +51,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,openApis,acti
  let rows=[];
  const studies=new Map(),pending=new Map(), messages=new Map();
  element.innerHTML='<div class="section-head"><h3>Estudio de proveedoras</h3></div>'
-  +'<p role="status" data-b2b-status>Cargando accesos B2B…</p><div data-b2b-results></div>'
+  +'<p role="status" data-b2b-status>Cargando accesos B2B…</p><div class="b2b-study-grid" data-b2b-results></div>'
   +'<button type="button" class="btn secondary" data-b2b-refresh>Actualizar estado</button>';
  const status=element.querySelector('[data-b2b-status]');
  const results=element.querySelector('[data-b2b-results]');
@@ -66,7 +66,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,openApis,acti
     ?{...login,reason:mapped,checked_at:study.last_attempt_at}:login;
    const details=Object.hasOwn(reasons,row.reason)?reasons[row.reason]:'Estado B2B pendiente';
    const message=messages.get(row.supplier);
-   return '<section class="api-connection-card"><h4>'+esc(row.name)+'</h4>'
+   return '<section class="api-connection-card b2b-study-card"><h4>'+esc(row.name)+'</h4>'
     +'<p>'+esc(details)+' <span class="small muted">('+esc(row.reason)+')</span></p>'
     +(row.checked_at?'<p class="small">Última comprobación '+esc(formatDate(row.checked_at))+'</p>':'')
     +'<div class="inline-actions"><button type="button" class="btn secondary" data-b2b-apis>'

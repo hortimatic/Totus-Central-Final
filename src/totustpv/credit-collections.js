@@ -1,5 +1,5 @@
-import {creditSettlement} from './credit-commercial.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
-import {referenceForTender} from './payment-reference.js?v=a7d24db9466564c332ee9dc495a990331cff1347';
+import {creditSettlement} from './credit-commercial.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
+import {referenceForTender} from './payment-reference.js?v=b2e63c7cda3f964a32c7a8912174620ac587e58b';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(v/100);
 const names={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};

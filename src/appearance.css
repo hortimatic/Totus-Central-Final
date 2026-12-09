@@ -386,6 +386,12 @@ html[data-appearance] #app .badge:not(.warn):not(.bad):not(.ok){background:var(-
 .api-b2b-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line,#cbd5e1);border-radius:8px;margin-bottom:6px}
 .api-b2b-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 @media(max-width:600px){.api-b2b-form{grid-template-columns:1fr}}
+.b2b-study-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:12px 0}
+.b2b-study-card{display:flex;flex-direction:column;gap:8px;padding:14px}
+.b2b-study-card h4,.b2b-study-card p{margin:0}
+.b2b-study-card .inline-actions{display:flex;flex-wrap:wrap;gap:6px}
+.b2b-study-card .inline-actions .btn,.b2b-study-card [data-study]{padding:6px 10px;font-size:12px}
+.b2b-study-card [data-study]{margin-top:auto;align-self:flex-start}
 
 @media(max-width:550px){
  .appearance-preview-tools{flex-wrap:wrap}
