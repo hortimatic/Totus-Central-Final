@@ -1,8 +1,8 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
-import {approximateOrderGain} from './prestashop-margin.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
-import {esc,money} from './utils.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
-import {homeMarginTotal} from './home-order-enrichment.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
-import {sourceCents} from './prestashop-insights.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {approximateOrderGain} from './prestashop-margin.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {esc,money} from './utils.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {homeMarginTotal} from './home-order-enrichment.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {sourceCents} from './prestashop-insights.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
 const signedCents=value=>{if(!Number.isFinite(value))return null;const cents=sourceCents(Math.abs(value).toFixed(6));return cents===null?null:(value<0?-1:1)*cents;};
 
 export function commercialMarginSummary(data,{from,to}={}){
@@ -45,7 +45,7 @@ export function commercialMarginCompact(data,range,settings={}){
  const pending=Object.entries(data).filter(([,read])=>read?.loading),failures=Object.entries(data).filter(([,read])=>read?.error),s=commercialMarginSummary(estimated,range);
  const measured=Object.values(estimated).flatMap(r=>r?.rows||[]).filter(r=>String(r.valid)==='1'&&r.currency_code==='EUR'&&Number.isFinite(r.margin_value));
  const revenue=measured.reduce((n,r)=>n+r.margin_revenue,0),percent=s.complete&&revenue>0?s.amount/revenue*100:null;
- const shops='<dl class="home-gain-stores">'+s.stores.map(store=>{const loading=data[store.shop]?.loading,amount=store.complete?money(store.amount):store.covered?money(store.amount)+' · parcial':loading?'Calculando…':store.error?'Consulta fallida':'Pendiente de costes';return '<div><dt>'+esc(websiteName(store.shop))+'</dt><dd>'+esc(amount)+'</dd></div>';}).join('')+'</dl>';
+ const shops='<dl class="home-gain-stores">'+s.stores.map(store=>{const loading=data[store.shop]?.loading,amount=store.complete?money(store.amount):store.covered?money(store.amount)+' · parcial':loading?'Calculando…':store.error?'Consulta fallida':'Pendiente de costes';const status=loading?data[store.shop]?.progress:store.error;return '<div><dt>'+esc(websiteName(store.shop))+'</dt><dd>'+esc(amount)+(status?'<small>'+esc(status)+'</small>':'')+'</dd></div>';}).join('')+'</dl>';
  const label=s.complete?money(s.amount):s.covered?money(s.amount)+' · parcial':pending.length?'Calculando…':failures.length?'Consulta fallida':'Pendiente de costes';
  return '<section class="home-financial-margin kpi" aria-label="Ganancia estimada de las ventas" aria-busy="'+!!pending.length+'"><span class="home-financial-margin-title">GANANCIA ESTIMADA</span><b>'+esc(label)+'</b><small>'+esc(range.from)+' — '+esc(range.to)+(percent===null?'':' · '+esc(percent.toLocaleString('es-ES',{maximumFractionDigits:1}))+' %')+'</small>'+shops+'<div class="home-gain-actions"><details class="field-help"><summary aria-label="Ver cálculo de ganancia">ⓘ</summary><span role="note" role="status"><strong>Cálculo de ganancia</strong>'+esc(s.covered+'/'+s.count+' pedidos con coste. Ingresos cobrados con IVA menos coste neto × (1 + IVA compra '+String(vat??'sin configurar')+' % + RE '+String(re??'sin configurar')+' %). Incluye portes cobrados; no descuenta gastos generales, internos ni coste de transporte. IVA de compra '+(settings.purchase_vat_rate==null?'estimado con el tipo general configurado en Totus.':'configurado.'))+'</span></details><button type="button" class="btn link" data-home-command="financial-margin-refresh" '+(pending.length?'disabled':'')+'>'+(pending.length?'Calculando…':'Actualizar')+'</button></div></section>';
 }

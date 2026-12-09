@@ -1,16 +1,16 @@
-import {credentialLifetime} from './connection-maintenance.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
-import {backupRetentionCount} from './backup-retention.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
+import {credentialLifetime} from './connection-maintenance.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {backupRetentionCount} from './backup-retention.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
 
-import {state,isAdmin} from './state.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
-import {esc} from './utils.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
-import {btn,kpi} from './components.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
+import {state,isAdmin} from './state.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {esc} from './utils.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
+import {btn,kpi} from './components.js?v=66141021c4f159a51a1fe67434c744541354d9cc';
 
 let connectionStatus=null,connectionOwner='',maintenanceStatus=null,maintenanceOwner='';
 export function setOneDriveMaintenance(value){maintenanceStatus=value;maintenanceOwner=state.user?.email||'';}
 export function setOneDriveStatus(value){connectionStatus=value?{...value,fetched_at:new Date().toISOString()}:value;connectionOwner=state.user?.email||'';if(value&&Object.hasOwn(value,'credential_expires_at'))setOneDriveMaintenance(value);}
 export async function oneDriveRequest(action,values={}){
  if(!isAdmin())throw new Error('Solo administración puede configurar OneDrive.');
- const {sb}=await import('./api.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538');
+ const {sb}=await import('./api.js?v=66141021c4f159a51a1fe67434c744541354d9cc');
  const {data,error}=await sb.functions.invoke('totus-onedrive',{body:{action,...values}});
  if(error){
   let message='No se pudo contactar con la conexión de OneDrive.';
