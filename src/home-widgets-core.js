@@ -29,7 +29,7 @@ const definitions = [
   ['expenses.quarter','Gastos','Gastos del trimestre',6,4,4,12],
   ['expenses.pending','Gastos','Pendientes de revisión',6,3,4,12],
   ['billing.pending','Facturación','Facturas y cobros',6,4,4,12],
-  ['pricing.quick','Precio','Consulta rápida de precio',6,5,6,12],
+  ['pricing.quick','Productos','Consulta rápida de precio',6,5,6,12],
   ['documents.latest','Documentos','Documentos recientes',6,4,4,12],
   ['fiscal.forecast','Fiscalidad','Previsión fiscal',6,5,5,12],
   ['reports.shortcut','Informes','Informes y gestoría',6,3,4,12],
