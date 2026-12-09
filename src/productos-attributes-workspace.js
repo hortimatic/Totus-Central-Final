@@ -1,9 +1,9 @@
-import {productPhoto} from './productos-catalog.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {esc} from './utils.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {textValue} from './productos-core.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {prestashopProductImage} from './prestashop-readonly.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {fieldHelp} from './components.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
+import {productPhoto} from './productos-catalog.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {esc} from './utils.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {textValue} from './productos-core.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {prestashopProductImage} from './prestashop-readonly.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {fieldHelp} from './components.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
 
 const types={attributes:{label:'Atributos',group:'product_options',values:'product_option_values',parent:'id_attribute_group',description:'Opciones de compra que distinguen combinaciones: color, talla, nicotina…'},features:{label:'Características',group:'product_features',values:'product_feature_values',parent:'id_feature',description:'Información del producto completo: material, capacidad, composición… No crea combinaciones.'}};
 export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCreate,onEdit,onCreate,onProduct,hasProduct,native=false,storeName=websiteName,readAssociations=null}){

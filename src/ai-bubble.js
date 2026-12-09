@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
+import {esc} from './utils.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -11,7 +11,7 @@ const POSE_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas'
 const SEATED_MASCOTS=new Set();
 const DAVINIA_POSES=['idle','laptop','laptop1','laptop2','smoke','bocata','bocata1','bocata2','kitty','kitty1','kitty2','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8'];
 const KITTY_POSES=['idle','laptop','laptop1','laptop2','sleep','boss','boss1','boss2','boss3','boss4','curl1','curl2','curl3','curl4','groom1','groom2','groom3','groom4','groom5','groom6','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','walk','walk1','walk2','walk3'];
-const DIEGITO_POSES=['idle','laptop','laptop1','laptop2','smoke','bocata','bocata1','bocata2','bocata3','bocata4','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8','dance9','dance10','dance11','dance12'];
+const DIEGITO_POSES=['idle','laptop','laptop1','laptop2','smoke','bocata','bocata1','bocata2','bocata3','bocata4','kitty','kitty1','kitty2','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8','dance9','dance10','dance11','dance12'];
 const PET_ANTICS=[
  {id:'think',emote:'Pensando...',pose:'think',fallbackPose:'laptop',ms:4600},
  {id:'laptop',emote:'Trabajando...',pose:'laptop',fallbackPose:'laptop',ms:4600},
@@ -231,7 +231,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
 
  const SEATED_POSES=new Set(['bocata','bocata1','bocata2','bocata3','bocata4','kitty','kitty1','kitty2','sleep','laptop','laptop1','laptop2','break']);
  const DIEGITO_POSE_SCALE={
-  bocata:1.0,bocata1:1.0,bocata2:1.0,bocata3:1.0,bocata4:1.0,
+  bocata:1.0,bocata1:1.0,bocata2:1.0,bocata3:1.0,bocata4:1.0,kitty:1.0,kitty1:1.0,kitty2:1.0,
   sleep:1.1,laptop:1.1,laptop1:1.1,laptop2:1.1,break:1.0,
   idle:1.48,think:1.48,think_mid:1.52,idea:1.42,smoke:1.48,
   walk:1.48,walk1:1.48,walk2:1.48,walk3:1.48,walk4:1.48,
@@ -253,7 +253,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   walk:1.18,walk1:1.18,walk2:1.18,walk3:1.18
  };
  let curPose='idle',poseFadeUntil=0,poseScale=1.0,targetPoseScale=1.0,anticCycleIdx=0,walkDemoTimer=null,anticStartAt=0;
- const TESTER_ORDER=['think_to_idea','idea','laptop','walk','smoke','bocata','sleep','dance'];
+ const TESTER_ORDER=['think_to_idea','idea','laptop','walk','smoke','bocata','kitty','sleep','dance'];
 
  function getPoseScale(style,pose){
   if(style==='chico_gafas')return DIEGITO_POSE_SCALE[pose]??(SEATED_POSES.has(pose)?1.0:1.45);
@@ -1546,7 +1546,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
      upY=Math.sin(t*3.8)*1.0;
      upRot=Math.sin(t*1.9)*1.2;
     }else if(isKitty){
-     if(config.bubble.mascot_style==='chica_rock'){
+     if(config.bubble.mascot_style==='chica_rock'||config.bubble.mascot_style==='chico_gafas'){
       setBlendedPose(Math.floor(t*1.4)%2===0?'kitty1':'kitty2',null,0);
      }
      upY=breath*0.6;

@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {receiptOptions} from './receipt-options.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {customerDisplayOptions} from './customer-display.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {searchPreferences} from './search-preferences.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
-import {cataloguePreferences} from './catalogue-preferences.js?v=8ad95c4a3839a2a60abc0b96092941d4ca225764';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {receiptOptions} from './receipt-options.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {customerDisplayOptions} from './customer-display.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {searchPreferences} from './search-preferences.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {cataloguePreferences} from './catalogue-preferences.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
