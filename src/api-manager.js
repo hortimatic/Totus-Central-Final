@@ -1,10 +1,14 @@
-import {fieldHelp} from './components.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {API_PRESETS,managementApiPreset} from './api-presets.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {esc} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {fieldHelp} from './components.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {API_PRESETS,managementApiPreset} from './api-presets.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {esc} from './utils.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {createSyncQueueGateway} from './central-product-sync-client.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {createSupplierB2BGateway} from './supplier-access.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic'],['gemini','Google Gemini']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
 export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Conexiones externas y APIs</h2><p>Conecta tus tiendas online, asistentes de IA y proveedores de forma segura. Cada tarjeta muestra qué hace la conexión y si está lista para usarse.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Tus claves se guardan cifradas en el servidor y nunca vuelven al navegador.</p></article>';
 export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKey=null,saveGeminiInstructions=null,actor,allowed,confirm,onUsers=()=>{},onWebsites=async()=>{},onChat=async()=>{},stores=()=>[],drawers=()=>[],createStore=null,onOpenPrestashop=async()=>{},onOpenTpv=async()=>{}}){
+ const queue=createSyncQueueGateway({rpc});
+ const supplierGateway=createSupplierB2BGateway({rpc});
  let baseline='';
  const formState=()=>{const form=host?.querySelector('[data-api-form]');return form?JSON.stringify([...form.elements].filter(el=>el.name&&el.name!=='api_preset'&&!['button','submit'].includes(el.type)).map(el=>[el.name,el.type==='checkbox'?el.checked:el.name==='api_secret'?!!el.value:String(el.value)])):null;};
  const changed=()=>{const form=host?.querySelector('[data-api-form]');return !!host&&!host.hidden&&formState()!==null&&form?.dataset.touched==='1'&&formState()!==baseline;};
@@ -78,7 +82,7 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
   dispose();if(!element)return;if(!allowed()){element.hidden=true;return;}element.hidden=false;host=element;const generation=epoch,owner=actor(),current=()=>active(element,generation,owner),status=element.querySelector('[data-api-status]');
   const run=async action=>{if(busy||!current())return;busy=true;element.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);try{await action();}catch(e){if(current())status.textContent=e.message||String(e);}finally{if(current()){busy=false;element.querySelectorAll('button,input,select').forEach(e=>{e.disabled=e.hasAttribute('data-keep-disabled');});}}};
   const loadWebMeta=async()=>{
-   const [regRes,liveRes,gemRes,b2bRes]=await Promise.allSettled([rpc('totus_websites',{p_action:'manage'}),rpc('totus_go_live',{p_action:'status'}),checkGeminiStatus?checkGeminiStatus():Promise.resolve(null),rpc('totus_list_supplier_b2b_accounts',{})]);
+   const [regRes,liveRes,gemRes,b2bRes]=await Promise.allSettled([rpc('totus_websites',{p_action:'manage'}),rpc('totus_go_live',{p_action:'status'}),checkGeminiStatus?checkGeminiStatus():Promise.resolve(null),supplierGateway.accounts()]);
    const websites=regRes.status==='fulfilled'?(regRes.value?.websites||[]):(data.websites||[]);
    const businesses=regRes.status==='fulfilled'?(regRes.value?.businesses||data.businesses||[]):(data.businesses||[]);
    data.websites=websites;data.businesses=businesses;
@@ -134,9 +138,9 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
     }
     let savedCount=0;
     for(const item of bestByDomain.values()){
-     try{await rpc('totus_set_supplier_b2b_account',{p_domain:item.domain,p_login_url:item.login_url,p_label:item.label,p_username:item.username,p_password:item.password});savedCount++;}catch{}
+     try{await supplierGateway.saveAccount({p_domain:item.domain,p_login_url:item.login_url,p_label:item.label,p_username:item.username,p_password:item.password});savedCount++;}catch{}
     }
-    const listRes=await rpc('totus_list_supplier_b2b_accounts',{});
+    const listRes=await supplierGateway.accounts();
     b2bAccounts=listRes?.accounts||[];
     if(!current())return;
     paint();
@@ -168,8 +172,8 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
      const fb=host.querySelector('[data-b2b-result]');
      if(!p_domain||!p_username){if(fb){fb.hidden=false;fb.textContent='Indica al menos el dominio y tu usuario/email.';}return;}
      if(fb){fb.hidden=false;fb.textContent='Guardando acceso B2B cifrado en el servidor…';}
-     await rpc('totus_set_supplier_b2b_account',{p_domain,p_login_url,p_label:p_domain,p_username,p_password});
-     const listRes=await rpc('totus_list_supplier_b2b_accounts',{});
+     await supplierGateway.saveAccount({p_domain,p_login_url,p_label:p_domain,p_username,p_password});
+     const listRes=await supplierGateway.accounts();
      b2bAccounts=listRes?.accounts||[];
      if(!current())return;
      paint();
@@ -180,8 +184,8 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
     if(action==='delete-b2b-account'){
      const dom=el.dataset.domain||'';
      if(!dom)return;
-     await rpc('totus_delete_supplier_b2b_account',{p_domain:dom});
-     const listRes=await rpc('totus_list_supplier_b2b_accounts',{});
+     await supplierGateway.removeAccount(dom);
+     const listRes=await supplierGateway.accounts();
      b2bAccounts=listRes?.accounts||[];
      if(!current())return;
      paint();
@@ -309,12 +313,12 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
         const ca=actBtn.dataset.connAct;
         if(ca==='copy-code'){const inp=bodyEl.querySelector('[data-tcf-code]');inp?.select();void navigator.clipboard?.writeText(inp?.value||'');connStatus.textContent='Código copiado al portapapeles.';return;}
         if(ca==='prepare-native'){
-         void import('./website-native-catalogue-ui.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
+         void import('./website-native-catalogue-ui.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553').then(({openNativeWebsiteCatalogue})=>openNativeWebsiteCatalogue({rpc,website:wi.key,name:c.name})).then(sub=>{sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});});
          return;
         }
         if(ca==='open-import'){
          void run(async()=>{
-          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093')]);
+          const [disc,{openWebsiteImport}]=await Promise.all([invoke({action:'prestashop_discover',store:wi.key,id:c.id,revision:c.revision,call_id:crypto.randomUUID()}),import('./website-import-ui.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553')]);
           if(!d.isConnected)return;
           const sub=await openWebsiteImport({rpc,website:wi.key,name:c.name,resources:disc?.resources||[],current:()=>d.isConnected,onCreateStore:createStore});
           sub?.addEventListener('close',()=>{if(d.isConnected)void run(renderConnector);},{once:true});
@@ -345,13 +349,13 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
         });
        }else if(jobBtn){
         void run(async()=>{
-         await rpc('totus_central_product_sync_control',{p_store:wi.businessId,p_job:jobBtn.dataset.jobId,p_action:jobBtn.dataset.jobAct,p_expected_updated:jobBtn.dataset.jobUpd});
+         await queue.control(wi.businessId,jobBtn.dataset.jobId,jobBtn.dataset.jobAct,jobBtn.dataset.jobUpd);
          connStatus.textContent='Estado del envío actualizado.';
          await renderConnector();
         });
        }else if(dirBtn){
         void run(async()=>{
-         await rpc('totus_central_directory_sync_control',{p_store:wi.businessId,p_job:dirBtn.dataset.dirId,p_action:dirBtn.dataset.dirAct,p_expected_updated:dirBtn.dataset.dirUpd});
+         await queue.controlDirectory(wi.businessId,dirBtn.dataset.dirId,dirBtn.dataset.dirAct,dirBtn.dataset.dirUpd);
          connStatus.textContent='Estado del envío de directorio actualizado.';
          await renderConnector();
         });

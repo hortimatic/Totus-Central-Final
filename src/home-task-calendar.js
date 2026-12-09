@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {taskToday,taskDate,taskRange,addTaskDays,TASK_STATES} from './tasks-core.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {esc} from './utils.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES} from './tasks-core.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
 
 export function calendarRange(anchor,view){return view==='day'?{from:taskDate(anchor),to:anchor}:taskRange(anchor,view);}
 export function calendarShift(anchor,view,step){
@@ -24,9 +24,8 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
   if(!force&&data&&key===nextKey){render();return;}
   const el=host,n=++generation,who=owner;key=nextKey;data=null;busy=true;error='';render();
   try{
-   const result=await rpc('totus_home_tasks_context',{p_from:range.from,p_to:range.to});
+   const result=await fetchTasks(rpc,{...range,home:true});
    if(!current(el,n,who))return;
-   if(!Array.isArray(result?.rows))throw Error('Respuesta de calendario incompleta.');
    const seen=new Set();for(const row of result.rows){const id=String(row.task_id||'')+'|'+row.scheduled_on;if(!row.task_id||row.scheduled_on<range.from||row.scheduled_on>range.to||seen.has(id))throw Error('Respuesta de tareas ajena o duplicada.');taskDate(row.scheduled_on);seen.add(id);}
    data={rows:result.rows,people:result.people||[],can_select_users:result.can_select_users===true,checked:new Date().toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'})};
   }catch(e){if(current(el,n,who))error=e.message||'No se pudo consultar el calendario.';}

@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {accessRecovery,recoveryText} from './supplier-access.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {esc} from './utils.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
@@ -14,7 +14,8 @@ const reasons={
 };
 const localDate=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'});
 const formatDate=value=>Number.isFinite(Date.parse(value))?localDate.format(Date.parse(value)):'—';
-const quote=value=>typeof value==='number'?value.toFixed(2)+' € netos':'';
+const euro=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
+const quote=value=>typeof value==='number'&&Number.isFinite(value)?euro.format(value)+' netos':'';
 const studyItem=item=>'<li>'+esc([item.name,item.sku,quote(item.price_net_eur),
  item.previous_net_eur!=null?'antes '+quote(item.previous_net_eur):'',item.catalogue?'Totus · '+item.catalogue:'',item.expires?'hasta '+item.expires:''].filter(Boolean).join(' · '))+'</li>';
 
@@ -47,6 +48,7 @@ const MAIN_SUPPLIERS=['gardenseeds','gardenseedstrading','vaperalia','eciglogist
 const supplierRank=s=>{const k=String(s?.supplier||s?.domain||s?.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');const idx=MAIN_SUPPLIERS.findIndex(m=>k.includes(m));return idx===-1?999:idx;};
 
 export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReading=()=>null,openApis,active}){
+ const gateway=createSupplierB2BGateway({rpc,probe,study:runStudy});
  let busy=false;
  let rows=[];
  const studies=new Map(),pending=new Map(), messages=new Map();
@@ -69,7 +71,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReadin
    const message=messages.get(row.supplier);
    return '<section class="api-connection-card b2b-study-card"><h4>'+esc(row.name)+'</h4>'
     +(reading?.supplier===row.supplier
-     ?'<p data-b2b-browser-reading>Lectura desde tu navegador · '+esc(reading.title||reading.reference||'1 ficha')+' · '+esc(quote(reading.costNet))+' netos</p>'
+     ?'<p data-b2b-browser-reading>Lectura desde tu navegador · '+esc(reading.title||reading.reference||'1 ficha')+' · '+esc(quote(reading.costNet))+'</p>'
       +'<p class="small muted">Cobertura actual: una ficha. Acceso del servidor: '+esc(details)+'.</p>'
      :'<p>'+esc(details)+' <span class="small muted">('+esc(row.reason)+')</span></p>')
     +(row.checked_at?'<p class="small">Última comprobación '+esc(formatDate(row.checked_at))+'</p>':'')
@@ -83,7 +85,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReadin
  };
  const loadStudies=async()=>{
   if(!runStudy)return;
-  const list=await rpc('totus_supplier_study_list',{p_supplier:null});
+  const list=await gateway.listStudies();
   if(!Array.isArray(list))throw Error('Respuesta inválida.');
   if(active())for(const study of list)studies.set(study.supplier,study);
  };
@@ -102,14 +104,13 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReadin
     if(manual||!pending.has(pendingKey))pending.set(pendingKey,crypto.randomUUID());
     const request_id=pending.get(pendingKey);
     if(study){
-     const result=await runStudy({action:'supplier_study',supplier,request_id,refresh:true,
-      ...(manual?{manual_session:manual}:{})});
+     const result=await gateway.study(supplier,request_id,manual);
      if(!active())return;
      const guidance=accessRecovery(result.reason,{supplier,domain:result.domain});
      messages.set(supplier,result.reason==='completed'?'Estudio guardado y releído.':recoveryText(guidance));
      await loadStudies();
     }else{
-     const res=await probe({action:'supplier_b2b_probe',supplier,request_id});
+     const res=await gateway.probe(supplier,request_id);
      if(!active())return;
      if(!Array.isArray(res.suppliers))throw Error('Respuesta inválida.');
      rows=res.suppliers;
@@ -117,7 +118,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReadin
     }
     pending.delete(pendingKey);
    }else{
-    const list=await rpc('totus_supplier_b2b_probe_list',{});
+    const list=await gateway.listProbes();
     if(!active())return;
     if(!Array.isArray(list))throw Error('Respuesta inválida.');
     rows=list;

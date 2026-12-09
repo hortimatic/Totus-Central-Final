@@ -4,6 +4,19 @@ export const TASK_PRIORITIES={normal:'Normal',high:'Alta',low:'Baja'};
 export function taskToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(new Date());}
 export function taskDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')||new Date(value+'T12:00:00Z').toISOString().slice(0,10)!==value)throw new Error('Fecha no válida.');return value;}
 export function addTaskDays(date,n){const d=new Date(taskDate(date)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+export function taskMonth(month){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month||''))throw Error('Elige un mes válido.');
+ const [year,index]=month.split('-').map(Number);
+ if(year<2020||year>2100)throw Error('Elige un año entre 2020 y 2100.');
+ return {from:month+'-01',to:new Date(Date.UTC(year,index,0)).toISOString().slice(0,10)};
+}
+export async function fetchTasks(rpc,{from,to,home=false,assignedEmail=null}){
+ if(taskDate(from)>taskDate(to))throw Error('El periodo de tareas no es válido.');
+ const result=await rpc(home?'totus_home_tasks_context':'totus_tasks_context',{p_from:from,p_to:to});
+ if(!Array.isArray(result?.rows))throw Error('Respuesta de calendario incompleta.');
+ const owner=String(assignedEmail||'').trim().toLowerCase();
+ return owner?{...result,rows:result.rows.filter(row=>String(row.assigned_email||'').toLowerCase()===owner)}:result;
+}
 export function taskRange(anchor,view='month'){
  taskDate(anchor);if(view==='day')return {from:anchor,to:anchor};const d=new Date(anchor+'T12:00:00Z');
  if(view==='week'){const from=addTaskDays(anchor,-((d.getUTCDay()+6)%7));return {from,to:addTaskDays(from,6)};}

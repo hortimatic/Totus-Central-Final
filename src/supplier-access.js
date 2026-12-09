@@ -66,6 +66,24 @@ export function accessRecovery(reason,{supplier,domain,mode}={}){
 
 export const recoveryText=value=>value?value.message+' '+value.action:'';
 
+function supplierB2BRequest(action,supplier,request_id,options={}){
+ return {action,supplier,request_id,...options};
+}
+
+export function createSupplierB2BGateway({rpc,probe,study}){
+ return {
+  accounts:()=>rpc('totus_list_supplier_b2b_accounts',{}),
+  saveAccount:args=>rpc('totus_set_supplier_b2b_account',args),
+  removeAccount:domain=>rpc('totus_delete_supplier_b2b_account',{p_domain:domain}),
+  listProbes:()=>rpc('totus_supplier_b2b_probe_list',{}),
+  listStudies:()=>rpc('totus_supplier_study_list',{p_supplier:null}),
+  probe:(supplier,requestId)=>probe(supplierB2BRequest('supplier_b2b_probe',supplier,requestId)),
+  study:(supplier,requestId,manual)=>study(supplierB2BRequest('supplier_study',supplier,requestId,{
+   refresh:true,...(manual?{manual_session:manual}:{})
+  }))
+ };
+}
+
 export function knownAccessFailure(error){
  const status=Number(error?.status), code=error?.code, message=String(error?.message||'');
  const direct=accessRecovery(error?.reason||code);
@@ -86,7 +104,7 @@ export async function consultSupplier({url,key,bearer,request,input,root,enabled
  try {
   const edge=await request(new URL('/functions/v1/totus-product-vision',url),{
    method:'POST',redirect:'error',headers:{Authorization:'Bearer '+bearer,apikey:key,'Content-Type':'application/json'},
-   body:JSON.stringify({action:'supplier_study',supplier,trigger:'assistant',refresh:input.refresh===true,request_id:root}),
+   body:JSON.stringify(supplierB2BRequest('supplier_study',supplier,root,{trigger:'assistant',refresh:input.refresh===true})),
    signal:AbortSignal.timeout(42000)
   });
   const result=await edge.json().catch(()=>null);

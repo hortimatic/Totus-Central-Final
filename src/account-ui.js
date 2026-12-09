@@ -1,9 +1,9 @@
-import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook,mergeLegacyAccountNote} from './account-profile.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {mountAccountNotebook} from './account-notebook-ui.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {taskToday,TASK_STATES} from './tasks-core.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {esc,fmtDate} from './utils.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {modal,closeModal,btn} from './components.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
-import {prepareChatBackground} from './chat-preferences.js?v=1cdf4bdc17a44afaa7a77b5965c25cb164768093';
+import {ACCOUNT_PROFILE_FIELDS,accountProfileFields,accountNotebook,mergeLegacyAccountNote} from './account-profile.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {mountAccountNotebook} from './account-notebook-ui.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {taskToday,taskMonth,fetchTasks,TASK_STATES} from './tasks-core.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {esc,fmtDate} from './utils.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {modal,closeModal,btn} from './components.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
+import {prepareChatBackground} from './chat-preferences.js?v=2c0c6cb4d6c570403ed3ad428356bb688053a553';
 
 export function accountValues(input={}){
  const photo=typeof input.photo==='string'&&input.photo.length<=350000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/.test(input.photo)?input.photo:'';
@@ -128,13 +128,13 @@ export function createAccountUI({user,profile,documents,can,rpc,accept,guard,nav
    let taskRequest=0;
    async function loadTasks(){
     const request=++taskRequest,monthValue=panel.querySelector('[data-account-month]').value,box=panel.querySelector('[data-account-tasks]');
-    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthValue)){box.textContent='Elige un mes válido.';return;}
-    const [year,month]=monthValue.split('-').map(Number);if(year<2020||year>2100){box.textContent='Elige un año entre 2020 y 2100.';return;}
+    let range;
+    try{range=taskMonth(monthValue);}catch(error){box.textContent=error.message;return;}
     box.textContent='Consultando tareas…';
     try{
-     const result=await rpc('totus_tasks_context',{p_from:monthValue+'-01',p_to:new Date(Date.UTC(year,month,0)).toISOString().slice(0,10)});
+     const result=await fetchTasks(rpc,{...range,assignedEmail:u.email});
      if(!active(panel)||request!==taskRequest)return;
-     const rows=(result.rows||[]).filter(r=>String(r.assigned_email||'').toLowerCase()===String(u.email).toLowerCase());
+     const rows=result.rows;
      box.innerHTML=(rows.length?rows.map(r=>'<div class="summary-row"><span>'+esc(r.title)+'<small class="muted"> · '+esc(fmtDate(r.scheduled_on))+'</small></span><span>'+esc(TASK_STATES[r.state]||'Pendiente')+'</span></div>').join(''):'<div class="empty">Sin tareas asignadas durante este mes.</div>')+'<button type="button" class="btn secondary" data-account-route="tareas">Abrir calendario de tareas</button>';
     }catch(error){if(active(panel)&&request===taskRequest)box.textContent='No se pudieron consultar las tareas. Cambia el mes o vuelve a abrir esta sección para reintentar.';}
    }

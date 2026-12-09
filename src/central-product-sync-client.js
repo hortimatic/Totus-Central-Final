@@ -23,3 +23,15 @@ export function createCentralProductSyncClient({invoke,actor,current,canEdit,onN
  }
  return {run,dispose(){generation++;running.clear();}};
 }
+export function createSyncQueueGateway({rpc}){
+ return {
+  status:(storeId,productId=null)=>rpc('totus_central_product_sync_status',{p_store:storeId,p_product:productId}),
+  control:(storeId,jobId,action,expectedUpdatedAt)=>rpc('totus_central_product_sync_control',{
+   p_store:storeId,p_job:jobId,p_action:action,p_expected_updated:expectedUpdatedAt
+  }),
+  controlDirectory:(storeId,jobId,action,expectedUpdatedAt)=>rpc('totus_central_directory_sync_control',{
+   p_store:storeId,p_job:jobId,p_action:action,p_expected_updated:expectedUpdatedAt
+  })
+ };
+}
+
