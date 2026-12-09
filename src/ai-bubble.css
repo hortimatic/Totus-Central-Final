@@ -35,11 +35,11 @@
  height:calc(var(--ai-mascot-size,128px) * var(--ai-pose-scale,1));
  flex:0 0 auto;display:block;position:relative;overflow:visible;
  transform-origin:50% 94%;
- filter:drop-shadow(0 12px 20px rgba(15,23,42,.28));
- will-change:transform;
+ filter:drop-shadow(0 10px 16px rgba(15,23,42,.26)) contrast(1.04) saturate(1.05);
+
 }
 .totus-ai-mascot-layer{
- position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform;
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
 }
 .totus-ai-mascot-layer.upper{
  transform-origin:50% 62%;
@@ -52,7 +52,7 @@
  mask-image:linear-gradient(to bottom,transparent 0%,transparent 52%,#000 63%,#000 100%);
 }
 .totus-ai-mascot-layer img,.totus-ai-mascot img{
- position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;
+ position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;image-rendering:-webkit-optimize-contrast;backface-visibility:hidden;transform:translateZ(0);
 }
 .totus-ai-mascot-layer img.blend{opacity:0;will-change:opacity}
 .totus-ai-mascot svg{width:88%;height:88%;margin:6%;display:block;overflow:visible}
@@ -76,6 +76,14 @@
  pointer-events:none;opacity:0;
 }
 .totus-ai-bubble-fab.is-idle .totus-ai-bubble-zzz{animation:totusZzz 2.4s ease-in-out infinite}
+.totus-ai-smoke-plume{position:absolute;bottom:calc(100% * var(--ai-pose-scale,1) * 0.835);left:49%;transform:translateX(-50%);width:48px;height:52px;pointer-events:none;z-index:6;display:none}
+.totus-ai-bubble-fab.pet-peta.is-exhaling .totus-ai-smoke-plume{display:block}
+.totus-ai-smoke-plume i{position:absolute;bottom:0;left:50%;width:12px;height:12px;border-radius:999px;background:radial-gradient(circle,rgba(248,250,252,.94) 0%,rgba(203,213,225,.62) 55%,transparent 76%);filter:blur(1.8px);opacity:0;animation:totusSmokePuff 2.3s ease-out infinite}
+.totus-ai-smoke-plume i:nth-child(2){animation-delay:.28s;width:16px;height:16px;left:42%}
+.totus-ai-smoke-plume i:nth-child(3){animation-delay:.58s;width:20px;height:20px;left:56%}
+.totus-ai-smoke-plume i:nth-child(4){animation-delay:.9s;width:24px;height:24px;left:46%}
+.totus-ai-smoke-plume i:nth-child(5){animation-delay:1.25s;width:18px;height:18px;left:38%}
+@keyframes totusSmokePuff{0%{opacity:0;transform:translate(0,0) scale(.35)}18%{opacity:.95}100%{opacity:0;transform:translate(-26px,-46px) scale(2.6)}}
 
 .totus-ai-bubble-working-pill{
  position:absolute;top:auto;bottom:calc(100% * var(--ai-pose-scale,1) + 6px);left:50%;transform:translateX(-50%);z-index:5;
@@ -340,15 +348,19 @@ body:has(dialog[open]) .totus-ai-bubble-root [data-bubble-fab]{visibility:hidden
 .totus-ai-mascot-settings-body label{display:grid;gap:4px}
 .totus-ai-mascot-settings-body label.check-field{display:flex;align-items:center}
 .totus-ai-mascot-schedules{display:grid;gap:8px;padding:10px;border:1px solid var(--line,#dfe4ec);border-radius:10px;background:var(--surface-2,rgba(248,250,252,.7))}
+.totus-ai-schedules-summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none;user-select:none}
+.totus-ai-schedules-summary::-webkit-details-marker{display:none}
+.totus-ai-mascot-schedules[open] .totus-ai-sched-chevron{transform:rotate(180deg)}
+.totus-ai-sched-chevron{font-size:.85rem;color:var(--muted,#64748b);transition:transform .15s}
 .totus-ai-schedule-group{display:grid;gap:4px;margin-top:2px}
 .totus-ai-schedule-group-title{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--muted,#64748b);margin:2px 0}
 .totus-ai-schedule-item{display:grid;gap:4px;padding:5px 8px;border:1px solid var(--line,#e2e8f0);border-radius:8px;background:var(--surface,#fff)}
 .totus-ai-schedule-head{display:flex;align-items:center;gap:6px;font-size:.8rem}
 .totus-ai-schedule-name{display:flex!important;align-items:center;gap:6px;margin:0;cursor:pointer;min-width:0;flex:1;font-weight:600}
 .totus-ai-schedule-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.totus-ai-sched-mode{font-size:.71rem;color:var(--muted,#64748b);white-space:nowrap}
-.totus-ai-sched-play,.totus-ai-sched-add{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafc);color:inherit;border-radius:6px;padding:2px 7px;font-size:.72rem;font-weight:600;cursor:pointer;flex-shrink:0}
-.totus-ai-sched-play:hover,.totus-ai-sched-add:hover{border-color:var(--ai-bubble-accent,#2563eb);color:var(--ai-bubble-accent,#2563eb)}
+.totus-ai-sched-mode{font-size:.71rem;color:var(--muted,#64748b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.totus-ai-sched-play,.totus-ai-sched-add,.totus-ai-sched-toggle{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafc);color:inherit;border-radius:6px;padding:2px 7px;font-size:.72rem;font-weight:600;cursor:pointer;flex-shrink:0}
+.totus-ai-sched-play:hover,.totus-ai-sched-add:hover,.totus-ai-sched-toggle:hover{border-color:var(--ai-bubble-accent,#2563eb);color:var(--ai-bubble-accent,#2563eb)}
 .totus-ai-schedule-slots{display:grid;gap:4px;padding-left:20px}
 .totus-ai-schedule-slots[hidden]{display:none}
 .totus-ai-schedule-slot{display:flex;align-items:center;gap:5px;font-size:.8rem}

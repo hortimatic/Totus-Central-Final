@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
-import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {esc} from './utils.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
+import {formatFailureReport,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -11,7 +11,7 @@ const POSE_MASCOTS=new Set(['cat_real','colega_barba','chica_rock','chico_gafas'
 const SEATED_MASCOTS=new Set();
 const DAVINIA_POSES=['idle','laptop','laptop1','laptop2','smoke','bocata','bocata1','bocata2','kitty','kitty1','kitty2','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8'];
 const KITTY_POSES=['idle','laptop','laptop1','laptop2','sleep','boss','boss1','boss2','boss3','boss4','curl1','curl2','curl3','curl4','groom1','groom2','groom3','groom4','groom5','groom6','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','walk','walk1','walk2','walk3'];
-const DIEGITO_POSES=['idle','laptop','laptop1','laptop2','smoke','bocata','bocata1','bocata2','bocata3','bocata4','kitty','kitty1','kitty2','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8','dance9','dance10','dance11','dance12'];
+const DIEGITO_POSES=['idle','laptop','laptop1','laptop2','smoke','peta','peta1','peta2','peta3','beer','beer1','beer2','bocata','bocata1','bocata2','bocata3','bocata4','kitty','kitty1','kitty2','sleep','think','think_mid','idea','walk','walk1','walk2','walk3','walk4','dance','dance1','dance2','dance3','dance4','dance5','dance6','dance7','dance8','dance9','dance10','dance11','dance12'];
 const PET_ANTICS=[
  {id:'think',emote:'Pensando...',pose:'think',fallbackPose:'laptop',ms:4600},
  {id:'laptop',emote:'Trabajando...',pose:'laptop',fallbackPose:'laptop',ms:4600},
@@ -19,7 +19,9 @@ const PET_ANTICS=[
  {id:'stretch',emote:'¡Estiramiento felino!',pose:'stretch',fallbackPose:'stretch',ms:4200},
  {id:'snack',emote:'Merienda felina',pose:'break',fallbackPose:'break',ms:4800},
  {id:'smoke',emote:'Liando un pitillo...',pose:'smoke',fallbackPose:'break',ms:5200},
- {id:'bocata',emote:'Almuerzo rápido',pose:'bocata1',fallbackPose:'break',ms:5200},
+ {id:'peta',emote:'De relax...',pose:'peta1',fallbackPose:'break',ms:9600},
+ {id:'beer',emote:'¡Salud! 🍺',pose:'beer1',fallbackPose:'break',ms:5200},
+ {id:'bocata',emote:'Almuerzo rápido',pose:'bocata1',fallbackPose:'break',ms:6800},
  {id:'kitty',emote:'Acariciando a Kitty ♥',pose:'kitty1',fallbackPose:'break',ms:5400},
  {id:'sleep',emote:'Descansando...',pose:'sleep',fallbackPose:'sleep',ms:6000},
  {id:'dance',emote:'¡Bailoteo hardcore!',pose:'dance',fallbackPose:'walk',ms:7600}
@@ -34,7 +36,7 @@ const WORK_MODES=[
 
 function mascotPoseUrl(style,pose='idle'){
  if(style==='chica_rock'||style==='chico_gafas'){
-  const map={idle:'',laptop:'_laptop1',laptop1:'_laptop1',laptop2:'_laptop2',smoke:'_smoke',bocata:'_bocata1',bocata1:'_bocata1',bocata2:'_bocata2',bocata3:'_bocata3',bocata4:'_bocata4',kitty:'_kitty1',kitty1:'_kitty1',kitty2:'_kitty2',sleep:'_sleep',think:'_think',think_mid:'_think_mid',idea:'_idea',walk:'_walk1',walk1:'_walk1',walk2:'_walk2',walk3:'_walk3',walk4:'_walk4',dance:'_dance',dance1:'_dance1',dance2:'_dance2',dance3:'_dance3',dance4:'_dance4',dance5:'_dance5',dance6:'_dance6',dance7:'_dance7',dance8:'_dance8',dance9:'_dance9',dance10:'_dance10',dance11:'_dance11',dance12:'_dance12',break:'_bocata1'};
+  const map={idle:'',laptop:'_laptop1',laptop1:'_laptop1',laptop2:'_laptop2',smoke:'_smoke',peta:'_peta1',peta1:'_peta1',peta2:'_peta2',peta3:'_peta3',beer:'_beer1',beer1:'_beer1',beer2:'_beer2',bocata:'_bocata1',bocata1:'_bocata1',bocata2:'_bocata2',bocata3:'_bocata3',bocata4:'_bocata4',kitty:'_kitty1',kitty1:'_kitty1',kitty2:'_kitty2',sleep:'_sleep',think:'_think',think_mid:'_think_mid',idea:'_idea',walk:'_walk1',walk1:'_walk1',walk2:'_walk2',walk3:'_walk3',walk4:'_walk4',dance:'_dance',dance1:'_dance1',dance2:'_dance2',dance3:'_dance3',dance4:'_dance4',dance5:'_dance5',dance6:'_dance6',dance7:'_dance7',dance8:'_dance8',dance9:'_dance9',dance10:'_dance10',dance11:'_dance11',dance12:'_dance12',break:'_bocata1'};
   return new URL(`../assets/mascots/${style}${map[pose]??''}.png`,import.meta.url).href;
  }
  if(style==='cat_real'){
@@ -231,9 +233,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
 
  const SEATED_POSES=new Set(['bocata','bocata1','bocata2','bocata3','bocata4','kitty','kitty1','kitty2','sleep','laptop','laptop1','laptop2','break']);
  const DIEGITO_POSE_SCALE={
-  bocata:1.0,bocata1:1.0,bocata2:1.0,bocata3:1.0,bocata4:1.0,kitty:1.0,kitty1:1.0,kitty2:1.0,
-  sleep:1.1,laptop:1.1,laptop1:1.1,laptop2:1.1,break:1.0,
-  idle:1.48,think:1.48,think_mid:1.52,idea:1.42,smoke:1.48,
+  bocata:1.12,bocata1:1.12,bocata2:1.12,bocata3:1.12,bocata4:1.12,kitty:1.12,kitty1:1.12,kitty2:1.12,
+  sleep:1.12,laptop:1.12,laptop1:1.12,laptop2:1.12,break:1.12,
+  idle:1.48,think:1.48,think_mid:1.52,idea:1.42,smoke:1.48,peta:1.48,peta1:1.48,peta2:1.48,peta3:1.48,beer:1.48,beer1:1.48,beer2:1.48,
   walk:1.48,walk1:1.48,walk2:1.48,walk3:1.48,walk4:1.48,
   dance:1.34,dance1:1.34,dance2:1.34,dance3:1.34,dance4:1.34,dance5:1.34,dance6:1.34,
   dance7:1.34,dance8:1.34,dance9:1.34,dance10:1.34,dance11:1.34,dance12:1.34
@@ -253,7 +255,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   walk:1.18,walk1:1.18,walk2:1.18,walk3:1.18
  };
  let curPose='idle',poseFadeUntil=0,poseScale=1.0,targetPoseScale=1.0,anticCycleIdx=0,walkDemoTimer=null,anticStartAt=0;
- const TESTER_ORDER=['think_to_idea','idea','laptop','walk','smoke','bocata','kitty','sleep','dance'];
+ const TESTER_ORDER=['think_to_idea','idea','laptop','walk','smoke','peta','beer','bocata','kitty','sleep','dance'];
 
  function getPoseScale(style,pose){
   if(style==='chico_gafas')return DIEGITO_POSE_SCALE[pose]??(SEATED_POSES.has(pose)?1.0:1.45);
@@ -305,7 +307,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   });
   if(changed){
    const stChg=config.bubble.mascot_style||'cat_real';
-   if(stChg!=='cat_real'){
+   if(stChg!=='cat_real'&&!SEATED_POSES.has(pose)){
     if(prevPose==='think'&&pose==='idea')fab?._triggerSquash?.(-0.12);
     else fab?._triggerSquash?.(0.06);
    }
@@ -317,7 +319,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   clearTimeout(walkDemoTimer);
   if(!fab)return;
   for(const a of PET_ANTICS)fab.classList.remove('pet-'+a.id);
-  fab.classList.remove('pet-walk');
+  fab.classList.remove('pet-walk','is-exhaling');
   const emote=fab.querySelector('[data-pet-emote]');
   if(emote)emote.hidden=true;
   fab._stopWalk?.();
@@ -393,7 +395,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
  }
  function schedulePoolForHour(stAuto){
   const now=new Date(),mins=now.getHours()*60+now.getMinutes();
-  const list=normalizeMovementSchedules(config.bubble?.mascot_schedules);
+  const list=normalizeMovementSchedules(config.bubble?.mascot_schedules,stAuto);
   const catMap={laptop:'laptop',walk:'walk',bocata:'snack',sleep:'sleep',dance:'dance'};
   const scheduled=[],idlePool=[];
   for(const item of list){
@@ -513,10 +515,11 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const spaceLeft=Math.max(0,mLeft-gap-left);
    const spaceRight=Math.max(0,right-(mRight+gap));
    const fullH=Math.min(prefH,bottom-top);
+   const minVComfort=Math.min(380,fullH);
    const bestV=Math.max(spaceAbove,spaceBelow);
    const bestH=Math.max(spaceLeft,spaceRight);
    let x,y;
-   if(bestV>=fullH||(bestH<prefW&&(bestV>=300||(bestV>=240&&bestH<280)))){
+   if(bestV>=minVComfort||(bestH<prefW&&(bestV>=300||(bestV>=240&&bestH<280)))){
     const placeAbove=spaceAbove>=300||spaceAbove>=spaceBelow;
     const maxH=Math.min(prefH,placeAbove?spaceAbove:spaceBelow);
     panel.style.width=savedSize?Math.min(prefW,right-left)+'px':'';
@@ -759,6 +762,12 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    triggerPetAntic(mapped);
    return true;
   }
+  if(target.closest('[data-ms-sched-toggle]')){
+   const item=target.closest('[data-ms-sched]');
+   const slots=item?.querySelector('[data-ms-sched-slots]');
+   if(slots)slots.hidden=!slots.hidden;
+   return true;
+  }
   if(target.closest('[data-ms-sched-add]')){
    const item=target.closest('[data-ms-sched]');
    const slots=item?.querySelector('[data-ms-sched-slots]');
@@ -769,8 +778,13 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     div.setAttribute('data-ms-sched-slot','');
     div.innerHTML='<input type="time" data-ms-sched-start value="09:00"><span>–</span><input type="time" data-ms-sched-end value="14:00"><button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>';
     slots.append(div);
+    if(!item.querySelector('[data-ms-sched-toggle]')){
+     const tog=document.createElement('button');
+     tog.type='button';tog.className='totus-ai-sched-toggle';tog.setAttribute('data-ms-sched-toggle','');tog.title='Mostrar/ocultar franjas';tog.textContent='▾';
+     item.querySelector('[data-ms-sched-add]')?.before(tog);
+    }
     const mode=item.querySelector('[data-ms-sched-mode]');
-    if(mode)mode.textContent='Con horario';
+    if(mode)mode.textContent=[...slots.querySelectorAll('[data-ms-sched-slot]')].map(sl=>(sl.querySelector('[data-ms-sched-start]')?.value||'')+'–'+(sl.querySelector('[data-ms-sched-end]')?.value||'')).join(', ');
    }
    return true;
   }
@@ -780,10 +794,14 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const slots=slot?.parentElement;
    if(slot&&slots){
     slot.remove();
-    if(!slots.querySelector('[data-ms-sched-slot]')){
+    const rest=[...slots.querySelectorAll('[data-ms-sched-slot]')];
+    const mode=item?.querySelector('[data-ms-sched-mode]');
+    if(!rest.length){
      slots.hidden=true;
-     const mode=item?.querySelector('[data-ms-sched-mode]');
+     item?.querySelector('[data-ms-sched-toggle]')?.remove();
      if(mode)mode.textContent='Según actividad';
+    }else if(mode){
+     mode.textContent=rest.map(sl=>(sl.querySelector('[data-ms-sched-start]')?.value||'')+'–'+(sl.querySelector('[data-ms-sched-end]')?.value||'')).join(', ');
     }
    }
    return true;
@@ -791,7 +809,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   if(target.closest('[data-mascot-save]')){
    const settings=panel.querySelector('[data-mascot-settings]');
    const values=Object.fromEntries([...settings.querySelectorAll('[data-ms-field]')].map(field=>[field.dataset.msField,field.type==='checkbox'?field.checked:(field.dataset.msField==='mascot_size'||field.dataset.msField==='voice_rate')?Number(field.value):field.value]));
-   const schedules={};
+   const schedules={...(config.bubble?.mascot_schedules&&typeof config.bubble.mascot_schedules==='object'?config.bubble.mascot_schedules:{})};
    settings.querySelectorAll('[data-ms-sched]').forEach(row=>{
     const ranges=[...row.querySelectorAll('[data-ms-sched-slot]')].map(sl=>({
      start:sl.querySelector('[data-ms-sched-start]')?.value||'09:00',
@@ -1098,6 +1116,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     <span class="totus-ai-bubble-working-pill" data-bubble-working hidden>Trabajando…</span>
     <span class="totus-ai-pet-emote" data-pet-emote hidden></span>
     <span class="totus-ai-bubble-zzz" aria-hidden="true">💤</span>
+    <span class="totus-ai-smoke-plume" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
     <span class="totus-ai-mascot" data-bubble-mascot></span>
     <span class="totus-ai-floor-shadow" data-floor-shadow aria-hidden="true"></span>
     <span class="totus-ai-bubble-tip" data-bubble-label>Totus IA</span>
@@ -1252,6 +1271,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    }else if(t.matches?.('[data-ms-field="voice_rate"]')){
     const out=panel.querySelector('[data-ms-rate-val]');
     if(out)out.textContent=(Number(t.value)||1).toFixed(2);
+   }else if(t.matches?.('[data-ms-field="mascot_style"]')){
+    const box=panel.querySelector('[data-ms-schedules-box]');
+    if(box)box.innerHTML=renderMascotSchedulesMarkup(t.value||'cat_real',config.bubble?.mascot_schedules);
    }
   });
 
@@ -1315,14 +1337,15 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();void sendPrompt(e.currentTarget.value);}
   });
   let rafId=null,roamTimer=null,dragging=false,hovered=false;
-  let curTilt=0,velTilt=0,targetTilt=0,curYaw=0,targetYaw=0,curLeanX=0,targetLeanX=0,walkTargetX=null,walkFacing=1;
+  let curTilt=0,velTilt=0,targetTilt=0,curYaw=0,targetYaw=0,curLeanX=0,targetLeanX=0,walkTargetX=null,walkReturnX=null,walkFacing=1;
   let squash=0,velSquash=0;
   fab._triggerSquash=(amt=0.1)=>{velSquash+=amt;};
-  fab._stopWalk=()=>{walkTargetX=null;};
+  fab._stopWalk=()=>{walkTargetX=null;walkReturnX=null;};
   fab._triggerWalkDemo=()=>{
    const rect=fab.getBoundingClientRect();
    const dir=rect.left>window.innerWidth*0.5?-1:1;
-   const clamped=clampPos(rect.left+dir*120,rect.top);
+   const clamped=clampPos(rect.left+dir*130,rect.top);
+   walkReturnX=rect.left;
    walkTargetX=clamped.x;
    const st=config.bubble.mascot_style||'cat_real';
    walkFacing=st==='chico_gafas'?(clamped.x<rect.left?1:-1):(clamped.x<rect.left?-1:1);
@@ -1362,12 +1385,20 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     const diff=walkTargetX-curX;
     if(Math.abs(diff)<2.5){
      fab.style.left=walkTargetX+'px';
-     walkTargetX=null;
-     velSquash+=0.08;
-     const stEnd=config.bubble.mascot_style||'cat_real';
-     setMascotPose((stEnd==='chico_gafas'||stEnd==='chica_rock')?'think':'idle');
+     if(fab.classList.contains('pet-walk')&&walkReturnX!==null&&Math.abs(walkReturnX-walkTargetX)>10){
+      const nextX=walkReturnX;
+      walkReturnX=walkTargetX;
+      walkTargetX=nextX;
+      const stTurn=config.bubble.mascot_style||'cat_real';
+      walkFacing=stTurn==='chico_gafas'?(nextX<parseFloat(fab.style.left)?1:-1):(nextX<parseFloat(fab.style.left)?-1:1);
+     }else{
+      walkTargetX=null;walkReturnX=null;
+      velSquash+=0.08;
+      const stEnd=config.bubble.mascot_style||'cat_real';
+      setMascotPose((stEnd==='chico_gafas'||stEnd==='chica_rock')?'think':'idle');
+     }
     }else{
-     const step=Math.sign(diff)*Math.min(Math.abs(diff),1.45);
+     const step=Math.sign(diff)*Math.min(Math.abs(diff),0.95);
      fab.style.left=(curX+step)+'px';
      const stWalk=config.bubble.mascot_style||'cat_real';
      if(stWalk==='cat_real'){
@@ -1381,9 +1412,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
       setBlendedPose(wSeq[i],wSeq[(i+1)%wSeq.length],u*u*(3-2*u));
      }else if(stWalk==='chico_gafas'||stWalk==='chica_rock'){
       walkFacing=stWalk==='chico_gafas'?(diff<0?1:-1):(diff>0?1:-1);
-      walkBob=-Math.abs(Math.sin(t*6.8))*2.4;
+      walkBob=-Math.abs(Math.sin(t*4.6))*1.8;
       walkTilt=0;
-      setBlendedPose('walk'+((Math.floor(t*6.8)%4)+1),null,0);
+      setBlendedPose('walk'+((Math.floor(t*4.6)%4)+1),null,0);
      }else{
       walkBob=-Math.abs(Math.sin(t*10.5))*6.5;
       walkTilt=Math.sin(t*10.5)*4.2;
@@ -1422,6 +1453,8 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     const stCur=config.bubble.mascot_style||'cat_real';
     const isDance=fab.classList.contains('pet-dance');
     const isSmoke=fab.classList.contains('pet-smoke');
+    const isPeta=fab.classList.contains('pet-peta');
+    const isBeer=fab.classList.contains('pet-beer');
     const isBocata=fab.classList.contains('pet-bocata');
     const isKitty=fab.classList.contains('pet-kitty');
     const isSleep=fab.classList.contains('pet-sleep');
@@ -1534,17 +1567,34 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
      hipX=Math.sin(t*1.3)*1.8;
      upY=breath*1.2;
      upRot=Math.sin(t*1.6)*1.8;
+    }else if(isPeta){
+     if(config.bubble.mascot_style==='chico_gafas'){
+      const pSeq=['peta1','peta3','peta2','peta2'];
+      const pPose=pSeq[Math.floor(t*0.48)%pSeq.length];
+      setBlendedPose(pPose,null,0);
+      fab.classList.toggle('is-exhaling',pPose==='peta2');
+     }
+     upY=breath*1.1;
+     upRot=Math.sin(t*1.1)*1.1;
+    }else if(isBeer){
+     if(config.bubble.mascot_style==='chico_gafas'){
+      const bDrink=['beer1','beer1','beer2','beer1'];
+      setBlendedPose(bDrink[Math.floor(t*0.85)%bDrink.length],null,0);
+     }
+     upY=breath*1.0;
+     upRot=Math.sin(t*1.1)*1.0;
     }else if(isBocata){
      const stBoc=config.bubble.mascot_style;
      if(stBoc==='chico_gafas'){
-      const bSeq=[1,2,3,3,4];
-      const bIdx=Math.floor(t*2.1)%bSeq.length;
-      setBlendedPose('bocata'+bSeq[bIdx],null,0);
+      const bSeq=['bocata1','bocata2','bocata3','bocata4','bocata3'];
+      const bCur=bSeq[Math.floor(t*3.0)%bSeq.length];
+      setBlendedPose(bCur,null,0);
+      if(bCur==='bocata3')poseSy=1+Math.sin(t*16)*0.008;
      }else if(stBoc==='chica_rock'){
       setBlendedPose(Math.floor(t*1.9)%2===0?'bocata1':'bocata2',null,0);
      }
-     upY=Math.sin(t*3.8)*1.0;
-     upRot=Math.sin(t*1.9)*1.2;
+     upY=breath*0.6;
+     upRot=0;
     }else if(isKitty){
      if(config.bubble.mascot_style==='chica_rock'||config.bubble.mascot_style==='chico_gafas'){
       setBlendedPose(Math.floor(t*1.4)%2===0?'kitty1':'kitty2',null,0);
@@ -1576,13 +1626,14 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
      lower.style.transform=`translate3d(${hipX.toFixed(2)}px,0,0) scale(${(1+kneeBend*0.45).toFixed(3)},${(1-kneeBend).toFixed(3)})`;
      upper.style.transform=`translate3d(${(hipX*0.7+upX).toFixed(2)}px,${upY.toFixed(2)}px,0) rotate(${upRot.toFixed(2)}deg) scale(${(1-breath*0.01).toFixed(3)},${(1+breath*0.016).toFixed(3)})`;
     }else{
-     const bMul=sleepLock?0:1;
-     const leanAmt=sleepLock?0:(stCur==='cat_real'?curLeanX*0.18:curLeanX*0.35);
-     const yawAmt=sleepLock?0:(stCur==='cat_real'?curYaw*0.16:curYaw*0.45);
+     const seated=isBocata||isLaptop||busy||isKitty||isSleep;
+     const bMul=(sleepLock||seated)?0:1;
+     const leanAmt=sleepLock?0:(stCur==='cat_real'?curLeanX*0.18:curLeanX*(seated?0.12:0.35));
+     const yawAmt=sleepLock?0:(stCur==='cat_real'?curYaw*0.16:curYaw*(seated?0.15:0.45));
      const sx=(1-breath*0.005*bMul+squash*bMul)*poseSx*walkFacing;
-     const sy=(1+breath*0.009*bMul-squash*0.82*bMul+(hovered&&!sleepLock?0.02:0))*poseSy;
-     const ty=walkBob+jumpY+(hovered&&!sleepLock?-2:0)+(isBocata?-Math.abs(Math.sin(t*3.8))*1.4:0);
-     const rot=sleepLock?0:isDance?extraRot:((stCur==='cat_real'?curTilt*0.12:curTilt*0.3)+walkTilt+extraRot+(isSmoke?Math.sin(t*1.35)*1.4:isBocata?Math.sin(t*1.9)*1.3:isSleep?Math.sin(t*0.85)*1.2:sway*0.4));
+     const sy=(1+breath*0.009*bMul-squash*0.82*bMul+(hovered&&!sleepLock&&!seated?0.02:0))*poseSy;
+     const ty=walkBob+jumpY+(hovered&&!sleepLock&&!seated?-2:0);
+     const rot=(sleepLock||seated)?0:isDance?extraRot:((stCur==='cat_real'?curTilt*0.12:curTilt*0.3)+walkTilt+extraRot+(isSmoke?Math.sin(t*1.35)*1.4:sway*0.4));
      mascot.style.transform=`perspective(650px) translate3d(${(leanAmt+extraX).toFixed(2)}px,${ty.toFixed(2)}px,0) rotateY(${yawAmt.toFixed(1)}deg) rotate(${rot.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
     }
     if(shadow){

@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
-import {PIPER_VOICES} from './piper-tts.js?v=bbea37fada3714b1d40d18f30097cb8f8aa83cb3';
+import {esc} from './utils.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
+import {PIPER_VOICES} from './piper-tts.js?v=24de7270c7e584b177452c35c40bfbd99af7166a';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -36,19 +36,26 @@ export function formatFailureReport({title='',moduleName='',symptom='',impact=''
 }
 
 export const DEFAULT_MOVEMENT_SCHEDULES=[
- {id:'sleep',group:'idle',label:'Descansando',enabled:true,ranges:[]},
- {id:'dance',group:'idle',label:'Bailando',enabled:true,ranges:[]},
- {id:'smoke',group:'idle',label:'Liando un pitillo',enabled:true,ranges:[]},
- {id:'kitty',group:'idle',label:'Acariciando a Kitty',enabled:true,ranges:[]},
- {id:'walk',group:'idle',label:'Caminando',enabled:true,ranges:[]},
- {id:'bocata',group:'idle',label:'Almuerzo / Merienda',enabled:true,ranges:[]},
- {id:'laptop',group:'work',label:'Trabajando (portátil)',enabled:true,ranges:[]},
- {id:'think',group:'work',label:'Pensando / Idea',enabled:true,ranges:[]}
+ {id:'sleep',group:'idle',label:'Descansando',enabled:true,ranges:[],styles:'all'},
+ {id:'dance',group:'idle',label:'Bailando',enabled:true,ranges:[],styles:'all'},
+ {id:'walk',group:'idle',label:'Caminando',enabled:true,ranges:[],styles:'all'},
+ {id:'bocata',group:'idle',label:'Comiendo / Merienda',enabled:true,ranges:[],styles:'all'},
+ {id:'smoke',group:'idle',label:'Liando un pitillo',enabled:true,ranges:[],styles:['chico_gafas','chica_rock']},
+ {id:'peta',group:'idle',label:'Fumándose un peta',enabled:true,ranges:[],styles:['chico_gafas']},
+ {id:'beer',group:'idle',label:'Tomando una cerveza',enabled:true,ranges:[],styles:['chico_gafas']},
+ {id:'kitty',group:'idle',label:'Acariciando a Kitty',enabled:true,ranges:[],styles:['chico_gafas','chica_rock']},
+ {id:'laptop',group:'work',label:'Trabajando (portátil)',enabled:true,ranges:[],styles:'all'},
+ {id:'think',group:'work',label:'Pensando / Idea',enabled:true,ranges:[],styles:'all'}
 ];
 
-export function normalizeMovementSchedules(raw){
+export function movementsForMascotStyle(style='cat_real'){
+ return DEFAULT_MOVEMENT_SCHEDULES.filter(m=>m.styles==='all'||(Array.isArray(m.styles)&&m.styles.includes(style)));
+}
+
+export function normalizeMovementSchedules(raw,style=null){
  const map=raw&&typeof raw==='object'?raw:{};
- return DEFAULT_MOVEMENT_SCHEDULES.map(d=>{
+ const list=style?movementsForMascotStyle(style):DEFAULT_MOVEMENT_SCHEDULES;
+ return list.map(d=>{
   const cur=map[d.id]&&typeof map[d.id]==='object'?map[d.id]:{};
   let ranges=Array.isArray(cur.ranges)?cur.ranges.filter(r=>r&&/^\d{2}:\d{2}$/.test(r.start||'')&&/^\d{2}:\d{2}$/.test(r.end||'')).map(r=>({start:r.start,end:r.end})):[];
   if(!ranges.length&&/^\d{2}:\d{2}$/.test(cur.start||'')&&/^\d{2}:\d{2}$/.test(cur.end||'')){
@@ -56,6 +63,32 @@ export function normalizeMovementSchedules(raw){
   }
   return {id:d.id,group:d.group,label:d.label,enabled:cur.enabled!==false,ranges};
  });
+}
+
+export function renderMascotSchedulesMarkup(style='cat_real',rawSchedules=null){
+ const items=normalizeMovementSchedules(rawSchedules,style);
+ return [['idle','En espera (sin peticiones)'],['work','Al pedirle tareas / funciones']].map(([grp,title])=>`
+  <div class="totus-ai-schedule-group">
+   <span class="totus-ai-schedule-group-title">${esc(title)}</span>
+   ${items.filter(m=>m.group===grp).map(m=>`<div class="totus-ai-schedule-item" data-ms-sched="${esc(m.id)}">
+    <div class="totus-ai-schedule-head">
+     <label class="totus-ai-schedule-name"><input type="checkbox" data-ms-sched-on ${m.enabled?'checked':''}><span>${esc(m.label)}</span></label>
+     <span class="totus-ai-sched-mode" data-ms-sched-mode>${m.ranges.length?m.ranges.map(r=>esc(r.start+'–'+r.end)).join(', '):'Según actividad'}</span>
+     <button type="button" class="totus-ai-sched-play" data-ms-sched-play="${esc(m.id)}" title="Ver este movimiento">▶</button>
+     ${m.ranges.length?'<button type="button" class="totus-ai-sched-toggle" data-ms-sched-toggle title="Mostrar/ocultar franjas">▾</button>':''}
+     <button type="button" class="totus-ai-sched-add" data-ms-sched-add title="Añadir franja horaria">+ Franja</button>
+    </div>
+    <div class="totus-ai-schedule-slots" data-ms-sched-slots${m.ranges.length?'':' hidden'}>
+     ${m.ranges.map(r=>`<div class="totus-ai-schedule-slot" data-ms-sched-slot>
+      <input type="time" data-ms-sched-start value="${esc(r.start)}">
+      <span>–</span>
+      <input type="time" data-ms-sched-end value="${esc(r.end)}">
+      <button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>
+     </div>`).join('')}
+    </div>
+   </div>`).join('')}
+  </div>
+ `).join('');
 }
 
 export function extractMascotSettings(config){
@@ -69,7 +102,7 @@ export function extractMascotSettings(config){
   voice_enabled:b.voice_enabled===true,
   voice_name:b.voice_name||'piper:female',
   voice_rate:Number(b.voice_rate)||1.0,
-  mascot_schedules:normalizeMovementSchedules(b.mascot_schedules)
+  mascot_schedules:normalizeMovementSchedules(b.mascot_schedules,b.mascot_style||'cat_real')
  };
 }
 
@@ -112,31 +145,13 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
     <label><span>Velocidad (<span data-ms-rate-val>${s.voice_rate.toFixed(2)}</span>x)</span>
      <input type="range" min="0.7" max="1.5" step="0.05" data-ms-field="voice_rate" value="${s.voice_rate}">
     </label>
-    <div class="totus-ai-mascot-schedules">
-     <strong>Protocolo y horarios por movimiento</strong>
+    <details class="totus-ai-mascot-schedules" open>
+     <summary class="totus-ai-schedules-summary"><strong>Protocolo y horarios por movimiento</strong><span class="totus-ai-sched-chevron">▾</span></summary>
      <small class="muted">Sin franjas horarias: al pedirle tareas usa <b>Trabajando / Pensando / Idea</b>; en espera rota entre los movimientos activos de reposo.</small>
-     ${[['idle','En espera (sin peticiones)'],['work','Al pedirle tareas / funciones']].map(([grp,title])=>`
-      <div class="totus-ai-schedule-group">
-       <span class="totus-ai-schedule-group-title">${esc(title)}</span>
-       ${s.mascot_schedules.filter(m=>m.group===grp).map(m=>`<div class="totus-ai-schedule-item" data-ms-sched="${esc(m.id)}">
-        <div class="totus-ai-schedule-head">
-         <label class="totus-ai-schedule-name"><input type="checkbox" data-ms-sched-on ${m.enabled?'checked':''}><span>${esc(m.label)}</span></label>
-         <span class="totus-ai-sched-mode" data-ms-sched-mode>${m.ranges.length?'Con horario':'Según actividad'}</span>
-         <button type="button" class="totus-ai-sched-play" data-ms-sched-play="${esc(m.id)}" title="Ver este movimiento">▶</button>
-         <button type="button" class="totus-ai-sched-add" data-ms-sched-add title="Añadir franja horaria">+ Franja</button>
-        </div>
-        <div class="totus-ai-schedule-slots" data-ms-sched-slots${m.ranges.length?'':' hidden'}>
-         ${m.ranges.map(r=>`<div class="totus-ai-schedule-slot" data-ms-sched-slot>
-          <input type="time" data-ms-sched-start value="${esc(r.start)}">
-          <span>–</span>
-          <input type="time" data-ms-sched-end value="${esc(r.end)}">
-          <button type="button" class="totus-ai-sched-del" data-ms-sched-del title="Quitar franja">×</button>
-         </div>`).join('')}
-        </div>
-       </div>`).join('')}
-      </div>
-     `).join('')}
-    </div>
+     <div data-ms-schedules-box>
+      ${renderMascotSchedulesMarkup(s.mascot_style,config?.bubble?.mascot_schedules)}
+     </div>
+    </details>
    </div>
    <footer class="totus-ai-mascot-settings-foot">
     <button type="button" class="btn primary" data-mascot-save>Guardar ajustes</button>
