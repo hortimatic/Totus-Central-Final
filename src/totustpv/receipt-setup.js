@@ -1,12 +1,12 @@
-import {createPromotionPanel} from './promotions.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {createLoyaltyPanel} from './loyalty.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {createTicketBranding} from './ticket-branding.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {createGeneralSetup} from './general-setup.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {receiptOptions,RECEIPT_DEFAULTS} from './receipt-options.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {REFERENCE_PREFERENCE_FIELDS} from './reference-preferences.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {receiptSetupFieldsHtml} from './reference-interface.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {receiptPaperPreview,receiptPreviewSampleDocument,printReceipt} from './documents.js?v=767319d99276c2b3115fc432d5429e1745556622';
-import {receiptSeries,receiptSeriesFromForm,receiptSeriesHtml,receiptSeriesError} from './receipt-series.js?v=767319d99276c2b3115fc432d5429e1745556622';
+import {createPromotionPanel} from './promotions.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {createLoyaltyPanel} from './loyalty.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {createTicketBranding} from './ticket-branding.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {createGeneralSetup} from './general-setup.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {receiptOptions,RECEIPT_DEFAULTS} from './receipt-options.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {REFERENCE_PREFERENCE_FIELDS} from './reference-preferences.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {receiptSetupFieldsHtml} from './reference-interface.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {receiptPaperPreview,receiptPreviewSampleDocument,printReceipt} from './documents.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
+import {receiptSeries,receiptSeriesFromForm,receiptSeriesHtml,receiptSeriesError} from './receipt-series.js?v=be626ea0098089bc29a5b5b2c43aeeb2b84b1854';
 export function receiptSetupSettings(value){const normalized=receiptOptions(value);if(!value||typeof value!=='object'||Object.keys(value).some(k=>!Object.hasOwn(RECEIPT_DEFAULTS,k))||Object.keys(value).some(k=>value[k]!==normalized[k]))throw Error('Revisa las opciones del ticket.');return normalized;}
 export function receiptSetupFromForm(form,current=RECEIPT_DEFAULTS){const next={...current};for(const [id,value] of new FormData(form)){const binding=REFERENCE_PREFERENCE_FIELDS[id];if(binding?.group!=='receipt')throw Error('Campo del ticket no reconocido.');const key=binding.key;next[key]=typeof RECEIPT_DEFAULTS[key]==='boolean'?value==='true':typeof RECEIPT_DEFAULTS[key]==='number'?Number(value):value;}return receiptOptions(next);}
 export function createReceiptSetup(options){
