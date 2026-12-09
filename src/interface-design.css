@@ -86,7 +86,7 @@
   .backup-control-actions .btn { min-height: 40px; }
   #login:not(.custom-login) { background: radial-gradient(at 15% 15%,#1d547a,transparent 55%),linear-gradient(140deg,#101d32,#1d304c); }
   #login:not(.custom-login) .login-card { box-shadow: 0 24px 70px rgb(0 0 0 / 22%); border-radius: 22px; }
-  .closing-filter-bar, .mobile-row-toggle { display: none; }
+  .closing-filter-bar { display: none; }
   .mobile-nav-close, .mobile-nav-shade { display: none; }
   @media (max-width: 800px) {
     body { padding-bottom: 0; }
@@ -158,8 +158,6 @@
     .closing-list-page .mobile-card-table td[data-label="Total ventas"] { grid-row: 2; }
     .closing-list-page .mobile-card-table td[data-label="Total ventas"] .compact-detail > span:first-child { font-size: 22px; }
     .closing-list-page .mobile-card-table td[data-label="Estado"] { grid-row: 3; }
-    .closing-list-page .mobile-card-table tr:not(.is-expanded) td:is([data-label="Ventas del día"],[data-label="Dinero de cada caja"]) { display: none; }
-    .mobile-row-toggle { display: block; width: 100%; margin-bottom: 12px; min-height: 44px; }
     .mobile-card-table .inline-actions > .btn { min-height: 44px; flex: 1 1 100px; }
     .mobile-card-table .compact-detail { font-size: 13px; line-height: 1.6; }
     .mobile-card-table .compact-detail > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
