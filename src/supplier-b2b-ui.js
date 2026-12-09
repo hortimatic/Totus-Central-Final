@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
-import {accessRecovery,recoveryText} from './supplier-access.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {esc} from './utils.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
+import {accessRecovery,recoveryText} from './supplier-access.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
@@ -43,6 +43,9 @@ function studyMarkup(row,study,busy) {
   +(study?.study_ready!==true||busy?' disabled':'')+'>Estudiar ahora</button>';
 }
 
+const MAIN_SUPPLIERS=['gardenseeds','gardenseedstrading','vaperalia','eciglogistica','lionking','lacapsula','shishalogic','coldsmoke'];
+const supplierRank=s=>{const k=String(s?.supplier||s?.domain||s?.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');const idx=MAIN_SUPPLIERS.findIndex(m=>k.includes(m));return idx===-1?999:idx;};
+
 export async function mountSupplierB2B(element,{rpc,probe,runStudy,openApis,active}){
  let busy=false;
  let rows=[];
@@ -54,7 +57,8 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,openApis,acti
  const results=element.querySelector('[data-b2b-results]');
  const refresh=element.querySelector('[data-b2b-refresh]');
  const render=()=>{
-  results.innerHTML=rows.map(login=>{
+  const ordered=[...rows].sort((a,b)=>supplierRank(a)-supplierRank(b));
+  results.innerHTML=ordered.map(login=>{
    const study=studies.get(login.supplier);
    const mapped=study?.last_reason==='completed'?'confirmed':study?.last_reason;
    const row=Object.hasOwn(reasons,mapped||'')&&mapped!=='interrupted'&&mapped!=='in_progress'&&

@@ -202,9 +202,10 @@ export function parseManualImpacts(input) {
  * @param {object|null} input.reference  mejor producto de referencia (ver familyPriceTable)
  * @param {{costNet?:number, priceGross?:number, priceGrossMode?:'max'|'base', variantImpacts?:string|object, minMarginPct?:number}} input.hints
  * @param {{publicPriceGross?:number|null, wholesaleNet?:number|null}} input.supplier
+ * @param {Record<string,number>|null} input.familyImpacts  impactos agregados de la familia en el catálogo
  * @param {Record<string,number>|null} input.aiImpacts  solo informativo: nunca fija dinero
  */
-export function buildPricePlan({ taxPct, groups = [], reference = null, hints = {}, supplier = {}, aiImpacts = null } = {}) {
+export function buildPricePlan({ taxPct, groups = [], reference = null, hints = {}, supplier = {}, familyImpacts = null, aiImpacts = null } = {}) {
   const tax = num(taxPct) ?? DEFAULT_TAX_PCT;
   const factor = 1 + tax / 100;
   const errors = [];
@@ -216,12 +217,20 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   const { combos, total, truncated } = combinations(groups);
   if (truncated) errors.push({ code: 'too_many_combinations', message: `Salen ${total} combinaciones y el máximo es ${MAX_COMBINATIONS}. Quita valores antes de continuar.` });
 
+  const familyImpactByValue = {};
+  if (familyImpacts && typeof familyImpacts === 'object') {
+    for (const [val, amt] of Object.entries(familyImpacts)) {
+      const n = num(amt);
+      if (n !== null && n !== 0) familyImpactByValue[canonValue(val)] = round(n);
+    }
+  }
   const impactFor = (group, value) => {
     const k = impactKey(group, value);
     if (k in manual.byKey) return { amount: manual.byKey[k], source: 'usuario' };
     const c = canonValue(value);
     if (c in manual.byValue) return { amount: manual.byValue[c], source: 'usuario' };
     if (family && k in family.impacts) return { amount: family.impacts[k], source: 'catálogo' };
+    if (c in familyImpactByValue) return { amount: familyImpactByValue[c], source: 'catálogo (familia)' };
     return { amount: 0, source: 'sin impacto' };
   };
   const rows = combos.map(attrs => {
@@ -254,27 +263,20 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   // en la proveedora no se pone coste; el del catálogo solo se sugiere en un aviso.
   const b2bKnown = supplier && typeof supplier.b2b === 'object' && supplier.b2b !== null;
   const catalogCostAllowed = !b2bKnown || Boolean(supplier.b2b.loggedIn);
+  const suffix = catalogCostAllowed ? '' : ' · sin sesión B2B';
   const catalogCostFor = attrs => {
     if (!family) return { amount: null, source: 'sin coste' };
     const key = Object.entries(attrs).map(([g, v]) => impactKey(g, v)).sort().join('&');
-    if (key && family.costs[key]) return { amount: family.costs[key], source: 'catálogo (misma variación)' };
+    if (key && family.costs[key]) return { amount: family.costs[key], source: `catálogo (misma variación${suffix})` };
     const any = Object.values(family.costs);
-    if (positive(reference?.wholesale_price)) return { amount: positive(reference.wholesale_price), source: 'catálogo (referencia)' };
-    if (any.length) return { amount: Math.max(...any), source: 'catálogo (referencia)' };
+    if (positive(reference?.wholesale_price)) return { amount: positive(reference.wholesale_price), source: `catálogo (referencia${suffix})` };
+    if (any.length) return { amount: Math.max(...any), source: `catálogo (referencia${suffix})` };
     return { amount: null, source: 'sin coste' };
   };
   const costFor = attrs => {
     if (positive(hints?.costNet)) return { amount: positive(hints.costNet), source: 'usuario' };
     if (positive(supplier?.wholesaleNet)) return { amount: positive(supplier.wholesaleNet), source: 'proveedor B2B' };
-    if (!catalogCostAllowed) return { amount: null, source: 'sin sesión B2B' };
-    if (family) {
-      const key = Object.entries(attrs).map(([g, v]) => impactKey(g, v)).sort().join('&');
-      if (key && family.costs[key]) return { amount: family.costs[key], source: 'catálogo (misma variación)' };
-      const any = Object.values(family.costs);
-      if (positive(reference?.wholesale_price)) return { amount: positive(reference.wholesale_price), source: 'catálogo (referencia)' };
-      if (any.length) return { amount: Math.max(...any), source: 'catálogo (referencia)' };
-    }
-    return { amount: null, source: 'sin coste' };
+    return catalogCostFor(attrs);
   };
   const minMargin = num(hints?.minMarginPct) ?? 0;
   const priced = rows.map(r => {
@@ -303,7 +305,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   if (!catalogCostAllowed && !positive(hints?.costNet) && !positive(supplier?.wholesaleNet)) {
     const suggestion = catalogCostFor(priced[0]?.attributes || {});
     const why = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña no entran', no_account: 'no hay acceso B2B guardado en APIs', not_confirmed: 'no se pudo confirmar la sesión', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso' }[supplier.b2b.reason] || 'sin sesión B2B';
-    warnings.push({ code: 'no_b2b_cost', message: `Coste vacío: ${why}${supplier.host ? ` en ${supplier.host}` : ''}. Indícalo a mano${suggestion.amount ? ` (en tu catálogo esta familia cuesta ${round2(suggestion.amount)} €)` : ''}.` });
+    warnings.push({ code: 'no_b2b_cost', message: suggestion.amount ? `Coste tomado del catálogo (${round2(suggestion.amount)} €): ${why}${supplier.host ? ` en ${supplier.host}` : ''}.` : `Coste vacío: ${why}${supplier.host ? ` en ${supplier.host}` : ''}. Indícalo a mano.` });
   }
   const simple = !priced.length;
   const simpleMargin = simple && baseNet && simpleCost.amount ? round2(((baseNet - simpleCost.amount) / baseNet) * 100) : null;

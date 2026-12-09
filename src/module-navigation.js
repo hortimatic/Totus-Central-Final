@@ -1,6 +1,6 @@
-import {websiteKey} from './website-registry.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684';
+import {websiteKey} from './website-registry.js?v=90de8b8ba97b6cf1e51cf9070863cda14a0ce538';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
-export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
+export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',pricing:'precio',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
 const routeSegment=value=>Object.hasOwn(MODULE_PATHS,moduleId(value))||['precio','prestashop'].includes(value);
 const ADMIN_SECTIONS=new Set(['usuarios','roles','negocio','fiscal','storage','backups','log']);
@@ -39,7 +39,7 @@ const byModule={
   facturacion:['invoices','invoiceLines','customers','series','templates','documents'],
   documentos:['documents','expenses','invoices','customers','suppliers','categories'],
   administracion,
-  pricing:[],
+  pricing:['brands','families','products','variants','providers','providerPrices','competitors','consultations'],
   ventas:[],totustpv:[],stock:[],prestashop,productos:[],cotejos,equipo:[],tareas:[],configuracion:[],automatizaciones:[],apis:[],zona_ia:[]
  };
  const common=['settings','rolePermissions','userPermissions','team','profiles','stores','drawers'];

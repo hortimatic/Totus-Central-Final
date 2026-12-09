@@ -9,6 +9,7 @@ const topics={offers:'oferta[s]?|promoci(?:on|ones)|descuento[s]?',news:'novedad
 
 export function supplierIntent(prompt){
  const text=String(prompt||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+ if(/https?:\/\//i.test(text))return null;
  const found=Object.entries(names).filter(([,name])=>new RegExp('\\b'+name+'\\b').test(text));
  const picked=Object.entries(topics).filter(([,pattern])=>new RegExp('\\b(?:'+pattern+')\\b').test(text));
  if(found.length!==1||!picked.length||/\b(?:compra|comprar|crea|crear|guarda|guardar|borra|borrar|publica|publicar|añade|anade)\b/.test(text))return null;

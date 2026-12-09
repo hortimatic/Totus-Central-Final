@@ -22,7 +22,8 @@ try{
   navigator.serviceWorker.register(new URL('../sw.js',import.meta.url).href).catch(()=>{});
  }
  await loadClient();
- await import('./app.js?v=a420393fcb5142dd2a8e44bd45c357d47e329684');
+ const appPreload=document.querySelector('link[rel=modulepreload][href*="/app.js"]');
+ await import(appPreload?.href||new URL('./app.js',import.meta.url).href);
 }catch{
  const message=document.getElementById('loginMessage');
  if(message){

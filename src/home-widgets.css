@@ -793,3 +793,7 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 
 /* Un cuadro de confirmación abierto desde el panel de Inicio (Aplicar o Retirar estilo) queda por encima del panel y se puede pulsar. */
 body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .home-widgets-drawer[data-home-drawer]:not([hidden]){z-index:90!important}
+
+@media(max-width:600px){
+ #content .dashboard-page.home-edit-mode .home-dashboard-toolbar{position:static}
+}

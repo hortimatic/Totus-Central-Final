@@ -195,7 +195,7 @@ html[data-appearance] :is(.field input,.field select,.field textarea,.form-grid 
 .nav-order-editor>[data-nav-row]>span:first-child{min-width:0;overflow-wrap:anywhere}
 .nav-order-actions{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;justify-content:flex-end;flex-shrink:0}
 .nav-order-actions .btn{padding:5px 8px;min-width:32px}
-@media(max-width:550px){.nav-order-editor>[data-nav-row]{align-items:flex-start;flex-wrap:wrap}.nav-order-actions{width:100%;justify-content:flex-start}}
+@media(max-width:550px){.nav-order-editor>.nav-order-list>[data-nav-row]{align-items:flex-start;flex-wrap:wrap;min-width:0}.nav-order-editor>.nav-order-list>[data-nav-row]>span:first-child{min-width:0;overflow-wrap:anywhere}.nav-order-actions{width:100%;justify-content:flex-start}}
 
 /* Selected menu text adapts to the user's chosen active background. */
 html[data-appearance] .sidebar .nav-btn.active{background:var(--nav-active);color:var(--appearance-nav-active-ink)}
@@ -386,3 +386,10 @@ html[data-appearance] #app .badge:not(.warn):not(.bad):not(.ok){background:var(-
 .api-b2b-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line,#cbd5e1);border-radius:8px;margin-bottom:6px}
 .api-b2b-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 @media(max-width:600px){.api-b2b-form{grid-template-columns:1fr}}
+
+@media(max-width:550px){
+ .appearance-preview-tools{flex-wrap:wrap}
+ .appearance-preview-tools .btn{min-width:0;max-width:100%;white-space:normal}
+ .appearance-preview-card,.appearance-preview,.appearance-demo-main>section,.appearance-demo .table-wrap{min-width:0;max-width:100%}
+ .appearance-demo .table-wrap{overflow-x:auto}
+}
