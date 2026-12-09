@@ -1,9 +1,9 @@
-import {createOfflineJournal} from './offline-journal.js?v=858647d079c3d34b6fbadb8e91d974fa155211e2';
-import {createOfflineSync} from './offline-sync.js?v=858647d079c3d34b6fbadb8e91d974fa155211e2';
+import {createOfflineJournal} from './offline-journal.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
+import {createOfflineSync} from './offline-sync.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
-import {offlineDevice} from './offline-device.js?v=858647d079c3d34b6fbadb8e91d974fa155211e2';
-export {offlineDevice} from './offline-device.js?v=858647d079c3d34b6fbadb8e91d974fa155211e2';
+import {offlineDevice} from './offline-device.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
+export {offlineDevice} from './offline-device.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
 export function createOfflinePanel({getScope,getAdapter,isCurrent,storage,getOperatorAcknowledgement=async()=>undefined,getActionApproval=null}){
  let rows=[],journal=null,sync=null,scope=null,version=0;
  const current=()=>scope&&isCurrent()&&JSON.stringify(getScope())===JSON.stringify(scope);

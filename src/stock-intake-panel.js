@@ -204,11 +204,21 @@ export function createStockIntakePanel({
     </details>`;
   }
 
+  function rowsContentHtml() {
+    return rows.length
+      ? `<div class="tpv-stock-row tpv-stock-column-labels" aria-hidden="true"><span>Artículo</span><span>Stock</span><span>Entrada</span><span>EAN</span>${canReadCost() ? '<span>Coste</span>' : ''}<span>Venta</span><span></span></div>${rows.map(rowHtml).join('')}`
+      : '<p class="tpv-empty">Elige un producto o escanea su código para añadir unidades.</p>';
+  }
+
+  function footerContentHtml() {
+    return `<span><b>${rows.length}</b> artículos · <b data-stock-units>${rows.reduce((n, row) => n + row.quantity, 0)}</b> unidades</span><button class="btn primary" type="submit" ${!rows.length || !canEdit() ? 'disabled' : ''}>Registrar entrada</button>`;
+  }
+
   function html() {
     return `<section class="tpv-panel tpv-stock-intake" aria-labelledby="stock-intake-title"><header><h4 id="stock-intake-title">Mercancía recibida</h4></header>
       <form data-stock-form="batch"><label>Albarán o motivo<input name="reason" data-stock-reason maxlength="500" required value="${esc(reason)}" placeholder="Ej.: Albarán del proveedor 1582"></label>
-      <div class="tpv-stock-rows ${canReadCost() ? 'has-cost' : ''}">${rows.length ? `<div class="tpv-stock-row tpv-stock-column-labels" aria-hidden="true"><span>Artículo</span><span>Stock</span><span>Entrada</span><span>EAN</span>${canReadCost() ? '<span>Coste</span>' : ''}<span>Venta</span><span></span></div>` : ''}${rows.map(rowHtml).join('') || '<p class="tpv-empty">Elige un producto o escanea su código para añadir unidades.</p>'}</div>
-      <footer class="tpv-stock-total"><span><b>${rows.length}</b> artículos · <b data-stock-units>${rows.reduce((n, row) => n + row.quantity, 0)}</b> unidades</span><button class="btn primary" type="submit" ${!rows.length || !canEdit() ? 'disabled' : ''}>Registrar entrada</button></footer></form>
+      <div class="tpv-stock-rows ${canReadCost() ? 'has-cost' : ''}">${rowsContentHtml()}</div>
+      <footer class="tpv-stock-total">${footerContentHtml()}</footer></form>
       ${historyHtml()}${receiptDialogHtml()}</section>`;
   }
 
@@ -339,6 +349,8 @@ export function createStockIntakePanel({
       if (!ids) { selectedReceiptIds.clear(); return; }
       for (const id of ids) selectedReceiptIds.delete(id);
     },
+    rowsHtml: rowsContentHtml,
+    footerHtml: footerContentHtml,
     async select(id) { epoch++; active = await adapter().getStockReceipt(id); return active; },
     async cancel(id) { active = await adapter().cancelStockReceipt(id); await load(); }
   });

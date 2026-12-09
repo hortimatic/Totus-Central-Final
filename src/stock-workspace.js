@@ -1,5 +1,7 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=858647d079c3d34b6fbadb8e91d974fa155211e2';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=858647d079c3d34b6fbadb8e91d974fa155211e2';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
+import { createStockManagePanel } from './stock-manage-panel.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=16c2ed5f6e0f77dcf79f365cd6e4c5cdfd4bd7b4';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -29,6 +31,9 @@ export function createStockWorkspace({
   canCreateProduct = () => false,
   canDeleteProduct = () => false,
   onNewProduct = null,
+  onCopyProduct = null,
+  invokePrestashop = null,
+  adjustStockSingle = null,
   saveStockProduct = null,
   deleteStockProduct = null,
   applyInventory = null,
@@ -58,6 +63,7 @@ export function createStockWorkspace({
   const categoriesCache = new Map();
   const variantsCache = new Map();
   const sortedStockCache = new Map();
+  const cataloguePageCache = new Map();
   const catCollator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
 
   const identity = () => actor()?.id || actor() || '';
@@ -186,6 +192,35 @@ export function createStockWorkspace({
     canApply: () => canEdit() && !!applyInventory
   });
 
+  const loadVariantsForProduct = async productId => {
+    const storeId = selectedStoreId;
+    const key = `${storeId}:${productId}`;
+    if (variantsCache.has(key)) return variantsCache.get(key);
+    const res = await searchProducts({ productId, page: 0, pageSize: 50, inventoryOnly: true });
+    variantsCache.set(key, res.items);
+    return res.items;
+  };
+
+  const manage = createStockManagePanel({
+    canEdit,
+    invokePrestashop,
+    adjustStockSingle,
+    loadVariants: loadVariantsForProduct,
+    onStockChanged: updates => {
+      applyLocalStockUpdates(updates);
+      invalidateCatalogueCaches();
+    }
+  });
+
+  const transfer = createStockTransferPanel({
+    canEdit,
+    searchStore: (storeId, queryArgs = {}) => searchProducts({ ...queryArgs, storeId }),
+    adjustStockSingle,
+    createDestinationReceipt: (storeId, payload) => callStock({ action: 'stock-receipt-create', storeId, operationId: crypto.randomUUID(), payload: normalizeReceiptPayload(payload) }),
+    advanceDestinationReceipt: (storeId, id) => callStock({ action: 'stock-receipt-step', storeId, operationId: id }),
+    onCopyProduct
+  });
+
   function inferVatRate(item) {
     const explicit = Number(item?.tax_rate ?? item?.vat_rate);
     if (Number.isFinite(explicit) && explicit >= 0 && explicit <= 100) return Math.round(explicit * 100) / 100;
@@ -231,17 +266,18 @@ export function createStockWorkspace({
   }
 
   async function searchProducts(queryArgs = {}) {
-    if (!selectedStoreId) return { items: [], total: 0 };
+    const targetStoreId = queryArgs.storeId ?? selectedStoreId;
+    if (!targetStoreId) return { items: [], total: 0 };
     const effectivePageSize = Number(queryArgs.pageSize ?? pageSize) || 50;
     const payload = {
       action: 'catalogue',
-      storeId: selectedStoreId,
+      storeId: targetStoreId,
       search: queryArgs.search ?? search,
       categoryId: queryArgs.categoryId ?? categoryId,
       productId: queryArgs.productId ?? variantProduct,
       page: queryArgs.page ?? page,
       pageSize: Math.min(50, Math.max(1, effectivePageSize)),
-      inventoryOnly: queryArgs.inventoryOnly ?? (tab === 'inventory' || includeDisabled)
+      inventoryOnly: queryArgs.inventoryOnly ?? (tab === 'inventory' || tab === 'manage' || tab === 'transfer' || includeDisabled)
     };
     let res;
     try {
@@ -393,13 +429,13 @@ export function createStockWorkspace({
   function prefetchVisibleVariants(list = []) {
     const storeId = selectedStoreId;
     if (!storeId) return;
-    const targets = list.filter(p => p.chooseVariant && !variantsCache.has(`${storeId}:${p.nativeProductId}`)).slice(0, 6);
+    const targets = list.filter(p => p.chooseVariant && !variantsCache.has(`${storeId}:${p.nativeProductId}`));
     if (!targets.length) return;
     const run = generation;
     void (async () => {
-      for (let i = 0; i < targets.length; i += 2) {
+      for (let i = 0; i < targets.length; i += 4) {
         if (run !== generation || selectedStoreId !== storeId) return;
-        await Promise.all(targets.slice(i, i + 2).map(async p => {
+        await Promise.all(targets.slice(i, i + 4).map(async p => {
           const key = `${storeId}:${p.nativeProductId}`;
           if (variantsCache.has(key)) return;
           try {
@@ -488,6 +524,11 @@ export function createStockWorkspace({
     prefetchVisibleVariants(products);
   }
 
+  function invalidateCatalogueCaches() {
+    sortedStockCache.clear();
+    cataloguePageCache.clear();
+  }
+
   async function selectStore(nextId) {
     if (!nextId || nextId === selectedStoreId) return;
     if (tab === 'stock' && intake.hasDraft() && !await confirmAction('¿Descartar la entrada en curso y cambiar de tienda?')) return;
@@ -511,6 +552,8 @@ export function createStockWorkspace({
     totalProducts = 0;
     intake.reset();
     inventory.reset();
+    manage.reset(storeObj());
+    transfer.reset(stores.find(s => s.id !== selectedStoreId)?.id || '');
     if (tab === 'inventory') {
       const s = storeObj();
       if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
@@ -707,12 +750,35 @@ export function createStockWorkspace({
     return `<dialog class="tpv-product-dialog tpv-item-info-dialog" aria-labelledby="stock-item-info-title"><header class="tpv-product-heading"><div><small>INFORMACIÓN DEL ARTÍCULO</small><h3 id="stock-item-info-title">${esc(p.name)}</h3></div><button type="button" class="btn secondary" data-stock-close-info aria-label="Cerrar información del artículo">×</button></header><div class="tpv-item-info-content">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" referrerpolicy="no-referrer">` : `<div class="tpv-item-info-image">${productIcon}</div>`}<dl>${details.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>${variantsSection}</div></dialog>`;
   }
 
-  function renderIntakeOnly() {
+  function renderIntakeOnly(updatedProductId = null, { includeHistory = false } = {}) {
     if (!host || tab !== 'stock') { render(); return; }
     const panel = host.querySelector('.tpv-stock-intake');
     const noticeSlot = host.querySelector('.tpv-stock-header-notice');
     if (!panel) { render(); return; }
-    panel.outerHTML = intake.html();
+    if (includeHistory || typeof intake.rowsHtml !== 'function' || typeof intake.footerHtml !== 'function') {
+      panel.outerHTML = intake.html();
+    } else {
+      const escId = updatedProductId && typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(updatedProductId)
+        : String(updatedProductId || '').replace(/"/g, '\\"');
+      const existingInput = updatedProductId ? panel.querySelector(`input[data-stock-quantity="${escId}"]`) : null;
+      const snap = intake.snapshot();
+      const row = updatedProductId ? snap.rows.find(r => r.productId === updatedProductId) : null;
+      if (existingInput && row) {
+        existingInput.value = String(row.quantity);
+        const unitsEl = panel.querySelector('[data-stock-units]');
+        if (unitsEl) unitsEl.textContent = String(snap.rows.reduce((n, r) => n + r.quantity, 0));
+      } else {
+        const rowsBox = panel.querySelector('.tpv-stock-rows');
+        const footerBox = panel.querySelector('.tpv-stock-total');
+        if (rowsBox && footerBox) {
+          rowsBox.innerHTML = intake.rowsHtml();
+          footerBox.innerHTML = intake.footerHtml();
+        } else {
+          panel.outerHTML = intake.html();
+        }
+      }
+    }
     if (noticeSlot) {
       noticeSlot.innerHTML = failure
         ? `<p class="note bad tpv-status-banner" role="alert" title="${esc(failure)}"><span>${esc(failure)}</span><button type="button" class="tpv-note-dismiss" data-stock-dismiss-notice aria-label="Cerrar aviso">×</button></p>`
@@ -737,6 +803,8 @@ export function createStockWorkspace({
     const nav = `<nav class="module-tabs" aria-label="Stock">
       <button type="button" class="tab ${tab === 'stock' ? 'active' : ''}" data-stock-tab="stock">Entradas</button>
       <button type="button" class="tab ${tab === 'inventory' ? 'active' : ''}" data-stock-tab="inventory">Inventario</button>
+      <button type="button" class="tab ${tab === 'manage' ? 'active' : ''}" data-stock-tab="manage">Gestión de stock</button>
+      <button type="button" class="tab ${tab === 'transfer' ? 'active' : ''}" data-stock-tab="transfer">Transferencia entre tiendas</button>
       ${renderCotejo ? `<button type="button" class="tab ${tab === 'cotejo' ? 'active' : ''}" data-stock-tab="cotejo">Cotejo</button>` : ''}
     </nav>`;
 
@@ -747,6 +815,10 @@ export function createStockWorkspace({
       body = `<section class="tpv-activation" aria-busy="${busy}"><header class="tpv-entry-heading"><div><span class="tpv-entry-eyebrow">GESTIÓN DE STOCK</span><h3>${busy ? 'Cargando Stock…' : 'Stock'}</h3></div></header>${busy ? '<p class="tpv-entry-loading" role="status">Consultando tiendas y catálogo…</p>' : '<p class="note" role="status">No hay tiendas conectadas disponibles.</p>'}</section>`;
     } else if (tab === 'inventory') {
       body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, canCreate: canCreateProduct() && !!onNewProduct, gunMatches });
+    } else if (tab === 'manage') {
+      body = manage.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true) });
+    } else if (tab === 'transfer') {
+      body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true) });
     } else {
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
@@ -840,6 +912,22 @@ export function createStockWorkspace({
     }
   }
 
+  function findLocalCodeMatch(code) {
+    const q = String(code || '').trim().toLocaleLowerCase('es');
+    if (!q) return null;
+    const matchesCode = it => [it.reference, it.barcode, it.ean13, it.upc].some(v => v && String(v).toLocaleLowerCase('es') === q);
+    const localPool = [];
+    for (const p of products) {
+      if (!p.chooseVariant) localPool.push(p);
+      else {
+        const cachedVars = variantsCache.get(`${selectedStoreId}:${p.nativeProductId}`);
+        if (Array.isArray(cachedVars)) localPool.push(...cachedVars);
+      }
+    }
+    const exact = localPool.filter(matchesCode);
+    return exact.length === 1 ? exact[0] : null;
+  }
+
   async function drainScans() {
     if (scanning || busy) return;
     scanning = true;
@@ -847,6 +935,29 @@ export function createStockWorkspace({
     try {
       while (scanQueue.length && run === generation) {
         const code = scanQueue.shift();
+        const localPicked = findLocalCodeMatch(code);
+        if (localPicked) {
+          if (tab === 'stock') {
+            intake.add(localPicked);
+            void playStockBeep();
+            notice = 'Unidad añadida a la entrada de mercancía.';
+            renderIntakeOnly(localPicked.id);
+          } else {
+            if (!Number.isSafeInteger(localPicked.stock)) {
+              notice = 'Este artículo no tiene existencias verificadas todavía.';
+            } else {
+              const prev = inventory.snapshot().find(r => r.id === localPicked.id);
+              inventory.count(localPicked, String((prev?.count || 0) + 1));
+              inventory.setLastScanned(localPicked.id);
+              void playStockBeep();
+              notice = `Escaneado: ${localPicked.name} (${(prev?.count || 0) + 1} uds.)`;
+            }
+            render();
+          }
+          search = '';
+          gunMatches = [];
+          continue;
+        }
         await work(async () => {
           const { items } = await searchProducts({ search: code, categoryId: 0, productId: 0, page: 0, inventoryOnly: true });
           const q = code.toLocaleLowerCase('es');
@@ -969,6 +1080,26 @@ export function createStockWorkspace({
       saveSoundPrefs({ ...readSoundPrefs(), volume: vol });
       return;
     }
+    if (t.matches('[data-mgr-qty]')) {
+      manage.setDraft(t.dataset.mgrQty, t.value);
+      const saveBtn = host.querySelector(`[data-mgr-save="${CSS?.escape ? CSS.escape(t.dataset.mgrQty) : t.dataset.mgrQty}"]`);
+      const item = products.find(r => r.id === t.dataset.mgrQty) || manage.getExpandedVariants().find(r => r.id === t.dataset.mgrQty);
+      if (saveBtn && item) {
+        const changed = t.value.trim() !== '' && Number(t.value) !== Number(item.stock ?? 0);
+        saveBtn.disabled = !canEdit() || !changed;
+        saveBtn.className = `btn ${changed ? 'primary' : 'secondary'}`;
+      }
+      return;
+    }
+    if (t.matches('[data-mgr-mvt-query]')) {
+      manage.setMovementQuery(t.value);
+      render();
+      return;
+    }
+    if (t.matches('[data-transfer-qty]')) {
+      transfer.setQuantity(t.dataset.transferQty, t.value);
+      return;
+    }
     if (intake.input(t)) return;
     if (t.matches('[data-stock-inventory-count]')) {
       const id = t.dataset.stockInventoryCount;
@@ -1018,12 +1149,12 @@ export function createStockWorkspace({
     const t = event.target;
     if (t.matches('[data-stock-receipt-select-all]')) {
       intake.toggleAllReceipts?.(t.checked);
-      renderIntakeOnly();
+      renderIntakeOnly(null, { includeHistory: true });
       return;
     }
     if (t.matches('[data-stock-receipt-check]')) {
       intake.toggleReceiptSelection?.(t.dataset.stockReceiptCheck, t.checked);
-      renderIntakeOnly();
+      renderIntakeOnly(null, { includeHistory: true });
       return;
     }
     if (t.matches('[data-stock-store]')) return work(() => selectStore(t.value));
@@ -1048,6 +1179,13 @@ export function createStockWorkspace({
     if (t.matches('[data-stock-inventory-filter]')) { inventory.setFilter(t.value); render(); }
     if (t.matches('[data-stock-inventory-mode]')) { inventory.setMode(t.value); render(); }
     if (t.matches('[data-stock-inventory-count]')) { render(); }
+    if (t.matches('[data-mgr-mvt-kind]')) { manage.setMovementFilter(t.value); render(); return; }
+    if (t.matches('[data-transfer-dest]')) {
+      transfer.setDestStore(t.value);
+      render();
+      void transfer.recheckAll().then(render).catch(() => {});
+      return;
+    }
   }
 
   async function onClick(event) {
@@ -1079,13 +1217,86 @@ export function createStockWorkspace({
     if (btn.dataset.stockPickVariant) {
       const v = variantItems.find(r => r.id === btn.dataset.stockPickVariant);
       if (!v) return;
+      if (tab === 'transfer') {
+        btn.textContent = 'Añadido';
+        await work(async () => {
+          await transfer.add(v);
+          void playStockBeep();
+          notice = 'Variante añadida a la transferencia.';
+        });
+        return;
+      }
       intake.add(v);
       void playStockBeep();
       notice = 'Variante añadida a la entrada de mercancía.';
       const row = intake.snapshot().rows.find(r => r.productId === v.id);
       if (row) btn.textContent = `Añadido (${row.quantity}) +1`;
-      renderIntakeOnly();
+      renderIntakeOnly(v.id);
       return;
+    }
+    if (btn.dataset.mgrVariants) {
+      const p = products.find(r => String(r.nativeProductId) === btn.dataset.mgrVariants);
+      if (!p) return;
+      return work(() => manage.toggleVariants(p));
+    }
+    if (btn.dataset.mgrStep) {
+      const id = btn.dataset.mgrId;
+      const item = products.find(r => r.id === id) || manage.getExpandedVariants().find(r => r.id === id);
+      if (!item) return;
+      const next = Math.max(0, (Number(manage.getDraft(item)) || 0) + Number(btn.dataset.mgrStep));
+      manage.setDraft(id, String(next));
+      render();
+      return;
+    }
+    if (btn.dataset.mgrSave) {
+      const id = btn.dataset.mgrSave;
+      const item = products.find(r => r.id === id) || manage.getExpandedVariants().find(r => r.id === id);
+      if (!item) return;
+      return work(async () => {
+        const res = await manage.saveStock(item);
+        if (res) {
+          notice = Number.isSafeInteger(res.parentTotal)
+            ? `Stock guardado (${res.quantity} uds. · total padre sincronizado a ${res.parentTotal} uds.).`
+            : `Stock guardado (${res.quantity} uds.).`;
+        }
+      });
+    }
+    if (btn.dataset.mgrMovements) {
+      const p = products.find(r => r.id === btn.dataset.mgrMovements);
+      if (!p) return;
+      return work(() => manage.loadMovements(p, manage.getExpandedVariants()));
+    }
+    if (btn.hasAttribute('data-mgr-close-movements')) { manage.closeMovements(); render(); return; }
+    if (btn.dataset.transferPick) {
+      const p = products.find(r => r.id === btn.dataset.transferPick);
+      if (!p) return;
+      if (p.chooseVariant) { openVariantsModal(p); return; }
+      return work(async () => {
+        await transfer.add(p);
+        void playStockBeep();
+        notice = 'Artículo añadido a la transferencia.';
+      });
+    }
+    if (btn.dataset.transferRemove) { transfer.remove(btn.dataset.transferRemove); render(); return; }
+    if (btn.hasAttribute('data-transfer-recheck')) return work(() => transfer.recheckAll());
+    if (btn.dataset.transferCopy) {
+      const line = transfer.snapshot().find(l => l.id === btn.dataset.transferCopy);
+      if (!line || !onCopyProduct) return;
+      return work(() => onCopyProduct({
+        storeId: selectedStoreId,
+        productId: line.origin.productId,
+        targetStoreId: transfer.getDestStoreId()
+      }));
+    }
+    if (btn.hasAttribute('data-transfer-execute')) {
+      const originStore = storeObj();
+      const destStore = stores.find(s => s.id === transfer.getDestStoreId());
+      return work(async () => {
+        const res = await transfer.execute({ originStore, destStore });
+        if (res?.originUpdates?.length) applyLocalStockUpdates(res.originUpdates);
+        invalidateCatalogueCaches();
+        notice = res?.summary || 'Transferencia completada.';
+      });
     }
     if (btn.hasAttribute('data-stock-close-receipt')) { intake.close(); render(); return; }
     if (btn.dataset.stockParentCategory !== undefined) {
@@ -1111,6 +1322,11 @@ export function createStockWorkspace({
           const s = storeObj();
           if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
           await reloadCatalogue();
+        } else if (tab === 'manage') {
+          manage.reset(storeObj());
+          await reloadCatalogue();
+        } else if (tab === 'transfer') {
+          await reloadCatalogue();
         } else {
           await Promise.all([intake.load(), reloadCatalogue()]);
         }
@@ -1132,7 +1348,7 @@ export function createStockWorkspace({
       intake.add(p);
       void playStockBeep();
       notice = 'Unidad añadida a la entrada de mercancía.';
-      renderIntakeOnly();
+      renderIntakeOnly(p.id);
       return;
     }
     if (btn.hasAttribute('data-stock-variant-back')) { variantProduct = 0; variantProductName = ''; variantItems = []; render(); return; }

@@ -12,7 +12,7 @@ export function createInventoryAdjustment({storage,actor,can,connect}){
   const intent=JSON.stringify([scope.inventoryId,counts.map(({id,expected,count})=>({id,expected,count}))]),raw=storage.getItem(key);
   let journal=raw?JSON.parse(raw):null;
   if(journal&&journal.intent!==intent&&journal.rows.some(r=>r.sent&&!r.done))throw Error('Recupera el ajuste pendiente antes de modificar el recuento.');
-  if(!journal||journal.intent!==intent)journal={intent,parent:crypto.randomUUID(),rows:counts.map(r=>({...r,step:'inventory_'+crypto.randomUUID().replaceAll('-','')}))};
+  if(!journal||journal.intent!==intent)journal={intent,parent:crypto.randomUUID(),rows:counts.map(r=>({...r,parent:crypto.randomUUID(),step:'inventory_'+crypto.randomUUID().replaceAll('-','')}))};
   const persist=()=>{guard();storage.setItem(key,JSON.stringify(journal));};
   let transport;
   const call=async(action,args)=>{guard();const result=await transport(action,args);guard();if(result?.ok!==true)throw Error('La tienda no confirmó la operación de inventario.');return result;};
@@ -39,7 +39,7 @@ export function createInventoryAdjustment({storage,actor,can,connect}){
      if(Number(stock.quantity)!==row.expected)throw Error('Las existencias de '+row.name+' han cambiado desde el recuento. Revisa ese artículo antes de ajustar.');
      if(row.count===row.expected){row.done=true;row.completedAt=new Date().toISOString();persist();continue;}
      if(String(stock.depends_on_stock)!=='0')throw Error('Este artículo utiliza gestión avanzada de existencias.');
-     row.args={existing_product:true,parent_request_id:journal.parent,product_id:product,kind:'stock',step_key:row.step,record_id:String(stock.id),fields:{id_product_attribute:attribute,quantity:String(row.count),out_of_stock:String(stock.out_of_stock),depends_on_stock:'0',location:String(stock.location||'')}};
+     row.args={existing_product:true,parent_request_id:row.parent||journal.parent,product_id:product,kind:'stock',step_key:row.step,record_id:String(stock.id),fields:{id_product_attribute:attribute,quantity:String(row.count),out_of_stock:String(stock.out_of_stock),depends_on_stock:'0',location:String(stock.location||'')}};
      const before=await call('prestashop_product_step_prepare',row.args);
      const observed=await readStock(product);
      if(Number(observed.find(s=>String(s.id)===String(stock.id))?.quantity)!==row.expected)throw Error('El stock cambió durante la comprobación. No se ha aplicado este ajuste.');

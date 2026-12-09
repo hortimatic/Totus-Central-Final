@@ -37,7 +37,7 @@ export function createStockInventoryAdjustment({ storage, actor, can, connect })
       journal = {
         intent,
         parent: crypto.randomUUID(),
-        rows: counts.map(r => ({ ...r, step: 'inventory_' + crypto.randomUUID().replaceAll('-', '') }))
+        rows: counts.map(r => ({ ...r, parent: crypto.randomUUID(), step: 'inventory_' + crypto.randomUUID().replaceAll('-', '') }))
       };
     }
     const persist = () => {
@@ -93,7 +93,7 @@ export function createStockInventoryAdjustment({ storage, actor, can, connect })
           }
           row.args = {
             existing_product: true,
-            parent_request_id: journal.parent,
+            parent_request_id: row.parent || journal.parent,
             product_id: product,
             kind: 'stock',
             step_key: row.step,
@@ -135,6 +135,42 @@ export function createStockInventoryAdjustment({ storage, actor, can, connect })
         row.done = true;
         row.completedAt = new Date().toISOString();
         persist();
+        if (attribute !== '0') {
+          try {
+            const afterRows = await readStock(product);
+            const shopRows = afterRows.filter(s => String(s.id_product) === product && Number(s.id_shop) === scope.shopId);
+            const parentRow = shopRows.find(s => String(s.id_product_attribute) === '0');
+            const variantRows = shopRows.filter(s => String(s.id_product_attribute) !== '0');
+            if (parentRow && variantRows.length > 0 && String(parentRow.depends_on_stock) === '0') {
+              const variantSum = variantRows.reduce((acc, s) => acc + (Number(s.quantity) || 0), 0);
+              if (Number(parentRow.quantity) !== variantSum) {
+                const parentArgs = {
+                  existing_product: true,
+                  parent_request_id: crypto.randomUUID(),
+                  product_id: product,
+                  kind: 'stock',
+                  step_key: 'inventory_parent_' + crypto.randomUUID().replaceAll('-', ''),
+                  record_id: String(parentRow.id),
+                  fields: {
+                    id_product_attribute: '0',
+                    quantity: String(variantSum),
+                    out_of_stock: String(parentRow.out_of_stock),
+                    depends_on_stock: '0',
+                    location: String(parentRow.location || '')
+                  }
+                };
+                const prep = await call('prestashop_product_step_prepare', parentArgs);
+                if (prep?.can_commit === true && /^[a-f0-9]{64}$/.test(prep.fingerprint || '')) {
+                  await call('prestashop_product_step_commit', {
+                    ...parentArgs,
+                    expected_fingerprint: prep.fingerprint,
+                    confirmed: true
+                  });
+                }
+              }
+            }
+          } catch {}
+        }
       }
       return {
         verified: true,
