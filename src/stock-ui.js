@@ -1,11 +1,12 @@
-import {canUser} from './permissions.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
-import {state} from './state.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
-import {esc,fmtDate,isoToday,download} from './utils.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
-import {btn,table,formField,selectField,modal,closeModal,toast,confirmAction} from './components.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
-import {STOCK_STATES,stockReceiptStatus,stockLineResult,stockEquivalenceProblems,stockCorrectedLineResult,stockSummary,stockChatPrompt} from './stock-core.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
-import {filterStockReceipts,sameStockEquivalence,stockIdentity,stockExportRows,stockReportHtml,stockChatEvidence} from './stock-workflow.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
-import {unmatchedStockRows,pairUnmatchedStockRows} from './stock-manual-matching.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9';
-const initialView=()=>({loaded:false,receipts:[],context:null,history:[],mode:'list',query:'',store:'all',from:'',to:'',status:'all',error:'',pendingUploads:[],equivalences:[],libraryQuery:'',libraryStore:'all'});
+import {tablePagination} from './table-pagination.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {canUser} from './permissions.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {state} from './state.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {esc,fmtDate,isoToday,download} from './utils.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {btn,table,formField,selectField,modal,closeModal,toast,confirmAction} from './components.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {STOCK_STATES,stockReceiptStatus,stockLineResult,stockEquivalenceProblems,stockCorrectedLineResult,stockSummary,stockChatPrompt} from './stock-core.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {filterStockReceipts,sameStockEquivalence,stockIdentity,stockExportRows,stockReportHtml,stockChatEvidence} from './stock-workflow.js?v=974d342aa304360e9db81677852992f98b01156b';
+import {unmatchedStockRows,pairUnmatchedStockRows} from './stock-manual-matching.js?v=974d342aa304360e9db81677852992f98b01156b';
+const initialView=()=>({loaded:false,receipts:[],context:null,history:[],mode:'list',page:0,query:'',store:'all',from:'',to:'',status:'all',error:'',pendingUploads:[],equivalences:[],libraryQuery:'',libraryStore:'all'});
 const view=initialView();let owner='',navigationEpoch=0;
 const actorKey=()=>String(state.user?.email||'').toLowerCase();
 function syncOwner(){if(owner!==actorKey()){owner=actorKey();navigationEpoch++;Object.assign(view,initialView());}}
@@ -105,6 +106,13 @@ export function stockPage(){
  if(view.mode==='detail')return receiptDetail();
  if(view.mode==='library')return libraryPage();
  const rows=filterStockReceipts(view.receipts,view,storeName);
+ const pageSize=20,pages=Math.max(1,Math.ceil(rows.length/pageSize));
+ view.page=Math.min(view.page,pages-1);
+ const pager=pages>1?tablePagination({
+  label:'Paginación de cotejos',position:'<span>Página '+(view.page+1)+' de '+pages+'</span>',
+  previous:{attributes:'data-action="stock-page" data-step="-1"',disabled:view.page===0},
+  next:{attributes:'data-action="stock-page" data-step="1"',disabled:view.page+1>=pages}
+ }):'';
  const totalCount=view.receipts.length;
  const pendingCount=view.receipts.filter(r=>['pending','needs_review','differences'].includes(stockReceiptStatus(r))).length;
  const okCount=view.receipts.filter(r=>['matched','reviewed'].includes(stockReceiptStatus(r))).length;
@@ -113,15 +121,20 @@ export function stockPage(){
  '<div class="filters stock-filters">'+formField('Desde','stockFrom',view.from,'date','data-draft-ignore')+formField('Hasta','stockTo',view.to,'date','data-draft-ignore')+selectField('Tienda','stockFilterStore',[{value:'all',label:'Todas'},...state.data.stores.map(s=>({value:s.id,label:s.name}))],view.store,'data-draft-ignore')+selectField('Estado','stockStatus',[{value:'all',label:'Todos'},...Object.entries(STOCK_STATES).map(([value,label])=>({value,label}))],view.status,'data-draft-ignore')+formField('Buscar','stockQuery',view.query,'text','data-draft-ignore')+btn('Filtrar','stock-search','primary')+action('Limpiar','stock-filter-clear')+'</div>'+
  '<p class="stock-filter-note">'+(view.from||view.to?'Periodo: '+(view.from?esc(fmtDate(view.from)):'desde el inicio')+' → '+(view.to?esc(fmtDate(view.to)):'hasta el último registro'):'Todas las fechas')+' · '+rows.length+' cotejo(s)</p>'+
  (view.error?'<div class="note bad" role="alert">'+esc(view.error)+'</div>':'')+
- (!view.loaded?'<div class="note">Cargando cotejos…</div>':table([{label:'Fecha',html:r=>esc(fmtDate(r.received_on))},{label:'Tienda',html:r=>esc(storeName(r.store_id))},{label:'Proveedor',html:r=>'<b>'+esc(r.supplier)+'</b>'},{label:'Referencia',html:r=>esc(r.reference||'—')},{label:'Estado',html:r=>badge(stockReceiptStatus(r))},{label:'Acción',html:r=>btn('Abrir cotejo','stock-open','secondary','data-id="'+esc(r.id)+'"')}],rows,{emptyTitle:'Sin cotejos',emptyText:'No hay pedidos con estos filtros. Puedes limpiar el rango o crear un nuevo cotejo.'}))+'</section>';
+ (!view.loaded?'<div class="note">Cargando cotejos…</div>':table([{label:'Fecha',html:r=>esc(fmtDate(r.received_on))},{label:'Tienda',html:r=>esc(storeName(r.store_id))},{label:'Proveedor',html:r=>'<b>'+esc(r.supplier)+'</b>'},{label:'Referencia',html:r=>esc(r.reference||'—')},{label:'Estado',html:r=>badge(stockReceiptStatus(r))},{label:'Acción',html:r=>btn('Abrir cotejo','stock-open','secondary','data-id="'+esc(r.id)+'"')}],rows.slice(view.page*pageSize,(view.page+1)*pageSize),{emptyTitle:'Sin cotejos',emptyText:'No hay pedidos con estos filtros. Puedes limpiar el rango o crear un nuevo cotejo.'})+pager)+'</section>';
 }
 export async function stockAction(a,el,{render,createStoredDocument,previewDocument,fileSha256,loadStockCatalog}){
  syncOwner();
+ if(a==='stock-page'){
+  const step=Number(el.dataset.step);
+  if(step===1||step===-1){view.page=Math.max(0,view.page+step);render();}
+  return;
+ }
  if(['stock-new','stock-back','stock-open','stock-library','stock-library-refresh','stock-refresh','stock-from-prestashop'].includes(a))navigationEpoch++;
  const actionScope=readScope();
- const {sb,rpc,downloadFile,insert,select}=await import('./api.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9');
- const {validateDocumentFile}=await import('./file-utils.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9');
- const {extractStockText}=await import('./stock-extract.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9');
+ const {sb,rpc,downloadFile,insert,select}=await import('./api.js?v=974d342aa304360e9db81677852992f98b01156b');
+ const {validateDocumentFile}=await import('./file-utils.js?v=974d342aa304360e9db81677852992f98b01156b');
+ const {extractStockText}=await import('./stock-extract.js?v=974d342aa304360e9db81677852992f98b01156b');
  if(!currentRead(actionScope))return;
  const value=id=>document.getElementById(id)?.value||'';
  const list=async(table,columns,filter)=>{
@@ -167,7 +180,7 @@ export async function stockAction(a,el,{render,createStoredDocument,previewDocum
   if(!canEdit())throw Error('Necesitas permiso de edición en Documentos para guardar un cotejo.');
   const c=view.context;if(!c?.sources?.some(s=>s.source_kind==='supplier')||!c.sources.some(s=>s.source_kind==='prestashop'))throw Error('Asocia una factura o albarán y la entrada de mercancía de PrestaShop.');
   const scope=readScope(),receiptId=c.receipt.id,revision=c.receipt.revision;let savedFingerprint=null;
-  const {mountStockRuleEditor}=await import('./stock-rules-ui.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9');if(!currentRead(scope))return;
+  const {mountStockRuleEditor}=await import('./stock-rules-ui.js?v=974d342aa304360e9db81677852992f98b01156b');if(!currentRead(scope))return;
   stockModal('Cotejar factura con entrada · sin IA','<div id="stockRuleEditor"></div>');
   const editor=document.getElementById('stockRuleEditor'),working=structuredClone(c);
   editor.innerHTML='<p role="status">Leyendo los originales completos y sus columnas. No se modifican los documentos ni el cotejo guardado…</p>';
@@ -182,7 +195,7 @@ export async function stockAction(a,el,{render,createStoredDocument,previewDocum
    const entries=working.sources.filter(s=>s.source_kind==='prestashop'&&s.extraction?.table?.rows?.length);
    if(entries.length)try{
     editor.innerHTML='<p role="status">Verificando las referencias exactas en el catálogo de esta tienda…</p>';
-    const {enrichStockCatalog}=await import('./stock-catalog.js?v=81c5f6282595704f5b9eea777c544fcedbb768f9'),catalog=await loadStockCatalog(c.receipt.store_id,entries.flatMap(s=>s.extraction.table.rows.map(r=>r.reference)),()=>currentRead(scope)&&editor.isConnected);
+    const {enrichStockCatalog}=await import('./stock-catalog.js?v=974d342aa304360e9db81677852992f98b01156b'),catalog=await loadStockCatalog(c.receipt.store_id,entries.flatMap(s=>s.extraction.table.rows.map(r=>r.reference)),()=>currentRead(scope)&&editor.isConnected);
     const checkedAt=new Date().toISOString();for(const source of entries)source.extraction.table.rows=enrichStockCatalog(source.extraction.table.rows,catalog,checkedAt);
    }catch{for(const source of entries)source.extraction.warnings=[...(source.extraction.warnings||[]),'No se ha podido verificar el catálogo completo. Se mantienen los identificadores del documento, sin inventar EAN.'];}
   }
@@ -260,7 +273,7 @@ export async function stockAction(a,el,{render,createStoredDocument,previewDocum
   }
   closeModal();toast('Proveedor seleccionado. Puedes continuar con los documentos.');return;
  }
- if(a==='stock-filter-clear'){Object.assign(view,{from:'',to:'',query:'',store:'all',status:'all'});render();return;}
+ if(a==='stock-filter-clear'){Object.assign(view,{page:0,from:'',to:'',query:'',store:'all',status:'all'});render();return;}
  if(a==='stock-library'||a==='stock-library-refresh'){if(!await loadLibrary())return;const restoreFocus=retainLibrarySearch();view.mode='library';render();restoreFocus();return;}
  if(a==='stock-library-search'){const restoreFocus=retainLibrarySearch();render();restoreFocus();return;}
  if(a==='stock-units-new'){
@@ -459,7 +472,7 @@ export async function stockAction(a,el,{render,createStoredDocument,previewDocum
  }
  if(a==='stock-search'){
   const filters={query:value('stockQuery'),store:value('stockFilterStore')||'all',from:value('stockFrom'),to:value('stockTo'),status:value('stockStatus')||'all'};
-  filterStockReceipts([],filters);Object.assign(view,filters);render();return;
+  filterStockReceipts([],filters);Object.assign(view,filters,{page:0});render();return;
  }
  if(a==='stock-refresh'){await refresh();return;}
  if(a==='stock-create-save'){
