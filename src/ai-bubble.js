@@ -1,7 +1,7 @@
-import {esc} from './utils.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
-import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d1cff7c7ec5b599de63afbb4ab1f4cb365f92f1a';
+import {esc} from './utils.js?v=8001ff6bcd470629a03a1afc78813780f34780ba';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=8001ff6bcd470629a03a1afc78813780f34780ba';
+import {formatFailureReport,renderAiNotebookPanel,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=8001ff6bcd470629a03a1afc78813780f34780ba';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=8001ff6bcd470629a03a1afc78813780f34780ba';
 
 const POS_KEY='totus-ai-bubble-pos';
 const BASE_TABS=[['chat','Chat'],['tasks','Tareas'],['notebook','Cuaderno'],['actions','Acciones']];
@@ -471,10 +471,11 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const spaceBelow=Math.max(0,bottom-(pos.y+h+gap));
    const spaceLeft=Math.max(0,mLeft-gap-left);
    const spaceRight=Math.max(0,right-(mRight+gap));
+   const fullH=Math.min(700,bottom-top);
    const bestV=Math.max(spaceAbove,spaceBelow);
    const bestH=Math.max(spaceLeft,spaceRight);
    let x,y;
-   if(bestV>=300||(bestV>=240&&bestH<280)){
+   if(bestV>=fullH||(bestH<480&&(bestV>=300||(bestV>=240&&bestH<280)))){
     const placeAbove=spaceAbove>=300||spaceAbove>=spaceBelow;
     const maxH=Math.min(700,placeAbove?spaceAbove:spaceBelow);
     panel.style.maxWidth='';
@@ -778,6 +779,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   const style=config.bubble.mascot_style||'cat_real';
   preloadMascotPoses(style);
   const initPose=(style==='chico_gafas'||style==='chica_rock')?'think':'idle';
+  curPose=initPose;
+  poseScale=targetPoseScale=getPoseScale(style,initPose);
+  fab?.style.setProperty('--ai-pose-scale',poseScale.toFixed(3));
   const fabMascot=fab?.querySelector('[data-bubble-mascot]');
   if(fabMascot)fabMascot.innerHTML=mascotMarkup(style,initPose,true);
   const headMascot=panel?.querySelector('[data-bubble-mascot]');
