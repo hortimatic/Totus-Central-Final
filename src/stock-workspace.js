@@ -1,8 +1,8 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d667aa222ee376b1bb4d1785c35719d6078b4e52';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d667aa222ee376b1bb4d1785c35719d6078b4e52';
-import { createStockManagePanel } from './stock-manage-panel.js?v=d667aa222ee376b1bb4d1785c35719d6078b4e52';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=d667aa222ee376b1bb4d1785c35719d6078b4e52';
-import {tablePagination} from './table-pagination.js?v=d667aa222ee376b1bb4d1785c35719d6078b4e52';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=d6097f0424c0779f70b33aa7027b49768c09b53d';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d6097f0424c0779f70b33aa7027b49768c09b53d';
+import { createStockManagePanel } from './stock-manage-panel.js?v=d6097f0424c0779f70b33aa7027b49768c09b53d';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=d6097f0424c0779f70b33aa7027b49768c09b53d';
+import {tablePagination} from './table-pagination.js?v=d6097f0424c0779f70b33aa7027b49768c09b53d';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
