@@ -314,3 +314,25 @@
 .totus-ai-mascot {
   pointer-events: auto;
 }
+
+.totus-ai-bubble-root:has(.totus-ai-bubble-panel:not([hidden])) [data-bubble-fab],
+body:has(dialog[open]) .totus-ai-bubble-root [data-bubble-fab]{visibility:hidden}
+.totus-ai-bubble-base-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 12px;border-bottom:1px solid var(--line,#dfe4ec)}
+.totus-ai-bubble-base-tabs [aria-selected="true"]{background:var(--ai-bubble-accent);color:#fff}
+.totus-ai-bubble-panel > .totus-ai-bubble-ops{min-height:0;overflow:auto;flex:1 1 auto;padding:12px}
+.totus-ai-bubble-panel > [hidden]{display:none}
+.totus-ai-ops-actions,.totus-ai-mascot-settings-body,.totus-ai-nb-form{display:grid;gap:8px}
+.totus-ai-mascot-settings-head,.totus-ai-mascot-settings-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0}
+.totus-ai-mascot-settings-body label{display:grid;gap:4px}
+.totus-ai-mascot-settings-body label.check-field{display:flex;align-items:center}
+.totus-ai-nb-list{list-style:none;padding:0;display:grid;gap:6px;overflow-wrap:anywhere}
+.totus-ai-nb-list li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line,#dfe4ec);border-radius:8px;padding:8px}
+.totus-ai-nb-list pre{white-space:pre-wrap;min-width:0;margin:0}
+
+@media (max-height:420px) {
+  .totus-ai-bubble-base-tabs{padding-block:3px}
+  .totus-ai-bubble-modes{flex-wrap:nowrap;overflow-x:auto;padding-block:2px}
+  .totus-ai-bubble-modes > button{white-space:nowrap;flex-shrink:0}
+  .totus-ai-bubble-chips{padding-block:2px}
+  .totus-ai-bubble-messages{padding-block:2px}
+}
