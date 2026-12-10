@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=ca3b7867cd334997b585222408378f8a19420060';
-import {WEBSITE_CHOICES} from './website-registry.js?v=ca3b7867cd334997b585222408378f8a19420060';
-import {normalizeProductImage} from './productos-image-editor.js?v=ca3b7867cd334997b585222408378f8a19420060';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=ca3b7867cd334997b585222408378f8a19420060';
-import {validateProductDraft} from './product-import-validate.js?v=ca3b7867cd334997b585222408378f8a19420060';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=ca3b7867cd334997b585222408378f8a19420060';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {esc} from './utils.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {WEBSITE_CHOICES} from './website-registry.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {normalizeProductImage} from './productos-image-editor.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {validateProductDraft} from './product-import-validate.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1135,6 +1135,8 @@ function mountOdooCard(container, {
     `;
   }
 
+  const pendingProductSaves = new Map();
+
   async function saveToCentral() {
     if (!state.name.trim() || !state.reference.trim()) {
       throw Error('Indica al menos el Nombre del producto y la Referencia interna (SKU).');
@@ -1308,9 +1310,16 @@ function mountOdooCard(container, {
       if (existingId && state.expectedRevisionByStore[storeId]) {
         payload.expectedRevision = state.expectedRevisionByStore[storeId];
       }
-      const res = await saveCentralProduct(rpc,{
-        store:storeId,id:existingId,requestId:crypto.randomUUID(),data:payload
-      });
+      const intent = JSON.stringify([existingId, payload]);
+      const pending = pendingProductSaves.get(storeId);
+      // Al reintentar la misma ficha, Central debe poder devolver el resultado anterior.
+      const requestId = pending?.intent === intent ? pending.requestId : crypto.randomUUID();
+      pendingProductSaves.set(storeId, { intent, requestId });
+      const res = await saveCentralProduct(rpc, { store: storeId, id: existingId, requestId, data: payload });
+      if (res?.saved !== true || !res.id || res.storeId !== storeId) {
+        throw Error('Central no confirmó el producto guardado. Vuelve a intentar el mismo guardado.');
+      }
+      pendingProductSaves.delete(storeId);
       if (res?.id) state.productIdByStore[storeId] = res.id;
       const savedId = res?.id || existingId;
       if (savedId) {
