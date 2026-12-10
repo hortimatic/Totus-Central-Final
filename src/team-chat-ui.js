@@ -1,9 +1,9 @@
-import {bindChatViewport} from './chat-viewport.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
-import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
-import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
-import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
-import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
-import {storeDisplayName} from './utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {bindChatViewport} from './chat-viewport.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
+import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
+import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
+import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
+import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
+import {storeDisplayName} from './utils.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chatIcons={'mobile-channels':'←','channel-files':'▱','search-toggle':'⌕','refresh':'↻'};
 const chatButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-chat="'+action+'" '+attrs+(chatIcons[action]&&!attrs.includes('title=')?' title="'+esc(label)+'"':'')+'>'+(chatIcons[action]?'<span class="chat-action-icon" aria-hidden="true">'+chatIcons[action]+'</span><span class="chat-action-label">'+esc(label)+'</span>':esc(label))+'</button>';
@@ -14,7 +14,7 @@ const channelTone=value=>[...String(value||'')].reduce((n,c)=>(n+c.codePointAt(0
 const date=value=>new Date(value).toLocaleString('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'});
 const initial=()=>({channels:[],messages:[],members:[],directory:[],channel:null,parent:null,loaded:false,error:'',query:'',from:'',to:'',mode:'all',archived:false,more:false,layout:{},aiAccounts:[],aiCheckedAt:0,aiError:false,channelQuery:'',channelView:'all',filterDraft:null,searchOpen:false,expandedMessage:null,hasNew:false,loadingChannel:false,mobileNavigation:true,buzzClient:{},buzzSeen:new Set()});
 /** Isolated controller. No accounting writes, credentials or local storage. AI work is explicitly queued on the server. */
-export function createTeamChat({rpc:rawRpc,actor,can=()=>true,onError=()=>{},confirm=async()=>false,requestFile=null,subscribe=()=>()=>{},onUnread=()=>{},onTask=null,stores=()=>[],onAlerts=()=>{}}){
+export function createTeamChat({rpc:rawRpc,actor,can=()=>true,onError=()=>{},confirm=async()=>false,requestFile=null,subscribe=()=>()=>{},onUnread=()=>{},onTask=null,stores=()=>[],onAlerts=()=>{},invokeAi=null}){
  let viewportFit=null;
  let host=null,data=initial(),sidebarScroll=0,opening=0,busy=false,timer=null,generation=0,lifecycle=0,owner='',composing=false,drafts=new Map(),pending=new Map(),dialog=null,unsubscribe=()=>{},realtimeTimer=null,picks=new Map(),outbox=[],readTimer=null,readFlight=null;
  const button=(label,action,attrs='',kind='secondary')=>{const permission=['buzz','new','direct','assistant','attach','uploads-retry','agent-request','cloud-request'].includes(action)?'create':['message-delete','file-remove','channel-delete','retire','files-cancel'].includes(action)?'delete':['edit','pin','task','settings','agent-cancel'].includes(action)?'edit':['file-download','download-preview'].includes(action)?'export':'view';return can(permission)?chatButton(label,action,attrs,kind):'';};
@@ -251,6 +251,7 @@ export function createTeamChat({rpc:rawRpc,actor,can=()=>true,onError=()=>{},con
    outbox.push(...selected.map(item=>({...item,channel_id:channel,message_id:saved.id})));
    if(selected.length)await uploadPending(saved.id);
    if(requestCloud||data.aiAccounts.some(a=>a.mode==='api'&&body.includes('@{'+a.email+'}'))){try{await requestCloudAgent(saved.id);}catch(error){throw new Error('El mensaje está guardado, pero la IA destinataria no recibió la petición: '+error.message);}}
+   if(/^\s*@claude(?:\s|$)/i.test(body)&&invokeAi){try{const {error:bridgeErr}=await invokeAi('claude_chat_bridge',{channel_id:channel,message_id:saved.id});if(bridgeErr)throw bridgeErr;}catch(error){throw new Error('El mensaje está guardado, pero no pudo pasarse a Claude en GitHub: '+(error?.message||error));}}
    await refresh();
    if(requestChatGPT&&data.channel===channel)await requestAgent(saved.id,channel);
   }catch(error){if(error?.contextChanged)return;try{await refresh();}catch{}showError(error);}
