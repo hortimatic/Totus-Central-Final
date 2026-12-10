@@ -1,6 +1,6 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
-import {esc} from './utils.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
-import {headerWatchHtml,headerWatchData} from './header-order-watch.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
+import {esc} from './utils.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
+import {headerWatchHtml,headerWatchData} from './header-order-watch.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
 
 // Header consumes the scheduler's confirmed online deliveries. No additional
 // catalogue polling and no classification based on the payment description.

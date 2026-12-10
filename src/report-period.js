@@ -1,4 +1,4 @@
-import {inRange,isoToday} from './utils.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
+import {inRange,isoToday} from './utils.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
 
 export const isReportDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T12:00:00Z'))&&new Date(d+'T12:00:00Z').toISOString().slice(0,10)===d;
 

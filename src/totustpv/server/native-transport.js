@@ -2,10 +2,10 @@
  * Reuses Central's URL/secret/response protections. No POSTPV endpoints, cookies,
  * arbitrary URL forwarding, PUT state recovery, SQL or automatic write retries.
  */
-import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
-import {assertQaTarget} from './qa-policy.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
-import {catalogueSearchFields} from '../search-preferences.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
-import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
+import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
+import {assertQaTarget} from './qa-policy.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
+import {catalogueSearchFields} from '../search-preferences.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
+import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const cents = value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000_000;
 const requireValue = (condition, code) => { if (!condition) throw new Error(code); };

@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=a3b3a218092a1bcd1680cb23c475dfe43873c98a';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
@@ -95,8 +95,7 @@ export function normalizeVariantGroups(detected, storeAttributes = [], options =
         const inFamily = values.filter(v => familyValues.has(v.canon));
         const outside = values.filter(v => !familyValues.has(v.canon));
         if (inFamily.length && outside.length) {
-          values = inFamily;
-          warnings.push({ code: 'values_outside_family', group: groupName, message: `Valores que tu familia de catálogo no usa y se han quitado: ${outside.map(v => v.value).join(', ')}.` });
+          warnings.push({ code: 'values_outside_family', group: groupName, message: `Valores adicionales respecto a la referencia del catálogo: ${outside.map(v => v.value).join(', ')}.` });
         }
       }
     }
