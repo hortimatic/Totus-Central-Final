@@ -454,5 +454,14 @@
  #app #teamChatRoot .team-chat .chat-view-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}
  #app #teamChatRoot .team-chat .chat-view-tabs>.btn{flex:0 0 auto}
 }
-#app #teamChatRoot .team-chat .chat-messages .empty,
-#app #teamChatRoot .team-chat .chat-messages .empty>strong{color:var(--ink,#172033)}
+#app #teamChatRoot .team-chat .chat-messages>.empty{
+ align-self:center;
+ width:min(100%,28rem);
+ margin:20px auto;
+ padding:16px;
+ border:1px solid #cbd5e1;
+ border-radius:var(--r,10px);
+ background:#fff;
+ color:#334155;
+}
+#app #teamChatRoot .team-chat .chat-messages>.empty>strong{color:#172033}

@@ -456,7 +456,28 @@ details.field-help>[role="note"]{
 /* Los correos se pueden leer y copiar como una unidad sin alterar la tabla. */
 #content :is(.admin-users-page,.directory-workspace) .tc-email-text{display:block;max-inline-size:100%;white-space:nowrap;overflow-x:auto;overflow-wrap:normal;word-break:normal}
 @media screen{
- :is(#content,#modalHost) :is(.field,.form-grid>label,.directory-form-grid>label,.tasks-filters>label)>select{
-  line-height:normal;padding-block:0;min-block-size:var(--tc-control-height);
+ #app #content :is(.field,.filters,.form-grid,.appearance-grid,.appearance-style-fields,.appearance-presets,#aiZoneRoot) select:not([multiple],[size]){
+  box-sizing:border-box;
+  min-height:max(var(--tc-control-height),2.75em)!important;
+  height:auto!important;
+  max-height:none!important;
+  padding-block:.45em!important;
+  line-height:normal!important;
+  align-content:center;
+ }
+}
+@media(max-width:600px){
+ #app #content #salesRoot .ps-tabs{
+  flex-wrap:wrap!important;overflow:visible!important;padding-inline:4px!important;
+ }
+ #app #content #salesRoot .ps-tabs>button{
+  flex:1 0 auto!important;justify-content:center;padding-inline:8px!important;
+ }
+ #app #content #teamChatRoot .chat-view-tabs{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
+  overflow:visible!important;padding-inline:4px!important;
+ }
+ #app #content #teamChatRoot .chat-view-tabs>.btn{
+  justify-content:center;padding-inline:4px!important;font-size:12px!important;
  }
 }

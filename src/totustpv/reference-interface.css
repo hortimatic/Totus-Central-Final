@@ -741,3 +741,27 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 :is(#content,main) .totus-tpv.tpv-active .tpv-catalogue-table-wrap,:is(#content,main) .totus-tpv.tpv-active .tpv-table-scroll{width:100%;max-width:100%;overflow-x:auto}
 
 :is(#content,main) .totus-tpv :is([data-tpv-remove],[data-tpv-tender],[data-tpv-tender-exact]){min-width:32px!important;min-height:32px!important}
+
+@media(max-width:600px){
+ :is(#content,main) #stockRoot:has(.tpv-stock-screen){
+  height:auto;min-height:0;
+ }
+ :is(#content,main) #stockRoot .tpv-stock-screen,
+ :is(#content,main) #stockRoot .tpv-stock-layout>.tpv-panel{
+  height:auto;min-height:0;
+ }
+ :is(#content,main) #stockRoot .tpv-stock-screen .tpv-stock-heading-actions{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+ }
+ :is(#content,main) #stockRoot .tpv-stock-heading-actions .tpv-stock-destination{
+  display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:100%;gap:5px;
+ }
+ :is(#content,main) #stockRoot .tpv-stock-heading-actions .tpv-stock-destination select{
+  box-sizing:border-box;width:100%;min-width:0!important;max-width:100%;
+ }
+ :is(#content,main) #stockRoot .tpv-stock-catalogue .tpv-product-list{
+  flex:none;
+  min-height:min(242px,50dvh);
+  max-height:clamp(242px,52dvh,460px)!important;
+ }
+}

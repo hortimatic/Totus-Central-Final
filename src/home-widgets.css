@@ -800,6 +800,14 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
 
 /* En edición móvil el selector de tienda dispone de una fila completa. */
 @media(max-width:600px){
- #content .dashboard-page.home-edit-mode .home-widget-header .home-widget-scope:has(select){order:1;flex:0 0 100%;max-width:100%;margin-inline:0}
- #content .dashboard-page.home-edit-mode .home-widget-header .home-widget-scope select{width:100%;max-width:100%}
+ #app #content .dashboard-page.home-edit-mode .home-widget-frame>.home-widget-header>.home-widget-scope:has(select){
+  order:1;
+  flex:0 0 100%!important;
+  min-width:0;
+  max-width:100%!important;
+  margin-inline:0;
+ }
+ #app #content .dashboard-page.home-edit-mode .home-widget-header>.home-widget-scope select{
+  box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
+ }
 }
