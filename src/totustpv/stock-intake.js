@@ -1,5 +1,5 @@
-import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=cbf122e3f80dde0e737808e3ae02b459f20809e3';
-import {printTpvMarkup} from './documents.js?v=cbf122e3f80dde0e737808e3ae02b459f20809e3';
+import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {printTpvMarkup} from './documents.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel=status=>({pending:'Preparada',processing:'En curso',verified:'Verificada',uncertain:'Pendiente de recuperar',dispatched:'Consultando resultado',cancelled:'Cancelada'}[status]||status);
 export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>false,canReadCost=()=>false,saveProduct=null}){

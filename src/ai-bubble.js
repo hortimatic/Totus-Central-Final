@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=cbf122e3f80dde0e737808e3ae02b459f20809e3';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=cbf122e3f80dde0e737808e3ae02b459f20809e3';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=cbf122e3f80dde0e737808e3ae02b459f20809e3';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=cbf122e3f80dde0e737808e3ae02b459f20809e3';
-import {formatProductImportPrice} from './product-url-import.js?v=cbf122e3f80dde0e737808e3ae02b459f20809e3';
+import {esc} from './utils.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {formatProductImportPrice} from './product-url-import.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -521,7 +521,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const anchor=fab.getBoundingClientRect();
    pos={x:anchor.left,y:anchor.top};
   }else{
-   pos=avoidPageControls(clampPos(saved?saved.x:defX,saved?saved.y:defY),w,h);
+   pos=saved?clampPos(saved.x,saved.y):avoidPageControls(clampPos(defX,defY),w,h);
    fab.style.left=pos.x+'px';
    fab.style.top=pos.y+'px';
   }
@@ -1243,11 +1243,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
      <button type="submit" class="btn primary" data-bubble-send>Enviar</button>
     </form>
    </section>`;
-  const header=document.querySelector('#app .topbar');
-  if(header){
-   root.classList.add('totus-ai-bubble-docked');
-   header.insertBefore(root,header.querySelector('#headerTools')||header.querySelector('#topActions'));
-  }else document.body.appendChild(root);
+  document.body.appendChild(root);
   fab=root.querySelector('[data-bubble-fab]');
   panel=root.querySelector('[data-bubble-panel]');
 
@@ -1264,7 +1260,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
    if(!drag.moved&&Math.hypot(dx,dy)>6){drag.moved=true;fab.classList.add('dragging');}
    if(drag.moved){
-    const pos=avoidPageControls(clampPos(drag.origX+dx,drag.origY+dy),fab.offsetWidth,fab.offsetHeight);
+    const pos=clampPos(drag.origX+dx,drag.origY+dy);
     fab.style.left=pos.x+'px';
     fab.style.top=pos.y+'px';
     if(!panel.hidden)positionElements(pos);
