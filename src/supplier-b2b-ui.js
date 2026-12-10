@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
-import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {esc} from './utils.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
+import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',

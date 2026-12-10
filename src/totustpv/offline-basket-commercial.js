@@ -1,7 +1,7 @@
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
-import {offlineCommercial} from './offline-commercial.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
-import {roundPriceLine,roundPriceLineMicros,roundPriceSubtotal} from './offline-rounding.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
-import {reconcileNativeTaxedSubtotal} from './server/native-subtotal.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
+import {offlineCommercial} from './offline-commercial.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
+import {roundPriceLine,roundPriceLineMicros,roundPriceSubtotal} from './offline-rounding.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
+import {reconcileNativeTaxedSubtotal} from './server/native-subtotal.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
 
 /** Local capture for an unmodified basket. Never evidence of a native order.
  * Delivery must obtain a fresh native quote and compare every captured amount.
