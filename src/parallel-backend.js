@@ -1,4 +1,4 @@
-import {assertParallelBackend} from './parallel-environment.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {assertParallelBackend} from './parallel-environment.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
 // Existing isolated project rebuilt as Totus Central final.
 // TPV acceptance is still pending. Never fall back to the production backend.
 export const PARALLEL_PROJECT_REF='ltwfmhilbvpzqdgjhvjb';

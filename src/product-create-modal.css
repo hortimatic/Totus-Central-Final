@@ -22,8 +22,13 @@ dialog.totus-odoo-modal::backdrop {
   backdrop-filter: blur(2px);
 }
 
+.totus-odoo-inline-host {
+  min-width: 0;
+}
+
 .totus-odoo-inline-card {
   width: 100%;
+  box-sizing: border-box;
   min-height: 700px;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
@@ -324,6 +329,10 @@ dialog.totus-odoo-modal::backdrop {
   font-size: 11px;
   color: #64748b;
   margin: 2px 0 0;
+}
+
+.odoo-table-scroll {
+  overflow-x: auto;
 }
 
 .odoo-table {

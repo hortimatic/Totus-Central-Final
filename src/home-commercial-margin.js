@@ -1,4 +1,4 @@
-import {marginPercent} from './calculations.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {marginPercent} from './calculations.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
 
 /* A gate over independently verified, normalized PrestaShop order-product lines.
    NO prices/costs are read or estimated in this module. The real adapter must

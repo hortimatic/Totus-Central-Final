@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
-import {WEBSITE_CHOICES} from './website-registry.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
-import {normalizeProductImage} from './productos-image-editor.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
-import {validateProductDraft} from './product-import-validate.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=ac8e0a80111bfabb9a61d3bef94a3c06395b1700';
+import {esc} from './utils.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {WEBSITE_CHOICES} from './website-registry.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {normalizeProductImage} from './productos-image-editor.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {validateProductDraft} from './product-import-validate.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=a66f1d077670f4a6f63abc794c8d1f755306f038';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -47,7 +47,10 @@ function ensureModalStyles() {
   const link = document.createElement('link');
   link.id = 'totus-odoo-product-modal-css';
   link.rel = 'stylesheet';
-  link.href = new URL('./product-create-modal.css', import.meta.url).href;
+  const moduleUrl = new URL(import.meta.url);
+  const stylesheet = new URL('./product-create-modal.css', moduleUrl);
+  stylesheet.search = moduleUrl.search;
+  link.href = stylesheet.href;
   document.head.append(link);
 }
 
@@ -813,7 +816,7 @@ function mountOdooCard(container, {
     </div>
     ${state.variants.length === 0
       ? '<p class="odoo-inline-note">No hay variaciones añadidas. Pulsa «+ Añadir variación» para convertir este producto en producto con combinaciones.</p>'
-      : `<table class="odoo-table">
+      : `<div class="odoo-table-scroll"><table class="odoo-table">
           <thead>
             <tr>
               <th>Foto</th>
@@ -852,7 +855,7 @@ function mountOdooCard(container, {
               </tr>`;
             }).join('')}
           </tbody>
-        </table>`}`;
+        </table></div>`}`;
   }
 
   function renderSeoTab() {
