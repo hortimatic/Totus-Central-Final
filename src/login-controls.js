@@ -40,3 +40,14 @@ export function authRecoveryKind(href){
   return kind==='invite'||kind==='recovery'?kind:null;
  }catch{return null;}
 }
+export function authErrorFromUrl(href){
+ try{
+  const url=new URL(href);
+  const hashParams=new URLSearchParams((url.hash||'').replace(/^#/,''));
+  const err=hashParams.get('error')||url.searchParams.get('error')||'';
+  const code=hashParams.get('error_code')||url.searchParams.get('error_code')||'';
+  if(!err&&!code)return null;
+  if(code==='otp_expired'||err==='access_denied')return 'El enlace de acceso o recuperación ha caducado o ya se ha utilizado. Pide una nueva recuperación o invitación.';
+  return hashParams.get('error_description')||url.searchParams.get('error_description')||'No se pudo validar el enlace de acceso.';
+ }catch{return null;}
+}
