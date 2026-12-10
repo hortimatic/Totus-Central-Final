@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
-import {WEBSITE_CHOICES} from './website-registry.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
-import {normalizeProductImage} from './productos-image-editor.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
-import {validateProductDraft} from './product-import-validate.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
+import {esc} from './utils.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {WEBSITE_CHOICES} from './website-registry.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {normalizeProductImage} from './productos-image-editor.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {validateProductDraft} from './product-import-validate.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -587,7 +587,7 @@ function mountOdooCard(container, {
           <span>Detalles e indicaciones para la IA antes de importar</span>
           <textarea rows="10" data-odoo-field="importNotes" placeholder="Añade aquí datos que no aparezcan en la web del proveedor o instrucciones concretas para este producto (ej.: formato 10ml con nicotina 5/10/15/20mg, compatibilidades, material, advertencias TPD, enfoque SEO...).">${h(state.importNotes)}</textarea>
         </div>
-        <details class="odoo-field stack" style="margin-top:10px" ${state.importB2bCookie || state.importReview?.b2b?.reason === 'captcha' ? 'open' : ''}>
+        <details class="odoo-field stack" style="margin-top:10px" ${state.importB2bCookie ? 'open' : ''}>
           <summary style="cursor:pointer;font-weight:600">Sesión B2B manual (solo si la web pide captcha)</summary>
           <p class="odoo-inline-note" style="margin:6px 0">Inicia sesión tú en la web de la proveedora. En esa pestaña pulsa F12 › Red, recarga, abre la primera petición y copia el valor de <strong>Cookie</strong>. Pégalo aquí. Si da acceso, Totus la guarda cifrada y la reutiliza en las próximas importaciones de esa web hasta que caduque (máx. 14 días); solo hay que volver a pegarla cuando lo pida.</p>
           <input type="password" autocomplete="off" data-odoo-field="importB2bCookie" value="${h(state.importB2bCookie)}" placeholder="PrestaShop-xxxx=...; PHPSESSID=...">
@@ -1141,6 +1141,9 @@ function mountOdooCard(container, {
   const pendingProductSaves = new Map();
 
   async function saveToCentral() {
+    if (state.importReview?.review_required || state.importReviewRequired) {
+      throw Error('Ficha pendiente de revisión. ' + (state.importReview?.review_reasons || state.importReviewRequired).join(' '));
+    }
     if (!state.name.trim() || !state.reference.trim()) {
       throw Error('Indica al menos el Nombre del producto y la Referencia interna (SKU).');
     }
@@ -1592,7 +1595,7 @@ function mountOdooCard(container, {
             variantImpacts: String(state.importHintImpacts || '').trim() || null,
             brandId: state.brandId || null,
             supplierId: state.supplierId || null,
-            defaultCategory: state.defaultCategory || null,
+            defaultCategory: !initialProduct && String(state.defaultCategory) === '2' ? null : state.defaultCategory || null,
             weight: toNum(state.weight) > 0 ? toNum(state.weight) : null,
             width: toNum(state.width) > 0 ? toNum(state.width) : null,
             height: toNum(state.height) > 0 ? toNum(state.height) : null,
@@ -1608,12 +1611,35 @@ function mountOdooCard(container, {
           const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints, state.activeStoreTab);
           state.importRefUsed = res?.ref_used || null;
           if (res?.plan) {
-            // Servidor nuevo: nada se vuelca al formulario hasta que el usuario lo revisa.
             state.importReview = res;
+            state.importReviewRequired = res.review_required ? res.review_reasons : null;
             state.importPicks = reviewDefaults(res, state);
+            // Rellena el borrador nuevo con los datos básicos y conserva la revisión del plan.
+            if (!initialProduct) {
+              const { product = {}, draft = {}, fields = {} } = res;
+              if (!state.name && (draft.name || product.title)) {
+                state.name = String(draft.name || product.title).slice(0, 128);
+                state.slug = String(draft.slug || slugify(state.name)).slice(0, 128);
+                if (!state.metaTitle) state.metaTitle = String(draft.metaTitle || state.name).slice(0, 255);
+              }
+              if (!state.reference && (draft.reference || product.reference)) state.reference = String(draft.reference || product.reference).slice(0, 64);
+              if (!state.ean && (draft.ean || product.ean)) state.ean = String(draft.ean || product.ean);
+              if (!state.brandId && fields.brandId?.value) state.brandId = String(fields.brandId.value);
+              if (!state.description && draft.description) state.description = String(draft.description);
+              if (!state.descriptionShort && draft.descriptionShort) state.descriptionShort = String(draft.descriptionShort);
+              // Regla de Diego: el alta por URL se completa sola, sin pedirle revisar ni aplicar.
+              // Se aplica todo lo leído/deducido (fotos, precios, variaciones) si el borrador está vacío;
+              // lo deducido queda anotado en la revisión, sin bloquear.
+              if (!state.variants.length && !state.images.length &&
+                  !toNum(state.priceGross) && !toNum(state.costNet)) {
+                applyImportReview(res, state, { picks: state.importPicks, round2, toNum, slugify });
+              }
+            }
             if (res.ref_used?.id) state.importReferenceId = res.ref_used.id;
             const errCount = (res.plan.errors || []).length + (res.validation?.errors || []).length;
-            state.status = `Ficha leída: ${(res.photos || []).filter(p => p?.pngUrl).length} foto(s) y ${(res.plan.combinations || []).length} variación(es). ${errCount ? `${errCount} punto(s) a corregir.` : 'Revisa y aplica.'}`;
+            const applied = Boolean(state.importApplied);
+            const hasNotes = errCount || res.review_required || res.plan.warnings?.length;
+            state.status = `Ficha ${applied ? 'rellenada' : 'leída'}: ${state.images.length || (res.photos || []).filter(p => p?.pngUrl).length} foto(s) y ${(res.plan.combinations || []).length} variación(es).${hasNotes ? ' Observaciones anotadas en la ficha.' : ''}`;
             state.statusKind = errCount || res.ai_status === 'error' ? 'error' : 'ok';
             onImportReview?.(res);
             return;

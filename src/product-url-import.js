@@ -1,7 +1,108 @@
 const browserSuppliers={'vaperalia.es':'vaperalia','gardenseedstrading.com':'garden-seeds'};
 const MAX_BROWSER_READING_AGE=15*60*1000;
 
+function ecigProductUrl(value){
+  try{
+    const url=new URL(value);
+    if(url.protocol!=='https:'||url.port||url.username||url.password||
+       !['eciglogistica.com','nueva.eciglogistica.com'].includes(url.hostname.replace(/^www\./,''))||
+       !/^\/[a-z\d][a-z\d-]+\/?$/i.test(url.pathname))return null;
+    return 'https://nueva.eciglogistica.com'+url.pathname.replace(/\/$/,'');
+  }catch{return null;}
+}
+
+export function supplierProductTitle(...titles){
+  return titles.map(value=>String(value||'').trim()).find(value=>value &&
+    !/^(?:este producto\s+(?:es una reserva|est[aá] (?:agotado|descatalogado|no disponible)|no est[aá] disponible)|(?:aviso|atenci[oó]n)(?:\s*[:!]|$)|(?:sin stock|agotado|reserva|just a moment|acceso denegado)[.!…\s]*$)/i.test(value))||'';
+}
+
+export function ecigProductColors(html,title){
+  const values=[];
+  const attr=(tag,name)=>tag.match(new RegExp('(?:^|\\s)'+name+'\\s*=\\s*(["\x27])(.*?)\\1','i'))?.[2]||'';
+  for(const [,attrs,options] of html.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/gi)){
+    const labels=['name','id','aria-label','data-attribute_name'].map(key=>attr(attrs,key)).join(' ');
+    if(/(?:^|[_\s-])colou?r(?:es|s)?(?:[_\s-]|$)/i.test(labels)){
+      for(const [,option] of options.matchAll(/<option\b[^>]*>([\s\S]*?)<\/option>/gi))values.push(option);
+    }
+  }
+  for(const [tag] of html.matchAll(/<(?:img|button|a|input|label)\b[^>]*\bdata-(?:variant-)?colou?r\s*=[^>]+>/gi)){
+    if(/^<img\b/i.test(tag)&&!/^https:\/\/upload\.eciglogistica\.com\/producto\//i.test(attr(tag,'src')||attr(tag,'data-src')))continue;
+    values.push(attr(tag,'data-variant-color')||attr(tag,'data-color')||attr(tag,'data-variant-colour')||attr(tag,'data-colour'));
+  }
+  for(const [,script] of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
+    try{
+      const json=JSON.parse(script);
+      for(const node of [json?.['@graph']||json].flat()){
+        if(![node?.['@type']].flat().includes('ProductGroup'))continue;
+        for(const variant of [node.hasVariant].flat())if(typeof variant?.color==='string')values.push(variant.color);
+      }
+    }catch{}
+  }
+  // La ficha pública puede mostrar únicamente la combinación seleccionada.
+  const event=html.match(/gtag\(\s*['"]event['"]\s*,\s*['"]select_content['"][\s\S]{0,1600}?\)\s*;/i)?.[0]||'';
+  const selected=event.match(/"name"\s*:\s*("(?:\\.|[^"\\])*")/)?.[1];
+  if(/\b(?:pod kit|kit pod)\b/i.test(title)&&selected){
+    try{
+      const name=JSON.parse(selected);
+      if(name.toLowerCase().startsWith(title.toLowerCase())){
+        const suffix=name.slice(title.length).replace(/^[\s:–—-]+/,'');
+        if(/^[A-ZÁÉÍÓÚÑ][A-ZÁÉÍÓÚÑ\d /-]{2,59}$/.test(suffix))values.push(suffix);
+      }
+    }catch{}
+  }
+  return [...new Map(values.map(value=>value.replace(/<[^>]*>/g,'').replace(/&amp;/gi,'&').trim())
+    .filter(value=>value&&!/^(?:elige|selecciona|choose|select|color)\b|^#[\da-f]{3,8}$/i.test(value))
+    .map(value=>[value.toLowerCase(),value])).values()].slice(0,50);
+}
+
+export function publicSupplierBrowserReading(value,sourceUrl){
+  const expected=ecigProductUrl(sourceUrl);
+  if(!expected||expected!==ecigProductUrl(value?.sourceUrl)||typeof value?.title!=='string'||!supplierProductTitle(value.title))return null;
+  const clean=(text,max)=>typeof text==='string'?text.trim().slice(0,max):'';
+  const photos=[...new Set((Array.isArray(value.photos)?value.photos:[]).slice(0,50).flatMap(v=>{
+    try{
+      const url=new URL(v);
+      if(url.protocol==='https:'&&url.origin==='https://upload.eciglogistica.com'&&
+         !url.username&&!url.password&&url.pathname.startsWith('/producto/'))return [url.origin+url.pathname];
+    }catch{}
+    return [];
+  }))];
+  const colors=[...new Set((Array.isArray(value.colors)?value.colors:[]).slice(0,50).map(v=>clean(v,80)).filter(Boolean))];
+  return {sourceUrl:expected,title:clean(value.title,180),brand:clean(value.brand,100),
+    description:clean(value.description,12000),reference:clean(value.reference,64),
+    ean:/^\d{8,14}$/.test(value.ean||'')?String(value.ean):'',photos,colors};
+}
+
+async function readEcigPublicPage(sourceUrl){
+  const url=ecigProductUrl(sourceUrl);
+  if(!url||typeof DOMParser!=='function')return null;
+  const response=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(10000)});
+  if(!response.ok||ecigProductUrl(response.url)!==url)return null;
+  const html=await response.text();
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const title=supplierProductTitle(doc.querySelector('h1.product-title')?.textContent,
+    doc.querySelector('meta[property="og:title"]')?.getAttribute('content'),doc.title);
+  if(!title)return null;
+  const text=selector=>doc.querySelector(selector)?.textContent?.trim()||'';
+  const content=selector=>doc.querySelector(selector)?.getAttribute('content')||'';
+  const description=text('#description, #product-description, .product-description')||content('meta[name="description"],meta[property="og:description"]');
+  const brand=text('.product-title + a, .product-title ~ a')||
+    doc.querySelector('h1.product-title')?.parentElement?.querySelector('a[href]')?.textContent?.trim()||'';
+  const photos=[...doc.querySelectorAll('meta[property="og:image"],meta[property="og:image:url"],img')].flatMap(element=>{
+    const type=element.tagName.toLowerCase();
+    if(type==='meta')return [element.getAttribute('content')];
+    if(element.getAttribute('alt')?.trim()===title||element.closest('.product-gallery'))return [element.getAttribute('data-src')||element.getAttribute('src')];
+    return [];
+  });
+  const colors=ecigProductColors(html,title);
+  return publicSupplierBrowserReading({sourceUrl:url,title,brand,description,photos,colors,
+    reference:content('meta[itemprop="sku"]')||text('[itemprop="sku"]'),
+    ean:content('meta[itemprop="gtin13"]')||text('[itemprop="gtin13"]')},url);
+}
+
 function supplierProductUrl(value){
+  const ecig=ecigProductUrl(value);
+  if(ecig)return {supplier:'eciglogistica',key:ecig.slice('https://'.length)};
   try {
     const url=new URL(value);
     const host=url.hostname.replace(/^www\./,'');
@@ -66,7 +167,12 @@ export async function importProductFromUrl(
       : {})
   };
   const headers = delegation ? { 'x-totus-ai-delegation': delegation } : undefined;
-  return await invoke(body, headers);
+  const result=await invoke(body,headers);
+  if(result?.public_read_unavailable){
+    const observation=await readEcigPublicPage(url).catch(()=>null);
+    if(observation)return await invoke({...body,public_browser_reading:observation},headers);
+  }
+  return result;
 }
 
 /**

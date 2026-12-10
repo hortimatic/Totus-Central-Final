@@ -72,14 +72,15 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
   ];
   const color = { error: '#b91c1c', warn: '#b45309', info: '#0369a1' };
   const b2b = review.b2b || null;
-  const b2bReason = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña de APIs no entran', no_account: 'no hay acceso B2B guardado en APIs para esta web', not_confirmed: 'no se pudo confirmar que la sesión esté iniciada', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso', blocked: 'la web bloquea las conexiones desde el servidor de Totus', error: 'error de conexión con la web' };
+  const estimatedCost = /^catálogo/i.test(plan.costSource || '') || combos.some(c => /^catálogo/i.test(c.costSource || ''));
+  const costOrigin = estimatedCost ? 'Coste estimado con una referencia de Totus.' : 'Coste de proveedor sin verificar.';
   const b2bLine = !b2b ? '' : b2b.browserReading
-    ? '<p style="margin:8px 0;font-size:13px;color:#047857">Coste leído en tu sesión del navegador. Revísalo antes de aplicar la ficha.</p>'
+    ? '<p style="margin:8px 0;font-size:13px;color:#047857">Coste leído en la sesión del navegador.</p>'
     : b2b.loggedIn && !b2b.priceSource
     ? `<p style="margin:8px 0;font-size:13px;color:#b45309">Sesión B2B iniciada, pero no se encontró el precio de mayorista en la ficha: el coste queda vacío.</p>${b2b.priceSnippet ? `<details style="font-size:12px;color:#475569;margin:-4px 0 8px"><summary>Zona de precio leída (para ajustar el lector)</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(b2b.priceSnippet)}</pre></details>` : ''}`
     : b2b.loggedIn
     ? `<p style="margin:8px 0;font-size:13px;color:#047857">Sesión B2B iniciada${b2b.manual ? ' (con la sesión que has pegado)' : b2b.saved ? ' (con la sesión guardada)' : ''}: el coste es el precio de mayorista que ve tu cuenta${b2b.priceUncertain ? ' (revisa si lleva IVA)' : ''}.${b2b.session === 'stored' ? ' La sesión queda guardada cifrada para las próximas importaciones de esta web.' : ''}</p>`
-    : `<p style="margin:8px 0;font-size:13px;color:#b45309">Sin sesión B2B: ${b2b.session === 'expired' ? 'la sesión guardada ha caducado; ' : ''}${h(b2bReason[b2b.reason] || 'sin sesión')}. El coste queda vacío.${b2b.reason === 'captcha' || b2b.reason === 'not_confirmed' || b2b.reason === 'no_login_form' || b2b.reason === 'blocked' ? ' Puedes iniciar sesión tú en la web y pegar la sesión en «Sesión B2B manual», y pulsar Recalcular.' : ''}${b2b.diagnostic?.errorText ? ` La web dijo: «${h(b2b.diagnostic.errorText)}».` : ''}</p>${b2b.account && b2b.diagnostic ? `<details style="font-size:12px;color:#475569;margin:-4px 0 8px"><summary>Diagnóstico del acceso B2B</summary><pre style="white-space:pre-wrap;margin:4px 0">${h(JSON.stringify(b2b.diagnostic, null, 1))}</pre></details>` : ''}`;
+    : `<p style="margin:8px 0;font-size:13px;color:#475569">${costOrigin}</p>`;
   const show = row => {
     if (row.key === 'brandId') return nameFor(meta.brands, row.value);
     if (row.key === 'supplierId') return nameFor(meta.suppliers, row.value);
@@ -94,7 +95,7 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
     `<option value="${h(r.id)}" ${review.ref_used?.id === r.id ? 'selected' : ''}>${h(r.name)}${r.pvp ? ` · PVP ${h(fmt(r.pvp))} €` : ''}</option>`).join('');
   return `<section class="odoo-import-review" style="grid-column:1/-1;margin-top:14px;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;background:#fff">
     <header style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-      <strong style="font-size:15px">Revisa antes de aplicar</strong>
+      <strong style="font-size:15px">${state.importApplied ? 'Datos importados y su origen' : 'Datos de la ficha leída'}</strong>
       <span style="font-size:12px;color:#475569">Reglas ${h(review.versions?.rules || '')} · prompt ${h(review.versions?.prompt || '')}${review.ai_model ? ` · ${h(review.ai_model)}` : ''}</span>
     </header>
     ${b2bLine}
@@ -227,6 +228,15 @@ export function applyImportReview(review, state, { picks = {}, round2, toNum, sl
         stock: 0, imageId: '', imageIndex: imageFor(c.attributes)
       }))];
       state.productType = 'variants';
+    }
+    const reference = review.ref_used?.name;
+    const priceFields = [
+      /^catálogo/i.test(plan.baseSource || '') ? 'PVP' : '',
+      /^catálogo/i.test(plan.costSource || '') || combos.some(v => /^catálogo/i.test(v.costSource || '')) ? 'coste' : ''
+    ].filter(Boolean);
+    if (reference && priceFields.length) {
+      const note = 'Alta por URL · ' + priceFields.join(' y ') + ' estimados a partir de ' + reference + '.';
+      if (!String(state.notes || '').includes(note)) state.notes = [state.notes, note].filter(Boolean).join('\n');
     }
     applied.push('prices');
   }

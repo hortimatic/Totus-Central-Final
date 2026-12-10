@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=1f7e8445d66dfd09c0cc9c1afa6927121d00ef27';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
@@ -62,7 +62,7 @@ const isZeroNicotine = value => /^0+(?:[.,]0+)?(?:mg)?$/.test(canonValue(value))
 /**
  * @param {Record<string,string[]>} detected  grupos detectados {"Nicotina": ["10 mg","20 mg"]}
  * @param {{group:string, values:string[]}[]} storeAttributes  atributos de PrestaShop de la tienda
- * @param {{zeroNicotineSeparate?:boolean, familyValues?:Set<string>|null}} options
+ * @param {{zeroNicotineSeparate?:boolean, familyValues?:Set<string>|null, keepObservedColor?:boolean}} options
  */
 export function normalizeVariantGroups(detected, storeAttributes = [], options = {}) {
   const zeroNicotineSeparate = options.zeroNicotineSeparate !== false;
@@ -100,7 +100,7 @@ export function normalizeVariantGroups(detected, storeAttributes = [], options =
         }
       }
     }
-    if (values.length < 2) continue; // un solo valor no es una variación
+    if (values.length < 2 && !(values.length === 1 && key === canonGroup('Color') && options.keepObservedColor)) continue;
     if (!store && (storeAttributes || []).length) {
       warnings.push({ code: 'group_not_in_store', group: groupName, message: `El grupo "${groupName}" no existe en los atributos de la tienda: créalo o elige uno existente antes de publicar.` });
     }
