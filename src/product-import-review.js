@@ -71,6 +71,7 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
     ...((review.ai?.notes) || []).map(t => ({ kind: 'info', text: `IA: ${t}` }))
   ];
   const color = { error: '#b91c1c', warn: '#b45309', info: '#0369a1' };
+  const combos = plan.combinations || [];
   const b2b = review.b2b || null;
   const estimatedCost = /^catálogo/i.test(plan.costSource || '') || combos.some(c => /^catálogo/i.test(c.costSource || ''));
   const costOrigin = estimatedCost ? 'Coste estimado con una referencia de Totus.' : 'Coste de proveedor sin verificar.';
@@ -90,7 +91,6 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
     return text.length > 140 ? text.slice(0, 140) + '…' : text;
   };
   const rows = reviewRows(review, state);
-  const combos = plan.combinations || [];
   const refOptions = (review.references || []).map(r =>
     `<option value="${h(r.id)}" ${review.ref_used?.id === r.id ? 'selected' : ''}>${h(r.name)}${r.pvp ? ` · PVP ${h(fmt(r.pvp))} €` : ''}</option>`).join('');
   return `<section class="odoo-import-review" style="grid-column:1/-1;margin-top:14px;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;background:#fff">

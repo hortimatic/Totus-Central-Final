@@ -56,28 +56,36 @@ export function ecigProductColors(html,title){
 }
 
 export function publicSupplierBrowserReading(value,sourceUrl){
-  const expected=ecigProductUrl(sourceUrl);
-  if(!expected||expected!==ecigProductUrl(value?.sourceUrl)||typeof value?.title!=='string'||!supplierProductTitle(value.title))return null;
+  const ecig=ecigProductUrl(sourceUrl),sup=supplierProductUrl(sourceUrl);
+  const expected=ecig||(sup?'https://'+sup.key:null);
+  const actualEcig=ecigProductUrl(value?.sourceUrl),actualSup=supplierProductUrl(value?.sourceUrl);
+  const actual=actualEcig||(actualSup?'https://'+actualSup.key:null);
+  if(!expected||expected!==actual||typeof value?.title!=='string'||!supplierProductTitle(value.title))return null;
   const clean=(text,max)=>typeof text==='string'?text.trim().slice(0,max):'';
+  const expectedHost=new URL(expected).hostname.replace(/^www\./,'');
   const photos=[...new Set((Array.isArray(value.photos)?value.photos:[]).slice(0,50).flatMap(v=>{
     try{
       const url=new URL(v);
-      if(url.protocol==='https:'&&url.origin==='https://upload.eciglogistica.com'&&
-         !url.username&&!url.password&&url.pathname.startsWith('/producto/'))return [url.origin+url.pathname];
+      if(url.protocol!=='https:'||url.username||url.password)return [];
+      if(ecig&&url.origin==='https://upload.eciglogistica.com'&&url.pathname.startsWith('/producto/'))return [url.origin+url.pathname];
+      if(!ecig&&url.hostname.replace(/^www\./,'')===expectedHost&&/\.(?:jpe?g|png|webp)(?:$|\?)/i.test(url.pathname))return [url.origin+url.pathname];
     }catch{}
     return [];
   }))];
   const colors=[...new Set((Array.isArray(value.colors)?value.colors:[]).slice(0,50).map(v=>clean(v,80)).filter(Boolean))];
-  return {sourceUrl:expected,title:clean(value.title,180),brand:clean(value.brand,100),
+  return {sourceUrl:expected,title:supplierProductTitle(clean(value.title,180)),brand:clean(value.brand,100),
     description:clean(value.description,12000),reference:clean(value.reference,64),
     ean:/^\d{8,14}$/.test(value.ean||'')?String(value.ean):'',photos,colors};
 }
 
 async function readEcigPublicPage(sourceUrl){
-  const url=ecigProductUrl(sourceUrl);
+  const ecig=ecigProductUrl(sourceUrl),sup=supplierProductUrl(sourceUrl);
+  const url=ecig||(sup?'https://'+sup.key:null);
   if(!url||typeof DOMParser!=='function')return null;
   const response=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(10000)});
-  if(!response.ok||ecigProductUrl(response.url)!==url)return null;
+  const resEcig=ecigProductUrl(response.url),resSup=supplierProductUrl(response.url);
+  const resNorm=resEcig||(resSup?'https://'+resSup.key:null);
+  if(!response.ok||resNorm!==url)return null;
   const html=await response.text();
   const doc=new DOMParser().parseFromString(html,'text/html');
   const title=supplierProductTitle(doc.querySelector('h1.product-title')?.textContent,
