@@ -452,3 +452,11 @@ details.field-help>[role="note"]{
  #content .tasks-view-switch{flex-wrap:wrap}
 }
 #content .documents-pagination{padding-inline:12px}
+
+/* Los correos se pueden leer y copiar como una unidad sin alterar la tabla. */
+#content :is(.admin-users-page,.directory-workspace) .tc-email-text{display:block;max-inline-size:100%;white-space:nowrap;overflow-x:auto;overflow-wrap:normal;word-break:normal}
+@media screen{
+ :is(#content,#modalHost) :is(.field,.form-grid>label,.directory-form-grid>label,.tasks-filters>label)>select{
+  line-height:normal;padding-block:0;min-block-size:var(--tc-control-height);
+ }
+}

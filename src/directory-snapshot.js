@@ -1,7 +1,7 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
-import {concurrentRead} from './concurrent-read.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
-import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
-import {createDirectorySession} from './contact-directory-session.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
+import {concurrentRead} from './concurrent-read.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
+import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
+import {createDirectorySession} from './contact-directory-session.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
 
 // One read path for individual and combined directories; never merges native IDs.
 export async function readDirectorySnapshot(session,kind,{languageTask=null,current=()=>true,onRows=()=>{}}={}){
@@ -13,7 +13,7 @@ export async function readDirectorySnapshot(session,kind,{languageTask=null,curr
  const languageId=String((inventory.rows.find(l=>l.iso_code==='es'&&String(l.active)==='1')||inventory.rows.find(l=>String(l.active)==='1'))?.id||'');
  let rows=result.rows,contactsError='';const metadata={countries:[],states:[]};if(languageId)onRows(rows,languageId);
  try{
-  const filterKey={clientes:'customer_ids',proveedores:'supplier_ids',marcas:'manufacturer_ids'}[kind];
+  const filterKey={clientes:'customer_ids',proveedores:'supplier_ids'}[kind];
   if(filterKey){
    const batches=[];for(let offset=0;offset<rows.length;offset+=25)batches.push(rows.slice(offset,offset+25).map(r=>String(r.id)));
    const linked=await concurrentRead(batches,batch=>{ensure();return session.read('addresses',{[filterKey]:batch});});ensure();const addresses=linked.flatMap(value=>value.rows);

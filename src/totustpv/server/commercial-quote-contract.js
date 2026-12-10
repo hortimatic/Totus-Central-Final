@@ -1,7 +1,7 @@
-import {nativeCents,nativeMicros} from './native-adapter.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
-import {nativeQuoteFingerprint} from './quote-contract.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
-import {lineName} from '../line-name.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
+import {nativeQuoteFingerprint} from './quote-contract.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
+import {lineName} from '../line-name.js?v=50035a5f33cb23f836ab2fa4e16ddcab176457c0';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 /** An immutable commercial snapshot, deliberately without a checkout expected

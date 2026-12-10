@@ -10,6 +10,10 @@ export function contrastRatio(foreground,background){
  if(a===null||b===null)return 0;
  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
 }
+export function navigationHeadingColor(text,background){
+ if(contrastRatio(text,background)>=4.5)return text;
+ return contrastRatio('#000000',background)>=contrastRatio('#ffffff',background)?'#000000':'#ffffff';
+}
 const rules=[
  ['text','card','Texto principal sobre tarjetas'],
  ['text','surface','Texto principal sobre superficies'],
@@ -26,9 +30,11 @@ const rules=[
  ['noteText','noteBackground','Avisos informativos']
 ];
 export function appearanceContrastChecks(values){
- return rules.map(([foreground,background,label])=>({
-  foreground,background,label,ratio:contrastRatio(values[foreground],values[background]),ok:contrastRatio(values[foreground],values[background])>=4.5
- }));
+ return rules.map(([foreground,background,label])=>{
+  const text=foreground==='navigationSectionText'?navigationHeadingColor(values[foreground],values[background]):values[foreground];
+  const ratio=contrastRatio(text,values[background]);
+  return {foreground,background,label,ratio,ok:ratio>=4.5};
+ });
 }
 export function improveAppearanceContrast(values){
  const next={...values};
