@@ -1,13 +1,14 @@
-import {productIntakeDraft,productIntakeTaxPrice} from './product-intake-contract.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {categoryCreationDraft} from '../category-create-contract.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {normalizeProductImage} from '../productos-image-editor.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {productCountryTaxRate,productDisplayAmounts} from '../productos-tax.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {directoryText} from '../contact-directory-core.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {enhanceSearchableSelects} from '../productos-controls.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {money as formatMoney} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {productIntakeDraft,productIntakeTaxPrice} from './product-intake-contract.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {categoryCreationDraft} from '../category-create-contract.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {normalizeProductImage} from '../productos-image-editor.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {productCountryTaxRate,productDisplayAmounts} from '../productos-tax.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {directoryText} from '../contact-directory-core.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {enhanceSearchableSelects} from '../productos-controls.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses={ready:'Lista para continuar',processing:'Comprobando resultado',attention:'Necesita comprobar el resultado',completed:'Alta terminada',cancelled:'Cancelada'};
 const categoryStatus=status=>status==='completed'?'Categoría creada':statuses[status]||status;
-const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:6}).format(value);
+const money=value=>formatMoney(value,{maximumFractionDigits:6});
 const empty=()=>({name:'',reference:'',price:'',cost:'0',categoryId:'',manufacturerId:'0',supplierId:'0',taxRulesGroupId:'0',visibility:'none',quantity:0,minimalQuantity:1,condition:'new',ean13:'',upc:'',mpn:'',weight:'',location:'',supplierReference:'',descriptionShort:'',description:'',metaTitle:'',metaDescription:'',images:[],variants:[]});
 /** UI state belongs to the current workspace generation. The server owns every
  * reviewed workflow; no image or native credential is stored in localStorage. */

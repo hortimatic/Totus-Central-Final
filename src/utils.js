@@ -3,6 +3,7 @@ export const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 export const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
 export const n=v=>{let s=String(v??'').trim().replace(/\s/g,'');if(!s)return 0;if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(s.includes(',')){s=s.replace(',','.')}const x=Number(s);return Number.isFinite(x)?x:0};
 export const money=(v,options={})=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',...options}).format(n(v));
+export const moneyCents=(cents,options={})=>money((Number(cents)||0)/100,options);
 export const pct=v=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n(v))+' %';
 export const capitalize=v=>String(v??'').replace(/^\p{L}/u,c=>c.toLocaleUpperCase('es'));
 export function storeDisplayName(value){
@@ -10,7 +11,7 @@ export function storeDisplayName(value){
 }
 export const isoToday=()=>{const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;};
 export const fmtDate=v=>{if(!v)return'—';const s=String(v).slice(0,10),[y,m,d]=s.split('-');return y&&m&&d?`${d}/${m}/${y}`:String(v)};
-export const fmtDateTime=v=>v?new Date(v).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'}):'—';
+export const fmtDateTime=(v,{fallback='—',options={dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'}}={})=>{if(!v)return fallback;const ms=Date.parse(v);return Number.isFinite(ms)?new Intl.DateTimeFormat('es-ES',options).format(ms):fallback==='—'?fallback:String(v);};
 export const inRange=(v,from,to)=>{const d=String(v||'').slice(0,10);return(!from||d>=from)&&(!to||d<=to)};
 export const monthRange=(date=isoToday())=>{const [y,m]=date.split('-').map(Number);const last=new Date(y,m,0).getDate();return {from:`${y}-${String(m).padStart(2,'0')}-01`,to:`${y}-${String(m).padStart(2,'0')}-${String(last).padStart(2,'0')}`}};
 export const yearRange=(year=new Date().getFullYear())=>({from:`${year}-01-01`,to:`${year}-12-31`});

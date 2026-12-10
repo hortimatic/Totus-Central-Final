@@ -1,5 +1,5 @@
+import {moneyCents as money} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const valid=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000000000;
-const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 /** Presentation of sealed native totals. Never infer a tax rate from a current
  * product, sum rounded line taxes, or change the amount that will be charged. */
 export function taxSummary(value){

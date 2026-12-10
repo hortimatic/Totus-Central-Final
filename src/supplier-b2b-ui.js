@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {esc,fmtDateTime,money} from './utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
@@ -12,10 +12,8 @@ const reasons={
  auth_failed:'La web rechazó el acceso',not_confirmed:'Sesión B2B sin confirmar',
  supplier_unavailable:'La web no respondió como se esperaba'
 };
-const localDate=new Intl.DateTimeFormat('es-ES',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'});
-const formatDate=value=>Number.isFinite(Date.parse(value))?localDate.format(Date.parse(value)):'—';
-const euro=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
-const quote=value=>typeof value==='number'&&Number.isFinite(value)?euro.format(value)+' netos':'';
+const formatDate=fmtDateTime;
+const quote=value=>typeof value==='number'&&Number.isFinite(value)?money(value)+' netos':'';
 const studyItem=item=>'<li>'+esc([item.name,item.sku,quote(item.price_net_eur),
  item.previous_net_eur!=null?'antes '+quote(item.previous_net_eur):'',item.catalogue?'Totus · '+item.catalogue:'',item.expires?'hasta '+item.expires:''].filter(Boolean).join(' · '))+'</li>';
 

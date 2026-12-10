@@ -1,6 +1,6 @@
-import {enhanceSearchableSelects} from '../productos-controls.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {moneyCents as money} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {enhanceSearchableSelects} from '../productos-controls.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 export const EURO_CASH_FACES=Object.freeze([50000,20000,10000,5000,2000,1000,500,200,100,50,20,10,5,2,1]);
-const money=cents=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(cents/100);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const allowed=new Set(EURO_CASH_FACES);
 function faces(value){

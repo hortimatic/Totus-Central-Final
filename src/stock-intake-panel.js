@@ -1,3 +1,4 @@
+import { moneyCents } from './utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -46,9 +47,7 @@ export function createStockIntakePanel({
   let rows = [], reason = '', receipts = [], active = null, epoch = 0, historyOpen = false;
   const selectedReceiptIds = new Set();
   const hasProductId = p => typeof p.productId === 'string' && /^[a-f0-9-]{36}$/i.test(p.productId);
-  const money = cents => Number.isSafeInteger(cents)
-    ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100)
-    : '—';
+  const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
   const hasDraft = () => rows.length > 0 || reason.trim() !== '';
   const pending = () => receipts.some(row => ['pending', 'processing'].includes(row.status));
 

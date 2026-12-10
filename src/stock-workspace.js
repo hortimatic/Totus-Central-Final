@@ -1,13 +1,12 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import { createStockManagePanel } from './stock-manage-panel.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {tablePagination} from './table-pagination.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import { createStockManagePanel } from './stock-manage-panel.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {tablePagination} from './table-pagination.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import { moneyCents } from './utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = cents => Number.isSafeInteger(cents)
-  ? new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(cents / 100)
-  : '—';
+const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
 const productIcon = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v9"/></svg>';
 const storeIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M9 20v-6h6v6"/><path d="M3 9a2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 5 0 2.5 2.5 0 0 0 3 0"/></svg>';
 

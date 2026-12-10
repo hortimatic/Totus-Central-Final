@@ -1,6 +1,7 @@
-import {esc,csv,download} from '../utils.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {printTpvMarkup} from './documents.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-const money=(value,currency='EUR')=>new Intl.NumberFormat('es-ES',{style:'currency',currency}).format(value/100);
+import {esc,csv,download} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {printTpvMarkup} from './documents.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {moneyCents} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+const money=(value,currency='EUR')=>moneyCents(value,{currency});
 const recordedMoney=(value,currency)=>Number.isSafeInteger(value)?money(value,currency):'Sin dato';
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
 const method=key=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque',voucher:'Vale de descuento'}[key]||key);

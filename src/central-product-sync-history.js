@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {createSyncQueueGateway} from './central-product-sync-client.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {esc,fmtDateTime} from './utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {createSyncQueueGateway} from './central-product-sync-client.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const h=value=>esc(String(value??''));
 const labels={pending:'Pendiente',running:'Comprobando',conflict:'Conflicto: revisar',needs_configuration:'Requiere revisión',uncertain:'Resultado por comprobar',completed:'Comprobado en la web',cancelled:'Envío retirado'};
-const formatDate=iso=>{if(!iso)return '';const d=new Date(iso);return Number.isNaN(d.getTime())?String(iso):d.toLocaleString('es-ES',{timeZone:'Europe/Madrid'});};
+const formatDate=iso=>fmtDateTime(iso,{fallback:'',options:{timeZone:'Europe/Madrid'}});
 export function createCentralProductSyncHistory({rpc,current,actor,canEdit}){
  const queue=createSyncQueueGateway({rpc});
  let state=null,version=0,from='',to='',scope='product';

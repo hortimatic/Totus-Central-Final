@@ -1,8 +1,9 @@
-import {canExceedStock,canSellProduct} from './stock-policy.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {variantDetails} from './catalogue-preferences.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {moneyCents} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {canExceedStock,canSellProduct} from './stock-policy.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {variantDetails} from './catalogue-preferences.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=value=>Number.isSafeInteger(value)?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100):'—';
+const money=value=>Number.isSafeInteger(value)?moneyCents(value):'—';
 export const TPV_COLUMNS=Object.freeze({photo:{label:'Foto',width:64},name:{label:'Nombre',width:220,sort:'name'},
  reference:{label:'Referencia',width:150,sort:'reference'},barcode:{label:'Código de barras',width:150},
  stock:{label:'Existencias',width:100,sort:'stock'},price:{label:'PVP con IVA',width:110,sort:'price'},netPrice:{label:'Precio sin IVA',width:120},

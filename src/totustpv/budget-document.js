@@ -1,5 +1,5 @@
+import {moneyCents as money} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 const date=value=>new Date(value).toLocaleString('es-ES',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 export const budgetStatus=value=>({saved:'Guardado',checkout:'Ticket abierto',sold:'Convertido en venta',cancelled:'Anulado'}[value]||'Estado pendiente');
 function party(value){return [value.company,value.name,value.taxId||value.registration,value.address,value.address2,[value.postcode,value.city,value.country].filter(Boolean).join(' '),value.phone,value.email].filter(Boolean).map(text=>esc(text)).join('<br>');}

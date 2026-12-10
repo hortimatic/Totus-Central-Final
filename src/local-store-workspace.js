@@ -1,11 +1,10 @@
-import {esc} from './utils.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {createCentralStoreData} from './central-store-data.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {centralDefaultCatalogue} from './central-product-adapter.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {saveCentralProduct} from './central-product-save.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {esc,moneyCents as money} from './utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {createCentralStoreData} from './central-store-data.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {centralDefaultCatalogue} from './central-product-adapter.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {saveCentralProduct} from './central-product-save.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 
 const names={sales:['Ventas','venta'],products:['Productos','producto'],customers:['Clientes','cliente'],suppliers:['Proveedores','proveedor'],brands:['Marcas','marca']};
 export const localStoreHost=(kind,external='')=>`<section class="card card-pad" data-local-store-workspace="${kind}"><p role="status">Consultando establecimientos…</p></section>${external?`<details class="card card-pad" style="margin-top:18px"><summary>Webs conectadas y referencias generales</summary>${external}</details>`:''}`;
-const money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(Number(n||0)/100);
 const number=(value,scale=2,signed=false)=>{const text=String(value).trim().replace(',','.');if(!new RegExp('^'+(signed?'-?':'')+'\\d+(?:\\.\\d{1,'+scale+'})?$').test(text))throw Error('Introduce un número válido con hasta '+scale+' decimales.');return Number(text);};
 const field=(label,name,value='',extra='')=>`<label>${label}<input name="${name}" value="${esc(value)}" ${extra}></label>`;
 const attributeFields=pairs=>'<div data-attribute-fields style="grid-column:1/-1">'+pairs.map(([name,value])=>'<div data-attribute-pair class="form-grid">'+field('Atributo','attribute',name,'required')+field('Valor','value',value,'required')+'<button type="button" class="btn secondary" data-remove-attribute>Quitar atributo</button></div>').join('')+'<button type="button" class="btn secondary" data-add-attribute>Añadir atributo</button></div>';

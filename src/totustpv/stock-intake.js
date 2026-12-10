@@ -1,11 +1,12 @@
-import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {printTpvMarkup} from './documents.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {moneyCents} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {printTpvMarkup} from './documents.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel=status=>({pending:'Preparada',processing:'En curso',verified:'Verificada',uncertain:'Pendiente de recuperar',dispatched:'Consultando resultado',cancelled:'Cancelada'}[status]||status);
 export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>false,canReadCost=()=>false,saveProduct=null}){
  let rows=[],reason='',receipts=[],active=null,labels=null,paper='thermal58',epoch=0;
  const hasProductId=product=>typeof product.productId==='string'&&/^[a-f0-9-]{36}$/i.test(product.productId);
- const money=cents=>Number.isSafeInteger(cents)?new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(cents/100):'—';
+ const money=cents=>Number.isSafeInteger(cents)?moneyCents(cents):'—';
  const labelStyle={showName:true,showPrice:true,showReference:false};
  const hasDraft=()=>rows.length>0||reason.trim()!=='';
  const pending=()=>receipts.some(row=>['pending','processing'].includes(row.status));

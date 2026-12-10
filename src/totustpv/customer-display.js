@@ -1,3 +1,4 @@
+import {moneyCents as money} from '../utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 const clean=(value,max=160)=>typeof value==='string'?value.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,max):'';
 const amount=value=>Number.isSafeInteger(value)&&value>=0&&value<=1000000000000?value:null;
 export const CUSTOMER_DISPLAY_DEFAULTS=Object.freeze({enabled:false,showPrices:true,showCustomer:false,color:'#1773c9',fontSize:23});
@@ -29,7 +30,6 @@ export function customerDisplayOptionsHtml(value){const o=customerDisplayOptions
  <label>Color principal<input type="color" name="customer-display-color" value="${o.color}"></label>
  <label>Tamaño de letra<select name="customer-display-fontSize">${Array.from({length:27},(_,i)=>i+14).map(n=>`<option value="${n}" ${n===o.fontSize?'selected':''}>${n}</option>`).join('')}</select></label>
  <p class="small muted">Se abre en otra ventana para colocarla en el segundo monitor. Solo muestra el nombre si tu cuenta tiene acceso a Clientes. No muestra teléfono, dirección, correo ni datos de pago. Al salir se borra y se cierra.</p></fieldset>`;}
-const money=value=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(value/100);
 export function createCustomerDisplay({getState,getOptions,allowed,canShowCustomer=()=>false,openWindow=(...args)=>window.open(...args),onClose=()=>{},clock=()=>Date.now()}){
  let screen=null,timer=null,body=null,signature='',confirmedSince=0;
  const element=(doc,tag,text,className)=>{const node=doc.createElement(tag);if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;};

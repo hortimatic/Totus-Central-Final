@@ -1,7 +1,8 @@
-import {websiteKey,websiteName} from './website-registry.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {websiteKey,websiteName} from './website-registry.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {money as formatMoney} from './utils.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 // Shared configuration and notification rules. No model calls or arbitrary actions.
-import {PRESTASHOP_QUERY_RECIPES,recipeProducts,detailedRecipe,withinDailyWindow} from './prestashop-queries.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
-import {sourceCents} from './prestashop-insights.js?v=3e4eb572e362fc7d067b23f63e08d974846eff4b';
+import {PRESTASHOP_QUERY_RECIPES,recipeProducts,detailedRecipe,withinDailyWindow} from './prestashop-queries.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
+import {sourceCents} from './prestashop-insights.js?v=043d0b239171f18113293c41b2855e09d2f7f40d';
 export const AUTOMATION_RECIPES=[{id:'expense_due',name:'Vencimientos de gastos recurrentes',target:'expenses'},{id:'reminder',name:'Recordatorio personalizado',target:'message'},{id:'online_orders',name:'Nuevos pedidos online',target:'orders'},{id:'sales_summary',name:'Resumen de ventas del periodo',target:'orders'},{id:'missing_ean',name:'Productos sin código EAN',target:'catalog'},...PRESTASHOP_QUERY_RECIPES.filter(r=>r.target)];
 export const PRESTA_AUTOMATION_STORES=['hortimatic','newoldsmok'];
 const string=v=>String(v??'').trim();
@@ -41,7 +42,7 @@ export function prestashopNotice({store,storeName=websiteName(store),order,lines
  const cents=sourceCents(order.total_paid_tax_incl),amount=cents===null?null:cents/100;if(amount===null||!currency||!/^[A-Z]{3}$/.test(currency))throw Error('Importe o moneda del pedido sin verificar.');
  if(!lines.length||lines.some(l=>String(l.id_order)!==String(order.id)))throw Error('Las líneas del pedido no están completas o pertenecen a otro pedido.');
  const person=[customer.firstname,customer.lastname].map(clean).filter(Boolean).join(' ')||[address.firstname,address.lastname].map(clean).filter(Boolean).join(' ');
- const money=new Intl.NumberFormat('es-ES',{style:'currency',currency}).format(amount);
+ const money=formatMoney(amount,{currency});
  const productText=lines.map(l=>{const n=Number(l.product_quantity);if(!/^\d+$/.test(String(l.product_quantity??''))||!Number.isSafeInteger(n)||n<=0)throw Error('Cantidad de producto no verificable.');return '• '+n+' × '+clean(l.product_name)+(l.product_reference?' · '+clean(l.product_reference):'');}).join('\n');
  const link=new URL('https://hortimatic.github.io/Totus-Central/');link.searchParams.set('module','prestashop');link.searchParams.set('ps_store',store);link.searchParams.set('ps_order',String(order.id));link.searchParams.set('ps_date',String(order.date_add).slice(0,10));
  const header='PEDIDO ONLINE · '+clean(storeName)+'\nReferencia: '+clean(order.reference||order.id)+' · #'+order.id+'\nFecha: '+clean(order.date_add)+' · Estado: '+clean(stateName||'#'+order.current_state)+'\nTotal: '+money+' · Pago: '+clean(order.payment||order.module)+'\nCliente: '+(person||'Sin nombre informado')+(customer.email?' · '+clean(customer.email):'')+'\nEntrega: '+[address.address1,address.address2,address.postcode,address.city].map(clean).filter(Boolean).join(' · ')+(address.phone_mobile||address.phone?'\nContacto: '+clean(address.phone_mobile||address.phone):'')+'\n\n';
