@@ -1,29 +1,29 @@
-import {centralPromotionIntent} from './promotions.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {cashSummaryPresentation} from './cash-visibility.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {originalRefundPayments} from './refund-payments.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {offlineBasketCommercial} from './offline-basket-commercial.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {offlineBasketPrices} from './offline-basket-prices.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {createOfflineSourceStore} from './offline-source-store.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
+import {centralPromotionIntent} from './promotions.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {cashSummaryPresentation} from './cash-visibility.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {originalRefundPayments} from './refund-payments.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {offlineBasketCommercial} from './offline-basket-commercial.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {offlineBasketPrices} from './offline-basket-prices.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {createOfflineSourceStore} from './offline-source-store.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 /** Browser adapter: only normal authenticated Central calls. No shop URL,
  * credentials, native commands or privileged client can enter this module.
  * Request IDs survive response loss; financial commands are never auto-retried.
  */
-import {lineName} from './line-name.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {budgetDraft} from './budget-contract.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {saleNote} from './sale-note.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {taxSummary} from './tax-summary.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {parkingExpiry} from './parking-options.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {quotePaymentMethods} from './payment-options.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
-import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=6caa445dd500c35c64e3588adb1d0f9879b38180';
+import {lineName} from './line-name.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {budgetDraft} from './budget-contract.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {saleNote} from './sale-note.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {taxSummary} from './tax-summary.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {parkingExpiry} from './parking-options.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {quotePaymentMethods} from './payment-options.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 const clone=value=>structuredClone(value);
 const ordered=value=>Array.isArray(value)?value.map(ordered):value&&typeof value==='object'?
@@ -68,6 +68,18 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
  function saved(){const raw=storage.getItem(key);if(!raw)return {};need(raw.length<100000,'El registro de solicitudes requiere revisión.');
   const value=JSON.parse(raw);need(value&&typeof value==='object'&&!Array.isArray(value),'Registro de solicitudes no válido.');return value;}
  const scopeKey=()=>JSON.stringify([selected?.connectionId,selected?.shopId,selected?.drawerId,session?.id]);
+ const uncertainScopeKey=()=>JSON.stringify([selected?.storeId,selected?.drawerId,selected?.connectionId,selected?.shopId]);
+ const uncertainFor=(data,scope)=>[...(data['uncertain-sales']?.[scope]||[])];
+ function setUncertain(data,scope,sales){
+  data['uncertain-sales']??={};
+  if(sales.length)data['uncertain-sales'][scope]=sales;
+  else delete data['uncertain-sales'][scope];
+ }
+ function forgetUncertain(id,scope){
+  const data=saved(),sales=uncertainFor(data,scope),remaining=sales.filter(sale=>sale.id!==id);
+  if(remaining.length===sales.length)return;
+  setUncertain(data,scope,remaining);storage.setItem(key,JSON.stringify(data));
+ }
  const budgetScopeKey=()=>JSON.stringify([selected?.connectionId,selected?.shopId,selected?.drawerId]);
  async function operation(kind,payload,requestedId=null){const data=saved(),scope=['budget','barcode'].includes(kind)?budgetScopeKey():scopeKey(),
   fingerprint=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(canonical(payload))))].map(n=>n.toString(16).padStart(2,'0')).join(''),prior=data[kind];
@@ -247,8 +259,8 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
   workspaceOptions:catalogueAdapter?.workspaceOptions,
   async categories(){if(catalogueAdapter){need(canReadCentralCatalogue(),'No tienes acceso al catálogo de esta tienda.');return catalogueAdapter.categories();}const {data}=await cachedRead('categories');need(Array.isArray(data.categories)&&data.has_more===false,'No se han podido consultar todas las categorías de esta tienda.');
    return data.categories.map(r=>({...r,label:r.parentName?r.parentName+' / '+r.name:r.name})).sort((a,b)=>a.label.localeCompare(b.label,'es',{numeric:true}));},
-  async resolveIncident({operationId,reason,settlementReview}){const result=await call('resolve-incident',{reason,settlementReview},operationId);
-   need(result.status==='cancelled','La incidencia sigue pendiente de revisión.');forget('prepare',operationId);forget('submitted-sale',operationId);prepared.delete(operationId);return receipt(result);},
+  async resolveIncident({operationId,reason,settlementReview}){const scope=uncertainScopeKey(),result=await call('resolve-incident',{reason,settlementReview},operationId);
+   need(result.status==='cancelled','La incidencia sigue pendiente de revisión.');forget('prepare',operationId);forget('submitted-sale',operationId);prepared.delete(operationId);forgetUncertain(operationId,scope);return receipt(result);},
   async searchProducts({pricingQuantity=1,search='',page=0,pageSize=20,productId=0,categoryId=0,sortField='name',sortDirection='asc',searchFields,catalogueFilters,variantGroupId=0,inventoryOnly=false,groupVariants=true}={}){need(Number.isSafeInteger(pricingQuantity)&&pricingQuantity>=1&&pricingQuantity<=10000&&(pricingQuantity===1||productId>0&&sortField==='name')&&typeof inventoryOnly==='boolean'&&Number.isSafeInteger(variantGroupId)&&variantGroupId>=0&&variantGroupId<=2147483647&&(productId>0||variantGroupId===0),'Revisa el atributo de ordenación.');const fields=catalogueSearchFields(searchFields),filters=normalizeCatalogueFilters(catalogueFilters),query=catalogueRequest({pricingQuantity,search,page,productId,categoryId,sortField,sortDirection,searchFields:fields,catalogueFilters:filters,variantGroupId,inventoryOnly});
    if(catalogueAdapter&&pricingQuantity===1){need((session?.status==='open'||inventoryOnly||selected)&&selected?.canSell&&canReadCentralCatalogue(),'No tienes acceso al catálogo de esta caja.');return catalogueAdapter.searchProducts({search,page,pageSize,productId,variantGroupId,categoryId,sortField,sortDirection,searchFields:fields,catalogueFilters:filters,groupVariants,inventoryOnly});}
    const origin=canonical([selection(),customer]),requestedAt=Date.now();
@@ -320,16 +332,42 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    if(snapshot&&activeDraft?.id===snapshot.intent.draftId)activeDraft=null;
   },
   leaveUncertainSale(id){
-   forget('prepare',id);forget('submitted-sale',id);prepared.delete(id);localSnapshots.delete(id);activeDraft=null;
-   const data=saved(),list=Array.isArray(data['dismissed-uncertain'])?data['dismissed-uncertain']:[];
-   if(id&&!list.includes(id)){data['dismissed-uncertain']=[...list.slice(-49),id];storage.setItem(key,JSON.stringify(data));}
+   need(selected&&session&&id,'No se encuentra la venta pendiente de esta caja.');
+   const data=saved(),scope=uncertainScopeKey(),sales=uncertainFor(data,scope);
+   // Keep the original operation independently of the next customer's checkout.
+   if(!sales.some(sale=>sale.id===id))sales.push({id,sessionId:session.id});
+   setUncertain(data,scope,sales);
+   for(const kind of ['prepare','submitted-sale'])if(data[kind]?.id===id)delete data[kind];
+   storage.setItem(key,JSON.stringify(data));
+   prepared.delete(id);localSnapshots.delete(id);activeDraft=null;
   },
+  uncertainSales(){return selected?uncertainFor(saved(),uncertainScopeKey()):[];},
   async discardQuote(id){const pending=saved()['submitted-sale'];if(pending?.scope===scopeKey()&&pending.id===id){
    const status=await call('sale-status',{},id);need(status.status==='ready','Este cobro ya se envió. Recupera su resultado antes de continuar.');}
    await releaseDraft();forget('prepare',id);forget('submitted-sale',id);prepared.delete(id);localSnapshots.delete(id);},
-  async pendingSale(){const data=saved(),scope=scopeKey(),dismissed=new Set(Array.isArray(data['dismissed-uncertain'])?data['dismissed-uncertain']:[]);for(const kind of ['submitted-sale','prepare'])if(data[kind]?.scope===scope&&!dismissed.has(data[kind].id))return data[kind].id;
-   let rows;try{rows=await call('history');}catch(error){if(error?.code==='TPV_CONNECTION_UNAVAILABLE')return null;throw error;}return rows.find(row=>['dispatched','uncertain'].includes(row.status)&&!dismissed.has(row.id))?.id||null;},
-  async submit({operationId,payments,approvalId,operatorAcknowledgement:acknowledgement}){const ack=operatorAcknowledgement(acknowledgement,actorId);const quote=prepared.get(operationId);need(quote,'Vuelve a preparar el cobro.');
+  async pendingSale(){
+   const origin=scopeKey(),scope=uncertainScopeKey();
+   const local=saved();
+   for(const kind of ['submitted-sale','prepare'])if(local[kind]?.scope===origin)return local[kind].id;
+   let rows;
+   try{rows=await call('history');}catch(error){if(error?.code==='TPV_CONNECTION_UNAVAILABLE')return null;throw error;}
+   if(origin!==scopeKey())return null;
+   const data=saved(),legacy=Array.isArray(data['dismissed-uncertain'])?data['dismissed-uncertain']:[];
+   const sales=uncertainFor(data,scope);
+   const pending=rows.filter(row=>['dispatched','uncertain'].includes(row.status));
+   const migrated=pending.filter(row=>legacy.includes(row.id)&&!sales.some(sale=>sale.id===row.id));
+   const resolved=new Set(rows.filter(row=>['confirmed','cancelled'].includes(row.status)).map(row=>row.id));
+   const kept=sales.filter(sale=>!resolved.has(sale.id));
+   if(migrated.length||kept.length!==sales.length){
+    const imported=new Set(migrated.map(row=>row.id));
+    const updated=[...kept,...migrated.map(row=>({id:row.id,sessionId:session.id}))];
+    setUncertain(data,scope,updated);
+    if(imported.size)data['dismissed-uncertain']=legacy.filter(id=>!imported.has(id));
+    storage.setItem(key,JSON.stringify(data));
+   }
+   return pending.find(row=>!sales.some(sale=>sale.id===row.id)&&!legacy.includes(row.id))?.id||null;
+  },
+  async submit({operationId,payments,approvalId,operatorAcknowledgement:acknowledgement}){const scope=uncertainScopeKey(),ack=operatorAcknowledgement(acknowledgement,actorId);const quote=prepared.get(operationId);need(quote,'Vuelve a preparar el cobro.');
    need(payments.every(row=>row.method==='cash'||['card','bizum','transfer','cheque'].includes(row.method)&&row.simulatedAccepted===true),'Confirma que has recibido el cobro externo.');
    const allocations=payments.map(row=>({id:row.method,method:row.method,amountCents:row.amountCents,
     ...(row.reference===undefined?{}:{reference:paymentReference(row.reference)}),
@@ -337,11 +375,11 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    const request={allocations,confirmation:{operationId,totalCents:quote.totalCents,currency:quote.currency,accepted:true,...(ack?{operatorAcknowledgement:ack}:{})}};
    need(await operation('submitted-sale',request,operationId)===operationId,'Hay otro cobro pendiente de recuperar.');
    const change=payments.filter(row=>row.method==='cash').reduce((n,row)=>n+row.receivedCents-row.amountCents,0);
-   try{const result=await call('submit',{payments:approvalId?{...request,confirmation:{...request.confirmation,approvalId}}:request},operationId);if(result.status==='confirmed'){forget('prepare',operationId);forget('submitted-sale',operationId);localSnapshots.delete(operationId);activeDraft=null;catalogueAdapter?.invalidateCatalogue?.();}
+   try{const result=await call('submit',{payments:approvalId?{...request,confirmation:{...request.confirmation,approvalId}}:request},operationId);if(result.status==='confirmed'){forget('prepare',operationId);forget('submitted-sale',operationId);forgetUncertain(operationId,scope);localSnapshots.delete(operationId);activeDraft=null;catalogueAdapter?.invalidateCatalogue?.();}
     return receipt(result,{totalCents:quote.totalCents,changeCents:change});
    }catch(error){if(['TPV_ACTION_APPROVAL_REQUIRED','TPV_APPROVAL_INVALID'].includes(error.code))throw error;return receipt({id:operationId,status:'uncertain',totalCents:quote.totalCents},{changeCents:change}); }
   },
-  async recover({operationId}){let status;try{status=await call('sale-status',{},operationId);}catch(error){const requests=saved();if((error.code||error.message)==='TPV_OPERATION_NOT_FOUND'&&requests.prepare?.scope===scopeKey()&&requests.prepare.id===operationId&&!(requests['submitted-sale']?.scope===scopeKey()&&requests['submitted-sale'].id===operationId)){forget('prepare',operationId);throw Error('La preparación anterior no llegó a generar una venta. Vuelve al ticket para calcularla de nuevo.');}throw error;}
+  async recover({operationId}){const scope=uncertainScopeKey();let status;try{status=await call('sale-status',{},operationId);}catch(error){const requests=saved();if((error.code||error.message)==='TPV_OPERATION_NOT_FOUND'&&requests.prepare?.scope===scopeKey()&&requests.prepare.id===operationId&&!(requests['submitted-sale']?.scope===scopeKey()&&requests['submitted-sale'].id===operationId)){forget('prepare',operationId);throw Error('La preparación anterior no llegó a generar una venta. Vuelve al ticket para calcularla de nuevo.');}throw error;}
    if(status.status==='ready'){
     taxSummary(status);
     need(status.canSubmit!==false,'Este cobro lo preparó otro operador. No vuelvas a cobrarlo.');
@@ -349,7 +387,7 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
     if(status.localSnapshot){const expected=commercialFromExpected(status.localSnapshot.expected);need(expected.totalCents===status.totalCents&&expected.currency===status.currency,'El ticket recuperado no coincide con su cálculo.');localSnapshots.set(operationId,{expected,intent:clone(status.localSnapshot.intent),scope:scopeKey()});}
     prepared.set(operationId,status);return receipt(status,{payment:status,draft:activeDraft});}
    const result=['confirmed','cancelled'].includes(status.status)?status:await call('recover',{},operationId);
-   if(['confirmed','cancelled'].includes(result.status)){forget('prepare',operationId);forget('submitted-sale',operationId);activeDraft=null;if(result.status==='confirmed')catalogueAdapter?.invalidateCatalogue?.();}
+   if(['confirmed','cancelled'].includes(result.status)){forget('prepare',operationId);forget('submitted-sale',operationId);forgetUncertain(operationId,scope);activeDraft=null;if(result.status==='confirmed')catalogueAdapter?.invalidateCatalogue?.();}
    return receipt(result,{totalCents:status.totalCents,...(status.totalTaxExclCents===undefined?{}:{totalTaxExclCents:status.totalTaxExclCents})});},
   async drafts(){return call('drafts');},
   async budgets(query={}){return call('budgets',{query});},
