@@ -439,3 +439,8 @@ details.field-help>[role="note"]{
 .totus-table-pagination,.totus-table-pagination-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .totus-table-pagination-nav label{margin:0}
 .totus-table-pagination-nav button{white-space:nowrap}
+
+#content .expense-suppliers-toolbar .search{flex:1 1 min(100%,220px)}
+@media(max-width:600px){
+ #content .expense-suppliers-toolbar .search{flex-basis:100%}
+}

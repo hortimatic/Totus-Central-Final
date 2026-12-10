@@ -1,25 +1,25 @@
-import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
+import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=ca3b7867cd334997b585222408378f8a19420060';
 
-import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {websiteName} from './website-registry.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {concurrentRead} from './concurrent-read.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
+import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {websiteName} from './website-registry.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {concurrentRead} from './concurrent-read.js?v=ca3b7867cd334997b585222408378f8a19420060';
 
-import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {enhanceProductSelects} from './productos-controls.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {approximateOrderMargin} from './prestashop-margin.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {listPage} from './prestashop-list-page.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {tablePagination} from './table-pagination.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {interfaceIcon} from './interface-icons.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
-import {fieldHelp} from './components.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
+import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {enhanceProductSelects} from './productos-controls.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {approximateOrderMargin} from './prestashop-margin.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {listPage} from './prestashop-list-page.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {tablePagination} from './table-pagination.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {interfaceIcon} from './interface-icons.js?v=ca3b7867cd334997b585222408378f8a19420060';
+import {fieldHelp} from './components.js?v=ca3b7867cd334997b585222408378f8a19420060';
 
-import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=6d69822add9b917e8e6eb8abdc7e10cacf65b13a';
+import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=ca3b7867cd334997b585222408378f8a19420060';
 const tabs=[['summary','Resumen'],['orders','Pedidos y ventas'],['queries','Consultas']];
 const labels={id:'ID',id_product:'Producto',id_product_attribute:'Variante',quantity:'Existencias',physical_quantity:'Unidades',sign:'Signo',date_add:'Fecha',id_stock_mvt_reason:'Motivo',id_employee:'Empleado',id_order:'Pedido',id_supply_order:'Pedido proveedor',id_shop:'Tienda origen'};
 const amount=(value,code=null)=>{const cents=sourceCents(typeof value==='number'&&Number.isFinite(value)?value.toFixed(2):value);if(cents===null)return 'Sin importe válido';try{return code?new Intl.NumberFormat('es-ES',{style:'currency',currency:code}).format(cents/100):new Intl.NumberFormat('es-ES').format(cents/100)+' · moneda sin verificar';}catch{return 'Moneda no válida';}};
