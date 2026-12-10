@@ -3,9 +3,9 @@
  * endpoint and must never be wired directly to browser-supplied dependencies.
  * No in-memory production ledger, built-in transport retry or POSTPV dependency.
  */
-import {assertSameCheckoutScope, remoteOrderKey} from './context.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
-import {paymentSummary, verifyRemoteSale} from './model.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
-import {nativePaymentPlan,verifyNativePaymentBreakdown} from './server/payment-readback.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {assertSameCheckoutScope, remoteOrderKey} from './context.js?v=3f58f18ca7a9d93bf0f277cedbfd2954c6a78827';
+import {paymentSummary, verifyRemoteSale} from './model.js?v=3f58f18ca7a9d93bf0f277cedbfd2954c6a78827';
+import {nativePaymentPlan,verifyNativePaymentBreakdown} from './server/payment-readback.js?v=3f58f18ca7a9d93bf0f277cedbfd2954c6a78827';
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const positive = value => Number.isSafeInteger(value) && value > 0;
@@ -122,16 +122,17 @@ export function createCheckoutService({authorize, ledger, native, settlements, n
       dispatched.orderId = response.orderId;
       await ledger.rememberRemote({scope,operationId:record.id,revision:record.revision,token:claim.token,
         orderId:response.orderId,remoteKey:remoteOrderKey(scope,response.orderId)});
-    } catch {
+    } catch (error) {
       // A POST may have succeeded without a readable response. Only GET recovery
       // follows, including when the first checkpoint failed after success.
+      try { console.error('totus-tpv dispatch error:', safeReason(error)); } catch {}
     }
     return reconcileRecord(scope,dispatched,claim.token);
   }
 
   async function reconcile(command) {
     const {scope,record} = await load(command,'reconcile');
-    if (record.status === 'confirmed') return result(record);
+    if (['confirmed','cancelled'].includes(record.status)) return result(record);
     requireValue(['dispatched','uncertain'].includes(record.status), 'TPV_RECONCILIATION_NOT_REQUIRED');
     // No call to submitOrderOnce or settlement creation on this path.
     return reconcileRecord(scope,record);

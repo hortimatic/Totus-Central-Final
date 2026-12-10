@@ -1,5 +1,5 @@
-import {esc,fmtDateTime,money} from './utils.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
-import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=8c9714a4fcaf1509926d84a4d5982d1c0caf11c6';
+import {esc,fmtDateTime,money} from './utils.js?v=3f58f18ca7a9d93bf0f277cedbfd2954c6a78827';
+import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=3f58f18ca7a9d93bf0f277cedbfd2954c6a78827';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
