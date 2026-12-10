@@ -1,8 +1,8 @@
-import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel} from './column-settings.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
-import {attachProductTableLayout} from './productos-table-layout.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
-import {esc,money,isoToday} from './utils.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
-import {EXPENSE_FREQUENCIES,expenseForecast,recurringExpenseInput} from './recurring-expenses.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
-import {confirmProductDialog} from './productos-dialogs.js?v=ed7ba4142b10bac8ad45b3dad3a06efc2d8d0023';
+import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel} from './column-settings.js?v=35794e3ca251394ab8bb197e063e494a6c9fee3c';
+import {attachProductTableLayout} from './productos-table-layout.js?v=35794e3ca251394ab8bb197e063e494a6c9fee3c';
+import {esc,money,isoToday} from './utils.js?v=35794e3ca251394ab8bb197e063e494a6c9fee3c';
+import {EXPENSE_FREQUENCIES,expenseForecast,recurringExpenseInput} from './recurring-expenses.js?v=35794e3ca251394ab8bb197e063e494a6c9fee3c';
+import {confirmProductDialog} from './productos-dialogs.js?v=35794e3ca251394ab8bb197e063e494a6c9fee3c';
 export function createRecurringExpensesUI({rpc,actor,can,stores=()=>[],suppliers=()=>[],onAutomations=()=>{},notify=()=>{}}){
  let removeLayout=()=>{},saveChain=Promise.resolve();
  let root=null,owner=null,generation=0,rows=[],busy=false,dirty=false,query='',store='',page=1,size=20,layout={columns:['title','supplier_name','store_name','due_on','amount_cents','status'],widths:{},sort:'due_on',direction:'asc'},status='';

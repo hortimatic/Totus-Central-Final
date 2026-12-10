@@ -31,3 +31,12 @@ export function hidePasswords(root){
   input.type='password';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Mostrar contraseña');
  }
 }
+export function authRecoveryKind(href){
+ try{
+  const url=new URL(href);
+  const hashType=new URLSearchParams((url.hash||'').replace(/^#/,'')).get('type');
+  const queryType=url.searchParams.get('type');
+  const kind=hashType||queryType||'';
+  return kind==='invite'||kind==='recovery'?kind:null;
+ }catch{return null;}
+}
