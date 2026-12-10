@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {createSyncQueueGateway} from './central-product-sync-client.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
+import {esc} from './utils.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {createSyncQueueGateway} from './central-product-sync-client.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
 const h=value=>esc(String(value??''));
 const labels={pending:'Pendiente',running:'Comprobando',conflict:'Conflicto: revisar',needs_configuration:'Requiere revisión',uncertain:'Resultado por comprobar',completed:'Comprobado en la web',cancelled:'Envío retirado'};
 const formatDate=iso=>{if(!iso)return '';const d=new Date(iso);return Number.isNaN(d.getTime())?String(iso):d.toLocaleString('es-ES',{timeZone:'Europe/Madrid'});};

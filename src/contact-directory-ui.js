@@ -1,17 +1,17 @@
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {openContactAddresses} from './contact-address-ui.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {esc,csv,download} from './utils.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {createDirectorySession} from './contact-directory-session.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {attachProductTableLayout} from './productos-table-layout.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {openTableViewProfiles} from './table-view-profiles.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {tablePagination} from './table-pagination.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {openContactAddresses} from './contact-address-ui.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {esc,csv,download} from './utils.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {createDirectorySession} from './contact-directory-session.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {attachProductTableLayout} from './productos-table-layout.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {openTableViewProfiles} from './table-view-profiles.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {tablePagination} from './table-pagination.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
 
 export function directoryPageHtml(kind,local){
  return '<section class="directory-workspace" data-directory-root data-directory-kind="'+kind+'"><nav class="directory-sources" aria-label="Origen del directorio">'+WEBSITE_CHOICES.map(s=>'<button type="button" data-directory-source="'+esc(s.key)+'" aria-pressed="false">'+esc(s.name)+'</button>').join('')+''+(kind==='clientes'?'<button type="button" data-directory-source="both" aria-pressed="false">Ambas tiendas</button>':'')+'</nav><details class="directory-internal-tools"><summary>Opciones del directorio</summary><button type="button" class="btn secondary" data-directory-source="local" aria-pressed="false">Referencias internas de Totus</button><p class="small muted">Datos internos utilizados por Gastos, Facturación y los estudios de Precio.</p></details><div data-directory-local>'+local+'</div><div data-directory-shop hidden></div></section>';
@@ -55,9 +55,13 @@ export function createContactDirectoryUI({rpc,invoke,actor,can,confirm=async()=>
  function cell(row,key){
   if(source==='both'&&key==='id')return esc(row.id)+'<small class="directory-shop-label">'+esc(shopLabel(row._shop))+'</small>';
   if(key==='name'&&['marcas','proveedores'].includes(kind)){
-   const origin=storeWebsites.get(row._shop||source)?.origin||WEBSITE_CHOICES.find(s=>s.key===(row.__sourceWebsite||source))?.origin||'',folder=kind==='marcas'?'m':'su',id=String(row.__native?.source_id||row.id);
-   const logo=/^[1-9][0-9]*$/.test(id)&&origin?origin+'/img/'+folder+'/'+id+'.jpg':'';
-   return '<span class="directory-identity">'+(logo?'<span class="directory-logo"><img src="'+esc(logo)+'" alt="Logo de '+esc(directoryText(row.name,languageId))+'" loading="lazy" decoding="async"><span class="directory-logo-fallback" hidden>Sin logo</span></span>':'')+'<span>'+esc(directoryText(row.name,languageId))+'</span></span>';
+   const origin=storeWebsites.get(row._shop||source)?.origin||WEBSITE_CHOICES.find(s=>s.key===(row.__sourceWebsite||source))?.origin||'';
+   const declared=row.logo_url||row.__native?.details?.logo_url;
+   let logo='';
+   if(typeof declared==='string'&&origin){
+    try{const url=new URL(declared,origin);if(url.protocol==='https:'&&url.origin===origin&&!url.username&&!url.password)logo=url.href;}catch{}
+   }
+   return '<span class="directory-identity">'+(logo?'<span class="directory-logo"><img src="'+esc(logo)+'" alt="Logo de '+esc(directoryText(row.name,languageId))+'" loading="lazy" decoding="async"><span class="directory-logo-fallback" hidden>Sin logo</span></span>':'<span class="directory-logo" aria-hidden="true"><span class="directory-logo-fallback">Sin logo</span></span>')+'<span>'+esc(directoryText(row.name,languageId))+'</span></span>';
   }
   const value=row[key];if(value==='')return '—';if(value===undefined||value===null)return !row.fromCentralSnapshot&&['orders','spent','margin','products'].includes(key)?'<button type="button" class="directory-inline-link" data-directory-related="'+esc(rowKey(row))+'" title="Consultar los registros asociados y calcular sus cifras en esta tienda">'+(key==='products'?'Consultar productos':key==='orders'?'Consultar pedidos':'Calcular')+'</button>':'—';
   if(['active','is_guest','newsletter','optin','custom'].includes(key))return '<span class="badge '+(String(value)==='1'?'ok':'')+'">'+(String(value)==='1'?'Sí':'No')+'</span>';

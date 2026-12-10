@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
-import {formatProductImportPrice} from './product-url-import.js?v=6313fa6711565e97a4e74513bf39380fb4457aad';
+import {esc} from './utils.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {formatProductImportPrice} from './product-url-import.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -501,6 +501,12 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   return xs.flatMap(x=>ys.map(y=>clampPos(x,y))).filter(fits).sort((a,b)=>distance(a)-distance(b))[0]||pos;
  }
 
+ function setPanelPosition(x,y){
+  // El desenfoque de la cabecera crea un bloque de referencia para position:fixed.
+  const parent=panel.offsetParent,rect=parent?.getBoundingClientRect();
+  panel.style.left=(x-(rect?rect.left+parent.clientLeft-parent.scrollLeft:0))+'px';
+  panel.style.top=(y-(rect?rect.top+parent.clientTop-parent.scrollTop:0))+'px';
+ }
  function positionElements(overridePos=null){
   if(!fab)return;
   const compact=compactLauncher();
@@ -584,8 +590,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     x=Math.max(left,Math.min(right-pw,prefX));
     y=Math.max(top,Math.min(bottom-ph,bottom-ph));
    }
-   panel.style.left=Math.max(left,x)+'px';
-   panel.style.top=Math.max(top,y)+'px';
+   setPanelPosition(Math.max(left,x),Math.max(top,y));
   }
  }
 
@@ -1309,7 +1314,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     const nw=Math.min(960,R-L),nh=Math.min(1000,B-T);
     if(dir.includes('w'))L=R-nw;
     if(dir.includes('n'))T=B-nh;
-    panel.style.left=L+'px';panel.style.top=T+'px';
+    setPanelPosition(L,T);
     panel.style.width=nw+'px';panel.style.height=nh+'px';
     panel.style.maxWidth=nw+'px';panel.style.maxHeight=nh+'px';
    };
