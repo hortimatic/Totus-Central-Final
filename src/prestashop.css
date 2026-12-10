@@ -1,4 +1,4 @@
-@import url("./table-view-profiles.css?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01");
+@import url("./table-view-profiles.css?v=b19a82a19bfff5d85a6c940d630dd38339093ee7");
 /* PrestaShop workspace: composition follows the approved Stitch reference.
    Personal colours, borders, radii and spacing remain user preferences. */
 .ps-workspace{display:grid;gap:16px;min-width:0;color:var(--ink)}
@@ -238,3 +238,11 @@
 #salesRoot .sales-detail-dialog>header h3{margin:0;overflow-wrap:anywhere}
 #salesRoot .sales-detail-body{overflow:auto;overscroll-behavior:contain;min-height:0}
 #salesRoot .sales-detail-dialog .sales-order-detail{position:static;width:100%;margin:0;border-radius:0;overflow-wrap:anywhere}
+
+/* Controles de Ventas en pantallas estrechas. */
+@media(max-width:600px){
+ #app #salesRoot .ps-tabs{max-width:100%;min-width:0;box-sizing:border-box;flex-wrap:wrap}
+ #app #salesRoot .ps-tabs>button{flex:1 1 98px;min-width:0}
+ #app #salesRoot .sales-period-tabs{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+ #app #salesRoot .sales-period-tabs>button{white-space:nowrap;overflow:visible}
+}

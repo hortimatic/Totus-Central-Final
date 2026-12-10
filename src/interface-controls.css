@@ -444,3 +444,11 @@ details.field-help>[role="note"]{
 @media(max-width:600px){
  #content .expense-suppliers-toolbar .search{flex-basis:100%}
 }
+
+/* El rol del usuario queda al lado de Editar al desplazar la tabla. */
+@media(max-width:640px){
+ #content .admin-users-page .data-table :is(th,td):last-child{position:static;box-shadow:none}
+ #content .tasks-view-switch .btn{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+ #content .tasks-view-switch{flex-wrap:wrap}
+}
+#content .documents-pagination{padding-inline:12px}

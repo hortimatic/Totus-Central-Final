@@ -524,3 +524,12 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
 
 .totus-tpv .tpv-ticket-cols-btn{min-width:32px}
 .totus-tpv :is([data-tpv-remove],[data-tpv-tender],[data-tpv-tender-exact]){min-width:32px;min-height:32px}
+
+/* Controles y fichas de Stock en la pantalla de un teléfono. */
+@media(max-width:480px){
+ .totus-stock-module .tpv-stock-heading-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+ .totus-stock-module .tpv-stock-heading-actions label{min-width:0;width:100%}
+ .totus-stock-module .tpv-stock-heading-actions select{width:100%;max-width:100%}
+ .totus-stock-module .tpv-stock-heading-actions .tpv-stock-new-btn{justify-self:start}
+ .totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-grid{grid-template-columns:minmax(0,1fr)!important}
+}

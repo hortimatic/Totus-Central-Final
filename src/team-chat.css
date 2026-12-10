@@ -446,3 +446,13 @@
 .team-chat .chat-readonly-tools .chat-menu-panel{top:auto;bottom:calc(100% + 6px);right:0;left:auto}
 .team-chat.chat-sidebar-collapsed .chat-current-label{display:none}
 .team-chat .chat-view-tabs>.btn{min-height:25px;padding:3px 4px}
+
+/* Los filtros mantienen las etiquetas completas en la barra lateral. */
+#app #teamChatRoot .team-chat .chat-view-tabs{grid-template-columns:repeat(2,minmax(0,1fr));min-width:0}
+#app #teamChatRoot .team-chat .chat-view-tabs>.btn{white-space:nowrap;overflow:visible;text-overflow:clip;min-width:0;padding-inline:4px}
+@media(min-width:1200px){
+ #app #teamChatRoot .team-chat .chat-view-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto}
+ #app #teamChatRoot .team-chat .chat-view-tabs>.btn{flex:0 0 auto}
+}
+#app #teamChatRoot .team-chat .chat-messages .empty,
+#app #teamChatRoot .team-chat .chat-messages .empty>strong{color:var(--ink,#172033)}

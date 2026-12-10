@@ -1,8 +1,8 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import { createStockManagePanel } from './stock-manage-panel.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {tablePagination} from './table-pagination.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import { createStockManagePanel } from './stock-manage-panel.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {tablePagination} from './table-pagination.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents)
@@ -519,17 +519,17 @@ export function createStockWorkspace({
 
   function readSortedSessionCache(cacheKey) {
     try {
-      const raw = globalThis.sessionStorage?.getItem?.(`totus_stock_sorted_${cacheKey}`);
+      const raw = globalThis.sessionStorage?.getItem?.(`totus_stock_sorted_v2_${cacheKey}`);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.items) && Date.now() - (parsed.at || 0) < 180000) return parsed;
+      if (parsed && Array.isArray(parsed.items) && parsed.items.length === parsed.total && Date.now() - (parsed.at || 0) < 180000) return parsed;
     } catch {}
     return null;
   }
 
   function writeSortedSessionCache(cacheKey, value) {
     try {
-      globalThis.sessionStorage?.setItem?.(`totus_stock_sorted_${cacheKey}`, JSON.stringify({ at: Date.now(), items: value.items, total: value.total }));
+      globalThis.sessionStorage?.setItem?.(`totus_stock_sorted_v2_${cacheKey}`, JSON.stringify({ at: Date.now(), items: value.items, total: value.total }));
     } catch {}
   }
 
@@ -538,6 +538,7 @@ export function createStockWorkspace({
     const all = [...firstRes.items];
     const total = firstRes.total;
     const maxPages = categoryId > 0 || search.trim() ? Math.min(30, Math.ceil(total / 50)) : Math.min(10, Math.ceil(total / 50));
+    if (maxPages * 50 < total) return null;
     for (let p = 1; p < maxPages; p += 2) {
       if (run !== generation || selectedStoreId !== storeId) return null;
       const batch = [];
@@ -547,7 +548,8 @@ export function createStockWorkspace({
     }
     if (run !== generation || selectedStoreId !== storeId) return null;
     all.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || ''));
-    const cached = { items: all, total: all.length };
+    if (all.length !== total) return null;
+    const cached = { items: all, total };
     sortedStockCache.set(cacheKey, cached);
     writeSortedSessionCache(cacheKey, cached);
     return cached;
@@ -582,9 +584,15 @@ export function createStockWorkspace({
         return;
       }
       const first = await searchProducts({ page: 0, pageSize: 50 });
-      cached = await warmSortedStockCache(cacheKey, selectedStoreId, first) || { items: first.items, total: first.total };
-      totalProducts = cached.total;
-      products = cached.items.slice(page * size, (page + 1) * size);
+      cached = await warmSortedStockCache(cacheKey, selectedStoreId, first);
+      if(cached){
+        totalProducts = cached.total;
+        products = cached.items.slice(page * size, (page + 1) * size);
+      }else{
+        const result = await searchProducts();
+        products = result.items;
+        totalProducts = result.total;
+      }
       prefetchVisibleVariants(products);
       return;
     }

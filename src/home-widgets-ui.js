@@ -1,26 +1,26 @@
-import {fieldHelp} from './components.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {productDisplayId} from './record-identifiers.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {inicio as renderHomeSources} from './pages/main.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {readPool} from './read-pool.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {fieldHelp} from './components.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {productDisplayId} from './record-identifiers.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {inicio as renderHomeSources} from './pages/main.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {readPool} from './read-pool.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {nextOpeningSummary} from './home-openings-view.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {state,getFilters} from './state.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {esc,money} from './utils.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {storeConnection} from './prestashop-readonly.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {productPhoto} from './productos-catalog.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {centralProductRecord} from './central-product-adapter.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
-import {archiveAccepted} from './historical-acceptance.js?v=0ad7f36b5cf8cc274c0a00fb453ad72859220f01';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {nextOpeningSummary} from './home-openings-view.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {state,getFilters} from './state.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {esc,money} from './utils.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {storeConnection} from './prestashop-readonly.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {productPhoto} from './productos-catalog.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {centralProductRecord} from './central-product-adapter.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
+import {archiveAccepted} from './historical-acceptance.js?v=b19a82a19bfff5d85a6c940d630dd38339093ee7';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -153,7 +153,14 @@ function prestashopChart(w,read){
  const monday=date=>minusDays(date,(new Date(date+'T12:00:00Z').getUTCDay()+6)%7);
  const keyFor=date=>group==='hours'?date.slice(11,13):group==='days'?date.slice(0,10):group==='weeks'?monday(date.slice(0,10)):date.slice(0,7);
  const bins=new Map();
- for(const row of valid){
+ const nativeDays=measured==='sales'&&group!=='hours'&&read.native&&Array.isArray(read.native.series)
+  ? read.native.series.filter(row=>row.date>=from&&row.date<=to):null;
+ const daySeriesComplete=nativeDays&&nativeDays.every(row=>Number.isSafeInteger(row.salesCents))&&
+  nativeDays.reduce((sum,row)=>sum+row.salesCents,0)===read.native.salesCents-read.native.refundCents;
+ if(daySeriesComplete){
+  for(const row of nativeDays){const key=keyFor(row.date);bins.set(key,(bins.get(key)||0)+row.salesCents);}
+ }
+ for(const row of daySeriesComplete?[]:valid){
   const date=String(row.date_add||''),key=keyFor(date);
   if(group==='hours'&&!/^(0\d|1\d|2[0-3])$/.test(key))continue;
   if(group!=='hours'&&!/^\d{4}-\d{2}(-\d{2})?$/.test(key))continue;

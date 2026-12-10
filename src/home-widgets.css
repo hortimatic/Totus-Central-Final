@@ -797,3 +797,9 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
 @media(max-width:600px){
  #content .dashboard-page.home-edit-mode .home-dashboard-toolbar{position:static}
 }
+
+/* En edición móvil el selector de tienda dispone de una fila completa. */
+@media(max-width:600px){
+ #content .dashboard-page.home-edit-mode .home-widget-header .home-widget-scope:has(select){order:1;flex:0 0 100%;max-width:100%;margin-inline:0}
+ #content .dashboard-page.home-edit-mode .home-widget-header .home-widget-scope select{width:100%;max-width:100%}
+}
