@@ -93,7 +93,7 @@ import {PERMISSION_MODULES,PERMISSION_ACTIONS,PERMISSION_HELP,permissionsFor,rol
 import {state,isAdmin,isManager,getFilters,patchFilters,setRoute,getView,setView,resetView,resetSessionData} from './state.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 import {sb,select,accountDocumentPage,login,logout,recover,loadCore,reloadStorageUsage,resetStorageUsageSession,reloadAudit,invalidateAuditReads,rpc,insert,update,remove,invokeTeam,invokeRecovery,upload,signedUrl,downloadFile,removeFile,completeDocumentRemoval} from './api.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 
-import {renderers,invoiceLineRow,expenseLineRow,invoicePreview,sourceClosingRecordHtml,openingDrawerCash,homeStorageAlertHtml,homeStorageMetricsHtml} from './pages/main.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {renderers,invoiceLineRow,expenseLineRow,invoicePreview,sourceClosingRecordHtml,openingDrawerCash,homeStorageAlertHtml,homeStorageMetricsHtml} from './pages/main.js?v=cb33cad421b2b9cf1b4e255afb5f1908d4d94f05';
 import {setHeader,closeModal,confirmAction,toast,modal,btn,formField,selectField,table} from './components.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 import {$,monthRange,n,isoToday,fmtDate,esc,download,csv,money} from './utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 import {parseDecimal,closingIncomeAmount,expenseCostAmount,quickPriceStudy,validateExpensePayment,validateExpenseLineAmounts,validateExpenseClassification,validateInvoiceSettlement,issuedDocumentFileLocked} from './calculations.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
