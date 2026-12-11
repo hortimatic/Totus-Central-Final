@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
-import {WEBSITE_CHOICES} from './website-registry.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
-import {normalizeProductImage} from './productos-image-editor.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
-import {validateProductDraft} from './product-import-validate.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {esc} from './utils.js?v=56b33d1b2242dcb39af6c8486070954fccc889bb';
+import {WEBSITE_CHOICES} from './website-registry.js?v=56b33d1b2242dcb39af6c8486070954fccc889bb';
+import {normalizeProductImage} from './productos-image-editor.js?v=56b33d1b2242dcb39af6c8486070954fccc889bb';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=56b33d1b2242dcb39af6c8486070954fccc889bb';
+import {validateProductDraft} from './product-import-validate.js?v=56b33d1b2242dcb39af6c8486070954fccc889bb';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=56b33d1b2242dcb39af6c8486070954fccc889bb';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=56b33d1b2242dcb39af6c8486070954fccc889bb';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1477,16 +1477,17 @@ function mountOdooCard(container, options = {}) {
           state.tags = [];
           state.description = '';
           state.descriptionShort = '';
-          state.priceGross = '';
-          state.priceNet = '';
-          state.costNet = '';
-          state.weight = '';
-          state.width = '';
-          state.height = '';
-          state.depth = '';
+          state.priceGross = 0;
+          state.priceNet = 0;
+          state.costNet = 0;
+          state.weight = 0;
+          state.width = 0;
+          state.height = 0;
+          state.depth = 0;
           state.variants = [];
           state.images = [];
           state.variantImages = {};
+          state.suppliers = [];
         }
         state.status = 'Campos limpiados.';
         state.statusKind = '';
