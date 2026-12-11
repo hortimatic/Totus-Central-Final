@@ -1,5 +1,5 @@
-import {customerSettings,configuredCustomerFields,CUSTOMER_FORM_FIELDS} from './customer-settings.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
-import {directoryText} from '../contact-directory-core.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
+import {customerSettings,configuredCustomerFields,CUSTOMER_FORM_FIELDS} from './customer-settings.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
+import {directoryText} from '../contact-directory-core.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const option=(row,value)=>`<option value="${esc(row.id)}" ${String(row.id)===String(value)?'selected':''}>${esc(directoryText(row.name))}</option>`;
 export function createTpvCustomerPanel({adapter,can,onSelect,onStatus,confirmDiscard=async()=>false,settings=()=>customerSettings(),onPrintCard=null}){
