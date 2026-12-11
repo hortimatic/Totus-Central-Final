@@ -1,5 +1,5 @@
-import {moneyCents as money} from '../utils.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {cashTenderPreview} from './model.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
+import {moneyCents as money} from '../utils.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {cashTenderPreview} from './model.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /** Presentation of the verified total and existing tender calculation; no allocation writes. */
 export function tenderSummaryHtml({totalCents,cashPartCents,receivedCents,discountCents=0,externalLabel='Tarjeta'}){

@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {WEBSITE_CHOICES} from './website-registry.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {normalizeProductImage} from './productos-image-editor.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {validateProductDraft} from './product-import-validate.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
+import {esc} from './utils.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {WEBSITE_CHOICES} from './website-registry.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {normalizeProductImage} from './productos-image-editor.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {validateProductDraft} from './product-import-validate.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1456,7 +1456,39 @@ function mountOdooCard(container, options = {}) {
         state.importRefUsed = null;
         state.importReview = null;
         state.importReferenceId = '';
-        state.status = 'Campos de importación limpiados.';
+        state.importApplied = false;
+        state.importPicks = null;
+        state.pendingUrlImport = null;
+        if (!initialProduct) {
+          state.name = '';
+          state.slug = '';
+          state.metaTitle = '';
+          state.metaDescription = '';
+          state.shortIndexTitle = '';
+          state.reference = '';
+          state.ean = '';
+          state.mpn = '';
+          state.upc = '';
+          state.isbn = '';
+          state.brandId = '';
+          state.supplierId = '';
+          state.defaultCategory = '';
+          state.categories = [];
+          state.tags = [];
+          state.description = '';
+          state.descriptionShort = '';
+          state.priceGross = '';
+          state.priceNet = '';
+          state.costNet = '';
+          state.weight = '';
+          state.width = '';
+          state.height = '';
+          state.depth = '';
+          state.variants = [];
+          state.images = [];
+          state.variantImages = {};
+        }
+        state.status = 'Campos limpiados.';
         state.statusKind = '';
         render();
         return;

@@ -1,7 +1,7 @@
-import {selectReportData,isReportDate} from './report-period.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {informationalTaxPayments} from './payment-information.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
-import {esc,money,fmtDate} from './utils.js?v=fb870673218bafab1e1c1de6d94ff51974d4cf19';
+import {selectReportData,isReportDate} from './report-period.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {informationalTaxPayments} from './payment-information.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
+import {esc,money,fmtDate} from './utils.js?v=257fddda5b25e8bd7367063e6d84de5ded65579d';
 export function activitySeries(data,filters){
  const {from,to}=filters;
  if(!isReportDate(from)||!isReportDate(to)||from>to)throw new Error('Selecciona un periodo de fechas válido.');
