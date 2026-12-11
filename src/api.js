@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {moduleReads} from './module-navigation.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {readProfileDirectory} from './profile-directory.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {documentMimeType} from './file-utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {state} from './state.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {timedStartup} from './startup-timing.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {setRolePermissions} from './permissions.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {readAccountDocumentPage} from './account-document-page.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {moduleReads} from './module-navigation.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {readProfileDirectory} from './profile-directory.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {documentMimeType} from './file-utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {state} from './state.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {timedStartup} from './startup-timing.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {setRolePermissions,canUser} from './permissions.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
 export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -239,7 +239,7 @@ export async function loadCore({route=null,initialProfile=null,reuseFresh=false}
 let auditHistoryCache=null;
 export function invalidateAuditReads(){++auditReadGeneration;auditHistoryCache=null;}
 export async function reloadAudit({full=false}={}){
- if(!['admin','gerente'].includes(state.user?.role))return;
+ if(!canUser(state.user,'administracion','view',state.data.userPermissions||[]))return;
  const owner=dataOwner(),generation=++auditReadGeneration;
  let cache=!full&&auditHistoryCache?.owner===owner?auditHistoryCache:null;
  const since=rows=>rows?.reduce((last,r)=>String(r.created_at||'')>last?String(r.created_at):last,'')||'';

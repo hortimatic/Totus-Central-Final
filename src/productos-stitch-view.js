@@ -1,19 +1,19 @@
-import {productDisplayId} from './record-identifiers.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {columnSettingsRow} from './column-settings.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {productGallery} from './productos-gallery.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {esc,pct} from './utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {fieldHelp} from './components.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {tablePagination} from './table-pagination.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {productDisplayId} from './record-identifiers.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {columnSettingsRow} from './column-settings.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {productGallery} from './productos-gallery.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {STITCH_VIEWS} from './productos-stitch-template.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {esc,pct} from './utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {fieldHelp} from './components.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {tablePagination} from './table-pagination.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.
-const modes=['catalogo','ficha','comparar','encargo','guardado'];
+const modes=['catalogo','ficha','comparar','guardado'];
 export function ensureStitchProductFonts(){
  for(const [id,href]of [
   ['totus-product-type','https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap'],
@@ -38,8 +38,9 @@ function compactStitchHeader({store,mode,status,count,product,pending,connected,
  for(const n of header.querySelectorAll('span'))if(n.textContent==='v4.0')n.remove();
  const connection=[...header.querySelectorAll('span')].find(n=>n.textContent.includes('Conexión lista'));if(connection){const badge=connection.parentElement;badge.className='prd-v4-connection';badge.textContent=central?'● Datos de Central':connected?'● Conectada':'○ Revisar';badge.title=central?'Catálogo guardado en Central, independiente de la conexión web':connected?'Conexión API verificada':'Revisar la conexión API en Configuración';}
  for(const b of header.querySelectorAll('button')){if(b.title==='Sincronizar'&&mode!=='catalogo'){action(b,'catalog-load');b.setAttribute('aria-label','Actualizar catálogo');}else b.remove();}
- const names=['1. Catálogo General','2. Ficha y Edición','3. Copiar entre Tiendas','4. Alta asistida','5. Historial de cambios'];
- [...nav.querySelectorAll('.master-tab-btn')].forEach((b,i)=>{action(b,'mode');b.dataset.mode=modes[i];b.setAttribute('role','tab');b.setAttribute('aria-label',names[i]);b.title=names[i];if(i===3)label(b,'Alta asistida');if(i===4)label(b,'Historial');b.disabled=!!pending;const active=mode===modes[i]||i===1&&['variantes','bulk'].includes(mode);b.setAttribute('aria-selected',String(active));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');for(const extra of [...b.querySelectorAll('span')].slice(2))extra.remove();if(i===0)b.insertAdjacentHTML('beforeend','<span class="prd-tab-count">'+count+'</span>');});
+ const names=['1. Catálogo General','2. Ficha y Edición','3. Copiar entre Tiendas','4. Historial de cambios'];
+ nav.querySelectorAll('.master-tab-btn')[3]?.remove();
+ [...nav.querySelectorAll('.master-tab-btn')].forEach((b,i)=>{action(b,'mode');b.dataset.mode=modes[i];b.setAttribute('role','tab');b.setAttribute('aria-label',names[i]);b.title=names[i];if(i===3)label(b,'Historial');b.disabled=!!pending;const active=mode===modes[i]||i===1&&['variantes','bulk'].includes(mode);b.setAttribute('aria-selected',String(active));if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');for(const extra of [...b.querySelectorAll('span')].slice(2))extra.remove();if(i===0)b.insertAdjacentHTML('beforeend','<span class="prd-tab-count">'+count+'</span>');});
  nav.lastElementChild?.remove();
  const tools=document.createElement('div');tools.className='prd-v4-tools';tools.setAttribute('role','group');tools.setAttribute('aria-label','Gestionar catálogo');nav.after(tools);
  const attributes=nav.querySelector('.master-tab-btn').cloneNode(true);attributes.id='nav-btn-atributos';attributes.dataset.mode='atributos';attributes.setAttribute('aria-label','Atributos y características');attributes.title='Atributos y características de la tienda';attributes.setAttribute('aria-selected',String(mode==='atributos'));attributes.removeAttribute('aria-current');if(mode==='atributos')attributes.setAttribute('aria-current','page');attributes.innerHTML='<span class="material-symbols-outlined" aria-hidden="true">category</span><span>Atributos</span>';attributes.removeAttribute('role');attributes.removeAttribute('aria-selected');tools.append(attributes);

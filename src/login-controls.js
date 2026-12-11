@@ -31,8 +31,16 @@ export function hidePasswords(root){
   input.type='password';button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Mostrar contraseña');
  }
 }
+export function authUrlHasToken(href){
+ try{
+  const url=new URL(href);
+  const hashParams=new URLSearchParams((url.hash||'').replace(/^#/,''));
+  return ['access_token','token_hash','code'].some((k)=>Boolean(hashParams.get(k)||url.searchParams.get(k)));
+ }catch{return false;}
+}
 export function authRecoveryKind(href){
  try{
+  if(authErrorFromUrl(href))return null;
   const url=new URL(href);
   const hashType=new URLSearchParams((url.hash||'').replace(/^#/,'')).get('type');
   const queryType=url.searchParams.get('type');
@@ -48,6 +56,6 @@ export function authErrorFromUrl(href){
   const code=hashParams.get('error_code')||url.searchParams.get('error_code')||'';
   if(!err&&!code)return null;
   if(code==='otp_expired'||err==='access_denied')return 'El enlace de acceso o recuperación ha caducado o ya se ha utilizado. Pide una nueva recuperación o invitación.';
-  return hashParams.get('error_description')||url.searchParams.get('error_description')||'No se pudo validar el enlace de acceso.';
+  return 'No se pudo validar el enlace de acceso. Pide una nueva recuperación o invitación.';
  }catch{return null;}
 }

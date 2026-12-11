@@ -27,14 +27,14 @@ export function accessRecovery(reason,{supplier,domain,mode}={}){
    ?'Abre '+web+' e inicia sesión en tu navegador. Si puedes ver la tarifa, indica el coste neto al importar la ficha.'
    :'Abre '+web+' e inicia sesión en tu navegador. Luego vuelve al estudio y comprueba la conexión existente.';
  const rows={
-  auth_failed:['La web de '+label+' rechazó el login B2B.','Revisa la contraseña de '+label+' en Sistema > APIs. Cuando la corrijas, puedo volver a comprobarlo.',true,'apis'],
+  auth_failed:['La web de '+label+' rechazó el login B2B.','Revisa la contraseña de '+label+' en Zona IA. Cuando la corrijas, puedo volver a comprobarlo.',true,'zona_ia'],
   captcha:[label+' pide resolver un CAPTCHA.','Resuelve el CAPTCHA en tu navegador. '+session,true,'zona_ia'],
   blocked:[label+' bloqueó esta consulta.',useBrowser?session:'Abre '+web+' y comprueba si puedes entrar con tu cuenta. Si sigue bloqueada, pide acceso al proveedor.',true,'zona_ia'],
   session_expired:['La sesión B2B de '+label+' caducó o ya no es válida.',session,true,'zona_ia'],
   not_confirmed:['La web de '+label+' no confirmó que el acceso fuera B2B.',session,true,'zona_ia'],
-  no_credential:['Falta una credencial B2B utilizable para '+label+'.','Revisa el vínculo y guarda la contraseña en Sistema > APIs. Después puedo reintentar.',true,'apis'],
-  configuration_changed:['La configuración de '+label+' cambió durante la comprobación.','Comprueba el dominio de la cuenta en Sistema > APIs y vuelve a intentarlo.',true,'apis'],
-  policy_mismatch:['La URL de acceso de '+label+' difiere de la aprobada para esta tarea.','Revisa con administración la URL guardada en Sistema > APIs y el perfil B2B. Después puedo reintentar.',true,'apis'],
+  no_credential:['Falta una credencial B2B utilizable para '+label+'.','Revisa el vínculo y guarda la contraseña en Zona IA. Después puedo reintentar.',true,'zona_ia'],
+  configuration_changed:['La configuración de '+label+' cambió durante la comprobación.','Comprueba el dominio de la cuenta en Zona IA y vuelve a intentarlo.',true,'zona_ia'],
+  policy_mismatch:['La URL de acceso de '+label+' difiere de la aprobada para esta tarea.','Revisa con administración la URL guardada en Zona IA y el perfil B2B. Después puedo reintentar.',true,'zona_ia'],
   login_form_missing:[label+' cambió su formulario de login o lo carga con JavaScript.',session,true,'zona_ia'],
   rate_limited:[label+' está limitando las peticiones.','Espera al menos 15 minutos o revisa el aviso en la web. Después puedo reintentar.',true],
   study_profile_pending:['Falta aprobar las fuentes del estudio de '+label+'.',useBrowser?session:'Pide a administración que complete el perfil con la ficha de la proveedora. Después puedo consultarlo.',useBrowser,'zona_ia'],

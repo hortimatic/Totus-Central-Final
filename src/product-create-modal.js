@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {WEBSITE_CHOICES} from './website-registry.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {normalizeProductImage} from './productos-image-editor.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {validateProductDraft} from './product-import-validate.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {esc} from './utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {WEBSITE_CHOICES} from './website-registry.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {normalizeProductImage} from './productos-image-editor.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {validateProductDraft} from './product-import-validate.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -57,28 +57,32 @@ function ensureModalStyles() {
 /**
  * Monta la Súper Tarjeta estilo Odoo en un contenedor (modal o vista inline de #tab-ficha).
  */
-function mountOdooCard(container, {
-  stores = [],
-  defaultStore = '',
-  initialProduct = null,
-  initialDraft = null,
-  inlineDraft = null,
-  rpc,
-  importSupplierUrl = null,
-  startImport = false,
-  startPrices = false,
-  initialImportUrl = '',
-  onImportReview = null,
-  catalogLookup = null,
-  onSaved = async () => {},
-  onPublish = null,
-  onPullNow = null,
-  onOpenShop = null,
-  onOpenPrestashop = null,
-  onClose = null,
-  onBack = null,
-  isModal = true
-} = {}) {
+function mountOdooCard(container, options = {}) {
+  const {
+    stores = [],
+    defaultStore = '',
+    initialProduct = null,
+    initialDraft = null,
+    inlineDraft = null,
+    rpc,
+    importSupplierUrl = null,
+    startImport = false,
+    startPrices = false,
+    initialImportUrl = '',
+    onImportReview = null,
+    catalogLookup = null,
+    onSaved = async () => {},
+    onPublish = null,
+    onPullNow = null,
+    onOpenShop = null,
+    onOpenPrestashop = null,
+    onClose = null,
+    onBack = null,
+    isModal = true,
+    initialStatus = '',
+    initialStatusKind = ''
+  } = options;
+  const listeners = new AbortController();
   ensureModalStyles();
 
   const availableStores = (stores || []).filter(s => s && s.key);
@@ -167,8 +171,8 @@ function mountOdooCard(container, {
     editingVariantIndex: null,
     busy: false,
     importUrl: initialImportUrl || '',
-    status: '',
-    statusKind: '',
+    status: initialStatus,
+    statusKind: initialStatusKind,
     selectedStores: new Set(firstStore ? [firstStore] : []),
     activeStoreTab: firstStore,
     initialStore: initialProduct?.id ? firstStore : '',
@@ -234,14 +238,14 @@ function mountOdooCard(container, {
     // Variaciones
     variants: Array.isArray(initialProduct?.variants)
       ? (() => {
-          const filtered = initialProduct.variants.filter(v => v.active !== false || v.source_id != null);
+          const filtered = initialProduct.variants.filter(v => initialProduct.is_draft === true || initDetails.draftOnly === true || v.active !== false || v.source_id != null);
           const defId = String(initDetails.defaultVariantId || '');
-          const anyDef = filtered.some(x => x.is_default || initDetails.variantMeta?.[x.id]?.isDefault || x.id === defId);
+          const anyDef = filtered.some(x => x.is_default || (initDetails.variantMeta?.[x.id]||initDetails.variantMeta?.[x.sku])?.isDefault || x.id === defId);
           return filtered.map((v, idx) => {
             const catEntry = Array.isArray(initialProduct?.catalogue)
               ? initialProduct.catalogue.find(c => c.variant_id === v.id)
               : null;
-            const meta = initDetails.variantMeta?.[v.id] || {};
+            const meta = initDetails.variantMeta?.[v.id] || initDetails.variantMeta?.[v.sku] || {};
             return {
               id: v.id || null,
               sourceId: v.source_id != null ? String(v.source_id) : '',
@@ -268,7 +272,7 @@ function mountOdooCard(container, {
               mpn: String(meta.mpn || ''),
               ecotax: toNum(meta.ecotax || 0),
               stock: Number.isFinite(Number(catEntry?.stock)) ? Number(catEntry.stock) : 0,
-              imageId: String(v.image_id || initDetails.variantImages?.[v.id] || ''),
+              imageId: String(v.image_id || initDetails.variantImages?.[v.id] || initDetails.variantImages?.[v.sku] || ''),
               imageIndex: ''
             };
           });
@@ -318,6 +322,7 @@ function mountOdooCard(container, {
     redirectType: initDetails.redirectType || '404',
     redirectTargetId: String(initDetails.redirectTargetId || '0'),
     notes: initialProduct?.notes || '',
+    isDraft: Boolean(initialProduct?.is_draft || initDetails?.draftOnly),
     importHintCost: '',
     importHintImpacts: '',
     impactAttrGroup: '',
@@ -328,6 +333,7 @@ function mountOdooCard(container, {
     importRefUsed: null,
     importNotes: '',
     importReview: null,
+    pendingUrlImport: null,
     importPicks: {},
     importReferenceId: '',
     importPriceMode: 'max',
@@ -1079,6 +1085,7 @@ function mountOdooCard(container, {
   }
 
   function render() {
+    if(listeners.signal.aborted)return;
     const coverImg = state.images.find(i => i.isCover) || state.images[0] || null;
     const bodyByTab = {
       import: renderImportTab,
@@ -1140,15 +1147,18 @@ function mountOdooCard(container, {
 
   const pendingProductSaves = new Map();
 
-  async function saveToCentral() {
-    if (state.importReview?.review_required || state.importReviewRequired) {
-      throw Error('Ficha pendiente de revisión. ' + (state.importReview?.review_reasons || state.importReviewRequired).join(' '));
-    }
+  async function saveToCentral({ publishDraft = false } = {}) {
     if (!state.name.trim() || !state.reference.trim()) {
       throw Error('Indica al menos el Nombre del producto y la Referencia interna (SKU).');
     }
     if (!state.selectedStores.size) {
       throw Error('Selecciona al menos una tienda de destino.');
+    }
+    if (publishDraft && state.variants.length && !state.isDraft && !state.importApplied) {
+      const missingVarImg = state.variants.find(v => v.imageIndex === '' || !state.images[Number(v.imageIndex)]);
+      if (missingVarImg) {
+        throw Error(`La variación "${missingVarImg.attributesText || missingVarImg.reference || 'sin nombre'}" debe tener su foto asignada antes de guardar.`);
+      }
     }
     if (state.importApplied) {
       const check = validateProductDraft(
@@ -1218,7 +1228,8 @@ function mountOdooCard(container, {
         productEan: state.ean.trim(),
         brandId: resolvedBrandId,
         supplierId: resolvedSupplierId,
-        active: state.active,
+        active: (!publishDraft && state.isDraft) ? false : state.active,
+        ...(publishDraft ? { publishDraft: true, draftOnly: false } : (state.isDraft ? { draftOnly: true } : {})),
         notes: state.notes,
         wholesalePrice: effectiveCostNet,
         weight: toNum(state.weight),
@@ -1451,7 +1462,7 @@ function mountOdooCard(container, {
         return;
       }
       if (action === 'import-apply' && state.importReview) {
-        const summary = applyImportReview(state.importReview, state, { picks: state.importPicks, round2, toNum, slugify });
+        const summary = applyImportReview(state.importReview, state, { picks: state.importPicks, round2, toNum, slugify }); if (!initialProduct) state.isDraft = true;
         state.importReview = null;
         state.status = `Aplicado al formulario: ${summary.applied.length} bloque(s), ${summary.variants} variación(es), ${summary.photos} foto(s). Revisa las pestañas antes de guardar.`;
         state.statusKind = 'ok';
@@ -1608,11 +1619,51 @@ function mountOdooCard(container, {
             reference: !initialProduct && String(state.reference || '').trim() ? String(state.reference).trim() : null,
             b2bCookie: String(state.importB2bCookie || '').trim() || null
           };
-          const res = await importSupplierUrl(url, state.removeBackground ? 'auto' : 'false', catalogContext, userHints, state.activeStoreTab);
+          let creation=null;
+          const destinationIds=initialProduct?[state.activeStoreTab]:[...state.selectedStores];
+          if(!destinationIds.length)throw Error('Selecciona al menos una tienda de destino.');
+          const savedDrafts=[],errors=[];
+          let res;
+          for(const storeId of destinationIds){
+            if(!initialProduct){
+              if(state.pendingUrlImport?.url!==url)state.pendingUrlImport={url,requests:new Map(),results:new Map()};
+              const pending=state.pendingUrlImport;
+              if(!pending.requests.has(storeId))pending.requests.set(storeId,crypto.randomUUID());
+              creation={requestId:pending.requests.get(storeId)};
+              if(pending.results.has(storeId)){
+                res=pending.results.get(storeId);
+                savedDrafts.push(res.saved_draft);
+                continue;
+              }
+            }
+            try{
+              const sameStore=storeId===state.activeStoreTab;
+              res=await importSupplierUrl(url,state.removeBackground?'auto':'false',sameStore?catalogContext:null,
+                sameStore?userHints:{notes:userHints.notes},storeId,creation);
+              if(res?.saved_draft){savedDrafts.push(res.saved_draft);state.pendingUrlImport.results.set(storeId,res);}
+            }catch(error){
+              errors.push((availableStores.find(store=>store.key===storeId)?.label||storeId)+' · '+error.message);
+            }
+          }
+          if(!savedDrafts.length&&errors.length)throw Error(errors.join(' '));
+          if(savedDrafts.length){
+            const first=savedDrafts.find(item=>item.storeId===state.activeStoreTab)||savedDrafts[0];
+            res=state.pendingUrlImport.results.get(first.storeId);
+            const names=savedDrafts.map(item=>availableStores.find(store=>store.key===item.storeId)?.label||item.storeId);
+            const message='Borrador inactivo guardado en Catálogo · '+names.join(', ')+'. '+errors.join(' ');
+            const fresh=await rpc('totus_central_product_detail',{p_store:first.storeId,p_product:first.id});
+            if(fresh?.id!==first.id||fresh.store_id!==first.storeId)
+              throw Error(message+' No se pudo reabrir el borrador guardado.');
+            onImportReview?.(res);
+            listeners.abort();
+            mountOdooCard(container,{...options,defaultStore:first.storeId,initialProduct:fresh,
+              startImport:false,initialImportUrl:'',inlineDraft:null,initialStatus:message,initialStatusKind:errors.length?'error':'ok'});
+            await onSaved(savedDrafts);
+            return;
+          }
           state.importRefUsed = res?.ref_used || null;
           if (res?.plan) {
             state.importReview = res;
-            state.importReviewRequired = res.review_required ? res.review_reasons : null;
             state.importPicks = reviewDefaults(res, state);
             // Rellena el borrador nuevo con los datos básicos y conserva la revisión del plan.
             if (!initialProduct) {
@@ -1632,13 +1683,13 @@ function mountOdooCard(container, {
               // lo deducido queda anotado en la revisión, sin bloquear.
               if (!state.variants.length && !state.images.length &&
                   !toNum(state.priceGross) && !toNum(state.costNet)) {
-                applyImportReview(res, state, { picks: state.importPicks, round2, toNum, slugify });
+                applyImportReview(res, state, { picks: state.importPicks, round2, toNum, slugify }); if (!initialProduct) state.isDraft = true;
               }
             }
             if (res.ref_used?.id) state.importReferenceId = res.ref_used.id;
             const errCount = (res.plan.errors || []).length + (res.validation?.errors || []).length;
             const applied = Boolean(state.importApplied);
-            const hasNotes = errCount || res.review_required || res.plan.warnings?.length;
+            const hasNotes = errCount || res.plan.warnings?.length;
             state.status = `Ficha ${applied ? 'rellenada' : 'leída'}: ${state.images.length || (res.photos || []).filter(p => p?.pngUrl).length} foto(s) y ${(res.plan.combinations || []).length} variación(es).${hasNotes ? ' Observaciones anotadas en la ficha.' : ''}`;
             state.statusKind = errCount || res.ai_status === 'error' ? 'error' : 'ok';
             onImportReview?.(res);
@@ -1882,15 +1933,21 @@ function mountOdooCard(container, {
         return;
       }
       if (action === 'save-central' || action === 'save-publish') {
+        const isPublish = action === 'save-publish';
         state.busy = true;
-        state.status = 'Guardando en Central y sincronizando con PrestaShop...';
+        state.status = isPublish
+          ? 'Guardando en Central y sincronizando con PrestaShop...'
+          : (state.isDraft ? 'Guardando borrador en Central (sin enviar a PrestaShop)...' : 'Guardando en Central...');
         state.statusKind = '';
         render();
         try {
-          const saved = await saveToCentral();
-          if (action === 'save-publish' && typeof onPublish === 'function') {
-            await onPublish(saved, state);
-            for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
+          const saved = await saveToCentral({ publishDraft: isPublish });
+          if (isPublish) {
+            state.isDraft = false;
+            if (typeof onPublish === 'function') {
+              await onPublish(saved, state);
+              for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
+            }
           }
           if (!isModal) originalDraft = structuredClone(editableState());
           await onSaved(saved);
@@ -1968,7 +2025,7 @@ function mountOdooCard(container, {
     }
     const delOffer = e.target.closest('[data-odoo-remove-offer]');
     if (delOffer) { state.specificPrices.splice(Number(delOffer.dataset.odooRemoveOffer), 1); render(); }
-  });
+  },{signal:listeners.signal});
 
   dialog.addEventListener('input', e => {
     const t = e.target;
@@ -2098,7 +2155,7 @@ function mountOdooCard(container, {
       state.perStoreOverrides[t.dataset.odooOv] ??= {};
       state.perStoreOverrides[t.dataset.odooOv][t.dataset.key] = t.value;
     }
-  });
+  },{signal:listeners.signal});
 
   dialog.addEventListener('change', async e => {
     const t = e.target;
@@ -2163,7 +2220,7 @@ function mountOdooCard(container, {
       }
       render();
     }
-  });
+  },{signal:listeners.signal});
 
   render();
   if (firstStore) {

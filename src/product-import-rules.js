@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
@@ -210,7 +210,7 @@ export function parseManualImpacts(input) {
  * @param {Record<string,number>|null} input.familyImpacts  impactos agregados de la familia en el catálogo
  * @param {Record<string,number>|null} input.aiImpacts  solo informativo: nunca fija dinero
  */
-export function buildPricePlan({ taxPct, groups = [], reference = null, hints = {}, supplier = {}, familyImpacts = null, aiImpacts = null } = {}) {
+export function buildPricePlan({ taxPct, groups = [], observedCombinations = null, requireObservedCombinations = false, reference = null, hints = {}, supplier = {}, familyImpacts = null, aiImpacts = null } = {}) {
   const tax = num(taxPct) ?? DEFAULT_TAX_PCT;
   const errors = [];
   const warnings = [];
@@ -218,8 +218,36 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   const family = reference ? familyPriceTable(reference, tax) : null;
   if (family?.approximate) warnings.push({ code: 'family_multi_group', message: `La referencia "${family.referenceName}" combina varios grupos: los impactos son aproximados, revísalos.` });
   const manual = parseManualImpacts(hints?.variantImpacts);
-  const { combos, total, truncated } = combinations(groups);
-  if (truncated) errors.push({ code: 'too_many_combinations', message: `Salen ${total} combinaciones y el máximo es ${MAX_COMBINATIONS}. Quita valores antes de continuar.` });
+  const observedCosts = new Map();
+  const observedImpacts = new Map();
+  const combinationKey = attrs => Object.entries(attrs).map(([g,v]) => impactKey(g,v)).sort().join('&');
+  let combos = [];
+  let total = 0;
+  let truncated = false;
+  if (Array.isArray(observedCombinations) && observedCombinations.length > 0) {
+    const seen = new Set();
+    const deduped = [];
+    for (const oc of observedCombinations) {
+      const attrs = oc?.attributes && typeof oc.attributes === 'object' ? oc.attributes : oc;
+      if (!attrs || typeof attrs !== 'object' || !Object.keys(attrs).length) continue;
+      const key = Object.entries(attrs).map(([g, v]) => impactKey(g, v)).sort().join('&');
+      if (supplier.b2b?.loggedIn && positive(oc?.costNet)) observedCosts.set(key,positive(oc.costNet));
+      if (num(oc?.impactNet)!==null) observedImpacts.set(key,num(oc.impactNet));
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      deduped.push(attrs);
+    }
+    total = deduped.length;
+    truncated = total > 100;
+    combos = deduped.slice(0, 100);
+  } else if (requireObservedCombinations && groups.filter(g => (g?.values?.length || 0) > 1).length > 1) {
+    // Solo hay ambigüedad cuando dos o más grupos tienen varios valores: un grupo de un único valor
+    // (p. ej. el color observado en Eciglogistica) no inventa combinaciones al cruzarlo con otro.
+    errors.push({ code: 'unverified_cartesian_combinations', message: 'La ficha tiene varios grupos de variación pero el proveedor no expone las combinaciones reales: no se generan combinaciones inventadas.' });
+  } else {
+    ({ combos, total, truncated } = combinations(groups));
+  }
+  if (truncated) errors.push({ code: 'too_many_combinations', message: `Salen ${total} combinaciones y se han incorporado ${combos.length}.` });
 
   const familyImpactByValue = {};
   if (familyImpacts && typeof familyImpacts === 'object') {
@@ -238,6 +266,9 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
     return { amount: 0, source: 'sin impacto' };
   };
   const rows = combos.map(attrs => {
+    const observed=observedImpacts.get(combinationKey(attrs));
+    const manualOverride=Object.entries(attrs).some(([g,v])=>impactKey(g,v) in manual.byKey||canonValue(v) in manual.byValue);
+    if(observed!==undefined&&!manualOverride)return {attributes:attrs,impactNet:round(observed),impactParts:[{value:Object.values(attrs).join(' · '),amount:observed,source:'proveedor'}]};
     const parts = Object.entries(attrs).map(([g, v]) => ({ group: g, value: v, ...impactFor(g, v) }));
     return { attributes: attrs, impactNet: round(parts.reduce((s, p) => s + p.amount, 0)), impactParts: parts };
   });
@@ -272,14 +303,15 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   const catalogCostFor = attrs => {
     if (!family) return { amount: null, source: 'sin coste' };
     const key = Object.entries(attrs).map(([g, v]) => impactKey(g, v)).sort().join('&');
-    if (key && family.costs[key]) return { amount: family.costs[key], source: `catálogo (misma variación${suffix})` };
+    if (key && family.costs[key]) return { amount: family.costs[key], source: `Deducido de la familia de Totus (misma variación${suffix})` };
     const any = Object.values(family.costs);
-    if (positive(reference?.wholesale_price)) return { amount: positive(reference.wholesale_price), source: `catálogo (referencia${suffix})` };
-    if (any.length) return { amount: Math.max(...any), source: `catálogo (referencia${suffix})` };
+    if (positive(reference?.wholesale_price)) return { amount: positive(reference.wholesale_price), source: `Deducido de la familia de Totus (referencia${suffix})` };
+    if (any.length) return { amount: Math.max(...any), source: `Deducido de la familia de Totus (referencia${suffix})` };
     return { amount: null, source: 'sin coste' };
   };
   const costFor = attrs => {
     if (positive(hints?.costNet)) return { amount: positive(hints.costNet), source: 'usuario' };
+    if (observedCosts.has(combinationKey(attrs))) return { amount: observedCosts.get(combinationKey(attrs)), source: 'proveedor B2B (variación)' };
     if (positive(supplier?.browserNet)) return { amount: positive(supplier.browserNet), source: 'sesión del navegador' };
     if (positive(supplier?.wholesaleNet)) return { amount: positive(supplier.wholesaleNet), source: 'proveedor B2B' };
     return catalogCostFor(attrs);
@@ -310,7 +342,7 @@ export function buildPricePlan({ taxPct, groups = [], reference = null, hints = 
   }
   if (!catalogCostAllowed && !positive(hints?.costNet) && !positive(supplier?.browserNet) && !positive(supplier?.wholesaleNet)) {
     const suggestion = catalogCostFor(priced[0]?.attributes || {});
-    const why = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña no entran', no_account: 'no hay acceso B2B guardado en APIs', not_confirmed: 'no se pudo confirmar la sesión', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso' }[supplier.b2b.reason] || 'sin sesión B2B';
+    const why = { captcha: 'la web pide captcha', auth_failed: 'el usuario o la contraseña no entran', no_account: 'no hay acceso B2B guardado en Zona IA', not_confirmed: 'no se pudo confirmar la sesión', catalog_mode: 'la web está en modo catálogo', no_login_form: 'no se encontró el formulario de acceso' }[supplier.b2b.reason] || 'sin sesión B2B';
     warnings.push({ code: 'no_b2b_cost', message: suggestion.amount ? `Coste tomado del catálogo (${round2(suggestion.amount)} €): ${why}${supplier.host ? ` en ${supplier.host}` : ''}.` : `Coste vacío: ${why}${supplier.host ? ` en ${supplier.host}` : ''}. Indícalo a mano.` });
   }
   const simple = !priced.length;

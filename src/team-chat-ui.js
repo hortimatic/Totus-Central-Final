@@ -1,9 +1,9 @@
-import {bindChatViewport} from './chat-viewport.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {storeDisplayName} from './utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {bindChatViewport} from './chat-viewport.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {storeDisplayName} from './utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chatIcons={'mobile-channels':'←','channel-files':'▱','search-toggle':'⌕','refresh':'↻'};
 const chatButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-chat="'+action+'" '+attrs+(chatIcons[action]&&!attrs.includes('title=')?' title="'+esc(label)+'"':'')+'>'+(chatIcons[action]?'<span class="chat-action-icon" aria-hidden="true">'+chatIcons[action]+'</span><span class="chat-action-label">'+esc(label)+'</span>':esc(label))+'</button>';
@@ -250,8 +250,15 @@ export function createTeamChat({rpc:rawRpc,actor,can=()=>true,onError=()=>{},con
    const area=host?.querySelector('#chatBody');if(area?.closest('.chat-compose')?.dataset.draftKey===key&&area.value===submittedDraft)area.value='';
    outbox.push(...selected.map(item=>({...item,channel_id:channel,message_id:saved.id})));
    if(selected.length)await uploadPending(saved.id);
-   if(requestCloud||data.aiAccounts.some(a=>a.mode==='api'&&body.includes('@{'+a.email+'}'))){try{await requestCloudAgent(saved.id);}catch(error){throw new Error('El mensaje está guardado, pero la IA destinataria no recibió la petición: '+error.message);}}
-   if(/^\s*@claude(?:\s|$)/i.test(body)&&invokeAi){try{const {error:bridgeErr}=await invokeAi('claude_chat_bridge',{channel_id:channel,message_id:saved.id});if(bridgeErr)throw bridgeErr;}catch(error){throw new Error('El mensaje está guardado, pero no pudo pasarse a Claude en GitHub: '+(error?.message||error));}}
+   const bridgedEmails=['claude@totuscentral.invalid','codex@totuscentral.invalid','antigravity@totuscentral.invalid'];
+   const currentChat=data.channels.find(ch=>ch.id===channel);
+   const directAgent=currentChat?.channel_kind==='direct'&&data.members.some(m=>bridgedEmails.includes(String(m.email||'').toLowerCase())&&String(m.email||'').toLowerCase()!==String(owner||'').toLowerCase());
+   const bridgeMention=/^\s*@(?:claude|codex|antigravity)(?:\s|$)/i.test(body)||/@\{(?:claude|codex|antigravity)@totuscentral\.invalid\}/i.test(body);
+   if((bridgeMention||directAgent)&&invokeAi){
+    try{const {error:bridgeErr}=await invokeAi('agent_chat_bridge',{channel_id:channel,message_id:saved.id});if(bridgeErr)throw bridgeErr;}catch(error){throw new Error('El mensaje está guardado, pero no pudo pasarse al agente en GitHub: '+(error?.message||error));}
+   }else if(requestCloud||data.aiAccounts.some(a=>a.mode==='api'&&!bridgedEmails.includes(String(a.email||'').toLowerCase())&&body.includes('@{'+a.email+'}'))){
+    try{await requestCloudAgent(saved.id);}catch(error){throw new Error('El mensaje está guardado, pero la IA destinataria no recibió la petición: '+error.message);}
+   }
    await refresh();
    if(requestChatGPT&&data.channel===channel)await requestAgent(saved.id,channel);
   }catch(error){if(error?.contextChanged)return;try{await refresh();}catch{}showError(error);}

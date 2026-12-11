@@ -73,7 +73,7 @@ export function renderImportReview(review, state, { h, meta = {}, picks = {} }) 
   const color = { error: '#b91c1c', warn: '#b45309', info: '#0369a1' };
   const combos = plan.combinations || [];
   const b2b = review.b2b || null;
-  const estimatedCost = /^catálogo/i.test(plan.costSource || '') || combos.some(c => /^catálogo/i.test(c.costSource || ''));
+  const estimatedCost = /^(?:catálogo|Deducido de la familia de Totus)/i.test(plan.costSource || '') || combos.some(c => /^(?:catálogo|Deducido de la familia de Totus)/i.test(c.costSource || ''));
   const costOrigin = estimatedCost ? 'Coste estimado con una referencia de Totus.' : 'Coste de proveedor sin verificar.';
   const b2bLine = !b2b ? '' : b2b.browserReading
     ? '<p style="margin:8px 0;font-size:13px;color:#047857">Coste leído en la sesión del navegador.</p>'
@@ -208,12 +208,28 @@ export function applyImportReview(review, state, { picks = {}, round2, toNum, sl
     if (toNum(plan.costNet) > 0) state.costNet = round2(plan.costNet);
     else if (toNum(firstCost) > 0) state.costNet = round2(firstCost);
     if (combos.length) {
-      const imageMap = ai.variantImages && typeof ai.variantImages === 'object' ? ai.variantImages : {};
+      const traceableMap = review.variant_images && typeof review.variant_images === 'object' ? review.variant_images : null;
+      const legacyAiMap = !traceableMap && ai.variantImages && typeof ai.variantImages === 'object' ? ai.variantImages : {};
       const norm = s => String(s ?? '').toLowerCase().replace(/\s+/g, '');
-      const imageFor = attrs => {
-        for (const v of Object.values(attrs)) {
-          const key = Object.keys(imageMap).find(k => norm(k) === norm(v));
-          if (key !== undefined && photoIndex[imageMap[key]] !== undefined) return String(photoIndex[imageMap[key]]);
+      const imageFor = combo => {
+        if (traceableMap) {
+          const byRef = combo.reference && typeof traceableMap[combo.reference] === 'string' ? traceableMap[combo.reference] : '';
+          let matchedUrl = byRef;
+          if (!matchedUrl) {
+            for (const v of Object.values(combo.attributes || {})) {
+              const key = Object.keys(traceableMap).find(k => norm(k) === norm(v));
+              if (key && typeof traceableMap[key] === 'string') { matchedUrl = traceableMap[key]; break; }
+            }
+          }
+          if (matchedUrl) {
+            const idx = state.images.findIndex(img => img.sourceUrl === matchedUrl || img.url === matchedUrl);
+            if (idx >= 0) return String(idx);
+          }
+          return '';
+        }
+        for (const v of Object.values(combo.attributes || {})) {
+          const key = Object.keys(legacyAiMap).find(k => norm(k) === norm(v));
+          if (key !== undefined && photoIndex[legacyAiMap[key]] !== undefined) return String(photoIndex[legacyAiMap[key]]);
         }
         return '';
       };
@@ -225,14 +241,14 @@ export function applyImportReview(review, state, { picks = {}, round2, toNum, sl
         attributesText: Object.entries(c.attributes).map(([g, v]) => `${g}: ${v}`).join('; '),
         reference: c.reference || '', ean: '', costNet: toNum(c.costNet) || toNum(state.costNet) || 0,
         impactNet: toNum(c.impactNet), weight: 0, minimalQuantity: 1, upc: '', isbn: '', mpn: '', ecotax: 0,
-        stock: 0, imageId: '', imageIndex: imageFor(c.attributes)
+        stock: 0, imageId: '', imageIndex: imageFor(c)
       }))];
       state.productType = 'variants';
     }
     const reference = review.ref_used?.name;
     const priceFields = [
-      /^catálogo/i.test(plan.baseSource || '') ? 'PVP' : '',
-      /^catálogo/i.test(plan.costSource || '') || combos.some(v => /^catálogo/i.test(v.costSource || '')) ? 'coste' : ''
+      /^(?:catálogo|Deducido de la familia de Totus)/i.test(plan.baseSource || '') ? 'PVP' : '',
+      /^(?:catálogo|Deducido de la familia de Totus)/i.test(plan.costSource || '') || combos.some(v => /^(?:catálogo|Deducido de la familia de Totus)/i.test(v.costSource || '')) ? 'coste' : ''
     ].filter(Boolean);
     if (reference && priceFields.length) {
       const note = 'Alta por URL · ' + priceFields.join(' y ') + ' estimados a partir de ' + reference + '.';

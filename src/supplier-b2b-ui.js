@@ -1,12 +1,12 @@
-import {esc,fmtDateTime,money} from './utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {esc,fmtDateTime,money} from './utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
 
 const reasons={
  unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
  unchecked:'Sin comprobar',in_progress:'Comprobación en curso',interrupted:'Comprobación interrumpida',
  confirmed:'Sesión B2B confirmada',no_credential:'Acceso sin contraseña en Vault',
  configuration_changed:'El acceso cambió durante la comprobación',
- policy_mismatch:'La URL de APIs no coincide con el perfil revisado',captcha:'La web pide CAPTCHA',
+ policy_mismatch:'La URL de acceso no coincide con el perfil revisado',captcha:'La web pide CAPTCHA',
  rate_limited:'La web limita los intentos',login_form_missing:'No se encontró el formulario aprobado',
  blocked:'La web bloqueó la consulta',session_expired:'La sesión caducó',
  auth_failed:'La web rechazó el acceso',not_confirmed:'Sesión B2B sin confirmar',
@@ -45,14 +45,55 @@ function studyMarkup(row,study,busy) {
 const MAIN_SUPPLIERS=['gardenseeds','gardenseedstrading','vaperalia','eciglogistica','lionking','lacapsula','shishalogic','coldsmoke'];
 const supplierRank=s=>{const k=String(s?.supplier||s?.domain||s?.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');const idx=MAIN_SUPPLIERS.findIndex(m=>k.includes(m));return idx===-1?999:idx;};
 
-export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReading=()=>null,openApis,active}){
+export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReading=()=>null,active}){
  const gateway=createSupplierB2BGateway({rpc,probe,study:runStudy});
  let busy=false;
  let rows=[];
  const studies=new Map(),pending=new Map(), messages=new Map();
  element.innerHTML='<div class="section-head"><h3>Estudio de proveedoras</h3></div>'
+  +'<form data-b2b-credentials autocomplete="off"><h4>Accesos B2B de proveedores</h4>'
+  +'<div class="api-b2b-form"><label>Dominio <input name="domain" required></label>'
+  +'<label>URL de acceso <input name="login" type="url" required></label>'
+  +'<label>Usuario <input name="username" required></label>'
+  +'<label>Contraseña <input name="password" type="password" autocomplete="new-password" required></label></div>'
+  +'<button class="btn primary" type="submit">Guardar acceso B2B</button></form>'
+  +'<div data-b2b-accounts></div><p role="status" data-b2b-credentials-status></p>'
   +'<p role="status" data-b2b-status>Cargando accesos B2B…</p><div class="b2b-study-grid" data-b2b-results></div>'
   +'<button type="button" class="btn secondary" data-b2b-refresh>Actualizar estado</button>';
+ const form=element.querySelector('[data-b2b-credentials]');
+ const accountList=element.querySelector('[data-b2b-accounts]');
+ const accountStatus=element.querySelector('[data-b2b-credentials-status]');
+ let changingAccount=false;
+ async function loadAccounts(){
+  const result=await gateway.accounts();
+  if(!active())return;
+  accountList.innerHTML=(result.accounts||[]).map(row=>'<div class="api-b2b-row"><span>'+esc(row.domain)+' · '+esc(row.login_url)
+   +'</span><button type="button" class="btn secondary" data-b2b-remove="'+esc(row.domain)+'">Eliminar acceso</button></div>').join('');
+ }
+ async function changeAccount(action){
+  if(changingAccount||!active())return;
+  changingAccount=true;
+  let saved=false;
+  try{
+   await action();
+   saved=true;
+   await loadAccounts();
+   if(active()){accountStatus.textContent='Accesos B2B actualizados.';await update();}
+  }catch{
+   if(active())accountStatus.textContent=saved?'Cambio guardado. Vuelve a abrir Zona IA para actualizar la lista.':'No se pudo guardar el cambio. Comprueba el dominio, la URL HTTPS y los permisos.';
+  }finally{changingAccount=false;}
+ }
+ form.onsubmit=event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  if(changingAccount||!active())return;
+  const {domain,login,username,password}=form.elements;
+  const payload={p_domain:domain.value.trim(),p_label:domain.value.trim(),p_login_url:login.value.trim(),
+   p_username:username.value.trim(),p_password:password.value};
+  username.value='';
+  password.value='';
+  void changeAccount(()=>gateway.saveAccount(payload));
+ };
  const status=element.querySelector('[data-b2b-status]');
  const results=element.querySelector('[data-b2b-results]');
  const refresh=element.querySelector('[data-b2b-refresh]');
@@ -73,8 +114,7 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReadin
       +'<p class="small muted">Cobertura actual: una ficha. Acceso del servidor: '+esc(details)+'.</p>'
      :'<p>'+esc(details)+'</p>')
     +(row.checked_at?'<p class="small">Última comprobación '+esc(formatDate(row.checked_at))+'</p>':'')
-    +'<div class="inline-actions"><button type="button" class="btn secondary" data-b2b-apis>'
-    +esc(row.domain?'Sistema > APIs · '+row.domain:'Abrir Sistema > APIs')+'</button>'
+    +'<div class="inline-actions">'
     +'<button type="button" class="btn secondary" data-b2b-probe="'+esc(row.supplier)+'"'
     +(row.ready!==true||busy?' disabled':'')+'>Comprobar login B2B</button></div>'
     +(runStudy?studyMarkup(row,study,busy):'')
@@ -139,7 +179,11 @@ export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReadin
   if(!active())return;
   const button=event.target.closest('button');
   if(!button)return;
-  if(button.hasAttribute('data-b2b-apis'))return void openApis();
+  if(button.dataset.b2bRemove){
+   if(globalThis.confirm('¿Eliminar el acceso B2B guardado para '+button.dataset.b2bRemove+'?'))
+    void changeAccount(()=>gateway.removeAccount(button.dataset.b2bRemove));
+   return;
+  }
   if(button===refresh)return void update();
   if(button.dataset.b2bProbe)return void update(button.dataset.b2bProbe);
   if(button.dataset.study)return void update(button.dataset.study,true,button.closest('section')?.querySelector('[data-study-session]'));

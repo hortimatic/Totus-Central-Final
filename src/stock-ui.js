@@ -1,11 +1,11 @@
-import {tablePagination} from './table-pagination.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {canUser} from './permissions.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {state} from './state.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {esc,fmtDate,isoToday,download} from './utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {btn,table,formField,selectField,modal,closeModal,toast,confirmAction} from './components.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {STOCK_STATES,stockReceiptStatus,stockLineResult,stockEquivalenceProblems,stockCorrectedLineResult,stockSummary,stockChatPrompt} from './stock-core.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {filterStockReceipts,sameStockEquivalence,stockIdentity,stockExportRows,stockReportHtml,stockChatEvidence} from './stock-workflow.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {unmatchedStockRows,pairUnmatchedStockRows} from './stock-manual-matching.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {tablePagination} from './table-pagination.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {canUser} from './permissions.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {state} from './state.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {esc,fmtDate,isoToday,download} from './utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {btn,table,formField,selectField,modal,closeModal,toast,confirmAction} from './components.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {STOCK_STATES,stockReceiptStatus,stockLineResult,stockEquivalenceProblems,stockCorrectedLineResult,stockSummary,stockChatPrompt} from './stock-core.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {filterStockReceipts,sameStockEquivalence,stockIdentity,stockExportRows,stockReportHtml,stockChatEvidence} from './stock-workflow.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {unmatchedStockRows,pairUnmatchedStockRows} from './stock-manual-matching.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
 const initialView=()=>({loaded:false,receipts:[],context:null,history:[],mode:'list',page:0,query:'',store:'all',from:'',to:'',status:'all',error:'',pendingUploads:[],equivalences:[],libraryQuery:'',libraryStore:'all'});
 const view=initialView();let owner='',navigationEpoch=0;
 const actorKey=()=>String(state.user?.email||'').toLowerCase();
@@ -18,7 +18,7 @@ const badge=code=>'<span class="badge '+((code==='matched'||code==='reviewed')?'
 const action=(label,name,attrs='')=>btn(label,name,'secondary',attrs);
 const quantity=value=>value==null?'Pendiente':Number(value).toLocaleString('es-ES',{maximumFractionDigits:6});
 const canEdit=()=>canUser(state.user,'documentos','edit',state.data.userPermissions||[]);
-const canManage=()=>['admin','gerente'].includes(state.user?.role)&&canEdit();
+const canManage=()=>canEdit()&&canUser(state.user,'documentos','export',state.data.userPermissions||[]);
 const canDelete=()=>canManage()&&canUser(state.user,'documentos','delete',state.data.userPermissions||[]);
 const canCreateSupplier=()=>canUser(state.user,'gastos','create',state.data.userPermissions||[]);
 const stockModal=(title,body,options)=>modal(title,'<div class="stock-modal">'+body+'</div>',options);
@@ -132,9 +132,9 @@ export async function stockAction(a,el,{render,createStoredDocument,previewDocum
  }
  if(['stock-new','stock-back','stock-open','stock-library','stock-library-refresh','stock-refresh','stock-from-prestashop'].includes(a))navigationEpoch++;
  const actionScope=readScope();
- const {sb,rpc,downloadFile,insert,select}=await import('./api.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f');
- const {validateDocumentFile}=await import('./file-utils.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f');
- const {extractStockText}=await import('./stock-extract.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f');
+ const {sb,rpc,downloadFile,insert,select}=await import('./api.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5');
+ const {validateDocumentFile}=await import('./file-utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5');
+ const {extractStockText}=await import('./stock-extract.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5');
  if(!currentRead(actionScope))return;
  const value=id=>document.getElementById(id)?.value||'';
  const list=async(table,columns,filter)=>{
@@ -180,7 +180,7 @@ export async function stockAction(a,el,{render,createStoredDocument,previewDocum
   if(!canEdit())throw Error('Necesitas permiso de edición en Documentos para guardar un cotejo.');
   const c=view.context;if(!c?.sources?.some(s=>s.source_kind==='supplier')||!c.sources.some(s=>s.source_kind==='prestashop'))throw Error('Asocia una factura o albarán y la entrada de mercancía de PrestaShop.');
   const scope=readScope(),receiptId=c.receipt.id,revision=c.receipt.revision;let savedFingerprint=null;
-  const {mountStockRuleEditor}=await import('./stock-rules-ui.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f');if(!currentRead(scope))return;
+  const {mountStockRuleEditor}=await import('./stock-rules-ui.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5');if(!currentRead(scope))return;
   stockModal('Cotejar factura con entrada · sin IA','<div id="stockRuleEditor"></div>');
   const editor=document.getElementById('stockRuleEditor'),working=structuredClone(c);
   editor.innerHTML='<p role="status">Leyendo los originales completos y sus columnas. No se modifican los documentos ni el cotejo guardado…</p>';
@@ -195,7 +195,7 @@ export async function stockAction(a,el,{render,createStoredDocument,previewDocum
    const entries=working.sources.filter(s=>s.source_kind==='prestashop'&&s.extraction?.table?.rows?.length);
    if(entries.length)try{
     editor.innerHTML='<p role="status">Verificando las referencias exactas en el catálogo de esta tienda…</p>';
-    const {enrichStockCatalog}=await import('./stock-catalog.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f'),catalog=await loadStockCatalog(c.receipt.store_id,entries.flatMap(s=>s.extraction.table.rows.map(r=>r.reference)),()=>currentRead(scope)&&editor.isConnected);
+    const {enrichStockCatalog}=await import('./stock-catalog.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5'),catalog=await loadStockCatalog(c.receipt.store_id,entries.flatMap(s=>s.extraction.table.rows.map(r=>r.reference)),()=>currentRead(scope)&&editor.isConnected);
     const checkedAt=new Date().toISOString();for(const source of entries)source.extraction.table.rows=enrichStockCatalog(source.extraction.table.rows,catalog,checkedAt);
    }catch{for(const source of entries)source.extraction.warnings=[...(source.extraction.warnings||[]),'No se ha podido verificar el catálogo completo. Se mantienen los identificadores del documento, sin inventar EAN.'];}
   }
