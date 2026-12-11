@@ -1,0 +1,113 @@
+name: QA caché APIs Telegram
+on:
+  push:
+    branches: [codex/telegram-cache-qa]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Descargar las dos publicaciones exactas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          mkdir previous candidate
+          gh api "repos/${GITHUB_REPOSITORY}/tarball/04eaa60f4fdb571b00150107e38f5df418300257" | tar xz --strip-components=1 -C previous
+          gh api "repos/${GITHUB_REPOSITORY}/tarball/a8512d2c995faba1c75ca0298008d836361aac2b" | tar xz --strip-components=1 -C candidate
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Reproducir la caché antigua con el service worker real
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import {createServer} from "node:http";
+          import {readFile} from "node:fs/promises";
+          import {resolve,sep} from "node:path";
+          import {chromium} from "playwright";
+          const read=(root,path)=>readFile(resolve(root,path),"utf8");
+          const prev=JSON.parse(await read("previous","build-info.json")).commit;
+          const next=JSON.parse(await read("candidate","build-info.json")).commit;
+          const appOld=await read("previous","src/app.js");
+          const appNew=await read("candidate","src/app.js");
+          const pathOf=(text,name)=>text.match(new RegExp("from '([^']*"+name+"\\?v=[0-9a-f]{40})'"))?.[1];
+          const renderOld=pathOf(appOld,"pages/main.js");
+          const renderNew=pathOf(appNew,"pages/main.js");
+          const controller=pathOf(appNew,"api-manager.js");
+          assert(renderOld.endsWith(prev));assert(renderNew.endsWith(next));assert(controller.endsWith(next));
+          const main=await read("candidate","src/pages/main.js");
+          assert(pathOf(main,"api-manager.js").endsWith(next));
+          const normal=(text)=>text.replace(/\?v=[0-9a-f]{40}/g,"?v=VERSION");
+          assert.equal(normal(main),normal(await read("previous","src/pages/main.js")));
+          const requested=[];
+          let phase="previous";
+          const server=createServer(async(req,res)=>{
+            const url=new URL(req.url,"http://127.0.0.1");
+            requested.push([phase,url.pathname,url.search]);
+            if(url.pathname==="/qa"){
+              const renderer=phase==="candidate"?renderNew:renderOld;
+              const page=`<!doctype html><meta charset="utf-8"><main></main><script type="module">
+                const module=await import(${JSON.stringify('/src/'+renderer.slice(2))});
+                document.querySelector("main").innerHTML=module.renderers.apis();
+                if(${JSON.stringify(phase)}==="candidate"){
+                  const {createApiManager}=await import(${JSON.stringify('/src/'+controller.slice(2))});
+                  const manager=createApiManager({actor:()=>"fixture",allowed:()=>true,rpc:async()=>({connections:[],actors:[]}),
+                    telegramLink:async()=>({eligible:true}),
+                    telegramInstall:async action=>action==="status"?{state:"operator_ready",closes_at:Date.now()+60000}:{state:"destination_verified"}
+                  });
+                  await manager.mount(document.querySelector("[data-api-manager]"));
+                }
+                document.documentElement.dataset.rendered="yes";
+              </script>`;
+              res.writeHead(200,{"content-type":"text/html","cache-control":"no-store"}).end(page);
+              return;
+            }
+            const root=resolve(phase==="previous"?"previous":"candidate");
+            const filename=resolve(root,"."+url.pathname+(url.pathname.endsWith("/")?"index.html":""));
+            if(!filename.startsWith(root+sep)){res.writeHead(404).end();return;}
+            try{
+              const content=await readFile(filename);
+              const type=filename.endsWith(".js")?"text/javascript":filename.endsWith(".css")?"text/css":"text/html";
+              res.writeHead(200,{"content-type":type,"cache-control":"no-store"}).end(content);
+            }catch{res.writeHead(404).end();}
+          });
+          await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+          const origin="http://127.0.0.1:"+server.address().port;
+          const browser=await chromium.launch();
+          try{
+            const page=await browser.newPage();
+            await page.goto(origin+"/qa");
+            await page.evaluate(async()=>{
+              await navigator.serviceWorker.register("/sw.js");
+              await navigator.serviceWorker.ready;
+              if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}));
+            });
+            await page.reload();
+            await page.locator('html[data-rendered=yes]').waitFor({timeout:15000});
+            assert.equal(await page.locator("[data-telegram-installer]").count(),0);
+            const cached=await page.evaluate(async()=>{
+              const entries=await (await caches.open((await caches.keys()).find(k=>k.startsWith("totus-shell-")))).keys();
+              return entries.map(x=>new URL(x.url).pathname+new URL(x.url).search);
+            });
+            assert(cached.includes("/src/"+renderOld.slice(2)));
+            assert(cached.some(x=>x==="/src/api-manager.js?v="+prev));
+            phase="broken";
+            await page.reload();
+            await page.locator('html[data-rendered=yes]').waitFor({timeout:15000});
+            assert.equal(await page.locator("[data-telegram-installer]").count(),0);
+            assert(!requested.some(x=>x[0]==="broken"&&x[1]==="/src/pages/main.js"));
+            phase="candidate";
+            await page.reload();
+            await page.getByRole("button",{name:"Vincular Telegram"}).waitFor({timeout:15000});
+            await page.getByRole("button",{name:"Registrar webhook de Telegram"}).click();
+            await page.getByText("Telegram confirmó el destino del webhook.").waitFor({timeout:12000});
+            assert(requested.some(x=>x[0]==="candidate"&&x[1]==="/src/pages/main.js"&&x[2]==="?v="+next));
+            assert(requested.some(x=>x[0]==="candidate"&&x[1]==="/src/api-manager.js"&&x[2]==="?v="+next));
+          }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
+          console.log("Chromium: el SW conservó módulos antiguos, se reprodujo el P1 y la cadena nueva mostró ambas acciones");
+          JS
