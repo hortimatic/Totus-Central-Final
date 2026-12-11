@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
-import {createSupplierB2BGateway} from './supplier-access.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
+import {esc} from './utils.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
+import {createSupplierB2BGateway} from './supplier-access.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
 
 export async function mountSupplierB2B(element,{rpc,probe,active}){
  const gateway=createSupplierB2BGateway({rpc,probe});
@@ -9,20 +9,23 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
 
  element.innerHTML='<div class="section-head"><div><h3>Accesos B2B de proveedores</h3><p class="small muted">Crea, modifica, duplica o borra los accesos de tus proveedores. Usuario y contraseña se guardan cifrados en Vault y nunca vuelven al navegador.</p></div><button type="button" class="btn secondary" data-b2b-refresh>Actualizar lista</button></div>'
   +'<form data-b2b-credentials autocomplete="off">'
-  +'<div class="api-b2b-form">'
+  +'<div class="b2b-form-grid">'
   +'<label>Nombre <input name="label" placeholder="Ej. Vaperalia"></label>'
   +'<label>Dominio <input name="domain" placeholder="ej. vaperalia.es" required></label>'
   +'<label>URL de acceso <input name="login" type="url" placeholder="https://vaperalia.es/autenticacion" required></label>'
   +'<label>Usuario o email <input name="username" placeholder="Vacío conserva el guardado" required></label>'
-  +'<label>Contraseña <input name="password" type="password" autocomplete="new-password" placeholder="Vacía conserva la guardada" required></label>'
-  +'</div>'
-  +'<div class="inline-actions" style="margin-top:8px">'
+  +'<label>Contraseña <div class="b2b-pass-wrap"><input name="password" type="password" autocomplete="new-password" placeholder="Vacía conserva la guardada" required><button type="button" class="btn secondary b2b-pass-toggle" data-b2b-toggle-pass aria-pressed="false" aria-label="Mostrar contraseña">👁 Mostrar</button></div></label>'
+  +'<div class="b2b-form-actions">'
   +'<button class="btn primary" type="submit" data-b2b-submit>Guardar acceso B2B</button>'
   +'<button class="btn secondary" type="button" data-b2b-cancel hidden>Cancelar</button>'
   +'</div>'
+  +'</div>'
   +'</form>'
-  +'<p role="status" data-b2b-credentials-status></p>'
-  +'<div class="b2b-study-grid" data-b2b-accounts></div>';
+  +'<div class="b2b-filter-bar">'
+  +'<input type="search" data-b2b-filter placeholder="Buscar proveedor por nombre o dominio…" aria-label="Buscar proveedor">'
+  +'<p role="status" class="small muted" style="margin:0" data-b2b-credentials-status></p>'
+  +'</div>'
+  +'<div class="b2b-cards-grid" data-b2b-accounts></div>';
 
  const form=element.querySelector('[data-b2b-credentials]');
  const accountList=element.querySelector('[data-b2b-accounts]');
@@ -30,6 +33,19 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
  const submitBtn=element.querySelector('[data-b2b-submit]');
  const cancelBtn=element.querySelector('[data-b2b-cancel]');
  const refreshBtn=element.querySelector('[data-b2b-refresh]');
+ const togglePassBtn=element.querySelector('[data-b2b-toggle-pass]');
+ const filterInput=element.querySelector('[data-b2b-filter]');
+ let filterQuery='';
+
+ const setPasswordVisible=visible=>{
+  const password=form.elements.password;
+  if(password)password.type=visible?'text':'password';
+  if(togglePassBtn){
+   togglePassBtn.setAttribute?.('aria-pressed',visible?'true':'false');
+   togglePassBtn.setAttribute?.('aria-label',visible?'Ocultar contraseña':'Mostrar contraseña');
+   togglePassBtn.textContent=visible?'👁 Ocultar':'👁 Mostrar';
+  }
+ };
 
  const syncFormMode=()=>{
   const {domain,username,password}=form.elements;
@@ -46,6 +62,7 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
  const resetForm=()=>{
   editingDomain=null;
   form.reset();
+  setPasswordVisible(false);
   syncFormMode();
  };
 
@@ -54,12 +71,24 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
    accountList.innerHTML='<p class="small muted">No hay accesos B2B guardados todavía.</p>';
    return;
   }
-  accountList.innerHTML=accounts.map(row=>{
-   const title=row.label&&row.label!==row.domain?row.label:row.domain;
-   return '<section class="api-connection-card" data-b2b-card="'+esc(row.domain)+'">'
-    +'<h4>'+esc(title)+'</h4>'
-    +'<p class="small"><strong>Dominio:</strong> '+esc(row.domain)+'</p>'
-    +'<p class="small"><strong>URL:</strong> '+esc(row.login_url||'Sin URL')+'</p>'
+  const q=filterQuery.trim().toLowerCase();
+  const visible=q
+   ? accounts.filter(row=>[row.label,row.domain,row.login_url].some(v=>String(v||'').toLowerCase().includes(q)))
+   : accounts;
+  if(!visible.length){
+   accountList.innerHTML='<p class="small muted">Ningún proveedor coincide con «'+esc(filterQuery.trim())+'».</p>';
+   return;
+  }
+  accountList.innerHTML=visible.map(row=>{
+   const rawLabel=String(row.label||'').trim();
+   const title=rawLabel&&rawLabel!==row.domain&&!rawLabel.startsWith('http')?rawLabel:row.domain;
+   const loginUrl=row.login_url||'Sin URL';
+   return '<section class="b2b-card" data-b2b-card="'+esc(row.domain)+'">'
+    +'<div class="b2b-card-head"><strong title="'+esc(title)+'">'+esc(title)+'</strong></div>'
+    +'<div class="b2b-card-meta">'
+    +'<span class="b2b-user muted"><strong>Dominio:</strong> '+esc(row.domain)+'</span>'
+    +'<span class="b2b-url muted" title="'+esc(loginUrl)+'"><strong>URL:</strong> '+esc(loginUrl)+'</span>'
+    +'</div>'
     +'<div class="inline-actions">'
     +'<button type="button" class="btn secondary" data-b2b-edit="'+esc(row.domain)+'">Modificar</button>'
     +'<button type="button" class="btn secondary" data-b2b-duplicate="'+esc(row.domain)+'">Duplicar</button>'
@@ -67,6 +96,13 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
     +'</div></section>';
   }).join('');
  };
+
+ if(filterInput){
+  filterInput.oninput=()=>{
+   filterQuery=filterInput.value||'';
+   renderAccounts();
+  };
+ }
 
  async function loadAccounts(){
   accountStatus.textContent='Cargando accesos B2B…';
@@ -127,6 +163,10 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
   if(!active())return;
   const button=event.target.closest('button');
   if(!button)return;
+  if(button===togglePassBtn||button.dataset?.b2bTogglePass!==undefined){
+   setPasswordVisible(form.elements.password.type==='password');
+   return;
+  }
   if(button===refreshBtn){
    void loadAccounts();
    return;
@@ -140,11 +180,13 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
    const row=accounts.find(a=>a.domain===button.dataset.b2bEdit);
    if(!row)return;
    editingDomain=row.domain;
-   form.elements.label.value=row.label||row.domain;
+   const rawLabel=String(row.label||'').trim();
+   form.elements.label.value=rawLabel&&!rawLabel.startsWith('http')?rawLabel:row.domain;
    form.elements.domain.value=row.domain;
    form.elements.login.value=row.login_url||'';
    form.elements.username.value='';
    form.elements.password.value='';
+   setPasswordVisible(false);
    syncFormMode();
    accountStatus.textContent='Editando '+row.domain+' (deja usuario/contraseña vacíos para conservar los guardados).';
    form.elements.login.focus?.();
@@ -154,11 +196,14 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
    const row=accounts.find(a=>a.domain===button.dataset.b2bDuplicate);
    if(!row)return;
    editingDomain=null;
-   form.elements.label.value=(row.label||row.domain)+' (copia)';
+   const rawLabel=String(row.label||'').trim();
+   const baseLabel=rawLabel&&!rawLabel.startsWith('http')?rawLabel:row.domain;
+   form.elements.label.value=baseLabel+' (copia)';
    form.elements.domain.value='';
    form.elements.login.value=row.login_url||'';
    form.elements.username.value='';
    form.elements.password.value='';
+   setPasswordVisible(false);
    syncFormMode();
    accountStatus.textContent='Duplicando desde '+row.domain+': indica el nuevo dominio, su usuario y contraseña.';
    form.elements.domain.focus?.();

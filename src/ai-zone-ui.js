@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
-import {esc,fmtDate,money} from './utils.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
+import {esc,fmtDate,money} from './utils.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=63cd92f61e051b96a65e6db7265945d96aea4d55';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -14,7 +14,7 @@ const CAPABILITY_ITEMS=[
  {key:'help',label:'Ayuda de Totus Central',desc:'Explicar paso a paso cómo usar cualquier módulo o flujo de la aplicación.'}
 ];
 
-export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Totus IA</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en Totus Central.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div><section class="card-pad" data-aiz-supplier-login></section></article>';
+export const aiZoneHtml=()=>'<article class="card card-pad" data-ai-zone><div class="section-head"><div><h2>Totus IA</h2><p>Configura el carácter, rol, reglas, trabajos permitidos, voz y burbuja flotante de tu asistenta en Totus Central.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-aiz="open-apis">Conexiones y APIs</button><button type="button" class="btn secondary" data-aiz="open-chat">Chat privado con Totus IA</button><button type="button" class="btn secondary" data-aiz="open-team-chat">Chat de equipo</button></div></div><p role="status" data-aiz-status>Cargando configuración de Zona IA…</p><div data-aiz-body></div><section class="card card-pad" style="margin-top:16px" data-aiz-supplier-login></section></article>';
 
 export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,browserReading=()=>null,onOpenApis=()=>{},onOpenChat=()=>{},onOpenTeamChat=()=>{},onUpdated=()=>{},onResetBubble=()=>{}}){
  let host=null,epoch=0,busy=false,dirty=false,revision=null,config=normalizeAiZoneConfig(null),usageSummary=null,knowledge=null,preview=null,voiceRequest=0;
