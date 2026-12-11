@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=0385b15dfa793150757f83921502aa8d067ac48b';
+import { moneyCents } from './utils.js?v=3d1ea4fb545e28eb1d658065073a7d1c76d9a03f';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -179,7 +179,7 @@ export function createStockIntakePanel({
   }
 
   function historyHtml() {
-    const deletable = receipts.filter(r => r.status !== 'processing');
+    const deletable = receipts;
     const selectedCount = deletable.filter(r => selectedReceiptIds.has(r.id)).length;
     const allChecked = deletable.length > 0 && selectedCount === deletable.length;
     return `<details class="tpv-stock-history tpv-stock-history-details" aria-labelledby="stock-history-title" ${historyOpen ? 'open' : ''}>
@@ -196,7 +196,7 @@ export function createStockIntakePanel({
           <button class="btn secondary" type="button" data-stock-refresh>Actualizar entradas</button>
         </div>
         ${receipts.length ? `<div class="tpv-stock-history-wrap"><table class="tpv-stock-history-table"><thead><tr>${canEdit() ? `<th class="tpv-stock-history-check"><input type="checkbox" data-stock-receipt-select-all aria-label="Seleccionar todas las entradas" ${allChecked ? 'checked' : ''} ${deletable.length ? '' : 'disabled'}></th>` : ''}<th>Albarán / motivo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>${receipts.map(row => {
-          const canDel = canEdit() && row.status !== 'processing';
+          const canDel = canEdit();
           return `<tr>${canEdit() ? `<td class="tpv-stock-history-check"><input type="checkbox" data-stock-receipt-check="${esc(row.id)}" aria-label="Seleccionar ${esc(row.reason)}" ${selectedReceiptIds.has(row.id) ? 'checked' : ''} ${canDel ? '' : 'disabled'}></td>` : ''}<td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><div class="tpv-stock-history-row-btns"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button>${canDel ? `<button class="btn secondary tpv-stock-row-delete" type="button" data-stock-receipt-delete="${esc(row.id)}" aria-label="Eliminar ${esc(row.reason)}" title="Eliminar entrada">×</button>` : ''}</div></td></tr>`;
         }).join('')}</tbody></table></div>` : '<p class="tpv-empty">No hay entradas guardadas en esta tienda.</p>'}
       </div>
