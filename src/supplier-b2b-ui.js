@@ -1,192 +1,177 @@
-import {esc,fmtDateTime,money} from './utils.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
-import {accessRecovery,recoveryText,createSupplierB2BGateway} from './supplier-access.js?v=777af55e461e2a94fb72c4e9516b0cc61cf7c9e5';
+import {esc} from './utils.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
+import {createSupplierB2BGateway} from './supplier-access.js?v=07604c8d2be6e9a85d53117a9eb70d71f5f5081c';
 
-const reasons={
- unlinked:'Sin acceso vinculado',profile_pending:'Falta verificar el formulario de acceso',
- unchecked:'Sin comprobar',in_progress:'Comprobación en curso',interrupted:'Comprobación interrumpida',
- confirmed:'Sesión B2B confirmada',no_credential:'Acceso sin contraseña en Vault',
- configuration_changed:'El acceso cambió durante la comprobación',
- policy_mismatch:'La URL de acceso no coincide con el perfil revisado',captcha:'La web pide CAPTCHA',
- rate_limited:'La web limita los intentos',login_form_missing:'No se encontró el formulario aprobado',
- blocked:'La web bloqueó la consulta',session_expired:'La sesión caducó',
- auth_failed:'La web rechazó el acceso',not_confirmed:'Sesión B2B sin confirmar',
- supplier_unavailable:'La web no respondió como se esperaba'
-};
-const formatDate=fmtDateTime;
-const quote=value=>typeof value==='number'&&Number.isFinite(value)?money(value)+' netos':'';
-const studyItem=item=>'<li>'+esc([item.name,item.sku,quote(item.price_net_eur),
- item.previous_net_eur!=null?'antes '+quote(item.previous_net_eur):'',item.catalogue?'Totus · '+item.catalogue:'',item.expires?'hasta '+item.expires:''].filter(Boolean).join(' · '))+'</li>';
-
-function studyMarkup(row,study,busy) {
- const summary=study?.summary;
- const collections=[
-  ['Novedades',summary?.news,summary?.counts?.news],
-  ['Ofertas y promociones',(study?.offers||[]).filter(o=>!o.expires||o.expires>=new Intl.DateTimeFormat('sv-SE',{
-   timeZone:'Europe/Madrid'}).format(new Date())),null],
-  ['Cambios de precio',summary?.price_changes,summary?.counts?.price_changes],
-  ['Roturas de stock',summary?.out_of_stock,summary?.counts?.out_of_stock]
- ];
- const recovery=accessRecovery(study?.last_reason,row);
- const loginHelp=row.reason==='confirmed'?null:accessRecovery(row.reason,row);
- const attention=recovery||loginHelp;
- return '<p class="small">Último estudio: '+esc(formatDate(study?.study_at))+' · '+(study?.weekly?'Semanal':'Solo manual')+'</p>'
-  +(study?.brands?.length?'<p class="small">Marcas y líneas: '+esc(study.brands.join(', '))+'</p>':'')
-  +(attention?'<p class="small">'+esc(recoveryText(attention))+'</p>':'')
-  +(summary?'<details><summary>Ver resumen</summary><p class="small">'+esc(summary.catalogue_count)+' referencias en catálogo · '
-   +esc(summary.coverage.length)+' páginas revisadas</p>'+collections.map(([label,items=[],total])=>
-    '<h5>'+esc(label)+' ('+esc(total??items.length)+')</h5>'+(items.length?'<ul>'+items.map(studyItem).join('')+'</ul>'
-    :'<p class="small">Sin resultados en las páginas revisadas.</p>')).join('')+'</details>':'')
-  +(study?.study_ready?'<details><summary>Sesión B2B manual</summary>'
-   +'<label>Cookie de sesión de esta proveedora <input type="password" data-study-session autocomplete="off" maxlength="4000"></label></details>':'')
-  +'<button type="button" class="btn primary" data-study="'+esc(row.supplier)+'"'
-  +(study?.study_ready!==true||busy?' disabled':'')+'>Estudiar ahora</button>';
-}
-
-const MAIN_SUPPLIERS=['gardenseeds','gardenseedstrading','vaperalia','eciglogistica','lionking','lacapsula','shishalogic','coldsmoke'];
-const supplierRank=s=>{const k=String(s?.supplier||s?.domain||s?.name||'').toLowerCase().replace(/[^a-z0-9]/g,'');const idx=MAIN_SUPPLIERS.findIndex(m=>k.includes(m));return idx===-1?999:idx;};
-
-export async function mountSupplierB2B(element,{rpc,probe,runStudy,browserReading=()=>null,active}){
- const gateway=createSupplierB2BGateway({rpc,probe,study:runStudy});
+export async function mountSupplierB2B(element,{rpc,probe,active}){
+ const gateway=createSupplierB2BGateway({rpc,probe});
+ let accounts=[];
+ let editingDomain=null;
  let busy=false;
- let rows=[];
- const studies=new Map(),pending=new Map(), messages=new Map();
- element.innerHTML='<div class="section-head"><h3>Estudio de proveedoras</h3></div>'
-  +'<form data-b2b-credentials autocomplete="off"><h4>Accesos B2B de proveedores</h4>'
-  +'<div class="api-b2b-form"><label>Dominio <input name="domain" required></label>'
-  +'<label>URL de acceso <input name="login" type="url" required></label>'
-  +'<label>Usuario <input name="username" required></label>'
-  +'<label>Contraseña <input name="password" type="password" autocomplete="new-password" required></label></div>'
-  +'<button class="btn primary" type="submit">Guardar acceso B2B</button></form>'
-  +'<div data-b2b-accounts></div><p role="status" data-b2b-credentials-status></p>'
-  +'<p role="status" data-b2b-status>Cargando accesos B2B…</p><div class="b2b-study-grid" data-b2b-results></div>'
-  +'<button type="button" class="btn secondary" data-b2b-refresh>Actualizar estado</button>';
+
+ element.innerHTML='<div class="section-head"><div><h3>Accesos B2B de proveedores</h3><p class="small muted">Crea, modifica, duplica o borra los accesos de tus proveedores. Usuario y contraseña se guardan cifrados en Vault y nunca vuelven al navegador.</p></div><button type="button" class="btn secondary" data-b2b-refresh>Actualizar lista</button></div>'
+  +'<form data-b2b-credentials autocomplete="off">'
+  +'<div class="api-b2b-form">'
+  +'<label>Nombre <input name="label" placeholder="Ej. Vaperalia"></label>'
+  +'<label>Dominio <input name="domain" placeholder="ej. vaperalia.es" required></label>'
+  +'<label>URL de acceso <input name="login" type="url" placeholder="https://vaperalia.es/autenticacion" required></label>'
+  +'<label>Usuario o email <input name="username" placeholder="Vacío conserva el guardado" required></label>'
+  +'<label>Contraseña <input name="password" type="password" autocomplete="new-password" placeholder="Vacía conserva la guardada" required></label>'
+  +'</div>'
+  +'<div class="inline-actions" style="margin-top:8px">'
+  +'<button class="btn primary" type="submit" data-b2b-submit>Guardar acceso B2B</button>'
+  +'<button class="btn secondary" type="button" data-b2b-cancel hidden>Cancelar</button>'
+  +'</div>'
+  +'</form>'
+  +'<p role="status" data-b2b-credentials-status></p>'
+  +'<div class="b2b-study-grid" data-b2b-accounts></div>';
+
  const form=element.querySelector('[data-b2b-credentials]');
  const accountList=element.querySelector('[data-b2b-accounts]');
  const accountStatus=element.querySelector('[data-b2b-credentials-status]');
- let changingAccount=false;
- async function loadAccounts(){
-  const result=await gateway.accounts();
-  if(!active())return;
-  accountList.innerHTML=(result.accounts||[]).map(row=>'<div class="api-b2b-row"><span>'+esc(row.domain)+' · '+esc(row.login_url)
-   +'</span><button type="button" class="btn secondary" data-b2b-remove="'+esc(row.domain)+'">Eliminar acceso</button></div>').join('');
- }
- async function changeAccount(action){
-  if(changingAccount||!active())return;
-  changingAccount=true;
-  let saved=false;
-  try{
-   await action();
-   saved=true;
-   await loadAccounts();
-   if(active()){accountStatus.textContent='Accesos B2B actualizados.';await update();}
-  }catch{
-   if(active())accountStatus.textContent=saved?'Cambio guardado. Vuelve a abrir Zona IA para actualizar la lista.':'No se pudo guardar el cambio. Comprueba el dominio, la URL HTTPS y los permisos.';
-  }finally{changingAccount=false;}
- }
- form.onsubmit=event=>{
-  event.preventDefault();
-  event.stopPropagation();
-  if(changingAccount||!active())return;
-  const {domain,login,username,password}=form.elements;
-  const payload={p_domain:domain.value.trim(),p_label:domain.value.trim(),p_login_url:login.value.trim(),
-   p_username:username.value.trim(),p_password:password.value};
-  username.value='';
-  password.value='';
-  void changeAccount(()=>gateway.saveAccount(payload));
+ const submitBtn=element.querySelector('[data-b2b-submit]');
+ const cancelBtn=element.querySelector('[data-b2b-cancel]');
+ const refreshBtn=element.querySelector('[data-b2b-refresh]');
+
+ const syncFormMode=()=>{
+  const {domain,username,password}=form.elements;
+  const isEditing=Boolean(editingDomain);
+  domain.readOnly=isEditing;
+  username.required=!isEditing;
+  password.required=!isEditing;
+  username.placeholder=isEditing?'Vacío conserva el guardado':'Usuario o email del proveedor';
+  password.placeholder=isEditing?'Vacía conserva la guardada':'Contraseña del proveedor';
+  submitBtn.textContent=isEditing?'Guardar cambios':'Guardar acceso B2B';
+  cancelBtn.hidden=!isEditing;
  };
- const status=element.querySelector('[data-b2b-status]');
- const results=element.querySelector('[data-b2b-results]');
- const refresh=element.querySelector('[data-b2b-refresh]');
- const render=()=>{
-  const reading=browserReading();
-  const ordered=[...rows].sort((a,b)=>supplierRank(a)-supplierRank(b));
-  results.innerHTML=ordered.map(login=>{
-   const study=studies.get(login.supplier);
-   const mapped=study?.last_reason==='completed'?'confirmed':study?.last_reason;
-   const row=Object.hasOwn(reasons,mapped||'')&&mapped!=='interrupted'&&mapped!=='in_progress'&&
-    Date.parse(study.last_attempt_at)>Date.parse(login.checked_at||'1970-01-01')
-    ?{...login,reason:mapped,checked_at:study.last_attempt_at}:login;
-   const details=Object.hasOwn(reasons,row.reason)?reasons[row.reason]:'Estado B2B pendiente';
-   const message=messages.get(row.supplier);
-   return '<section class="api-connection-card b2b-study-card"><h4>'+esc(row.name)+'</h4>'
-    +(reading?.supplier===row.supplier
-     ?'<p data-b2b-browser-reading>Lectura desde tu navegador · '+esc(reading.title||reading.reference||'1 ficha')+' · '+esc(quote(reading.costNet))+'</p>'
-      +'<p class="small muted">Cobertura actual: una ficha. Acceso del servidor: '+esc(details)+'.</p>'
-     :'<p>'+esc(details)+'</p>')
-    +(row.checked_at?'<p class="small">Última comprobación '+esc(formatDate(row.checked_at))+'</p>':'')
+
+ const resetForm=()=>{
+  editingDomain=null;
+  form.reset();
+  syncFormMode();
+ };
+
+ const renderAccounts=()=>{
+  if(!accounts.length){
+   accountList.innerHTML='<p class="small muted">No hay accesos B2B guardados todavía.</p>';
+   return;
+  }
+  accountList.innerHTML=accounts.map(row=>{
+   const title=row.label&&row.label!==row.domain?row.label:row.domain;
+   return '<section class="api-connection-card" data-b2b-card="'+esc(row.domain)+'">'
+    +'<h4>'+esc(title)+'</h4>'
+    +'<p class="small"><strong>Dominio:</strong> '+esc(row.domain)+'</p>'
+    +'<p class="small"><strong>URL:</strong> '+esc(row.login_url||'Sin URL')+'</p>'
     +'<div class="inline-actions">'
-    +'<button type="button" class="btn secondary" data-b2b-probe="'+esc(row.supplier)+'"'
-    +(row.ready!==true||busy?' disabled':'')+'>Comprobar login B2B</button></div>'
-    +(runStudy?studyMarkup(row,study,busy):'')
-    +(message?'<p class="small" role="status">'+esc(message)+'</p>':'')+'</section>';
+    +'<button type="button" class="btn secondary" data-b2b-edit="'+esc(row.domain)+'">Modificar</button>'
+    +'<button type="button" class="btn secondary" data-b2b-duplicate="'+esc(row.domain)+'">Duplicar</button>'
+    +'<button type="button" class="btn danger" data-b2b-remove="'+esc(row.domain)+'">Borrar</button>'
+    +'</div></section>';
   }).join('');
  };
- const loadStudies=async()=>{
-  if(!runStudy)return;
-  const list=await gateway.listStudies();
-  if(!Array.isArray(list))throw Error('Respuesta inválida.');
-  if(active())for(const study of list)studies.set(study.supplier,study);
- };
- async function update(supplier,study=false,cell){
-  if(busy||!active())return;
-  const pendingKey=(study?'study:':'login:')+supplier;
-  const manual=cell?.value||'';
-  if(cell)cell.value='';
-  busy=true;
-  refresh.disabled=true;
-  results.querySelectorAll('[data-b2b-probe],[data-study]').forEach(button=>{button.disabled=true;});
-  status.textContent=supplier?(study?'Estudiando la proveedora…':'Comprobando login B2B…'):'Cargando accesos B2B…';
-  let message='';
+
+ async function loadAccounts(){
+  accountStatus.textContent='Cargando accesos B2B…';
   try{
-   if(supplier){
-    if(manual||!pending.has(pendingKey))pending.set(pendingKey,crypto.randomUUID());
-    const request_id=pending.get(pendingKey);
-    if(study){
-     const result=await gateway.study(supplier,request_id,manual);
-     if(!active())return;
-     const guidance=accessRecovery(result.reason,{supplier,domain:result.domain});
-     messages.set(supplier,result.reason==='completed'?'Estudio guardado y releído.':recoveryText(guidance));
-     await loadStudies();
-    }else{
-     const res=await gateway.probe(supplier,request_id);
-     if(!active())return;
-     if(!Array.isArray(res.suppliers))throw Error('Respuesta inválida.');
-     rows=res.suppliers;
-     if(res.status==='busy')message='Ya hay una comprobación reciente o en curso. El estado se ha actualizado.';
-    }
-    pending.delete(pendingKey);
-   }else{
-    const list=await gateway.listProbes();
-    if(!active())return;
-    if(!Array.isArray(list))throw Error('Respuesta inválida.');
-    rows=list;
-    await loadStudies();
-   }
-   if(active())status.textContent=message;
-  }catch(error){
-   if(active())status.textContent=error?.recovery?recoveryText(error.recovery):supplier
-    ?'No se pudo confirmar la comprobación. Actualiza el estado o vuelve a pulsar para recuperar el mismo intento.'
-    :'No se pudieron cargar los accesos o estudios B2B. Comprueba los permisos y vuelve a abrir Zona IA.';
+   const result=await gateway.accounts();
+   if(!active())return;
+   accounts=Array.isArray(result?.accounts)?result.accounts:[];
+   renderAccounts();
+   accountStatus.textContent=accounts.length+' acceso(s) B2B guardado(s).';
+  }catch(err){
+   if(active())accountStatus.textContent=err?.message||'No se pudieron cargar los accesos B2B.';
+  }
+ }
+
+ async function runAction(action,successMsg){
+  if(busy||!active())return;
+  busy=true;
+  submitBtn.disabled=true;
+  refreshBtn.disabled=true;
+  try{
+   await action();
+   if(!active())return;
+   resetForm();
+   await loadAccounts();
+   if(active()&&successMsg)accountStatus.textContent=successMsg;
+  }catch(err){
+   if(active())accountStatus.textContent=err?.message||'No se pudo guardar el cambio. Comprueba el dominio, la URL HTTPS y los permisos.';
   }finally{
    if(active()){
     busy=false;
-    refresh.disabled=false;
-    render();
+    submitBtn.disabled=false;
+    refreshBtn.disabled=false;
    }
   }
  }
+
+ form.onsubmit=event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  if(busy||!active())return;
+  const {label,domain,login,username,password}=form.elements;
+  const dom=domain.value.trim();
+  const lbl=label.value.trim()||dom;
+  const payload={
+   p_domain:dom,
+   p_label:lbl,
+   p_login_url:login.value.trim(),
+   p_username:username.value.trim(),
+   p_password:password.value
+  };
+  username.value='';
+  password.value='';
+  const msg=editingDomain?'Acceso B2B actualizado para '+dom+'.':'Acceso B2B guardado en Vault para '+dom+'.';
+  void runAction(()=>gateway.saveAccount(payload),msg);
+ };
+
  element.onclick=event=>{
   if(!active())return;
   const button=event.target.closest('button');
   if(!button)return;
-  if(button.dataset.b2bRemove){
-   if(globalThis.confirm('¿Eliminar el acceso B2B guardado para '+button.dataset.b2bRemove+'?'))
-    void changeAccount(()=>gateway.removeAccount(button.dataset.b2bRemove));
+  if(button===refreshBtn){
+   void loadAccounts();
    return;
   }
-  if(button===refresh)return void update();
-  if(button.dataset.b2bProbe)return void update(button.dataset.b2bProbe);
-  if(button.dataset.study)return void update(button.dataset.study,true,button.closest('section')?.querySelector('[data-study-session]'));
+  if(button===cancelBtn){
+   resetForm();
+   accountStatus.textContent='Edición cancelada.';
+   return;
+  }
+  if(button.dataset.b2bEdit){
+   const row=accounts.find(a=>a.domain===button.dataset.b2bEdit);
+   if(!row)return;
+   editingDomain=row.domain;
+   form.elements.label.value=row.label||row.domain;
+   form.elements.domain.value=row.domain;
+   form.elements.login.value=row.login_url||'';
+   form.elements.username.value='';
+   form.elements.password.value='';
+   syncFormMode();
+   accountStatus.textContent='Editando '+row.domain+' (deja usuario/contraseña vacíos para conservar los guardados).';
+   form.elements.login.focus?.();
+   return;
+  }
+  if(button.dataset.b2bDuplicate){
+   const row=accounts.find(a=>a.domain===button.dataset.b2bDuplicate);
+   if(!row)return;
+   editingDomain=null;
+   form.elements.label.value=(row.label||row.domain)+' (copia)';
+   form.elements.domain.value='';
+   form.elements.login.value=row.login_url||'';
+   form.elements.username.value='';
+   form.elements.password.value='';
+   syncFormMode();
+   accountStatus.textContent='Duplicando desde '+row.domain+': indica el nuevo dominio, su usuario y contraseña.';
+   form.elements.domain.focus?.();
+   return;
+  }
+  if(button.dataset.b2bRemove){
+   const dom=button.dataset.b2bRemove;
+   if(globalThis.confirm('¿Borrar el acceso B2B guardado para '+dom+'?')){
+    void runAction(()=>gateway.removeAccount(dom),'Acceso B2B eliminado para '+dom+'.');
+   }
+  }
  };
- await update();
+
+ syncFormMode();
+ await loadAccounts();
 }
