@@ -3,7 +3,7 @@ import {tablePagination} from '../table-pagination.js?v=37dcd72b5b0ed5321cc277ec
 import {localStoreHost} from '../local-store-workspace.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 import {WEBSITE_CHOICES} from '../website-registry.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 import {directoryPageHtml} from '../contact-directory-ui.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
-import {apiManagerHtml} from '../api-manager.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
+import {apiManagerHtml} from '../api-manager.js?v=cb33cad421b2b9cf1b4e255afb5f1908d4d94f05';
 import {aiZoneHtml} from '../ai-zone-ui.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 import {automationsPage} from '../automations-ui.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 
