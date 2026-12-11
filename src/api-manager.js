@@ -5,8 +5,8 @@ import {createSyncQueueGateway} from './central-product-sync-client.js?v=37dcd72
 import {createSupplierB2BGateway} from './supplier-access.js?v=37dcd72b5b0ed5321cc277ec101ead6d82c8259f';
 export const API_PROTOCOLS=[['http','API HTTP / REST'],['prestashop','PrestaShop'],['github','GitHub'],['cloudflare','Cloudflare Workers AI'],['openai_compatible','IA compatible con Chat Completions'],['anthropic','Claude / Anthropic'],['gemini','Google Gemini']];
 const option=(v,label,current)=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(label)+'</option>';
-export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Conexiones externas y APIs</h2><p>Conecta tus tiendas online, asistentes de IA y proveedores de forma segura. Cada tarjeta muestra qué hace la conexión y si está lista para usarse.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Tus claves se guardan cifradas en el servidor y nunca vuelven al navegador.</p></article>';
-export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKey=null,saveGeminiInstructions=null,actor,allowed,confirm,onUsers=()=>{},onWebsites=async()=>{},onChat=async()=>{},stores=()=>[],drawers=()=>[],createStore=null,onOpenPrestashop=async()=>{},onOpenTpv=async()=>{}}){
+export const apiManagerHtml=()=>'<article class="card card-pad" data-api-manager><div class="section-head"><div><h2>Conexiones externas y APIs</h2><p>Conecta tus tiendas online, asistentes de IA y proveedores de forma segura. Cada tarjeta muestra qué hace la conexión y si está lista para usarse.</p></div><div class="inline-actions"><button type="button" class="btn secondary" data-api="refresh">Actualizar</button><button type="button" class="btn primary" data-api="new">+ Nueva conexión</button></div></div><p role="status" data-api-status>Cargando conexiones…</p><section class="note" data-telegram-link hidden></section><section class="note" data-telegram-installer hidden></section><div data-api-list></div><div data-api-editor hidden></div><p class="small muted">Tus claves se guardan cifradas en el servidor y nunca vuelven al navegador.</p></article>';
+export function createApiManager({rpc,invoke,telegramLink=null,telegramInstall=null,checkGeminiStatus=null,saveGeminiKey=null,saveGeminiInstructions=null,actor,allowed,confirm,onUsers=()=>{},onWebsites=async()=>{},onChat=async()=>{},stores=()=>[],drawers=()=>[],createStore=null,onOpenPrestashop=async()=>{},onOpenTpv=async()=>{}}){
  const queue=createSyncQueueGateway({rpc});
  const supplierGateway=createSupplierB2BGateway({rpc});
  let baseline='';
@@ -14,7 +14,8 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
  const changed=()=>{const form=host?.querySelector('[data-api-form]');return !!host&&!host.hidden&&formState()!==null&&form?.dataset.touched==='1'&&formState()!==baseline;};
  let host=null,epoch=0,busy=false,dirty=false,editing=null,userDialog=null,storeDialog=null,connectorDialog=null,goLive=null,geminiStatus=null,b2bAccounts=[],queueStates=new Map(),data={connections:[],actors:[],websites:[],businesses:[]};
  const goLivePanel=()=>{if(!goLive)return '';const on=goLive.enabled,webs=(goLive.webs||[]).filter(w=>w.status==='active').map(w=>esc(w.name)+(w.includeInTotals?' · suma en totales':' · no suma en totales')).join('<br>');return '<section class="note api-golive-banner '+(on?'':'warn')+'" data-go-live><div class="api-golive-head"><div><h3>'+(on?'Tiendas en modo real (Producción ENCENDIDA)':'Tiendas en modo pruebas (Producción apagada)')+'</h3><p class="small">'+(on?'Las ventas y datos de las tiendas activas suman en Inicio y Fiscalidad, y el TPV las acepta.':'Mientras esté apagado, las tiendas no suman en los totales de Inicio ni Fiscalidad.')+'</p></div><span class="badge '+(on?'ok':'warn')+'">'+(on?'En vivo':'Pruebas')+'</span></div><p class="small">'+webs+'</p>'+((goLive.problems||[]).length&&!on?'<p class="small danger-text"><b>Pendiente antes de activar:</b><br>'+goLive.problems.map(esc).join('<br>')+'</p>':'')+'<div class="inline-actions"><button type="button" class="btn '+(on?'danger':'primary')+'" data-api="go-live-'+(on?'disable':'enable')+'" '+(!on&&!goLive.ready?'disabled data-keep-disabled':'')+'>'+(on?'Pasar a modo pruebas':'Activar modo producción')+'</button></div></section>';};
- const dispose=()=>{epoch++;userDialog?.close();userDialog?.remove();userDialog=null;storeDialog?.close();storeDialog?.remove();storeDialog=null;connectorDialog?.close();connectorDialog?.remove();connectorDialog=null;const key=host?.querySelector('[name=api_secret]');if(key)key.value='';host=null;editing=null;dirty=false;busy=false;};
+ let closeTelegramInstaller=()=>{};
+ const dispose=()=>{epoch++;closeTelegramInstaller();closeTelegramInstaller=()=>{};host?.querySelector('[data-telegram-link]')?.replaceChildren();userDialog?.close();userDialog?.remove();userDialog=null;storeDialog?.close();storeDialog?.remove();storeDialog=null;connectorDialog?.close();connectorDialog?.remove();connectorDialog=null;const key=host?.querySelector('[name=api_secret]');if(key)key.value='';host=null;editing=null;dirty=false;busy=false;};
  const active=(el,generation,owner)=>host===el&&epoch===generation&&actor()===owner&&allowed()&&el.isConnected;
  const remaining=c=>Math.max(0,c.daily_limit-c.calls_today);
  const showProbeResult=(c,message)=>{
@@ -80,6 +81,14 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
  function closeEditor(){host.querySelector('[name=api_secret]')?.setAttribute('value','');const key=host.querySelector('[name=api_secret]');if(key)key.value='';host.querySelector('[data-api-editor]').replaceChildren();host.querySelector('[data-api-editor]').hidden=true;host.querySelector('[data-api-list]').hidden=false;editing=null;dirty=false;}
  async function mount(element){
   dispose();if(!element)return;if(!allowed()){element.hidden=true;return;}element.hidden=false;host=element;const generation=epoch,owner=actor(),current=()=>active(element,generation,owner),status=element.querySelector('[data-api-status]');
+  const telegram=element.querySelector('[data-telegram-link]');
+  if(telegram&&telegramLink){
+   void mountTelegramLink(telegram,telegramLink,current);
+  }
+  const installer=element.querySelector('[data-telegram-installer]');
+  if(installer&&telegramInstall){
+   closeTelegramInstaller=mountTelegramInstaller(installer,telegramInstall,current);
+  }
   const run=async action=>{if(busy||!current())return;busy=true;element.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);try{await action();}catch(e){if(current())status.textContent=e.message||String(e);}finally{if(current()){busy=false;element.querySelectorAll('button,input,select').forEach(e=>{e.disabled=e.hasAttribute('data-keep-disabled');});}}};
   const loadWebMeta=async()=>{
    const [regRes,liveRes,gemRes,b2bRes]=await Promise.allSettled([rpc('totus_websites',{p_action:'manage'}),rpc('totus_go_live',{p_action:'status'}),checkGeminiStatus?checkGeminiStatus():Promise.resolve(null),supplierGateway.accounts()]);
@@ -427,4 +436,78 @@ export function createApiManager({rpc,invoke,checkGeminiStatus=null,saveGeminiKe
   await run(refresh);
  }
  return {mount,dispose,hasDraft:()=>changed()||!!userDialog||!!storeDialog||!!connectorDialog};
+}
+
+export async function mountTelegramLink(panel,request,current){
+ panel.hidden=true;
+ try{
+  const status=await request(true);
+  if(!current()||status?.eligible!==true)return;
+ }catch{
+  return;
+ }
+ panel.innerHTML='<h3>Telegram</h3><p class="small">Piloto privado de TotusIA · texto y solo lectura</p><button type="button" class="btn secondary">Vincular Telegram</button><p role="status"></p>';
+ panel.hidden=false;
+ const button=panel.querySelector('button');
+ const result=panel.querySelector('[role=status]');
+ let issuing=false;
+ button.onclick=async()=>{
+  if(issuing||button.disabled||!current())return;
+  issuing=true;
+  button.disabled=true;
+  result.textContent='';
+  try{
+   const data=await request(false);
+   if(!current())return;
+   if(!/^[A-F0-9]{10}$/.test(data?.code||''))throw Error();
+   result.textContent='Envía /vincular '+data.code+' por privado a @TotusCentralBot. El código caduca en 10 minutos.';
+  }catch{
+   if(current())result.textContent='No se pudo generar el código de Telegram.';
+  }finally{
+   issuing=false;
+   if(current())button.disabled=false;
+  }
+ };
+}
+
+export function createTelegramInstallerRequest(client){
+ return async action=>{
+  const {data,error}=await client.functions.invoke('totus-telegram-install-once',{body:{action}});
+  return error?null:data;
+ };
+}
+
+function mountTelegramInstaller(panel,request,current){
+ let closed=false;
+ let expiry;
+ let busy=false;
+ const close=()=>{
+  closed=true;
+  clearTimeout(expiry);
+  panel.hidden=true;
+  panel.replaceChildren();
+ };
+ const active=()=>!closed&&current();
+ void (async()=>{
+  const status=await request('status').catch(()=>null);
+  if(!active()||status?.state!=='operator_ready')return;
+  const remaining=status.closes_at-Date.now();
+  if(!Number.isFinite(remaining)||remaining<=0||remaining>600000)return;
+  expiry=setTimeout(close,remaining);
+  panel.innerHTML='<h3>Instalación temporal de Telegram</h3><button type="button" class="btn secondary">Registrar webhook de Telegram</button><p role="status"></p>';
+  panel.hidden=false;
+  const button=panel.querySelector('button');
+  const feedback=panel.querySelector('[role=status]');
+  button.onclick=async()=>{
+   if(!active()||busy||Date.now()>=status.closes_at)return;
+   busy=true;
+   button.remove();
+   feedback.textContent='Verificando el registro del webhook…';
+   const answer=await request('install').catch(()=>null);
+   if(active())feedback.textContent=answer?.state==='destination_verified'
+    ?'Telegram confirmó el destino del webhook.'
+    :'No se confirmó el registro. Comprueba el estado antes de intentar otra operación.';
+  };
+ })();
+ return close;
 }
