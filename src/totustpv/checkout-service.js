@@ -3,9 +3,9 @@
  * endpoint and must never be wired directly to browser-supplied dependencies.
  * No in-memory production ledger, built-in transport retry or POSTPV dependency.
  */
-import {assertSameCheckoutScope, remoteOrderKey} from './context.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {paymentSummary, verifyRemoteSale} from './model.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {nativePaymentPlan,verifyNativePaymentBreakdown} from './server/payment-readback.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {assertSameCheckoutScope, remoteOrderKey} from './context.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {paymentSummary, verifyRemoteSale} from './model.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {nativePaymentPlan,verifyNativePaymentBreakdown} from './server/payment-readback.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const positive = value => Number.isSafeInteger(value) && value > 0;
@@ -50,7 +50,7 @@ export function createCheckoutService({authorize, ledger, native, settlements, n
       retryOrderForbidden:record.status !== 'ready',...extra};
   }
 
-  async function reconcileRecord(scope, record, token = null) {
+  async function reconcileRecord(scope, record, token = null, dispatchReason = null) {
     if(record.status==='cancelled')return result(record,{retryOrderForbidden:true});
     let orderId = record.orderId ?? null;
     try {
@@ -74,7 +74,8 @@ export function createCheckoutService({authorize, ledger, native, settlements, n
       requireValue(confirmed?.status === 'confirmed' && confirmed.orderId === orderId, 'TPV_CONFIRMATION_NOT_PERSISTED');
       return result({...record,...confirmed});
     } catch (error) {
-      const reason = safeReason(error);
+      const rawReason = safeReason(error);
+      const reason = rawReason === 'TPV_REMOTE_ORDER_NOT_OBSERVED' && dispatchReason ? dispatchReason : rawReason;
       // A failed checkpoint must not turn into another dispatch. The already
       // committed dispatch claim is itself a durable recovery barrier.
       let recoveryPersisted = false;
@@ -114,6 +115,7 @@ export function createCheckoutService({authorize, ledger, native, settlements, n
     if (claim?.won !== true) return result({...record,...claim?.record},{retryOrderForbidden:true});
     requireValue(typeof claim.token === 'string' && claim.token.length >= 16, 'TPV_DISPATCH_CLAIM_INVALID');
     const dispatched = {...record,status:'dispatched',payments:copy(payments)};
+    let dispatchReason = null;
     try {
       const existing = await native.ordersForCart({scope,cartId:record.expected.cartId});
       requireValue(Array.isArray(existing) && existing.length === 0, 'TPV_CART_ALREADY_ORDERED');
@@ -125,9 +127,10 @@ export function createCheckoutService({authorize, ledger, native, settlements, n
     } catch (error) {
       // A POST may have succeeded without a readable response. Only GET recovery
       // follows, including when the first checkpoint failed after success.
-      try { console.error('totus-tpv dispatch error:', safeReason(error)); } catch {}
+      dispatchReason = safeReason(error);
+      try { console.error('totus-tpv dispatch error:', dispatchReason); } catch {}
     }
-    return reconcileRecord(scope,dispatched,claim.token);
+    return reconcileRecord(scope,dispatched,claim.token,dispatchReason);
   }
 
   async function reconcile(command) {

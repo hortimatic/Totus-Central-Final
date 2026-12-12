@@ -2,10 +2,10 @@
  * Reuses Central's URL/secret/response protections. No POSTPV endpoints, cookies,
  * arbitrary URL forwarding, PUT state recovery, SQL or automatic write retries.
  */
-import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {assertQaTarget} from './qa-policy.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {catalogueSearchFields} from '../search-preferences.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {safeEndpoint,connectionHeaders,boundedJson,boundedText} from '../../../supabase/functions/totus-connections/transport.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {assertQaTarget} from './qa-policy.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {catalogueSearchFields} from '../search-preferences.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {catalogueFilters as normalizeCatalogueFilters} from '../catalogue-preferences.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 const positive = value => Number.isSafeInteger(value) && value > 0;
 const cents = value => Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000_000;
 const requireValue = (condition, code) => { if (!condition) throw new Error(code); };
@@ -106,13 +106,18 @@ export function createTpvNativeTransport(connection, scope, {
     const target=await safeEndpoint(url.href,resolve);
     const makeInit=()=>({method,headers:{...headers,...(body?{'Content-Type':nativeCommand?'application/json':'application/xml'}:{})},
       ...(body?{body}:{}),redirect:'error',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(20000)});
+    // Solo las lecturas (GET) se repiten ante un corte de red: no tienen efecto.
+    // Las escrituras nunca se repiten aquí; su resultado se recupera con GET.
     let response;
-    try{response=await request(target.href,makeInit());}
-    catch(error){
-      if(error?.constructor===TypeError||error?.name==='TimeoutError'){
-        throw new Error('TPV_CONNECTION_UNAVAILABLE');
+    const attempts=method==='GET'?3:1;
+    for(let attempt=1;;attempt++){
+      try{response=await request(target.href,makeInit());break;}
+      catch(error){
+        if(error?.constructor!==TypeError&&error?.name!=='TimeoutError')throw error;
+        try{console.error('totus-tpv transport error:',resource,method,attempt,error?.name||error?.constructor?.name||'Error',String(error?.message||'').slice(0,200));}catch{}
+        if(attempt>=attempts)throw new Error('TPV_CONNECTION_UNAVAILABLE');
+        await new Promise(resolve=>setTimeout(resolve,attempt===1?250:750));
       }
-      throw error;
     }
     if(!response.ok) {
       // Only the connector's fixed machine code crosses this boundary. Native

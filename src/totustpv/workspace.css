@@ -533,3 +533,23 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
  .totus-stock-module .tpv-stock-heading-actions .tpv-stock-new-btn{justify-self:start}
  .totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-grid{grid-template-columns:minmax(0,1fr)!important}
 }
+/* Diálogo compacto para modificar el cobro de un pedido sin estirarse a 960px. */
+.tpv-payment-edit-dialog{padding:0;width:min(440px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);border:1px solid var(--line);border-radius:var(--r,14px);background:var(--panel,#fff);color:var(--ink)}
+.tpv-payment-edit-dialog::backdrop{background:#091a32a6;backdrop-filter:blur(3px)}
+.tpv-payment-edit-dialog .tpv-payment{margin:0;padding:0;display:grid;gap:0}
+.tpv-payment-edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.tpv-payment-edit-head small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--accent,#1773c9)}
+.tpv-payment-edit-head h3{margin:2px 0 0;font-size:1.12rem;line-height:1.25}
+.tpv-payment-edit-head>button{min-width:34px;min-height:34px;padding:4px 10px;line-height:1}
+.tpv-payment-edit-body{display:grid;gap:12px;padding:16px 18px 18px}
+.tpv-payment-edit-body>p{margin:0}
+.tpv-payment-edit-body>label{display:grid;gap:5px;margin:0;font-weight:600;font-size:.9rem}
+.tpv-payment-edit-body>label[hidden]{display:none}
+.tpv-payment-edit-body>.inline-actions{justify-content:flex-end;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
+/* Desplegable Más documentos en Resultado de venta e historial. */
+.tpv-document-actions{position:relative;display:inline-block}
+.tpv-document-actions>summary{list-style:none;cursor:pointer;user-select:none}
+.tpv-document-actions>summary::-webkit-details-marker{display:none}
+.tpv-document-actions[open]>.inline-actions{position:absolute;top:calc(100% + 6px);right:0;z-index:45;min-width:220px;display:grid;gap:6px;padding:8px;margin-top:0;background:var(--panel,#fff);border:1px solid var(--line,#dce6ef);border-radius:10px;box-shadow:0 12px 28px #0b1c3026}
+.tpv-document-actions[open]>.inline-actions>.btn{width:100%;justify-content:flex-start;text-align:left;white-space:nowrap}
+.totus-tpv .tpv-receipt .tpv-document-actions[open]>.inline-actions{left:50%;right:auto;transform:translateX(-50%)}

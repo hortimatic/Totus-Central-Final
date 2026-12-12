@@ -1,26 +1,26 @@
-import {fieldHelp} from './components.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {productDisplayId} from './record-identifiers.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {inicio as renderHomeSources} from './pages/main.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {readPool} from './read-pool.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {fieldHelp} from './components.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {productDisplayId} from './record-identifiers.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {inicio as renderHomeSources} from './pages/main.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {readPool} from './read-pool.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {nextOpeningSummary} from './home-openings-view.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {state,getFilters} from './state.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {esc,money} from './utils.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {storeConnection} from './prestashop-readonly.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {productPhoto} from './productos-catalog.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {centralProductRecord} from './central-product-adapter.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {archiveAccepted} from './historical-acceptance.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {nextOpeningSummary} from './home-openings-view.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {state,getFilters} from './state.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {esc,money} from './utils.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {storeConnection} from './prestashop-readonly.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {productPhoto} from './productos-catalog.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {centralProductRecord} from './central-product-adapter.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {archiveAccepted} from './historical-acceptance.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -890,7 +890,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(!root||!owner||!can('inicio','view'))return;
   target.querySelectorAll('[data-local-store-workspace]').forEach(node=>node.remove());
   sources=collectExisting(root);for(const [type,id] of defaultSpecs)if(sources.has(id)&&!sources.has(type))sources.set(type,sources.get(id));const hero=root.querySelector('.dashboard-hero');const cashEntry=hero?.querySelector('[data-action="closing-new"]');if(cashEntry){cashEntry.removeAttribute('data-action');cashEntry.dataset.homeCommand='open-cash';cashEntry.textContent='Cajas del TPV';}
-  const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Operativa de hoy · Inicio personalizado</strong><p>Organiza tus indicadores y consultas sin perder las funciones actuales.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir widgets</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Diseño general</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos compartidos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar cambios</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar diseño</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio">⚙</button></div>`;
+  document.documentElement.style.setProperty('--topbar-h',(document.querySelector('.topbar')?.offsetHeight||64)+'px');const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Operativa de hoy · Inicio personalizado</strong><p>Organiza tus indicadores y consultas sin perder las funciones actuales.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir widgets</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Diseño general</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos compartidos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar cambios</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar diseño</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio">⚙</button></div>`;
   const shell=document.createElement('div');shell.className='home-widget-shell';grid=document.createElement('div');grid.className='home-widget-grid';const drawer=document.createElement('aside');drawer.className='home-widgets-drawer';drawer.dataset.homeDrawer='';drawer.hidden=true;shell.append(grid,drawer);
   hero?.after(toolbar,shell);if(!hero)root.append(toolbar,shell);
   model=sameIdentity&&cachedDashboard?structuredClone(cachedDashboard):createDefault();original=structuredClone(model);

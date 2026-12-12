@@ -1,4 +1,4 @@
-import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 
 const browserSuppliers={'vaperalia.es':'vaperalia','gardenseedstrading.com':'garden-seeds','distribucioneslk.com':'lion-king'};
 const MAX_BROWSER_READING_AGE=15*60*1000;
@@ -265,11 +265,7 @@ export async function importProductFromUrl(
   if(saveDraft&&result?.plan){
     const source=new URL(result.product?.source_url||url);
     source.username='';source.password='';source.search='';source.hash='';
-    try{
-      result.saved_draft=await saveImportedDraft(saveDraft,storeId,body.request_id,source.href,result);
-    }catch(error){
-      result.save_draft_error=error instanceof Error?error.message:String(error);
-    }
+    result.saved_draft=await saveImportedDraft(saveDraft,storeId,body.request_id,source.href,result);
   }
   return result;
 }
@@ -379,22 +375,11 @@ export function compactProductImportResult(data) {
 
 export function formatProductImportPrice(data){
   const plan=data?.plan,format=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
-  const comboGross=(Array.isArray(plan?.combinations)?plan.combinations:[])
-    .map(c=>c?.priceGross)
-    .filter(v=>typeof v==='number'&&Number.isFinite(v));
-  const hasImpact=comboGross.length>0&&(typeof plan?.baseGross!=='number'||comboGross.some(v=>Math.abs(v-plan.baseGross)>=0.005));
-  const minCombo=comboGross.length?Math.min(...comboGross):null;
-  const maxCombo=comboGross.length?Math.max(...comboGross):null;
-  const money=[[hasImpact?'PVP base':'PVP',plan?.baseGross]];
-  if(hasImpact&&minCombo!=null&&maxCombo!=null){
-    money.push(['Variaciones',Math.abs(maxCombo-minCombo)<0.005?format.format(minCombo):`${format.format(minCombo)}–${format.format(maxCombo)}`]);
-  }
-  money.push(['Neto sin IVA',plan?.baseNet],['Coste neto',plan?.costNet]);
-  const formatted=money
-    .filter(([,value])=>typeof value==='number'&&Number.isFinite(value)||(typeof value==='string'&&value))
-    .map(([label,value])=>label+' '+(typeof value==='string'?value:format.format(value)));
+  const money=[['PVP',plan?.baseGross],['Neto sin IVA',plan?.baseNet],['Coste neto',plan?.costNet]]
+    .filter(([,value])=>typeof value==='number'&&Number.isFinite(value))
+    .map(([label,value])=>label+' '+format.format(value));
   if(typeof plan?.marginPct==='number'&&Number.isFinite(plan.marginPct)){
-    formatted.push('Margen '+new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(plan.marginPct)+' %');
+    money.push('Margen '+new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(plan.marginPct)+' %');
   }
-  return [data?.saved_draft?'Borrador inactivo guardado en Catálogo.':'',formatted.join(' · ')].filter(Boolean).join(' ');
+  return [data?.saved_draft?'Borrador inactivo guardado en Catálogo.':'',money.join(' · ')].filter(Boolean).join(' ');
 }

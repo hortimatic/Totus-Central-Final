@@ -6,6 +6,8 @@
 .home-dashboard-toolbar small{display:block;font-size:11px;margin-top:4px}
 .home-dashboard-toolbar .home-error,.home-error{color:#ad2929}
 .dashboard-page:not(.home-edit-mode) .home-dashboard-toolbar,.dashboard-page:not(.home-edit-mode) .home-toolbar-actions{display:contents}
+/* Editando Inicio, la barra de herramientas acompaña al desplazamiento, justo debajo de la cabecera fija. */
+.home-edit-mode .home-dashboard-toolbar{position:sticky;top:var(--topbar-h,64px);z-index:70;box-shadow:0 6px 14px -8px #0b1c3033}
 .dashboard-page:not(.home-edit-mode) .home-toolbar-description>strong,.dashboard-page:not(.home-edit-mode) .home-toolbar-description>p{display:none}
 .dashboard-page:not(.home-edit-mode) .home-toolbar-description:not(:has([data-home-status]:not(:empty))){display:none}
 .dashboard-page:not(.home-edit-mode) .home-settings-button{position:absolute;right:0;top:0;width:36px;height:36px;min-height:36px;padding:0;font-size:20px;display:grid;place-items:center}

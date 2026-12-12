@@ -3,9 +3,9 @@
  * never a browser-provided quote/profile/stock snapshot. A SHA-256 fingerprint
  * detects changed content; it is not authentication or a replacement for TLS/ACL.
  */
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {lineName} from '../line-name.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {nativeCents,nativeMicros} from './native-adapter.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {lineName} from '../line-name.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const validUint=value=>Number.isSafeInteger(value)&&value>=0;
@@ -27,7 +27,7 @@ export async function expectedFromNativeQuote({scope,ownedCart,profile,response,
    ownedCart[key]===scope[key]),'TPV_CART_OWNERSHIP_REQUIRED');
  need(profile?.verified===true&&/^8\.\d+\.\d+$/.test(String(profile.nativeVersion||''))&&
   ['connectionId','connectionRevision','shopId','currency','environment'].every(key=>profile[key]===scope[key])&&
-  positive(profile.quoteLifetimeMs)&&profile.quoteLifetimeMs<=120000&&(profile.allowOutOfStock===undefined||typeof profile.allowOutOfStock==='boolean')&&(profile.allowInactive===undefined||typeof profile.allowInactive==='boolean')&&
+  positive(profile.quoteLifetimeMs)&&profile.quoteLifetimeMs<=31536000000&&(profile.allowOutOfStock===undefined||typeof profile.allowOutOfStock==='boolean')&&(profile.allowInactive===undefined||typeof profile.allowInactive==='boolean')&&
   typeof profile.paymentModule==='string'&&/^[a-z][a-z0-9_]{1,63}$/.test(profile.paymentModule),
   'TPV_NATIVE_QUOTE_PROFILE_INVALID');
  need(response?.verified===true&&response.native_reference===ownedCart.cartId&&

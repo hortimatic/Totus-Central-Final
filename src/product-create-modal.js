@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {WEBSITE_CHOICES} from './website-registry.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {normalizeProductImage} from './productos-image-editor.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {validateProductDraft} from './product-import-validate.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {esc} from './utils.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {WEBSITE_CHOICES} from './website-registry.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {normalizeProductImage} from './productos-image-editor.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {validateProductDraft} from './product-import-validate.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1456,40 +1456,7 @@ function mountOdooCard(container, options = {}) {
         state.importRefUsed = null;
         state.importReview = null;
         state.importReferenceId = '';
-        state.importApplied = false;
-        state.importPicks = null;
-        state.pendingUrlImport = null;
-        if (!initialProduct) {
-          state.name = '';
-          state.slug = '';
-          state.metaTitle = '';
-          state.metaDescription = '';
-          state.shortIndexTitle = '';
-          state.reference = '';
-          state.ean = '';
-          state.mpn = '';
-          state.upc = '';
-          state.isbn = '';
-          state.brandId = '';
-          state.supplierId = '';
-          state.defaultCategory = '';
-          state.categories = [];
-          state.tags = [];
-          state.description = '';
-          state.descriptionShort = '';
-          state.priceGross = 0;
-          state.priceNet = 0;
-          state.costNet = 0;
-          state.weight = 0;
-          state.width = 0;
-          state.height = 0;
-          state.depth = 0;
-          state.variants = [];
-          state.images = [];
-          state.variantImages = {};
-          state.suppliers = [];
-        }
-        state.status = 'Campos limpiados.';
+        state.status = 'Campos de importación limpiados.';
         state.statusKind = '';
         render();
         return;
@@ -1656,12 +1623,7 @@ function mountOdooCard(container, options = {}) {
           const destinationIds=initialProduct?[state.activeStoreTab]:[...state.selectedStores];
           if(!destinationIds.length)throw Error('Selecciona al menos una tienda de destino.');
           const savedDrafts=[],errors=[];
-          let res,lastRes=null;
-          const formatSaveError=msg=>{
-            const text=String(msg||'');
-            if(/products_manual_store_sku|duplicate key/i.test(text))return 'Ya existe un producto o borrador con ese SKU en esta tienda.';
-            return text;
-          };
+          let res;
           for(const storeId of destinationIds){
             if(!initialProduct){
               if(state.pendingUrlImport?.url!==url)state.pendingUrlImport={url,requests:new Map(),results:new Map()};
@@ -1670,7 +1632,6 @@ function mountOdooCard(container, options = {}) {
               creation={requestId:pending.requests.get(storeId)};
               if(pending.results.has(storeId)){
                 res=pending.results.get(storeId);
-                lastRes=res;
                 savedDrafts.push(res.saved_draft);
                 continue;
               }
@@ -1679,17 +1640,12 @@ function mountOdooCard(container, options = {}) {
               const sameStore=storeId===state.activeStoreTab;
               res=await importSupplierUrl(url,state.removeBackground?'auto':'false',sameStore?catalogContext:null,
                 sameStore?userHints:{notes:userHints.notes},storeId,creation);
-              if(res)lastRes=res;
               if(res?.saved_draft){savedDrafts.push(res.saved_draft);state.pendingUrlImport.results.set(storeId,res);}
-              else if(res?.save_draft_error){
-                errors.push((availableStores.find(store=>store.key===storeId)?.label||storeId)+' · '+formatSaveError(res.save_draft_error));
-              }
             }catch(error){
-              errors.push((availableStores.find(store=>store.key===storeId)?.label||storeId)+' · '+formatSaveError(error.message));
+              errors.push((availableStores.find(store=>store.key===storeId)?.label||storeId)+' · '+error.message);
             }
           }
-          if(!savedDrafts.length&&errors.length&&!lastRes?.plan)throw Error(errors.join(' '));
-          if(!res&&lastRes)res=lastRes;
+          if(!savedDrafts.length&&errors.length)throw Error(errors.join(' '));
           if(savedDrafts.length){
             const first=savedDrafts.find(item=>item.storeId===state.activeStoreTab)||savedDrafts[0];
             res=state.pendingUrlImport.results.get(first.storeId);
@@ -1734,13 +1690,8 @@ function mountOdooCard(container, options = {}) {
             const errCount = (res.plan.errors || []).length + (res.validation?.errors || []).length;
             const applied = Boolean(state.importApplied);
             const hasNotes = errCount || res.plan.warnings?.length;
-            if (errors.length) {
-              state.status = `${errors.join(' ')} Se han rellenado los datos importados para que puedas cambiar el SKU o revisar y guardar.`;
-              state.statusKind = 'error';
-            } else {
-              state.status = `Ficha ${applied ? 'rellenada' : 'leída'}: ${state.images.length || (res.photos || []).filter(p => p?.pngUrl).length} foto(s) y ${(res.plan.combinations || []).length} variación(es).${hasNotes ? ' Observaciones anotadas en la ficha.' : ''}`;
-              state.statusKind = errCount || res.ai_status === 'error' ? 'error' : 'ok';
-            }
+            state.status = `Ficha ${applied ? 'rellenada' : 'leída'}: ${state.images.length || (res.photos || []).filter(p => p?.pngUrl).length} foto(s) y ${(res.plan.combinations || []).length} variación(es).${hasNotes ? ' Observaciones anotadas en la ficha.' : ''}`;
+            state.statusKind = errCount || res.ai_status === 'error' ? 'error' : 'ok';
             onImportReview?.(res);
             return;
           }

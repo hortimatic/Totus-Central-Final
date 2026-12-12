@@ -1,5 +1,6 @@
-import {createOnlineOrderBell} from './header-online-orders.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
-import {esc} from './utils.js?v=d18c04f41556ae74502cb6b659b78cb674aa912e';
+import {createOnlineOrderBell} from './header-online-orders.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {createSyncHealth} from './sync-health.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {esc} from './utils.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
 
 export function calendarDays(year,month){
  const first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7;
@@ -10,6 +11,7 @@ export function calendarDays(year,month){
 /** Read-only header controls. Existing navigation handles drafts and permissions. */
 export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder=async()=>{},now=()=>new Date()}){
  const onlineOrders=createOnlineOrderBell({rpc,actor,can,onNavigate,onOpenOrder});
+ const syncHealth=createSyncHealth({rpc,actor,can});
  let host=null,clockTimer=null,taskTimer=null,owner='',generation=0,running=false,chat=0,tasks=null,todayRows=[];
  let month=now().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}).slice(0,7),taskError='';
  const today=()=>now().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
@@ -75,9 +77,10 @@ export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder
    host.querySelector('[data-header="calendar"]').setAttribute('aria-expanded','false');
    document.querySelector('.topbar').insertBefore(host,document.getElementById('topActions'));
    onlineOrders.start(host);
+    syncHealth.start(host);
    host.addEventListener('click',click);document.addEventListener('click',outside);document.addEventListener('keydown',key);document.addEventListener('visibilitychange',visible);
    tick();badges();check();clockTimer=setInterval(()=>{if(document.visibilityState==='visible')tick();},1000);taskTimer=setInterval(check,30000);
   },
-  stop(){onlineOrders.stop();generation++;running=false;clearInterval(clockTimer);clearInterval(taskTimer);clockTimer=taskTimer=null;host?.remove();host=null;owner='';chat=0;tasks=null;todayRows=[];taskError='';document.removeEventListener('click',outside);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visible);}
+  stop(){onlineOrders.stop();syncHealth.stop();generation++;running=false;clearInterval(clockTimer);clearInterval(taskTimer);clockTimer=taskTimer=null;host?.remove();host=null;owner='';chat=0;tasks=null;todayRows=[];taskError='';document.removeEventListener('click',outside);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visible);}
  };
 }
