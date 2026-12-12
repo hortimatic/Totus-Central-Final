@@ -553,3 +553,5 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
 .tpv-document-actions[open]>.inline-actions{position:absolute;top:calc(100% + 6px);right:0;z-index:45;min-width:220px;display:grid;gap:6px;padding:8px;margin-top:0;background:var(--panel,#fff);border:1px solid var(--line,#dce6ef);border-radius:10px;box-shadow:0 12px 28px #0b1c3026}
 .tpv-document-actions[open]>.inline-actions>.btn{width:100%;justify-content:flex-start;text-align:left;white-space:nowrap}
 .totus-tpv .tpv-receipt .tpv-document-actions[open]>.inline-actions{left:50%;right:auto;transform:translateX(-50%)}
+.tpv-payment-margin{display:flex;justify-content:space-between;align-items:center;margin:0;font-size:12px;color:var(--muted)}
+.tpv-payment-margin b{color:var(--ink);font-variant-numeric:tabular-nums}
