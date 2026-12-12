@@ -3,9 +3,9 @@
  * endpoint and must never be wired directly to browser-supplied dependencies.
  * No in-memory production ledger, built-in transport retry or POSTPV dependency.
  */
-import {assertSameCheckoutScope, remoteOrderKey} from './context.js?v=bbac8ed71ed3f09cf8785d7845e6c67919a270e4';
-import {paymentSummary, verifyRemoteSale} from './model.js?v=bbac8ed71ed3f09cf8785d7845e6c67919a270e4';
-import {nativePaymentPlan,verifyNativePaymentBreakdown} from './server/payment-readback.js?v=bbac8ed71ed3f09cf8785d7845e6c67919a270e4';
+import {assertSameCheckoutScope, remoteOrderKey} from './context.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
+import {paymentSummary, verifyRemoteSale} from './model.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
+import {nativePaymentPlan,verifyNativePaymentBreakdown} from './server/payment-readback.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
 
 const uuid = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 const positive = value => Number.isSafeInteger(value) && value > 0;
