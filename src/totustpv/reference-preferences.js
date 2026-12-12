@@ -1,8 +1,8 @@
-import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences=1013d0d14566e662ba214d0164ff64bd13bd4c15';
-import {receiptOptions} from './receipt-options=1013d0d14566e662ba214d0164ff64bd13bd4c15';
-import {customerDisplayOptions} from './customer-display=1013d0d14566e662ba214d0164ff64bd13bd4c15';
-import {searchPreferences} from './search-preferences=1013d0d14566e662ba214d0164ff64bd13bd4c15';
-import {cataloguePreferences} from './catalogue-preferences=1013d0d14566e662ba214d0164ff64bd13bd4c15';
+import {displayPreferences,TPV_VARIANT_ORDERS} from './display-preferences.js?v=1013d0d14566e662ba214d0164ff64bd13bd4c15';
+import {receiptOptions} from './receipt-options.js?v=1013d0d14566e662ba214d0164ff64bd13bd4c15';
+import {customerDisplayOptions} from './customer-display.js?v=1013d0d14566e662ba214d0164ff64bd13bd4c15';
+import {searchPreferences} from './search-preferences.js?v=1013d0d14566e662ba214d0164ff64bd13bd4c15';
+import {cataloguePreferences} from './catalogue-preferences.js?v=1013d0d14566e662ba214d0164ff64bd13bd4c15';
 
 // These are presentation preferences only. Fiscal, permission and payment policies
 // deliberately remain with their own authorized services.
