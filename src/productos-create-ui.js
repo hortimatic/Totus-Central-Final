@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
-import {textValue,productInputValue,matchExactReference,associationIds} from './productos-core.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
-import {PRODUCT_CREATE_FIELDS,LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
-import {fieldHelp} from './components.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
-import {createProductStagesUI} from './productos-stages-ui.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
-import {mapCopyRelations} from './productos-copy-map.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
-import {adaptStoreText,adaptStoreHTML} from './productos-copy-text.js?v=e2edcfef18d9e424448d1c5d76a313f7503cab34';
+import {esc} from './utils.js?v=a251b798615f2d52009d3fa266a1ec98ba69b812';
+import {textValue,productInputValue,matchExactReference,associationIds} from './productos-core.js?v=a251b798615f2d52009d3fa266a1ec98ba69b812';
+import {PRODUCT_CREATE_FIELDS,LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a251b798615f2d52009d3fa266a1ec98ba69b812';
+import {fieldHelp} from './components.js?v=a251b798615f2d52009d3fa266a1ec98ba69b812';
+import {createProductStagesUI} from './productos-stages-ui.js?v=a251b798615f2d52009d3fa266a1ec98ba69b812';
+import {mapCopyRelations} from './productos-copy-map.js?v=a251b798615f2d52009d3fa266a1ec98ba69b812';
+import {adaptStoreText,adaptStoreHTML} from './productos-copy-text.js?v=a251b798615f2d52009d3fa266a1ec98ba69b812';
 
 // A small opt-in creation flow. It neither copies shop IDs nor changes existing
 // products. Each destination is validated and committed separately.
