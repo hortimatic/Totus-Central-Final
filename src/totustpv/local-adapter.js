@@ -1,8 +1,8 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=3d1ea4fb545e28eb1d658065073a7d1c76d9a03f';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=3d1ea4fb545e28eb1d658065073a7d1c76d9a03f';
+import {localCategories,categoryFilterIds} from './local-categories.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=3d1ea4fb545e28eb1d658065073a7d1c76d9a03f';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=3d1ea4fb545e28eb1d658065073a7d1c76d9a03f';
+import {catalogueSearchFields} from './search-preferences.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
+import {createCentralCatalogueStore} from './offline-source-store.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
@@ -55,25 +55,65 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
    for(const result of results){need(Array.isArray(result?.items),'No se han podido leer los datos de Central.');all.push(...result.items);if(!result.hasMore)return all;}
   }
   throw Error('El catálogo supera el límite de lectura. Ajusta la búsqueda.');}
+ // Catálogo de la caja: copia completa una sola vez y después solo los
+ // cambios (totus_tpv_local_catalogue_changes). Una ráfaga de sincronización
+ // de la web ya no obliga a volver a descargar miles de artículos.
+ const DEVICE_SNAPSHOT_MAX_AGE=20*24*60*60*1000;
+ const transient=error=>globalThis.navigator?.onLine===false||/fetch|network|timeout|timed out|offline|failed to fetch/i.test(error?.message||'');
+ const missingRpc=error=>/PGRST202|Could not find the function|does not exist|404/i.test(String(error?.code||'')+' '+String(error?.message||''));
+ function applyCatalogueChanges(items,delta){
+  const removed=new Set((delta.removed||[]).map(String)),changed=new Map();
+  for(const row of delta.items||[]){need(row&&typeof row.id==='string','No se han podido leer los cambios del catálogo.');changed.set(row.id,row);}
+  if(!removed.size&&!changed.size)return items;
+  const next=[];
+  for(const row of items){if(removed.has(String(row.id))&&!changed.has(row.id))continue;if(changed.has(row.id)){next.push(changed.get(row.id));changed.delete(row.id);}else next.push(row);}
+  for(const row of changed.values())next.push(row);
+  return next;
+ }
+ async function storeSnapshot(cacheKey,snapshot,device,itemsChanged){
+  catalogueSnapshots.set(cacheKey,snapshot);
+  if(itemsChanged){mappedCache=null;searchCache=null;}
+  try{await device?.put(snapshot);}catch{}
+  return snapshot.items;
+ }
  async function syncCatalogueSnapshot(drawer,cacheKey,cached,device){
   if(catalogueRevalidating.has(cacheKey))return catalogueRevalidating.get(cacheKey);
   const task=(async()=>{
+   if(cached?.items&&typeof cached.cursor==='string'&&typeof cached.base==='string'&&Date.now()-(cached.savedAt||0)<DEVICE_SNAPSHOT_MAX_AGE){
+    let delta=null;
+    try{delta=await call('totus_tpv_local_catalogue_changes',{p_drawer:drawer.id,p_since:cached.cursor,p_base:cached.base});}
+    catch(error){
+     if(transient(error)){const refreshed={...cached,checkedAt:Date.now()};catalogueSnapshots.set(cacheKey,refreshed);return refreshed.items;}
+     if(!missingRpc(error))throw error;
+    }
+    if(selected?.id!==drawer.id||selected?.storeId!==drawer.storeId)return cached.items;
+    if(delta){
+     need(delta.storeId===drawer.storeId&&typeof delta.cursor==='string'&&typeof delta.base==='string','No se pudo verificar el catálogo de esta tienda.');
+     if(delta.reload!==true){
+      need(Array.isArray(delta.items)&&Array.isArray(delta.removed),'No se han podido leer los cambios del catálogo.');
+      const items=applyCatalogueChanges(cached.items,delta);
+      return storeSnapshot(cacheKey,{revision:'v5:'+delta.base+':'+delta.cursor,base:delta.base,cursor:delta.cursor,items,checkedAt:Date.now(),savedAt:cached.savedAt||Date.now()},device,items!==cached.items);
+     }
+    }
+   }
    let version;
    try{version=await call('totus_tpv_local_read',{p_drawer:drawer.id,p_kind:'catalogue-version'});}
    catch(error){
-    if(cached?.items&&(globalThis.navigator?.onLine===false||/fetch|network|timeout|timed out|offline|failed to fetch/i.test(error?.message||''))){
-     const refreshed={...cached,checkedAt:Date.now()};catalogueSnapshots.set(cacheKey,refreshed);return refreshed.items;
-    }
+    if(cached?.items&&transient(error)){const refreshed={...cached,checkedAt:Date.now()};catalogueSnapshots.set(cacheKey,refreshed);return refreshed.items;}
     throw error;
    }
    if(selected?.id!==drawer.id||selected?.storeId!==drawer.storeId)return cached?.items;
    need(version?.storeId===drawer.storeId&&typeof version.revision==='string','No se pudo verificar la versión del catálogo de esta tienda.');
-   if(cached?.revision===version.revision){const fresh={...cached,checkedAt:Date.now()};catalogueSnapshots.set(cacheKey,fresh);return fresh.items;}
-   const items=await page('catalogue'),after=await call('totus_tpv_local_read',{p_drawer:drawer.id,p_kind:'catalogue-version'});
-   need(station().id===drawer.id&&after?.storeId===drawer.storeId&&after.revision===version.revision,'El catálogo ha cambiado durante la lectura. Vuelve a consultar.');
-   const snapshot={revision:version.revision,items,checkedAt:Date.now()};catalogueSnapshots.set(cacheKey,snapshot);mappedCache=null;searchCache=null;
-   try{await device?.put(snapshot);}catch{}
-   return items;
+   if(cached?.items&&cached.revision===version.revision){const fresh={...cached,checkedAt:Date.now(),...(typeof version.cursor==='string'?{cursor:version.cursor,base:version.base,savedAt:cached.savedAt||Date.now()}:{})};return storeSnapshot(cacheKey,fresh,device,false);}
+   const items=await page('catalogue');
+   need(station().id===drawer.id,'La caja ha cambiado durante la consulta.');
+   if(typeof version.cursor!=='string'){
+    // Servidor sin lectura incremental: se conserva la comprobación anterior.
+    const after=await call('totus_tpv_local_read',{p_drawer:drawer.id,p_kind:'catalogue-version'});
+    need(station().id===drawer.id&&after?.storeId===drawer.storeId&&after.revision===version.revision,'El catálogo ha cambiado durante la lectura. Vuelve a consultar.');
+   }
+   // Con corte: lo que cambie durante la lectura llega en la siguiente consulta de cambios.
+   return storeSnapshot(cacheKey,{revision:version.revision,...(typeof version.cursor==='string'?{base:version.base,cursor:version.cursor}:{}),items,checkedAt:Date.now(),savedAt:Date.now()},device,true);
   })().finally(()=>{catalogueRevalidating.delete(cacheKey);});
   catalogueRevalidating.set(cacheKey,task);
   return task;
@@ -93,6 +133,7 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
   guard();need(station().id===drawer.id,'La caja ha cambiado durante la consulta.');return items;
  }
 
+ const catalogueRows=options=>catalogue(options);
  async function readHistory(){const rows=await page('sales'),refunds=await call('totus_tpv_local_refund',{p_drawer:station().id});return rows.map(row=>({...sale(row),refunds:refunds.items.filter(r=>r.sale_id===row.id).map(r=>({...r,totalCents:r.total_cents}))}));}
  async function draftCommand(action,{draftId=null,version=null,data={}}={}){const s=active(),markerKey=key('pending-draft-'+station().id),pending=JSON.parse(storage.getItem(markerKey)||'null');const fresh={p_id:uuid(),p_session:s.id,p_action:action,p_draft:draftId,p_version:version,p_data:data};if(pending)need(pending.p_session===s.id&&pending.p_action===action&&pending.p_draft===draftId&&(action!=='save'||same(pending.p_data,data)),'Recupera primero la operación pendiente del ticket aparcado.');const request=pending||fresh;storage.setItem(markerKey,JSON.stringify(request));try{const result=await call('totus_tpv_local_draft',request);need(result?.id===(draftId||request.p_id)&&Number.isSafeInteger(result.version),'No se ha verificado el ticket aparcado.');storage.removeItem(markerKey);return result;}catch(error){if(/^TPV_LOCAL_(DRAFT_|PARKING_DISABLED|CUSTOMER_INVALID|FORBIDDEN)/.test(error.message))storage.removeItem(markerKey);throw error;}}
  return Object.freeze({mode:'central',invalidateCatalogue:invalidateVersion,workspaceOptions,
@@ -163,7 +204,7 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
 
   async drafts(){const rows=await call('totus_tpv_local_drafts',{p_drawer:station().id});need(Array.isArray(rows),'No se han podido leer los tickets aparcados.');return copy(rows);},
   async park({lines,label,adjustment,coupon,note}){need(!adjustment&&!coupon&&!note,'Conserva el ticket: aparca sin ajustes o cupones hasta que su recorrido esté conectado.');const row=await draftCommand('save',{draftId:activeDraft?.id||null,version:activeDraft?.version||null,data:{label,lines:lines.map(l=>({productId:l.productId,qty:l.qty,...(l.discount?{discount:copy(l.discount)}:{}),...(l.displayName?{displayName:l.displayName}:{})})),customerId:customer?.id||null}});need(row.status==='parked','No se ha confirmado el aparcado.');activeDraft=null;return row;},
-  async claimDraft({draftId}){need(!activeDraft||activeDraft.id===draftId,'Aparca o descarta el ticket actual antes de abrir otro.');const rows=await call('totus_tpv_local_drafts',{p_drawer:station().id}),row=rows.find(d=>d.id===draftId);need(row,'El ticket ya no está disponible.');const restored=await draftCommand('claim',{draftId,version:row.version});need(restored.status==='claimed'&&restored.mine&&restored.sessionId===active().id,'No se ha confirmado la recuperación.');activeDraft=restored;const catalogue=await page('catalogue');const lines=restored.payload.lines.map(l=>{const p=catalogue.find(p=>p.id===l.productId);need(p,'Un artículo ya no está disponible. El ticket aparcado se conserva.');return {productId:p.id,name:l.displayName||p.name,originalName:p.name,...(l.displayName?{customName:l.displayName,temporaryLineNames:true}:{}),qty:l.qty,unitCents:p.price_cents,stock:p.stock,allowOutOfStock:true,quantityUnit:p.quantity_unit||'unit',minimumQty:p.quantity_unit==='unit'?1:0.001,...(l.discount?{discountKind:l.discount.kind,discountValue:(l.discount.value/100).toFixed(2),unitPriceOverride:true}:{})};});customer=null;if(restored.payload.customerId){const found=await call('totus_tpv_local_customers',{p_drawer:station().id,p_customer:restored.payload.customerId});need(found?.items?.length===1,'El cliente del ticket requiere revisión. El ticket se conserva.');customer=found.items[0];}return {draft:restored,lines,customer:copy(customer),adjustment:null,coupon:'',note:''};},
+  async claimDraft({draftId}){need(!activeDraft||activeDraft.id===draftId,'Aparca o descarta el ticket actual antes de abrir otro.');const rows=await call('totus_tpv_local_drafts',{p_drawer:station().id}),row=rows.find(d=>d.id===draftId);need(row,'El ticket ya no está disponible.');const restored=await draftCommand('claim',{draftId,version:row.version});need(restored.status==='claimed'&&restored.mine&&restored.sessionId===active().id,'No se ha confirmado la recuperación.');activeDraft=restored;const catalogue=await catalogueRows({force:true});const lines=restored.payload.lines.map(l=>{const p=catalogue.find(p=>p.id===l.productId);need(p,'Un artículo ya no está disponible. El ticket aparcado se conserva.');return {productId:p.id,name:l.displayName||p.name,originalName:p.name,...(l.displayName?{customName:l.displayName,temporaryLineNames:true}:{}),qty:l.qty,unitCents:p.price_cents,stock:p.stock,allowOutOfStock:true,quantityUnit:p.quantity_unit||'unit',minimumQty:p.quantity_unit==='unit'?1:0.001,...(l.discount?{discountKind:l.discount.kind,discountValue:(l.discount.value/100).toFixed(2),unitPriceOverride:true}:{})};});customer=null;if(restored.payload.customerId){const found=await call('totus_tpv_local_customers',{p_drawer:station().id,p_customer:restored.payload.customerId});need(found?.items?.length===1,'El cliente del ticket requiere revisión. El ticket se conserva.');customer=found.items[0];}return {draft:restored,lines,customer:copy(customer),adjustment:null,coupon:'',note:''};},
   async archiveDraft({draftId,version}){const row=await draftCommand('archive',{draftId,version});need(row.status==='archived','No se ha confirmado el archivo.');if(activeDraft?.id===draftId)activeDraft=null;return row;},
   async abandonDraft(){if(!activeDraft)return;const row=await draftCommand('archive',{draftId:activeDraft.id,version:activeDraft.version});need(row.status==='archived','No se ha confirmado el archivo.');activeDraft=null;},
   async orders({orderId,reference,dateFrom='',dateTo=''}={}){
