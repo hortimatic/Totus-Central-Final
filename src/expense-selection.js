@@ -1,6 +1,6 @@
-import {inRange} from './utils.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
-import {matchesText} from './report-period.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
-import {isExpensePaymentEvidence} from './calculations.js?v=2f32b3e5d24a94c68fc01342f9c2ff68c86da8bb';
+import {inRange} from './utils.js?v=e507622386acc0031f1080bfcf82d10a406f361e';
+import {matchesText} from './report-period.js?v=e507622386acc0031f1080bfcf82d10a406f361e';
+import {isExpensePaymentEvidence} from './calculations.js?v=e507622386acc0031f1080bfcf82d10a406f361e';
 
 // Keep the expense list and its download on the same scope.
 export function selectExpenses(data,filters={}, {invoices=false}={}){
