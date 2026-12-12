@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
-import {PIPER_VOICES} from './piper-tts.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
+import {esc} from './utils.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
+import {PIPER_VOICES} from './piper-tts.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},

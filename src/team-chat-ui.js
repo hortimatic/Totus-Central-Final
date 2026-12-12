@@ -1,9 +1,9 @@
-import {bindChatViewport} from './chat-viewport.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
-import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
-import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
-import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
-import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
-import {storeDisplayName} from './utils.js?v=abb247644f27fe684eeb001e7737f70f5e126a0b';
+import {bindChatViewport} from './chat-viewport.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
+import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
+import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
+import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
+import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
+import {storeDisplayName} from './utils.js?v=2408dc5161105004f6e9ad6b66573f952c845e7f';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chatIcons={'mobile-channels':'←','channel-files':'▱','search-toggle':'⌕','refresh':'↻'};
 const chatButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-chat="'+action+'" '+attrs+(chatIcons[action]&&!attrs.includes('title=')?' title="'+esc(label)+'"':'')+'>'+(chatIcons[action]?'<span class="chat-action-icon" aria-hidden="true">'+chatIcons[action]+'</span><span class="chat-action-label">'+esc(label)+'</span>':esc(label))+'</button>';
@@ -230,12 +230,31 @@ export function createTeamChat({rpc:rawRpc,actor,can=()=>true,onError=()=>{},con
   const options=[...new Set([...CHAT_GROUPS.filter(g=>g!=='Mensajes directos'),...data.channels.map(ch=>ch.group_name),...(data.layout.extra_groups||[])])];
   return '<fieldset class="chat-form-section"><legend>Identificación</legend><label>Icono del canal<select name="icon">'+CHAT_CHANNEL_ICONS.map(([value,label])=>'<option value="'+value+'" '+(identity.icon===value?'selected':'')+'>'+esc((value?value+' ':'')+label)+'</option>').join('')+'</select></label><label>Nombre del canal<input name="name" required maxlength="80" value="'+esc(identity.name)+'" placeholder="Por ejemplo: Pedidos pendientes"></label><label>Descripción<textarea name="description" maxlength="500" rows="2" placeholder="Para qué se usa este canal">'+esc(c.description)+'</textarea></label></fieldset><fieldset class="chat-form-section"><legend>Organización y acceso</legend><label>Sección<input name="group_name" required maxlength="80" value="'+esc(c.group_name||'Equipo')+'" list="chatGroupOptions"><datalist id="chatGroupOptions">'+options.map(g=>'<option value="'+esc(g)+'">').join('')+'</datalist></label><label>Tienda<select name="store_id"><option value="">General · sin tienda concreta</option>'+storeList.filter(store=>store.active!==false||store.id===c.store_id).map(store=>'<option value="'+esc(store.id)+'" '+(store.id===c.store_id?'selected':'')+'>'+esc(store.name)+'</option>').join('')+'</select></label><label>Quién puede acceder<select name="is_private"><option value="false">Abierto · el equipo puede unirse</option><option value="true" '+(c.is_private?'selected':'')+'>Privado · solo las personas invitadas</option></select></label><p class="small muted">Los canales privados requieren invitación desde Miembros. Mover un canal en tu lista no cambia quién puede leerlo.</p>'+(c.id?'<label>Estado<select name="archived"><option value="false">Activo</option><option value="true" '+(c.archived?'selected':'')+'>Archivado · solo lectura</option></select></label>':'')+'</fieldset>';
  }
+ // "@chatgpt", "@dot", "@antigravity"… → selector @{correo} de la IA con conexión propia (modo api),
+ // para que conteste el motor de Totus con su cuenta. Solo afecta a cuentas de IA activas.
+ function aiAliasMentions(text){
+  let out=String(text||'');
+  const skip=new Set(['totus','productos','gmail','ia']);
+  for(const a of data.aiAccounts.filter(acc=>acc.mode==='api')){
+   const email=String(a.email||'').toLowerCase();if(!email)continue;
+   const names=new Set([email.split('@')[0],...String(a.name||'').toLowerCase().split(/[^a-z0-9.]+/)]);
+   if(email==='totuscode.cco@gmail.com'){names.add('dot');names.add('dottotus');}
+   // Codex y Dot trabajan con la cuenta de ChatGPT (Diego 12/12); Dot usa la suya si algún día tiene conexión propia.
+   if(email==='chatgpt@totuscentral.invalid'){names.add('codex');if(!data.aiAccounts.some(x=>x.mode==='api'&&String(x.email||'').toLowerCase()==='totuscode.cco@gmail.com')){names.add('dot');names.add('dottotus');}}
+   for(const n of names){
+    if(n.length<3||skip.has(n))continue;
+    const re=new RegExp('(^|[^\\w@.\\-])@'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\w@\\-]|\\.\\w)','gi');
+    out=out.replace(re,(_m,pre)=>pre+'@{'+email+'}');
+   }
+  }
+  return out;
+ }
  async function send(event){
   const stamp=lifecycle;
   event.preventDefault();if(busy||data.loadingChannel)return;
   const requestChatGPT=event.submitter?.name==='prepare_chatgpt';
   const requestCloud=!!apiAi();
-  remember();const key=draftKey(),submittedDraft=drafts.get(key)||'',selected=[...(picks.get(key)||[])],body=chatText(submittedDraft.trim()||(selected.length?'Documentos adjuntos':'')),channel=data.channel,parent=data.parent,sendingOwner=owner;
+  remember();const key=draftKey(),submittedDraft=drafts.get(key)||'',selected=[...(picks.get(key)||[])],body=aiAliasMentions(chatText(submittedDraft.trim()||(selected.length?'Documentos adjuntos':''))),channel=data.channel,parent=data.parent,sendingOwner=owner;
   const previous=pending.get(key),client_id=previous?.body===body?previous.client_id:crypto.randomUUID();
   pending.set(key,{body,client_id});busy=true;paint();
   try{
@@ -250,10 +269,13 @@ export function createTeamChat({rpc:rawRpc,actor,can=()=>true,onError=()=>{},con
    const area=host?.querySelector('#chatBody');if(area?.closest('.chat-compose')?.dataset.draftKey===key&&area.value===submittedDraft)area.value='';
    outbox.push(...selected.map(item=>({...item,channel_id:channel,message_id:saved.id})));
    if(selected.length)await uploadPending(saved.id);
-   const bridgedEmails=['claude@totuscentral.invalid','codex@totuscentral.invalid','antigravity@totuscentral.invalid'];
+   // Agentes por GitHub; si un agente tiene conexión propia en APIs (modo api), contesta el motor de Totus.
+   const apiEmails=new Set(data.aiAccounts.filter(a=>a.mode==='api').map(a=>String(a.email||'').toLowerCase()));
+   const bridgedEmails=['claude@totuscentral.invalid','codex@totuscentral.invalid','antigravity@totuscentral.invalid'].filter(e=>!apiEmails.has(e));
    const currentChat=data.channels.find(ch=>ch.id===channel);
    const directAgent=currentChat?.channel_kind==='direct'&&data.members.some(m=>bridgedEmails.includes(String(m.email||'').toLowerCase())&&String(m.email||'').toLowerCase()!==String(owner||'').toLowerCase());
-   const bridgeMention=/^\s*@(?:claude|codex|antigravity)(?:\s|$)/i.test(body)||/@\{(?:claude|codex|antigravity)@totuscentral\.invalid\}/i.test(body);
+   const bridgedNames=bridgedEmails.map(e=>e.split('@')[0]).join('|');
+   const bridgeMention=!!bridgedNames&&(new RegExp('(?:^|[^\\w@.\\-])@(?:'+bridgedNames+')(?![\\w@\\-]|\\.\\w)','i').test(body)||new RegExp('@\\{(?:'+bridgedNames+')@totuscentral\\.invalid\\}','i').test(body));
    if((bridgeMention||directAgent)&&invokeAi){
     try{const {error:bridgeErr}=await invokeAi('agent_chat_bridge',{channel_id:channel,message_id:saved.id});if(bridgeErr)throw bridgeErr;}catch(error){throw new Error('El mensaje está guardado, pero no pudo pasarse al agente en GitHub: '+(error?.message||error));}
    }else if(requestCloud||data.aiAccounts.some(a=>a.mode==='api'&&!bridgedEmails.includes(String(a.email||'').toLowerCase())&&body.includes('@{'+a.email+'}'))){
