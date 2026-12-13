@@ -1,6 +1,6 @@
-import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS,validateProductFieldValue} from './productos-write-contract.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
-import {centralDefaultCatalogue,centralProductRecord,centralCombinationRecord} from './central-product-adapter.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
-import {savedWebsiteTranslations} from './website-localization.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
+import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS,validateProductFieldValue} from './productos-write-contract.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import {centralDefaultCatalogue,centralProductRecord,centralCombinationRecord} from './central-product-adapter.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import {savedWebsiteTranslations} from './website-localization.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
 
 const clone=value=>structuredClone(value);
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
@@ -20,13 +20,14 @@ export function centralIntakeChanges(product,variantId,edits,expected){
  const actualCost=(variantId?product.variants.find(row=>row.id===variantId)?.cost_net:null)??baseCost;
  const numericCost=actualCost==null||String(actualCost).trim()===''?NaN:Number(actualCost);
  const costCents=Number.isFinite(numericCost)&&numericCost>=0?Math.round(numericCost*100):null;
- const actual={ean13:item.ean||'',wholesale_price:costCents,price:item.price_cents};
+ const actualRef=(variantId?product.variants.find(row=>row.id===variantId)?.sku:null)??product.sku??'';
+ const actual={ean13:item.ean||'',wholesale_price:costCents,price:item.price_cents,reference:actualRef};
  const asDecimal=value=>{const sign=value<0n?'-':'';const n=value<0n?-value:value;return sign+(n/1000000n)+'.'+String(n%1000000n).padStart(6,'0');};
  return Object.entries(edits).flatMap(([field,value])=>{
   if(!Object.hasOwn(actual,field))throw Error('Campo de mercancía no admitido.');
   if(value===actual[field])return [];
   if(actual[field]!==expected[field])throw Error('Los datos del artículo han cambiado. Vuelve a añadirlo para revisarlos.');
-  if(field==='ean13')return [{field,value}];
+  if(field==='ean13'||field==='reference')return [{field,value}];
   if(!Number.isSafeInteger(value)||value<0||value>999999999)throw Error('Introduce un importe válido.');
   if(field==='wholesale_price')return [{field,value:(value/100).toFixed(2)}];
   const tax=10000n+BigInt(item.tax_basis_points);

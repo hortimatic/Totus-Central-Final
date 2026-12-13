@@ -69,6 +69,7 @@ export function createStockTransferPanel({
     line.draftCost = formatCents(item?.costCents);
     line.draftPrice = formatCents(item?.priceCents);
     line.draftEan = String(item?.ean13 || '');
+    line.draftRef = String(item?.reference || '');
     line.syncBusy = false;
     line.syncStatus = '';
     line.syncMessage = '';
@@ -78,9 +79,11 @@ export function createStockTransferPanel({
     const origCost = formatCents(line.destItem.costCents);
     const origPrice = formatCents(line.destItem.priceCents);
     const origEan = String(line.destItem.ean13 || '');
+    const origRef = String(line.destItem.reference || '');
     return String(line.draftCost ?? '').trim() !== origCost
       || String(line.draftPrice ?? '').trim() !== origPrice
-      || String(line.draftEan ?? '').trim() !== origEan;
+      || String(line.draftEan ?? '').trim() !== origEan
+      || String(line.draftRef ?? '').trim() !== origRef;
   }
 
   async function resolveDestinationMatch(line) {
@@ -240,7 +243,7 @@ export function createStockTransferPanel({
     line.destItem = chosen;
     line.destError = '';
     initDestDraft(line, chosen);
-    onResolved?.(line.origin, chosen, destStoreId);
+    onResolved?.(line.origin, chosen, destStoreId, { manual: true });
     closeManualSearch();
   }
 
@@ -250,6 +253,7 @@ export function createStockTransferPanel({
     if (field === 'cost') line.draftCost = String(value ?? '');
     else if (field === 'price') line.draftPrice = String(value ?? '');
     else if (field === 'ean') line.draftEan = String(value ?? '');
+    else if (field === 'reference') line.draftRef = String(value ?? '');
     line.syncStatus = '';
     line.syncMessage = '';
   }
@@ -261,11 +265,14 @@ export function createStockTransferPanel({
     const costCents = parseCents(line.draftCost);
     const priceCents = parseCents(line.draftPrice);
     const ean = String(line.draftEan ?? '').trim();
+    const reference = String(line.draftRef ?? '').trim();
     if (ean && !/^\d{8,14}$/.test(ean)) throw Error('El EAN debe tener entre 8 y 14 dígitos.');
+    if (reference.length > 64) throw Error('La referencia no puede superar los 64 caracteres.');
     const edits = {};
     if (costCents !== line.destItem.costCents && costCents !== null) edits.wholesale_price = costCents;
     if (priceCents !== line.destItem.priceCents && priceCents !== null) edits.price = priceCents;
     if (ean !== String(line.destItem.ean13 || '')) edits.ean13 = ean;
+    if (reference !== String(line.destItem.reference || '')) edits.reference = reference;
     if (!Object.keys(edits).length) return;
     line.syncBusy = true;
     line.syncStatus = '';
@@ -274,14 +281,16 @@ export function createStockTransferPanel({
       const expected = {
         ean13: line.destItem.ean13 || '',
         price: line.destItem.priceCents,
-        wholesale_price: line.destItem.costCents
+        wholesale_price: line.destItem.costCents,
+        reference: line.destItem.reference || ''
       };
       const status = await saveDestProduct(destStoreId, line.destItem, edits, expected);
       line.destItem = {
         ...line.destItem,
         costCents: edits.wholesale_price !== undefined ? edits.wholesale_price : line.destItem.costCents,
         priceCents: edits.price !== undefined ? edits.price : line.destItem.priceCents,
-        ean13: edits.ean13 !== undefined ? edits.ean13 : line.destItem.ean13
+        ean13: edits.ean13 !== undefined ? edits.ean13 : line.destItem.ean13,
+        reference: edits.reference !== undefined ? edits.reference : line.destItem.reference
       };
       initDestDraft(line, line.destItem);
       line.syncStatus = status === 'verified' ? 'verified' : 'pending';
@@ -437,9 +446,13 @@ export function createStockTransferPanel({
                 <span class="muted">PVP (€)</span>
                 <input type="text" inputmode="decimal" data-transfer-dest-field="price" data-transfer-line="${esc(l.id)}" value="${esc(l.draftPrice ?? '')}" placeholder="0.00" style="width:86px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
               </label>
-              <label style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:130px">
+              <label style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:120px">
                 <span class="muted">EAN</span>
-                <input type="text" inputmode="numeric" data-transfer-dest-field="ean" data-transfer-line="${esc(l.id)}" value="${esc(l.draftEan ?? '')}" placeholder="Sin EAN" style="width:100%;min-width:120px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+                <input type="text" inputmode="numeric" data-transfer-dest-field="ean" data-transfer-line="${esc(l.id)}" value="${esc(l.draftEan ?? '')}" placeholder="Sin EAN" style="width:100%;min-width:110px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:130px">
+                <span class="muted">Referencia</span>
+                <input type="text" data-transfer-dest-field="reference" data-transfer-line="${esc(l.id)}" value="${esc(l.draftRef ?? '')}" placeholder="Sin referencia" style="width:100%;min-width:120px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
               </label>
               ${saveDestProduct && canEdit() ? `<button type="button" class="btn primary" style="padding:4px 10px;min-height:28px;font-size:11.5px" data-transfer-save-dest="${esc(l.id)}" ${running || l.syncBusy || !hasDestChanges(l) ? 'disabled' : ''}>${l.syncBusy ? 'Guardando…' : 'Guardar en PS'}</button>` : ''}
               ${l.syncMessage ? `<span class="badge ${l.syncStatus === 'verified' ? 'ok' : l.syncStatus === 'error' ? 'warn' : ''}" style="font-size:11px">${esc(l.syncMessage)}</span>` : ''}

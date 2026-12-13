@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
-import { createStockManagePanel } from './stock-manage-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
-import {tablePagination} from './table-pagination.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
-import { moneyCents } from './utils.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import { createStockManagePanel } from './stock-manage-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import {tablePagination} from './table-pagination.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import { moneyCents } from './utils.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -215,7 +215,57 @@ export function createStockWorkspace({
     }
   });
 
+  const TRANSFER_LINKS_STORAGE_KEY = 'totus.stock.transfer_links.v1';
   const transferResolvedMatches = new Map();
+  function hydrateTransferLinks() {
+    try {
+      const raw = JSON.parse(storage?.getItem?.(TRANSFER_LINKS_STORAGE_KEY) || '[]');
+      if (!Array.isArray(raw)) return;
+      for (const entry of raw) {
+        if (!entry?.originStoreId || !entry?.destId || !entry?.destItem) continue;
+        if (entry.originId) transferResolvedMatches.set(`${entry.originStoreId}|${entry.destId}|${entry.originId}`, entry.destItem);
+        if (entry.originNativeId) transferResolvedMatches.set(`${entry.originStoreId}|${entry.destId}|prod:${entry.originNativeId}`, entry.destItem);
+      }
+    } catch {}
+  }
+  function persistTransferLink(originStoreId, destId, origin, destItem, manual = false) {
+    if (!originStoreId || !destId || !origin || !destItem) return;
+    transferResolvedMatches.set(`${originStoreId}|${destId}|${origin.id}`, destItem);
+    if (origin.nativeProductId) transferResolvedMatches.set(`${originStoreId}|${destId}|prod:${origin.nativeProductId}`, destItem);
+    try {
+      const prev = JSON.parse(storage?.getItem?.(TRANSFER_LINKS_STORAGE_KEY) || '[]');
+      const list = Array.isArray(prev) ? prev.filter(e => !(e?.originStoreId === originStoreId && e?.destId === destId && e?.originId === origin.id)) : [];
+      list.unshift({
+        originStoreId,
+        destId,
+        originId: origin.id,
+        originNativeId: origin.nativeProductId || null,
+        originProductId: origin.productId || null,
+        destItem: {
+          id: destItem.id,
+          productId: destItem.productId || null,
+          variantId: destItem.variantId || null,
+          name: destItem.name || '',
+          reference: destItem.reference || '',
+          ean13: destItem.ean13 || ''
+        }
+      });
+      storage?.setItem?.(TRANSFER_LINKS_STORAGE_KEY, JSON.stringify(list.slice(0, 500)));
+    } catch {}
+    if (manual && origin.productId && destItem.productId) {
+      void callRpc('totus_store_product_link_save', {
+        p_source_store: originStoreId,
+        p_source_product: origin.productId,
+        p_target_store: destId,
+        p_target_product: destItem.productId,
+        p_unified_reference: destItem.reference || origin.reference || null
+      }).then(() => {
+        transferLinksCache.delete(originStoreId);
+        transferLinksCache.delete(destId);
+      }).catch(() => {});
+    }
+  }
+  hydrateTransferLinks();
 
   const transfer = createStockTransferPanel({
     canEdit,
@@ -227,10 +277,8 @@ export function createStockWorkspace({
     saveDestProduct: saveStockProduct
       ? (storeId, product, edits, expected) => saveStockProduct({ storeId, productId: product.productId, variantId: product.variantId, edits, expected })
       : null,
-    onResolved: (origin, destItem, destId) => {
-      if (!origin || !destItem || !destId) return;
-      transferResolvedMatches.set(`${selectedStoreId}|${destId}|${origin.id}`, destItem);
-      if (origin.nativeProductId) transferResolvedMatches.set(`${selectedStoreId}|${destId}|prod:${origin.nativeProductId}`, destItem);
+    onResolved: (origin, destItem, destId, meta = {}) => {
+      persistTransferLink(selectedStoreId, destId, origin, destItem, Boolean(meta?.manual));
     }
   });
 
