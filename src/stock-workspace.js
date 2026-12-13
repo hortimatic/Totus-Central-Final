@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d3c7308ce648adce0a0d952236cdd34ce30a0bc6';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d3c7308ce648adce0a0d952236cdd34ce30a0bc6';
-import { createStockManagePanel } from './stock-manage-panel.js?v=d3c7308ce648adce0a0d952236cdd34ce30a0bc6';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=d3c7308ce648adce0a0d952236cdd34ce30a0bc6';
-import {tablePagination} from './table-pagination.js?v=d3c7308ce648adce0a0d952236cdd34ce30a0bc6';
-import { moneyCents } from './utils.js?v=d3c7308ce648adce0a0d952236cdd34ce30a0bc6';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
+import { createStockManagePanel } from './stock-manage-panel.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
+import {tablePagination} from './table-pagination.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
+import { moneyCents } from './utils.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -332,7 +332,28 @@ export function createStockWorkspace({
   const transferLinksCache = new Map();
   const transferLookupLoading = new Map();
   const transferFullOriginCache = new Map();
+  const transferFullOriginInFlight = new Map();
   const foldTransfer = v => String(v || '').normalize('NFKC').trim().toLocaleLowerCase('es');
+
+  function readTransferFullSession(storeId) {
+    try {
+      const raw = globalThis.sessionStorage?.getItem?.(`totus_transfer_full_v1_${storeId}`);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.items) && parsed.items.length && Date.now() - (parsed.at || 0) < 300000) {
+        return { items: parsed.items, total: parsed.items.length };
+      }
+    } catch {}
+    return null;
+  }
+
+  function writeTransferFullSession(storeId, entry) {
+    try {
+      if (entry?.items?.length) {
+        globalThis.sessionStorage?.setItem?.(`totus_transfer_full_v1_${storeId}`, JSON.stringify({ at: Date.now(), items: entry.items }));
+      }
+    } catch {}
+  }
 
   function ensureTransferDestIndex(originId, destId) {
     if (!originId || !destId || originId === destId) return Promise.resolve();
@@ -751,24 +772,40 @@ export function createStockWorkspace({
 
   async function loadTransferFullOrigin(cacheKey, storeId) {
     if (transferFullOriginCache.has(cacheKey)) return transferFullOriginCache.get(cacheKey);
-    const run = generation;
-    const first = await searchProducts({ storeId, page: 0, pageSize: 50, inventoryOnly: true });
-    const total = Number(first?.total || 0);
-    const all = [...(first?.items || [])];
-    const totalPages = Math.ceil(total / 50);
-    for (let p = 1; p < totalPages; p += 10) {
-      if (run !== generation || selectedStoreId !== storeId) return null;
-      const batch = [];
-      for (let k = p; k < Math.min(p + 10, totalPages); k++) {
-        batch.push(searchProducts({ storeId, page: k, pageSize: 50, inventoryOnly: true }));
+    const isFullStore = cacheKey === `${storeId}:0:`;
+    if (isFullStore) {
+      const sess = readTransferFullSession(storeId);
+      if (sess) {
+        transferFullOriginCache.set(cacheKey, sess);
+        return sess;
       }
-      const results = await Promise.all(batch);
-      for (const r of results) if (r?.items?.length) all.push(...r.items);
     }
-    if (run !== generation || selectedStoreId !== storeId) return null;
-    const entry = { items: all, total: all.length };
-    transferFullOriginCache.set(cacheKey, entry);
-    return entry;
+    if (transferFullOriginInFlight.has(cacheKey)) return transferFullOriginInFlight.get(cacheKey);
+    const run = generation;
+    const promise = (async () => {
+      const first = await searchProducts({ storeId, page: 0, pageSize: 50, inventoryOnly: true });
+      const total = Number(first?.total || 0);
+      const all = [...(first?.items || [])];
+      const totalPages = Math.ceil(total / 50);
+      for (let p = 1; p < totalPages; p += 16) {
+        if (run !== generation || selectedStoreId !== storeId) return null;
+        const batch = [];
+        for (let k = p; k < Math.min(p + 16, totalPages); k++) {
+          batch.push(searchProducts({ storeId, page: k, pageSize: 50, inventoryOnly: true }));
+        }
+        const results = await Promise.all(batch);
+        for (const r of results) if (r?.items?.length) all.push(...r.items);
+      }
+      if (run !== generation || selectedStoreId !== storeId) return null;
+      const entry = { items: all, total: all.length };
+      transferFullOriginCache.set(cacheKey, entry);
+      if (isFullStore) writeTransferFullSession(storeId, entry);
+      return entry;
+    })().finally(() => {
+      transferFullOriginInFlight.delete(cacheKey);
+    });
+    transferFullOriginInFlight.set(cacheKey, promise);
+    return promise;
   }
 
   async function reloadCatalogue({ backgroundSort = false } = {}) {
@@ -783,13 +820,15 @@ export function createStockWorkspace({
       if (full) {
         const destFilter = transfer.getDestFilter();
         const originSort = transfer.getOriginSort();
+        const needMatchState = Boolean(destFilter || originSort === 'missing_first' || originSort === 'matched_first');
+        const stateById = needMatchState ? new Map(full.items.map(p => [p.id, transferDestMatchInfo(p).state])) : null;
         const filtered = destFilter
-          ? full.items.filter(p => transferDestMatchInfo(p).state === destFilter)
+          ? full.items.filter(p => stateById.get(p.id) === destFilter)
           : [...full.items];
         const rankMatch = state => (state === 'missing' ? 0 : state === 'checking' ? 1 : 2);
         const sorted = !originSort ? filtered : [...filtered].sort((a, b) => {
           if (originSort === 'missing_first' || originSort === 'matched_first') {
-            const diff = (rankMatch(transferDestMatchInfo(a).state) - rankMatch(transferDestMatchInfo(b).state)) * (originSort === 'missing_first' ? 1 : -1);
+            const diff = (rankMatch(stateById.get(a.id)) - rankMatch(stateById.get(b.id))) * (originSort === 'missing_first' ? 1 : -1);
             if (diff !== 0) return diff;
           } else if (originSort === 'stock_desc') {
             const diff = (Number(b.stock) || 0) - (Number(a.stock) || 0);
@@ -1168,6 +1207,7 @@ export function createStockWorkspace({
     } else if (tab === 'transfer') {
       const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
       if (destId) ensureTransferDestIndex(selectedStoreId, destId);
+      if (selectedStoreId) void loadTransferFullOrigin(`${selectedStoreId}:0:`, selectedStoreId).catch(() => null);
       body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true), destMatchInfo: transferDestMatchInfo, serverPaged: !!(transfer.getDestFilter() || transfer.getOriginSort()), controlsHtml: catalogueControlsHtml({ forTransfer: true }), catalogueView });
     } else {
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
