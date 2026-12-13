@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {prestashopStore} from './prestashop-readonly.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {esc} from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {prestashopStore} from './prestashop-readonly.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 const h=value=>esc(String(value??''));
 const paragraphs=text=>String(text||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).map(s=>'<p style="font-size:16px;line-height:1.75;margin:12px 0;">'+h(s)+'</p>').join('');
 export function buildVisualProductDescription({store,title,intro,detailTitle,detailText,specifications,box,notice,images=[]}){

@@ -1,26 +1,26 @@
-import {fieldHelp} from './components.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {productDisplayId} from './record-identifiers.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {inicio as renderHomeSources} from './pages/main.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {readPool} from './read-pool.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {fieldHelp} from './components.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {productDisplayId} from './record-identifiers.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {inicio as renderHomeSources} from './pages/main.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {readPool} from './read-pool.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {nextOpeningSummary} from './home-openings-view.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {state,getFilters} from './state.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {esc,money} from './utils.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {storeConnection} from './prestashop-readonly.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {productPhoto} from './productos-catalog.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {centralProductRecord} from './central-product-adapter.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {archiveAccepted} from './historical-acceptance.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {nextOpeningSummary} from './home-openings-view.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {state,getFilters} from './state.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {esc,money} from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {storeConnection} from './prestashop-readonly.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {productPhoto} from './productos-catalog.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {centralProductRecord} from './central-product-adapter.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {archiveAccepted} from './historical-acceptance.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -352,7 +352,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  const find=id=>model?.widgets.find(w=>w.id===id);
  const hasLayoutChanges=()=>!!model&&!!original&&(JSON.stringify(model.widgets)!==JSON.stringify(original.widgets)||JSON.stringify(model.settings)!==JSON.stringify(original.settings));const changed=()=>edit&&hasLayoutChanges();
  function queryApplied(){if(!edit&&original)for(const current of model.widgets){const old=original.widgets.find(w=>w.id===current.id);if(old){old.scope=structuredClone(current.scope);old.filters=structuredClone(current.filters);}}}
- const clones=new Map(),scopedSources=new Map();
+ const clones=new Map(),scopedSources=new Map(),lastWidgetHtml=new Map();
  function sourcesForStore(id){
   if(!scopedSources.has(id)){
    const data=Object.fromEntries(Object.entries(state.data).map(([key,value])=>[key,Array.isArray(value)?value.filter(row=>!Object.hasOwn(row,'store_id')||row.store_id===id):value]));
@@ -413,7 +413,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  };
  function visibleOrder(){return model.widgets.filter(w=>!w.hidden&&(w.id==='tasks'&&sources.has('tasks')||permitted(w,can)))}
  function draw(){
-  if(!live())return;taskCalendar.dispose();grid.replaceChildren();
+  if(!live())return;taskCalendar.dispose();grid.replaceChildren();lastWidgetHtml.clear();
   const widgets=visibleOrder(),alerts=sources.get('alerts');
   if(alerts&&!widgets.some(w=>w.type==='home.alerts'))grid.parentElement.after(alerts);
   for(const w of widgets){
@@ -424,6 +424,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    heading.innerHTML=`<button class="home-move-handle" data-home-grip="${esc(w.id)}" ${edit?'draggable="true"':'disabled aria-hidden="true" tabindex="-1"'} aria-label="Mover ${esc(w.title)}" title="Arrastrar en modo edición">⠿</button><h3>${esc(w.title)}</h3><span class="home-widget-scope">${hasStore(w)?'<select aria-label="Tienda de '+esc(w.title)+'" data-home-filter="store" data-id="'+esc(w.id)+'" data-draft-ignore><option value="all" '+(safeStore(w.scope.store)==='all'?'selected':'')+'>Todas las tiendas</option>'+homeStores().map(s=>'<option value="'+esc(s.id)+'" '+(s.id===w.scope.store?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>':''}</span><button type="button" class="home-widget-more" title="Configurar tamaño, contenido y columnas" aria-label="Configurar ${esc(w.title)}" data-home-command="select" data-id="${esc(w.id)}">⋯</button>`;
    const body=document.createElement('div');body.className='home-widget-body';const content=freshWidget(w);
    if(typeof content==='string'){
+    lastWidgetHtml.set(w.id,content);
     body.innerHTML=content;
     if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal'}
    }else body.append(content);
@@ -449,6 +450,8 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  }
  function renderDrawer(){
   const drawer=root?.querySelector('[data-home-drawer]');if(!drawer)return;
+  drawer.hidden=!edit||panelView==='closed';
+  if(drawer.hidden){if(drawer.firstChild)drawer.replaceChildren();return;}
   // Keep the active property and scroll position when a change re-renders
   // the inspector. Users should not have to find their place after every edit.
   const previousView=drawer.dataset.activePanel;
@@ -464,8 +467,6 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const categories=[...new Set(available.map(def=>def.category))].sort((x,y)=>x.localeCompare(y,'es'));
   const activeCategory=categories.includes(drawer.dataset.category)?drawer.dataset.category:'all';
   const canvas=homeCanvasSettings(model.settings);
-  drawer.hidden=!edit||panelView==='closed';
-  if(drawer.hidden){drawer.replaceChildren();return;}
   const hiddenWidgets=model.widgets.filter(x=>x.hidden);
   drawer.innerHTML=`<div class="home-library-heading"><h3>Biblioteca de widgets</h3><button data-home-command="exit">✕</button></div><p class="small muted">Añade paneles por módulo y configura cada instancia. Los colores, bordes y efectos se heredan de Mi interfaz.</p><details class="home-board-settings" open><summary>⚙ Diseño general del tablero</summary><div class="home-board-settings-fields"><label>Separación entre widgets<select data-home-general="gap">${[['inherit','Heredar de Mi interfaz'],['8','Muy compacta · 8 px'],['12','Compacta · 12 px'],['16','Equilibrada · 16 px'],['20','Amplia · 20 px'],['24','Muy amplia · 24 px']].map(([value,label])=>`<option value="${value}" ${canvas.gap===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Anchura del tablero<select data-home-general="width">${[['fluid','Todo el espacio disponible'],['1440','Máximo 1440 px'],['1600','Máximo 1600 px'],['1920','Máximo 1920 px']].map(([value,label])=>`<option value="${value}" ${canvas.width===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Densidad interior<select data-home-general="density">${[['inherit','Heredar de Mi interfaz'],['compact','Compacta'],['comfortable','Cómoda']].map(([value,label])=>`<option value="${value}" ${canvas.density===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Fondo de la zona<select data-home-general="background">${[['inherit','Mismo fondo que Inicio'],['soft','Zona suave, con separación visual']].map(([value,label])=>`<option value="${value}" ${canvas.background===value?'selected':''}>${label}</option>`).join('')}</select></label><p class="small muted">Se guarda para tu usuario; no cambia los colores ni las preferencias de tus compañeros.</p></div></details><label>Buscar widgets<input type="search" data-home-search placeholder="Buscar por módulo o nombre" value="${esc(drawer.dataset.search||'')}"></label><label>Módulo<select data-home-category><option value="all">Todos los módulos (${available.length})</option>${categories.map(category=>`<option value="${esc(category)}" ${activeCategory===category?'selected':''}>${esc(category)} (${available.filter(x=>x.category===category).length})</option>`).join('')}</select></label><div class="home-library-items">${available.filter(x=>(activeCategory==='all'||x.category===activeCategory)&&(x.title+' '+x.category).toLocaleLowerCase('es').includes(String(drawer.dataset.search||'').toLocaleLowerCase('es'))).map(x=>{const existing=nonClonable.has(x.type)?model.widgets.find(w=>w.type===x.type):null;return `<div class="home-library-item"><span><b>${esc(x.title)}</b><small>${esc(x.category)}</small></span>${existing?`<button type="button" aria-label="Configurar ${esc(x.title)}" data-home-command="select" data-id="${esc(existing.id)}" title="Ya está en tu diseño: pulsar para seleccionar y configurar">Ir</button>`:`<button type="button" aria-label="Añadir ${esc(x.title)}" data-home-command="add" data-type="${esc(x.type)}">＋</button>`}</div>`;}).join('')}</div>${hiddenWidgets.length?`<details class="home-hidden-widgets"><summary>Widgets ocultos (${hiddenWidgets.length})</summary>${hiddenWidgets.map(x=>`<div class="home-library-item"><b>${esc(x.title)}</b><button type="button" data-home-command="show" data-id="${esc(x.id)}">Mostrar</button></div>`).join('')}</details>`:''}${w?`<div class="home-widget-inspector"><h3>Configurar widget</h3><p class="small">${esc(w.title)}</p>${hasStore(w)?`<label>Tienda<select data-home-config="store" data-id="${esc(w.id)}"><option value="all" ${safeStore(w.scope.store)==='all'?'selected':''}>Todas las tiendas</option>${homeStores().map(s=>`<option value="${s.key}" ${s.key===w.scope.store?'selected':''}>${s.name}</option>`).join('')}</select></label>`:''}${['prestashop.summary','prestashop.orders','prestashop.top','home.gain','home.activity'].includes(w.type)?`<label>Desde<input type="date" data-home-config="from" data-id="${esc(w.id)}" value="${dateRange(w).from}"></label><label>Hasta<input type="date" data-home-config="to" data-id="${esc(w.id)}" value="${dateRange(w).to}"></label>`:''}${prestashopInspector(w,columnQueries.get(w.id)||'')}<label>Anchura de escritorio<select data-home-config="width" data-id="${esc(w.id)}">${allowedWidths(w).map(x=>`<option value="${x}" ${x===w.layout.desktop.w?'selected':''}>${x} / 12 columnas</option>`).join('')}</select></label><label>Altura de escritorio (px)<input type="number" min="100" max="2000" step="1" data-home-config="height" data-id="${esc(w.id)}" value="${w.filters.desktopHeightPx||Math.round(grid.querySelector('[data-home-widget="'+CSS.escape(w.id)+'"]')?.getBoundingClientRect().height||w.layout.desktop.h*50)}"></label><label>Anchura tablet<select data-home-config="tabletWidth" data-id="${esc(w.id)}">${[1,2,3,4,5,6].map(x=>`<option value="${x}" ${x===w.layout.tablet.w?'selected':''}>${x} / 6 columnas</option>`).join('')}</select></label><label>Altura tablet (px)<input type="number" min="100" max="2000" step="1" data-home-config="tabletHeight" data-id="${esc(w.id)}" value="${w.filters.tabletHeightPx||w.layout.tablet.h*50}"></label><label>Altura móvil (px)<input type="number" min="100" max="2000" step="1" data-home-config="mobileHeight" data-id="${esc(w.id)}" value="${w.filters.mobileHeightPx||w.layout.mobile.h*50}"></label><label>Mover a posición<select data-home-config="position" data-id="${esc(w.id)}">${model.widgets.map((v,i)=>`<option value="${i}" ${v.id===w.id?'selected':''}>${i+1}. ${esc(v.title)}</option>`).join('')}</select></label><div class="home-inspector-actions"><button data-home-command="up" data-id="${esc(w.id)}">↑ Subir</button><button data-home-command="down" data-id="${esc(w.id)}">↓ Bajar</button><button data-home-command="duplicate" data-id="${esc(w.id)}" ${nonClonable.has(w.type)?'disabled title="Formulario único: no se duplica"':''}>Duplicar</button><button data-home-command="hide" data-id="${esc(w.id)}">Ocultar</button><button data-home-command="remove" data-id="${esc(w.id)}">Quitar instancia</button></div></div>`:''}`;
   drawer.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
@@ -783,6 +784,8 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const active=body.contains(document.activeElement)?document.activeElement:null;
    if(active?.matches('input,select,textarea')){active.addEventListener('blur',()=>queueMicrotask(()=>{if(live())refreshShopWidgets();}),{once:true});continue;}
    const content=freshWidget(w);if(typeof content!=='string')continue;
+   if(lastWidgetHtml.get(w.id)===content)continue;
+   lastWidgetHtml.set(w.id,content);
    body.innerHTML=content;
    if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal';}
    body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));

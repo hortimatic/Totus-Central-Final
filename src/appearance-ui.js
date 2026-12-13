@@ -1,23 +1,28 @@
-import {initialInterfaceStyle,styleName,interfaceStyleLibrary} from './appearance-styles.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {navigationEditor,bindNavigationEditor} from './navigation-preferences.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {installAppearanceTools} from './appearance-tools.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {appearanceContrastChecks,improveAppearanceContrast} from './appearance-contrast.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {renderAppearancePreview,updateAppearancePreview} from './appearance-preview-lab.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {exportSharedInterfaceStyle,applySharedInterfaceStyle,importSharedInterfaceStyle} from './appearance-style-share.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {APPEARANCE_EXTENDED_KEYS,appearanceExtendedDefaults,APPEARANCE_FIELDS,APPEARANCE_PRESETS,appearanceValues,appearanceVariables,loginVariables} from './appearance-core.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {prepareChatBackground} from './chat-preferences.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {enhancePasswordVisibility} from './login-controls.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {initialInterfaceStyle,styleName,interfaceStyleLibrary} from './appearance-styles.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {navigationEditor,bindNavigationEditor} from './navigation-preferences.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {installAppearanceTools} from './appearance-tools.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {appearanceContrastChecks,improveAppearanceContrast} from './appearance-contrast.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {renderAppearancePreview,updateAppearancePreview} from './appearance-preview-lab.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {exportSharedInterfaceStyle,applySharedInterfaceStyle,importSharedInterfaceStyle} from './appearance-style-share.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {APPEARANCE_EXTENDED_KEYS,appearanceExtendedDefaults,APPEARANCE_FIELDS,APPEARANCE_PRESETS,appearanceValues,appearanceVariables,loginVariables} from './appearance-core.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {prepareChatBackground} from './chat-preferences.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {enhancePasswordVisibility} from './login-controls.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asset=name=>new URL(name,new URL('../',import.meta.url)).href;
 const style=(element,variables)=>{for(const [key,value] of Object.entries(variables))element.style.setProperty(key,value);};
+let lastAppliedAppearanceKey=null;
 export function applyInterfaceAppearance(input){
+ const brand=document.querySelector('#app .sidebar>.brand');
+ const nextKey=JSON.stringify([input||null,Boolean(brand)]);
+ if(nextKey===lastAppliedAppearanceKey)return;
+ lastAppliedAppearanceKey=nextKey;
  const root=document.documentElement,c=appearanceValues('interfaz',input),enabled=!!input&&Object.keys(input).length>0;
  if(enabled){root.dataset.appearanceHover=c.hoverEffect;root.dataset.appearanceFinish=c.buttonFinish;root.dataset.appearance=c.theme;style(root,appearanceVariables(c));}
  else{delete root.dataset.appearanceHover;delete root.dataset.appearanceFinish;delete root.dataset.appearance;for(const key of Object.keys(appearanceVariables({})))root.style.removeProperty(key);}
  for(const key of ['clockLayout','clockSeconds','clockDate','clockFormat','clockAction','calendarDensity'])root.dataset[key]=c[key];
  const compact=enabled&&c.navigationMode==='compact';root.classList.toggle('navigation-compact',compact);
  const toggle=document.querySelector('.desktop-nav-collapse');if(toggle){toggle.setAttribute('aria-expanded',String(!compact));toggle.setAttribute('aria-label',compact?'Ampliar navegación':'Minimizar navegación');}
- const brand=document.querySelector('#app .sidebar>.brand');if(!brand)return;
+ if(!brand)return;
  brand.querySelector('b').textContent=enabled?c.brandName:'Totus Central';brand.querySelector('small').textContent=enabled?c.brandSubtitle:'Gestión diaria';
  const mark=brand.querySelector('.brand-mark'),image=mark?.querySelector('img');
  if(image){image.src=enabled&&c.logoMode==='uploaded'&&c.customLogoData?c.customLogoData:asset('favicon.svg');image.style.objectFit='contain';}

@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {formatProductImportPrice} from './product-url-import.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {esc} from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {formatProductImportPrice} from './product-url-import.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -62,8 +62,10 @@ function mascotPoseUrl(style,pose='idle',outfit='normal'){
 
 function preloadMascotPoses(style){
  if(!POSE_MASCOTS.has(style))return;
- const list=style==='chico_gafas'?DIEGITO_POSES:style==='chica_rock'?DAVINIA_POSES:style==='cat_real'?KITTY_POSES:['idle','walk','laptop','break'];
- for(const p of list){const i=new Image();i.src=mascotPoseUrl(style,p);}
+ const list=['idle','walk'];
+ const load=()=>{for(const p of list){const i=new Image();i.src=mascotPoseUrl(style,p);}};
+ if(typeof requestIdleCallback==='function')requestIdleCallback(load,{timeout:4000});
+ else setTimeout(load,4000);
 }
 
 function mascotMarkup(style='cat_real',pose='idle',articulated=true,outfit='normal'){
@@ -996,7 +998,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   root.style.setProperty('--ai-bubble-accent',config.bubble.accent||'#2563eb');
   root.style.setProperty('--ai-mascot-size',(config.bubble.mascot_size||128)+'px');
   const style=config.bubble.mascot_style||'cat_real';
-  setTimeout(() => preloadMascotPoses(style), 5000);
+  preloadMascotPoses(style);
   const initPose=(style==='chico_gafas'||style==='chica_rock')?'think':'idle';
   curPose=initPose;
   poseScale=targetPoseScale=getPoseScale(style,initPose);

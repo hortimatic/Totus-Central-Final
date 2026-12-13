@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import { createStockManagePanel } from './stock-manage-panel.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {tablePagination} from './table-pagination.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import { moneyCents } from './utils.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import { createStockManagePanel } from './stock-manage-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {tablePagination} from './table-pagination.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import { moneyCents } from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -865,9 +865,6 @@ export function createStockWorkspace({
         const fast = await searchProducts({ page: 0, pageSize: 50 });
         products = fast.items.slice().sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || '')).slice(0, size);
         totalProducts = fast.total;
-        if (products.length && !search.trim() && Number(categoryId) === 0) {
-          try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: products, total: totalProducts })); } catch {}
-        }
         prefetchVisibleVariants(products);
         const storeId = selectedStoreId, expectedKey = cacheKey, run = generation;
         void warmSortedStockCache(cacheKey, storeId, fast).then(done => {
@@ -896,9 +893,6 @@ export function createStockWorkspace({
     const res = await searchProducts();
     products = res.items;
     totalProducts = res.total;
-    if (res?.items?.length && page === 0 && !search.trim() && Number(categoryId) === 0 && tab === 'stock') {
-      try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: res.items, total: res.total })); } catch {}
-    }
     prefetchVisibleVariants(products);
   }
 
@@ -1239,7 +1233,7 @@ export function createStockWorkspace({
     }
 
     host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${tab === 'stock' && stores.length ? '' : status}<div data-stock-body data-tpv-body>${body}</div></div>${variantsDialogHtml()}${infoDialogHtml()}`;
-    sizeWorkspace();
+    if (!lastWorkspaceHeight) sizeWorkspace();
     if (tab === 'inventory' && typeof requestAnimationFrame === 'function') {
       const dockTools = () => {
         const bar = host?.querySelector('.tpv-inventory-toolbar');
@@ -1504,7 +1498,9 @@ export function createStockWorkspace({
     }
     if (t.matches('[data-mgr-mvt-query]')) {
       manage.setMovementQuery(t.value);
-      render();
+      clearTimeout(searchTimer);
+      const rev = ++searchRevision;
+      searchTimer = setTimeout(() => { if (rev === searchRevision) render(); }, 150);
       return;
     }
     if (t.matches('[data-transfer-qty]')) {
@@ -2087,9 +2083,11 @@ export function createStockWorkspace({
     if (leaving && !leaving.contains?.(event.relatedTarget)) hideZoom();
   }
 
+  let lastWorkspaceHeight = '';
   function sizeWorkspace() {
     if (!host || typeof window === 'undefined' || typeof host.getBoundingClientRect !== 'function') return;
-    host.style.setProperty('--tpv-height', Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px');
+    const next = Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px';
+    if (next !== lastWorkspaceHeight) { lastWorkspaceHeight = next; host.style.setProperty('--tpv-height', next); }
   }
 
   return {
@@ -2146,27 +2144,9 @@ export function createStockWorkspace({
           }
         }, scanAbort ? { signal: scanAbort.signal, capture: true } : { capture: true });
       }
-      let hydrated = false;
-      try {
-        const rawCtx = storage?.getItem?.('totus_stock_ctx_v1');
-        const parsedCtx = rawCtx ? JSON.parse(rawCtx) : null;
-        if (Array.isArray(parsedCtx?.stores) && parsedCtx.stores.length) {
-          stores = parsedCtx.stores;
-          if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) selectedStoreId = stores[0]?.id || '';
-          const rawP0 = selectedStoreId ? storage?.getItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`) : null;
-          const parsedP0 = rawP0 ? JSON.parse(rawP0) : null;
-          if (parsedP0 && Array.isArray(parsedP0.items) && parsedP0.items.length) {
-            products = parsedP0.items;
-            totalProducts = Number(parsedP0.total) || products.length;
-            hydrated = true;
-            render();
-          }
-        }
-      } catch {}
-      const syncInitial = async () => {
+      void work(async () => {
         const ctx = await callStock({ action: 'context' });
         stores = Array.isArray(ctx?.stores) ? ctx.stores : [];
-        try { storage?.setItem?.('totus_stock_ctx_v1', JSON.stringify({ at: Date.now(), stores })); } catch {}
         if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) {
           selectedStoreId = stores[0]?.id || '';
         }
@@ -2181,12 +2161,11 @@ export function createStockWorkspace({
             tab === 'stock' ? intake.load() : Promise.resolve()
           ]);
         }
-      };
-      if (hydrated) void syncInitial().then(render).catch(() => {});
-      else void work(syncInitial);
+      });
     },
     dispose() {
       generation++;
+      lastWorkspaceHeight = '';
       clearTimeout(searchTimer);
       if (scanAbort) { scanAbort.abort(); scanAbort = null; }
       if (audioFeedback) { void audioFeedback.close?.().catch(() => {}); audioFeedback = null; }

@@ -1,6 +1,6 @@
-import {createOnlineOrderBell} from './header-online-orders.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {createSyncHealth} from './sync-health.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
-import {esc} from './utils.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {createOnlineOrderBell} from './header-online-orders.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {createSyncHealth} from './sync-health.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {esc} from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 
 export function calendarDays(year,month){
  const first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7;
@@ -54,6 +54,7 @@ export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder
  function click(event){
   const b=event.target.closest('[data-header]');if(!b)return;
   const action=b.dataset.header;
+  if(!['clock-settings','calendar','prev','next','today','chat','tasks','day'].includes(action))return;
   if(action==='clock-settings'){close();Promise.resolve(onNavigate('configuracion','clock')).catch(()=>{});return;}
   if(action==='calendar'&&document.documentElement.dataset.clockAction==='tasks'){close();Promise.resolve(onNavigate('tareas',today())).catch(()=>{});return;}
   if(action==='calendar'){const panel=host.querySelector('[data-calendar]');panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)calendar();return;}
