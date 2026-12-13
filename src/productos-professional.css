@@ -1,5 +1,5 @@
-@import url("./table-view-profiles.css?v=61e90ffd329a1add42b422d6164aac5664ec7e89");
-@import url("./product-create-modal.css?v=61e90ffd329a1add42b422d6164aac5664ec7e89");
+@import url("./table-view-profiles.css?v=36c9b4eca942bc3bca14e27e795808e5683ed929");
+@import url("./product-create-modal.css?v=36c9b4eca942bc3bca14e27e795808e5683ed929");
 /* Products V4: compact workspace hierarchy from the original Stitch delivery.
    Global appearance controls apply to the outer workspace; inner groups use dividers. */
 #productosRoot .prd-direct-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:var(--r,7px);background:var(--panel,#fff)}
@@ -183,7 +183,8 @@
 #productosRoot .prd-professional .prd-picker-active-chip img,#productosRoot .prd-professional .prd-picker-active-chip .prd-picker-no-photo{width:30px;height:30px;min-width:30px;object-fit:contain;border-radius:4px;background:var(--panel,#fff);display:grid;place-items:center;font-size:9px}
 #productosRoot .prd-professional .prd-picker-active-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 #productosRoot .prd-professional .prd-picker-header-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-#productosRoot .prd-professional .prd-product-picker-tools{display:grid;grid-template-columns:minmax(220px,2.2fr) repeat(5,minmax(115px,1fr)) auto;gap:6px;align-items:end;min-width:0}
+#productosRoot .prd-professional .prd-product-picker-tools{display:grid;grid-template-columns:minmax(160px,2fr) repeat(5,minmax(84px,1fr)) auto;gap:6px;align-items:end;min-width:0;max-width:100%}
+#productosRoot .prd-professional .prd-product-picker-tools>button{white-space:nowrap;justify-self:end}
 #productosRoot .prd-professional .prd-product-picker-tools>label{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11px;color:var(--muted,#58677a)}
 #productosRoot .prd-professional .prd-product-picker-tools :is(input,select,.prd-select-control){width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:1180px){#productosRoot .prd-professional .prd-product-picker-tools{grid-template-columns:repeat(3,minmax(0,1fr))}#productosRoot .prd-professional .prd-product-picker-tools>label:first-child{grid-column:1/-1}}
@@ -356,6 +357,9 @@
 
 /* Product movements share the existing table controls without a vertical sub-scroll. */
 #productosRoot .prd-movements{min-width:0;display:grid;gap:var(--space-sm,12px);padding:12px}
+#productosRoot .prd-movements .inline-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#productosRoot .prd-movements .inline-actions label{display:inline-flex;align-items:center;gap:6px;margin:0;width:auto;flex:0 0 auto;white-space:nowrap}
+#productosRoot .prd-movements .inline-actions select{width:auto;min-width:68px}
 #productosRoot .pm-filters{display:grid;grid-template-columns:minmax(130px,1fr) minmax(130px,1fr) minmax(180px,2fr) auto;gap:12px;align-items:end}
 #productosRoot .pm-filters label{display:grid;gap:6px;min-width:0}
 #productosRoot .pm-table-viewport{overflow-x:auto;min-width:0;max-width:100%}
@@ -402,7 +406,7 @@
 #productosRoot .prd-attribute-groups-head{display:grid;gap:6px}
 #productosRoot .prd-attribute-groups-head label{display:grid;gap:4px}
 #productosRoot .prd-attribute-group-list{display:grid;gap:6px;max-height:520px;overflow-y:auto;padding-right:2px}
-#productosRoot .prd-stitch .prd-attribute-group-list>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;padding:10px 12px;line-height:1.35;border:1px solid var(--line,#dce3df);border-radius:8px;background:#fff;cursor:pointer}
+#productosRoot .prd-stitch .prd-attribute-group-list>button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;height:auto;min-height:54px;box-sizing:border-box;text-align:left;padding:10px 12px;line-height:1.35;border:1px solid var(--line,#dce3df);border-radius:8px;background:#fff;cursor:pointer}
 #productosRoot .prd-stitch .prd-attribute-group-list>button>span:first-child{display:grid;gap:2px;min-width:0;text-align:left}
 #productosRoot .prd-stitch .prd-attribute-group-list>button b{font-size:13px;line-height:1.3}
 #productosRoot .prd-stitch .prd-attribute-group-list>button small{color:var(--muted,#58665f);font-size:12px;line-height:1.25}
@@ -415,7 +419,7 @@
 #productosRoot .prd-attribute-values-table{overflow-x:auto;border:1px solid var(--line,#dce3df);border-radius:8px}
 #productosRoot .prd-attribute-values-table table{width:100%;border-collapse:collapse}
 #productosRoot .prd-attribute-values-table :is(th,td){padding:9px 10px;text-align:left;border-bottom:1px solid var(--line,#dce3df)}
-#productosRoot .prd-attribute-values-table th{background:var(--surface-container-low,#f8faf9);font-size:12px;color:var(--muted,#58665f)}
+#productosRoot .prd-attribute-values-table th{background:var(--surface-container-low,#f8faf9);font-size:12px;color:var(--muted,#58665f);white-space:nowrap}
 #productosRoot .prd-attribute-color{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(0,0,0,.2);vertical-align:middle;margin-right:6px}
 #productosRoot .prd-attribute-associated{display:grid;gap:10px;padding:12px;border:1px solid var(--line,#dce3df);border-radius:12px;background:var(--surface-container-low,#f8faf9)}
 #productosRoot .prd-attribute-associated>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
