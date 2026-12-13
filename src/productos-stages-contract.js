@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {websiteKey} from './website-registry.js?v=3b23cb98dec7a6aa4816f7f98fdb8289fbcebffa';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const id=/^[1-9]\d{0,14}$/;
 const unsigned=/^\d{1,15}$/;

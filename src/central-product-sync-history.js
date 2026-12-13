@@ -1,5 +1,5 @@
-import {esc,fmtDateTime} from './utils.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
-import {createSyncQueueGateway} from './central-product-sync-client.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {esc,fmtDateTime} from './utils.js?v=3b23cb98dec7a6aa4816f7f98fdb8289fbcebffa';
+import {createSyncQueueGateway} from './central-product-sync-client.js?v=3b23cb98dec7a6aa4816f7f98fdb8289fbcebffa';
 const h=value=>esc(String(value??''));
 const labels={pending:'Pendiente',running:'Comprobando',conflict:'Conflicto: revisar',needs_configuration:'Requiere revisión',uncertain:'Resultado por comprobar',completed:'Comprobado en la web',cancelled:'Envío retirado'};
 const formatDate=iso=>fmtDateTime(iso,{fallback:'',options:{timeZone:'Europe/Madrid'}});
