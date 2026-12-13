@@ -1,10 +1,10 @@
-import {SET_FORMAT,SET_INDEX_BYTES,openBackupSet} from './backup-set.js?v=e34662ac9df9892b169161860d4286bedd7c2947';
-import {archiveHash,MAX_ARCHIVE_BYTES} from './recovery-core.js?v=e34662ac9df9892b169161860d4286bedd7c2947';
+import {SET_FORMAT,SET_INDEX_BYTES,openBackupSet} from './backup-set.js?v=75bd0e4eaa539c363f2f4a33d1075a488a36440d';
+import {archiveHash,MAX_ARCHIVE_BYTES} from './recovery-core.js?v=75bd0e4eaa539c363f2f4a33d1075a488a36440d';
 
 // Storage's per-object limit remains unchanged. A large ordinary ZIP is stored
 // as immutable, hashed pieces; publish its index only after verifying every piece.
-import {BACKUP_PART_BYTES,validateBackupIndex} from './backup-index.js?v=e34662ac9df9892b169161860d4286bedd7c2947';
-export {BACKUP_PART_BYTES,validateBackupIndex} from './backup-index.js?v=e34662ac9df9892b169161860d4286bedd7c2947';
+import {BACKUP_PART_BYTES,validateBackupIndex} from './backup-index.js?v=75bd0e4eaa539c363f2f4a33d1075a488a36440d';
+export {BACKUP_PART_BYTES,validateBackupIndex} from './backup-index.js?v=75bd0e4eaa539c363f2f4a33d1075a488a36440d';
 const INDEX_LIMIT=16384;
 const hashPattern=/^[a-f0-9]{64}$/;
 export async function writeBackupObject(path,input,write,read){

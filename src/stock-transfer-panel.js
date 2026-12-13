@@ -13,7 +13,9 @@ export function createStockTransferPanel({
   advanceDestinationReceipt = null,
   onCopyProduct = null,
   onResolved = null,
-  saveDestProduct = null
+  saveDestProduct = null,
+  quickResolve = null,
+  onLineUpdated = null
 }) {
   let destStoreId = '';
   let destFilter = '';
@@ -98,7 +100,7 @@ export function createStockTransferPanel({
       || String(line.draftRef ?? '').trim() !== origRef;
   }
 
-  async function resolveDestinationMatch(line) {
+  async function resolveDestinationMatch(line, hintQuery = '') {
     if (!destStoreId || !searchStore) {
       line.destStatus = 'missing';
       line.destItem = null;
@@ -107,7 +109,7 @@ export function createStockTransferPanel({
     line.destStatus = 'checking';
     line.destError = '';
     const p = line.origin;
-    const queries = [p.reference, p.ean13, p.upc, p.name].filter(v => String(v || '').trim().length >= 2);
+    const queries = [hintQuery, p.reference, p.ean13, p.upc, p.name].filter(v => String(v || '').trim().length >= 2);
     const seen = new Set();
     const candidates = [];
     try {
@@ -154,7 +156,7 @@ export function createStockTransferPanel({
       || null;
   }
 
-  async function add(product) {
+  function add(product) {
     if (!canEdit()) throw Error('No tienes permiso para transferir mercancía.');
     if (product.chooseVariant) throw Error('Elige la variante del artículo.');
     const existing = lines.find(l => l.id === product.id);
@@ -172,7 +174,19 @@ export function createStockTransferPanel({
       done: false
     };
     lines.unshift(line);
-    await resolveDestinationMatch(line);
+    const quick = quickResolve?.(product, destStoreId);
+    if (quick?.status === 'matched' && quick.item) {
+      line.destStatus = 'matched';
+      line.destItem = quick.item;
+      initDestDraft(line, quick.item);
+      return line;
+    }
+    if (quick?.status === 'missing') {
+      line.destStatus = 'missing';
+      line.destItem = null;
+      return line;
+    }
+    void resolveDestinationMatch(line, quick?.hintQuery || '').then(() => onLineUpdated?.());
     return line;
   }
 
