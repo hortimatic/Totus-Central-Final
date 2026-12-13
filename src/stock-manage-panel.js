@@ -1,4 +1,4 @@
-import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=e24d1057b536202efaf0fef113813f5b687a03c9';
+import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=a5839a4d8d187eced344195feee2cf01104ccd49';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -239,9 +239,9 @@ export function createStockManagePanel({
       </header>
       <p class="small muted">Modifica existencias rápidamente (recalcula automáticamente el total del producto padre cuando editas variaciones) y consulta los movimientos reales de PrestaShop.</p>
       <div class="tpv-inventory-toolbar">
-        <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar artículo, referencia o EAN…" aria-label="Buscar artículo"></label>
-        <label aria-label="Categoría"><select data-stock-category data-preserve-option-order>${categories.length ? `<option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}` : '<option value="0">Todas las categorías</option>'}</select></label>
+        <label class="tpv-inline-search" style="flex:0 1 280px;min-width:190px;max-width:300px"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar artículo, referencia o EAN…" aria-label="Buscar artículo"></label>
         ${optionsHtml}
+        <label aria-label="Categoría"><select data-stock-category data-preserve-option-order>${categories.length ? `<option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}` : '<option value="0">Todas las categorías</option>'}</select></label>
       </div>
       <div class="tpv-inventory-table-wrap">
         <table class="tpv-inventory-table">

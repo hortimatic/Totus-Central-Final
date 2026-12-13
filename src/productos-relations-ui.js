@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=e24d1057b536202efaf0fef113813f5b687a03c9';
-import {textValue} from './productos-core.js?v=e24d1057b536202efaf0fef113813f5b687a03c9';
-import {fieldHelp} from './components.js?v=e24d1057b536202efaf0fef113813f5b687a03c9';
+import {esc} from './utils.js?v=a5839a4d8d187eced344195feee2cf01104ccd49';
+import {textValue} from './productos-core.js?v=a5839a4d8d187eced344195feee2cf01104ccd49';
+import {fieldHelp} from './components.js?v=a5839a4d8d187eced344195feee2cf01104ccd49';
 
 export function categoryPaths(categories){
  const byId=new Map(categories.map(row=>[String(row.id),row]));
