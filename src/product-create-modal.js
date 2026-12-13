@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {WEBSITE_CHOICES} from './website-registry.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {normalizeProductImage} from './productos-image-editor.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {validateProductDraft} from './product-import-validate.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
+import {esc} from './utils.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {WEBSITE_CHOICES} from './website-registry.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {normalizeProductImage} from './productos-image-editor.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {validateProductDraft} from './product-import-validate.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1526,6 +1526,9 @@ function mountOdooCard(container, options = {}) {
         render();
         try {
           const pullStoreId = state.activeStoreTab || [...state.selectedStores][0] || defaultStore;
+          if (state.dirty) {
+            await saveToCentral();
+          }
           const fresh = await onPullNow(pullStoreId, initialProduct.id);
           if (fresh?.id) {
             const fd = fresh.details || {};

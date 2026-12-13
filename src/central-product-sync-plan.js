@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=ecb9385eb4d87370b4aee872bb50d853857adc4d';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -573,6 +573,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   }
  }
  // 1b. Deactivated/removed combinations in Central
+ const removedRemoteIds=new Set();
  for(const bv of (before.variants||[])){
   if(!numericId(bv.source_id)||bv.active===false)continue;
   const dv=(desired.variants||[]).find(x=>x.id===bv.id);
@@ -582,6 +583,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    const rp=await invoke('prestashop_product_step_prepare',rmArgs);
    if(rp?.can_commit&&rp?.fingerprint){
     await invoke('prestashop_product_step_commit',{...rmArgs,expected_fingerprint:rp.fingerprint,confirmed:true});
+    removedRemoteIds.add(String(bv.source_id));
     applied++;
    }
   }catch(err){
@@ -591,8 +593,29 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
     if(Array.isArray(remCombs?.rows)&&!remCombs.possibly_more&&!remCombs.rows.some(r=>String(r.id)===String(bv.source_id)))alreadyAbsent=true;
    }catch{}
    if(!alreadyAbsent&&/ya fue eliminad/i.test(String(err?.message||err)))alreadyAbsent=true;
-   if(!alreadyAbsent)stageErrors.push('rmvar-'+bv.source_id+': '+(err?.message||err));
+   if(alreadyAbsent)removedRemoteIds.add(String(bv.source_id));
+   else stageErrors.push('rmvar-'+bv.source_id+': '+(err?.message||err));
   }
+ }
+ if(!(desired.variants||[]).some(v=>v.active!==false)&&((before.variants||[]).length>0||desired.product_type==='simple'||before.product_type==='variants'||(Array.isArray(before.details?.sourceData?.associations?.combinations)&&before.details.sourceData.associations.combinations.length>0))){
+  try{
+   const remCombs=await invoke('prestashop_read',{resource:'combinations',product_ids:[remoteId],page:0,page_size:100});
+   for(const rc of (Array.isArray(remCombs?.rows)?remCombs.rows:[])){
+    const cid=String(rc?.id||'');
+    if(!numericId(cid)||removedRemoteIds.has(cid))continue;
+    try{
+     const rmArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:cid,existing_product:true,kind:'remove_variation',step_key:'rmvar-'+cid,fields:{}};
+     const rp=await invoke('prestashop_product_step_prepare',rmArgs);
+     if(rp?.can_commit&&rp?.fingerprint){
+      await invoke('prestashop_product_step_commit',{...rmArgs,expected_fingerprint:rp.fingerprint,confirmed:true});
+      removedRemoteIds.add(cid);
+      applied++;
+     }
+    }catch(err){
+     if(!/ya fue eliminad/i.test(String(err?.message||err)))stageErrors.push('rmvar-'+cid+': '+(err?.message||err));
+    }
+   }
+  }catch{}
  }
  // 2. New variants created in Central
  if(newVariants.length){
