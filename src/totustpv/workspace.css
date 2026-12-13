@@ -438,8 +438,15 @@
 .tpv-catalogue-options>div label,.tpv-catalogue-options>div select,.tpv-catalogue-options>div button{width:100%;max-width:100%;box-sizing:border-box;margin:0}
 .tpv-catalogue-options>div label.tpv-check{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}
 .tpv-catalogue-options>div label.tpv-check input{width:auto;margin:0;flex:none}
-.tpv-cash-counter[data-tpv-count="counted"][open]>.tpv-cash-counter-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#101c3688;padding:16px}
-.tpv-cash-counter[data-tpv-count="counted"]>.tpv-cash-counter-modal>.tpv-cash-counter-panel{width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel,#fff);border:1px solid var(--line,#d8e2ea);border-radius:12px;padding:18px;box-shadow:0 24px 60px #0b1c3638;display:grid;gap:12px}
+.tpv-cash-counter[data-tpv-count="counted"][open]>.tpv-cash-counter-modal{position:fixed;inset:0;z-index:260;display:grid;place-items:center;background:#101c3688;padding:12px}
+.tpv-cash-counter[data-tpv-count="counted"]>.tpv-cash-counter-modal>.tpv-cash-counter-panel{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel,#fff);border:1px solid var(--line,#d8e2ea);border-radius:10px;padding:12px 14px;box-shadow:0 24px 60px #0b1c3638;display:grid;gap:6px;font-size:13px}
+.tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:4px 0}
+.totus-tpv .tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-face{grid-template-columns:1fr 50px;gap:4px;padding:4px 6px;border-radius:6px;font-size:12px}
+.totus-tpv .tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-face>input{width:50px;height:26px;min-height:26px;padding:2px 5px;font-size:12px}
+.tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-counter-head h4{font-size:14px}
+.tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-counter-panel output,.tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-counter-panel p{margin:0;padding-top:2px;font-size:12.5px;line-height:1.3}
+.tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-counter-panel footer{margin-top:4px}
+@media(max-width:460px){.tpv-cash-counter[data-tpv-count="counted"] .tpv-cash-faces{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tpv-cash-counter-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tpv-cash-counter-head h4{margin:0}
 .tpv-stock-sound-cfg{display:grid;gap:10px;padding-top:10px;border-top:1px solid var(--line,#e2e8f0);width:100%;box-sizing:border-box}

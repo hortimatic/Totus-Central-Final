@@ -7,6 +7,10 @@ export function outsideClose(event,root,{busy=()=>false}={}){
  for(const panel of root.querySelectorAll('details.tpv-catalogue-options[open]')){
   if(!panel.contains(target)){panel.open=false;closed.push('options');}
  }
+ for(const counter of root.querySelectorAll('details.tpv-cash-counter[data-tpv-count="counted"][open]')){
+  const panel=counter.querySelector('.tpv-cash-counter-panel'),summary=counter.querySelector('summary');
+  if((!panel||!panel.contains(target))&&(!summary||!summary.contains(target))){counter.open=false;closed.push('cash-counter');}
+ }
  const dialog=root.querySelector('.tpv-variant-dialog[open]');
  if(dialog&&target===dialog&&!busy()){
   // El fondo oscuro de un <dialog> modal llega como el propio diálogo: solo cuenta si el clic cae fuera de su caja.
