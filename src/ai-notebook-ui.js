@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import {PIPER_VOICES} from './piper-tts.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {esc} from './utils.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import {PIPER_VOICES} from './piper-tts.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -97,6 +97,7 @@ export function extractMascotSettings(config){
  const b=config?.bubble||{};
  return {
   mascot_style:b.mascot_style||'cat_real',
+  mascot_enabled:b.mascot_enabled!==false,
   mascot_size:Number(b.mascot_size)||128,
   label:b.label||'Totus IA',
   mascot_role:b.mascot_role||'',
@@ -115,9 +116,14 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
   <section class="totus-ai-mascot-settings" data-mascot-settings>
    <header class="totus-ai-mascot-settings-head">
     <strong>Ajustes de la mascota</strong>
+    <button type="button" class="btn secondary" data-mascot-quick-toggle style="margin-left:auto;margin-right:8px;padding:4px 10px;font-size:12px">${s.mascot_enabled?'Desactivar':'Activar'}</button>
     <button type="button" class="totus-ai-bubble-icon-btn" data-mascot-close title="Volver">✕</button>
    </header>
    <div class="totus-ai-mascot-settings-body">
+    <label class="check-field">
+     <input type="checkbox" data-ms-field="mascot_enabled" ${s.mascot_enabled?'checked':''}>
+     <span>Mostrar mascota en la interfaz</span>
+    </label>
     <label>Mascota
      <select data-ms-field="mascot_style">
       ${MASCOT_CHOICES.map(m=>`<option value="${esc(m.id)}" ${m.id===s.mascot_style?'selected':''}>${esc(m.label)}</option>`).join('')}

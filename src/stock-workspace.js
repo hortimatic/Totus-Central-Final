@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import { createStockManagePanel } from './stock-manage-panel.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import {tablePagination} from './table-pagination.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import { moneyCents } from './utils.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import { createStockManagePanel } from './stock-manage-panel.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import {tablePagination} from './table-pagination.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import { moneyCents } from './utils.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';

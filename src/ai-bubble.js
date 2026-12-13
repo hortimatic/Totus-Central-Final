@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
-import {formatProductImportPrice} from './product-url-import.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {esc} from './utils.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import {extractMascotSettings,formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import {formatProductImportPrice} from './product-url-import.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -863,6 +863,19 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
    }
    return true;
   }
+  if(target.closest('[data-mascot-quick-toggle]')){
+   const owner=threadOwner,stamp=threadRevision,hidden=!isMascotHidden();
+   setMascotHiddenLocal(owner,hidden);
+   if(config.bubble)config.bubble.mascot_enabled=!hidden;
+   applyMascotVisibility();
+   if(mascotStore&&owner){
+    const merged={...extractMascotSettings(config),mascot_enabled:!hidden};
+    void mascotLoading.then(()=>mascotStore(owner,merged,mascotPreferences.revision)).then(saved=>{
+     if(owner===threadOwner&&stamp===threadRevision){mascotPreferences=saved;updateConfig(zoneConfig);}
+    }).catch(()=>{});
+   }
+   return true;
+  }
   if(target.closest('[data-mascot-save]')){
    const owner=threadOwner,stamp=threadRevision;
    const button=target.closest('[data-mascot-save]');
@@ -889,7 +902,9 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     const saved=await mascotStore(owner,values,mascotPreferences.revision);
     if(owner!==threadOwner||stamp!==threadRevision)return true;
     mascotPreferences=saved;
+    setMascotHiddenLocal(owner,values.mascot_enabled===false);
     updateConfig(zoneConfig);
+    applyMascotVisibility();
     await selectBaseTab('chat');
    }catch(error){
     if(owner===threadOwner&&stamp===threadRevision){
@@ -968,8 +983,20 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   return true;
  }
 
+ function mascotHiddenKey(owner=threadOwner){return owner?'totus.ai.mascot-hidden.v1:'+owner:null;}
+ function setMascotHiddenLocal(owner,hidden){const k=mascotHiddenKey(owner);if(!k)return;try{if(hidden)localStorage.setItem(k,'1');else localStorage.removeItem(k);}catch{}}
+ function isMascotHidden(){const k=mascotHiddenKey();if(k){try{const v=localStorage.getItem(k);if(v==='1')return true;}catch{}}return config?.bubble?.mascot_enabled===false;}
+ function applyMascotVisibility(){
+  if(!root)return;
+  const hidden=isMascotHidden();
+  if(fab)fab.hidden=hidden;
+  const restore=root.querySelector('[data-bubble-restore]');
+  if(restore)restore.hidden=!hidden;
+  if(hidden&&panel&&!panel.hidden){panel.hidden=true;fab?.setAttribute('aria-expanded','false');}
+ }
  function renderPanelContent(){
   if(!root)return;
+  applyMascotVisibility();
   root.style.setProperty('--ai-bubble-accent',config.bubble.accent||'#2563eb');
   root.style.setProperty('--ai-mascot-size',(config.bubble.mascot_size||128)+'px');
   const style=config.bubble.mascot_style||'cat_real';
@@ -1189,6 +1216,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   root=document.createElement('div');
   root.className='totus-ai-bubble-root';
   root.innerHTML=`
+   <button type="button" data-bubble-restore hidden aria-label="Mostrar mascota Totus IA" title="Volver a activar la mascota en la interfaz" style="position:fixed;right:14px;bottom:14px;z-index:840;padding:6px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:12px;font-weight:600;box-shadow:0 4px 14px rgba(15,23,42,.12);cursor:pointer">✨ Activar mascota</button>
    <button type="button" class="totus-ai-bubble-fab" data-bubble-fab aria-label="Abrir asistenta IA">
     <span class="totus-ai-bubble-working-pill" data-bubble-working hidden>Trabajando…</span>
     <span class="totus-ai-pet-emote" data-pet-emote hidden></span>
@@ -1360,6 +1388,19 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   panel.addEventListener('click',async e=>{
    resetIdleTimer();
    if(e.target.closest('[data-bubble-close]')){if(baseTab==='mascot'){const restored=normalizeAiZoneConfig({...zoneConfig,bubble:{...zoneConfig.bubble,...personalMascot()}});if(config.bubble.mascot_size!==restored.bubble.mascot_size){config.bubble.mascot_size=restored.bubble.mascot_size;root?.style.setProperty('--ai-mascot-size',config.bubble.mascot_size+'px');positionElements();}}open=false;panel.hidden=true;stopVoice();resetIdleTimer();return;}
+   if(e.target.closest('[data-bubble-restore]')){
+    const owner=threadOwner,stamp=threadRevision;
+    setMascotHiddenLocal(owner,false);
+    if(config.bubble)config.bubble.mascot_enabled=true;
+    applyMascotVisibility();
+    if(mascotStore&&owner){
+     const merged={...extractMascotSettings(config),mascot_enabled:true};
+     void mascotLoading.then(()=>mascotStore(owner,merged,mascotPreferences.revision)).then(saved=>{
+      if(owner===threadOwner&&stamp===threadRevision){mascotPreferences=saved;updateConfig(zoneConfig);}
+     }).catch(()=>{});
+    }
+    return;
+   }
    if(e.target.closest('[data-bubble-voice]')){if(activeAudio){stopVoice();showVoiceNotice('Audio detenido.');}else if(!config.bubble.voice_enabled){showVoiceNotice('Activa la voz en Ajustes de la mascota (⚙).');}return;}
    try{if(await handleBaseAction(e.target))return;}catch(error){showVoiceNotice(String(error?.message||error));return;}
    if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){void editThread(null);}return;}
