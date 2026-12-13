@@ -11,13 +11,19 @@ export function createStockTransferPanel({
   adjustStockSingle = null,
   createDestinationReceipt = null,
   advanceDestinationReceipt = null,
-  onCopyProduct = null
+  onCopyProduct = null,
+  onResolved = null
 }) {
   let destStoreId = '';
   let destFilter = '';
   let lines = []; // { id, origin, quantity, destStatus: 'checking'|'matched'|'missing'|'error', destItem: null, destError: '', done: false }
   let running = false;
   let resultSummary = '';
+  let manualLineId = '';
+  let manualQuery = '';
+  let manualResults = [];
+  let manualBusy = false;
+  let manualError = '';
 
   function reset(nextDestStoreId = '') {
     destStoreId = nextDestStoreId;
@@ -25,6 +31,11 @@ export function createStockTransferPanel({
     lines = [];
     running = false;
     resultSummary = '';
+    manualLineId = '';
+    manualQuery = '';
+    manualResults = [];
+    manualBusy = false;
+    manualError = '';
   }
 
   function setDestFilter(val = '') {
@@ -34,6 +45,9 @@ export function createStockTransferPanel({
   function setDestStore(id) {
     if (destStoreId === id) return;
     destStoreId = id;
+    manualLineId = '';
+    manualResults = [];
+    manualError = '';
     for (const line of lines) {
       line.destStatus = 'checking';
       line.destItem = null;
@@ -74,6 +88,7 @@ export function createStockTransferPanel({
         if (matched) {
           line.destStatus = 'matched';
           line.destItem = matched;
+          onResolved?.(line.origin, matched, destStoreId);
           return;
         }
       }
@@ -133,6 +148,73 @@ export function createStockTransferPanel({
 
   function remove(id) {
     lines = lines.filter(l => l.id !== id);
+    if (manualLineId === id) {
+      manualLineId = '';
+      manualResults = [];
+      manualError = '';
+    }
+  }
+
+  function openManualSearch(lineId) {
+    const line = lines.find(l => l.id === lineId);
+    if (!line) return;
+    manualLineId = lineId;
+    manualQuery = line.origin.reference || line.origin.name || '';
+    manualResults = [];
+    manualError = '';
+  }
+
+  function closeManualSearch() {
+    manualLineId = '';
+    manualResults = [];
+    manualError = '';
+  }
+
+  function setManualQuery(q = '') {
+    manualQuery = String(q);
+  }
+
+  async function searchManual(q = manualQuery) {
+    manualQuery = String(q ?? '');
+    if (!destStoreId || !searchStore) return;
+    const term = manualQuery.trim();
+    if (term.length < 2) {
+      manualError = 'Escribe al menos 2 caracteres para buscar en destino.';
+      manualResults = [];
+      return;
+    }
+    manualBusy = true;
+    manualError = '';
+    try {
+      const res = await searchStore(destStoreId, { search: term, page: 0, pageSize: 20, inventoryOnly: true });
+      const expanded = [];
+      for (const item of res?.items || []) {
+        if (!item.chooseVariant) {
+          expanded.push(item);
+        } else if (expanded.length < 25) {
+          const varRes = await searchStore(destStoreId, { productId: item.nativeProductId, page: 0, pageSize: 50, inventoryOnly: true });
+          expanded.push(...(varRes?.items || []));
+        }
+      }
+      manualResults = expanded.slice(0, 30);
+      if (!manualResults.length) manualError = 'Sin resultados en destino para esa búsqueda.';
+    } catch (err) {
+      manualError = err?.message || 'Error al buscar en destino.';
+      manualResults = [];
+    } finally {
+      manualBusy = false;
+    }
+  }
+
+  function selectManualMatch(lineId, itemId) {
+    const line = lines.find(l => l.id === lineId);
+    const chosen = manualResults.find(it => it.id === itemId);
+    if (!line || !chosen) return;
+    line.destStatus = 'matched';
+    line.destItem = chosen;
+    line.destError = '';
+    onResolved?.(line.origin, chosen, destStoreId);
+    closeManualSearch();
   }
 
   async function execute({ originStore, destStore }) {
@@ -258,18 +340,25 @@ export function createStockTransferPanel({
           </header>
           ${resultSummary ? `<p class="note" role="status">${esc(resultSummary)}</p>` : ''}
           <div class="tpv-stock-rows">
-            ${lines.map(l => `<div class="tpv-stock-row" style="grid-template-columns:minmax(0,1.6fr) 54px 66px minmax(120px,1.2fr) 28px">
-              <div class="tpv-stock-item" style="display:flex;align-items:center;gap:8px">${l.origin.imageUrl ? `<img src="${esc(l.origin.imageUrl)}" width="32" height="32" style="width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid var(--line,#e2e8f0);background:#fff;flex-shrink:0" alt="" referrerpolicy="no-referrer">` : ''}<strong title="${esc(l.origin.name)}">${esc(l.origin.name)}</strong></div>
+            ${lines.map(l => `<div class="tpv-stock-row" style="grid-template-columns:minmax(0,1.6fr) 54px 66px minmax(150px,1.35fr) 28px">
+              <div class="tpv-stock-item" style="display:flex;align-items:center;gap:8px">${l.origin.imageUrl ? `<img src="${esc(l.origin.imageUrl)}" width="32" height="32" style="width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid var(--line,#e2e8f0);background:#fff;flex-shrink:0" alt="" referrerpolicy="no-referrer">` : ''}<div style="min-width:0"><strong title="${esc(l.origin.name)}">${esc(l.origin.name)}</strong>${l.destStatus === 'matched' && l.destItem?.name ? `<small style="display:block;color:#047857;font-weight:600;margin-top:2px;white-space:normal;line-height:1.25" title="Entra en ${esc(destStoreName)} como: ${esc(l.destItem.name)}">→ ${esc(l.destItem.name)}</small>` : ''}</div></div>
               <span class="small muted">Ori: ${esc(l.origin.stock ?? '—')}</span>
               <input class="tpv-stock-inline" type="number" min="1" max="10000" data-transfer-qty="${esc(l.id)}" value="${esc(l.quantity)}" ${running ? 'disabled' : ''} aria-label="Cantidad a transferir">
-              <span>
+              <span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px">
                 ${l.destStatus === 'checking' ? '<span class="small muted">Comprobando…</span>'
-                  : l.destStatus === 'matched' ? `<span class="badge ok">En destino (${esc(l.destItem?.stock ?? '—')})</span>`
-                  : l.destStatus === 'error' ? `<span class="badge warn">${esc(l.destError)}</span>`
-                  : `<button type="button" class="btn secondary" data-transfer-copy="${esc(l.id)}" ${!onCopyProduct || !l.origin.productId ? 'disabled' : ''} title="Copiar con Productos/Copia">Copiar (Productos)</button>`}
+                  : l.destStatus === 'matched' ? `<span class="badge ok">En destino (${esc(l.destItem?.stock ?? '—')})</span><button type="button" class="btn secondary" style="padding:2px 7px;font-size:11px;min-height:24px" data-transfer-manual-open="${esc(l.id)}" ${running ? 'disabled' : ''}>Cambiar</button>`
+                  : `<button type="button" class="btn secondary" style="padding:3px 8px;font-size:11.5px;min-height:26px" data-transfer-manual-open="${esc(l.id)}" ${running ? 'disabled' : ''}>Buscar semejante</button><button type="button" class="btn secondary" style="padding:3px 8px;font-size:11.5px;min-height:26px" data-transfer-copy="${esc(l.id)}" ${!onCopyProduct || !l.origin.productId ? 'disabled' : ''} title="Copiar con Productos/Copia">Copiar (Productos)</button>${l.destStatus === 'error' ? `<span class="badge warn">${esc(l.destError)}</span>` : ''}`}
               </span>
               <button type="button" class="tpv-stock-remove" data-transfer-remove="${esc(l.id)}" ${running ? 'disabled' : ''} aria-label="Quitar">×</button>
-            </div>`).join('') || '<p class="tpv-empty">Elige productos de la tienda origen para transferirlos a la tienda destino.</p>'}
+            </div>${manualLineId === l.id ? `<div class="tpv-transfer-manual-box" style="margin:4px 0 10px;padding:10px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--bg,#f8fafc)">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <input type="search" data-transfer-manual-input="${esc(l.id)}" value="${esc(manualQuery)}" placeholder="Buscar producto semejante en ${esc(destStoreName)}…" style="flex:1;min-width:180px;padding:5px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px" ${manualBusy ? 'disabled' : ''}>
+                <button type="button" class="btn primary" style="padding:5px 10px;min-height:30px;font-size:12px" data-transfer-manual-search="${esc(l.id)}" ${manualBusy ? 'disabled' : ''}>${manualBusy ? 'Buscando…' : 'Buscar'}</button>
+                <button type="button" class="btn secondary" style="padding:5px 10px;min-height:30px;font-size:12px" data-transfer-manual-close>Cerrar</button>
+              </div>
+              ${manualError ? `<p class="small muted" style="margin:6px 0 0">${esc(manualError)}</p>` : ''}
+              ${manualResults.length ? `<div style="display:grid;gap:4px;margin-top:8px;max-height:200px;overflow:auto">${manualResults.map(it => `<button type="button" class="btn secondary" data-transfer-manual-pick="${esc(it.id)}" data-transfer-manual-line="${esc(l.id)}" style="justify-content:space-between;text-align:left;padding:6px 8px;min-height:32px;font-size:12px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.name)}${it.reference ? ` · ${esc(it.reference)}` : ''}</span><span class="badge ok">uds: ${esc(it.stock ?? '—')}</span></button>`).join('')}</div>` : ''}
+            </div>` : ''}`).join('') || '<p class="tpv-empty">Elige productos de la tienda origen para transferirlos a la tienda destino.</p>'}
           </div>
           <footer class="tpv-stock-total">
             <span><b>${lines.length}</b> artículos · <b>${lines.reduce((n, l) => n + l.quantity, 0)}</b> unidades</span>
@@ -290,6 +379,11 @@ export function createStockTransferPanel({
     setQuantity,
     remove,
     execute,
+    openManualSearch,
+    closeManualSearch,
+    setManualQuery,
+    searchManual,
+    selectManualMatch,
     snapshot: () => lines.map(l => ({ ...l })),
     html
   };

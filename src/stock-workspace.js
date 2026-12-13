@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
-import { createStockManagePanel } from './stock-manage-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
-import {tablePagination} from './table-pagination.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
-import { moneyCents } from './utils.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
+import { createStockManagePanel } from './stock-manage-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
+import {tablePagination} from './table-pagination.js?v=8cb819058362af900f682f001e73c8460c064e37';
+import { moneyCents } from './utils.js?v=8cb819058362af900f682f001e73c8460c064e37';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -215,13 +215,20 @@ export function createStockWorkspace({
     }
   });
 
+  const transferResolvedMatches = new Map();
+
   const transfer = createStockTransferPanel({
     canEdit,
     searchStore: (storeId, queryArgs = {}) => searchProducts({ ...queryArgs, storeId }),
     adjustStockSingle,
     createDestinationReceipt: (storeId, payload) => callStock({ action: 'stock-receipt-create', storeId, operationId: crypto.randomUUID(), payload: normalizeReceiptPayload(payload) }),
     advanceDestinationReceipt: (storeId, id) => callStock({ action: 'stock-receipt-step', storeId, operationId: id }),
-    onCopyProduct
+    onCopyProduct,
+    onResolved: (origin, destItem, destId) => {
+      if (!origin || !destItem || !destId) return;
+      transferResolvedMatches.set(`${selectedStoreId}|${destId}|${origin.id}`, destItem);
+      if (origin.nativeProductId) transferResolvedMatches.set(`${selectedStoreId}|${destId}|prod:${origin.nativeProductId}`, destItem);
+    }
   });
 
   const transferDestLookupCache = new Map();
@@ -271,6 +278,11 @@ export function createStockWorkspace({
     const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
     if (!destId || destId === selectedStoreId) return { state: 'missing', text: 'Sin destino', title: '' };
     const destStoreName = stores.find(s => s.id === destId)?.name || 'destino';
+    const resolved = transferResolvedMatches.get(`${selectedStoreId}|${destId}|${originProduct.id}`)
+      || (originProduct.nativeProductId ? transferResolvedMatches.get(`${selectedStoreId}|${destId}|prod:${originProduct.nativeProductId}`) : null);
+    if (resolved) {
+      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName}: ${resolved.name || ''}` };
+    }
     const destIdx = transferDestLookupCache.get(destId);
     if (!destIdx) {
       ensureTransferDestIndex(selectedStoreId, destId);
@@ -1283,6 +1295,10 @@ export function createStockWorkspace({
       transfer.setQuantity(t.dataset.transferQty, t.value);
       return;
     }
+    if (t.matches('[data-transfer-manual-input]')) {
+      transfer.setManualQuery(t.value);
+      return;
+    }
     if (intake.input(t)) return;
     if (t.matches('[data-stock-inventory-count]')) {
       const id = t.dataset.stockInventoryCount;
@@ -1467,6 +1483,24 @@ export function createStockWorkspace({
       });
     }
     if (btn.dataset.transferRemove) { transfer.remove(btn.dataset.transferRemove); render(); return; }
+    if (btn.dataset.transferManualOpen) {
+      transfer.openManualSearch(btn.dataset.transferManualOpen);
+      render();
+      const input = host?.querySelector('[data-transfer-manual-input]');
+      if (input) input.focus();
+      return;
+    }
+    if (btn.hasAttribute('data-transfer-manual-close')) { transfer.closeManualSearch(); render(); return; }
+    if (btn.dataset.transferManualSearch) {
+      const input = host?.querySelector(`[data-transfer-manual-input="${btn.dataset.transferManualSearch}"]`);
+      return work(() => transfer.searchManual(input ? input.value : undefined));
+    }
+    if (btn.dataset.transferManualPick) {
+      transfer.selectManualMatch(btn.dataset.transferManualLine, btn.dataset.transferManualPick);
+      notice = 'Producto semejante vinculado en destino.';
+      render();
+      return;
+    }
     if (btn.hasAttribute('data-transfer-recheck')) return work(() => transfer.recheckAll());
     if (btn.dataset.transferCopy) {
       const line = transfer.snapshot().find(l => l.id === btn.dataset.transferCopy);
