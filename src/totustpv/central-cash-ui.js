@@ -1,6 +1,6 @@
-import {esc,csv,download} from '../utils.js?v=8852b1f36bb1fe9dd7d572c5d68151d38464cad7';
-import {printTpvMarkup} from './documents.js?v=8852b1f36bb1fe9dd7d572c5d68151d38464cad7';
-import {moneyCents} from '../utils.js?v=8852b1f36bb1fe9dd7d572c5d68151d38464cad7';
+import {esc,csv,download} from '../utils.js?v=81fb65446bef8934dcc76780adcddb59a8d19ba7';
+import {printTpvMarkup} from './documents.js?v=81fb65446bef8934dcc76780adcddb59a8d19ba7';
+import {moneyCents} from '../utils.js?v=81fb65446bef8934dcc76780adcddb59a8d19ba7';
 const money=(value,currency='EUR')=>moneyCents(value,{currency});
 const recordedMoney=(value,currency)=>Number.isSafeInteger(value)?money(value,currency):'Sin dato';
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
@@ -42,8 +42,8 @@ export function centralCashPrintHtml(report){
 
 /** Central Cajas reads the same session/payment/refund journals as the TPV.
  * No order, closing, cash movement or fiscal document write exists here. */
-export function createCentralCashUI({native=false,actor,client,canExport=()=>false,canBilling=()=>false,canReopen=()=>false,confirm=null,onBilling=null}){
- let root=null,owner=null,generation=0,call=null,sources=[],source=null,busy=false,message='',report=null,pane='sales',detailSearch='';
+export function createCentralCashUI({native=false,actor,client,canExport=()=>false,canBilling=()=>false,canReopen=()=>false,confirm=null,onBilling=null,onOpenTpv=null}){
+ let root=null,owner=null,generation=0,call=null,sources=[],source=null,busy=false,message='',report=null,otherOpenSession=false,pane='sales',detailSearch='';
  let filters={drawer:'',status:'all',from:'',to:'',search:''},page={items:[],hasMore:false,cursor:null},previous=[],detailPage={items:[],hasMore:false,cursor:null},detailPrevious=[];
  const valid=stamp=>root?.isConnected&&owner===actor()&&stamp===generation;
  const selection=()=>({connectionId:source.connectionId,connectionRevision:source.connectionRevision,shopId:source.shopId,storeId:source.storeId,...(filters.drawer?{drawerId:filters.drawer}:{})});
@@ -59,7 +59,13 @@ export function createCentralCashUI({native=false,actor,client,canExport=()=>fal
  async function loadDetails(stamp,cursor=null){detailPage=await read(stamp,pane,{search:detailSearch,limit:20,...(cursor?{cursor}:{})},report.sessionId);}
  async function open(stamp,id){const value=await read(stamp,'session',{},id);
   if(value?.sessionId!==id||value.currency!==source.currency)throw Error('El resumen no corresponde a la sesión seleccionada.');
-  centralCashSummaryHtml(value);report=value;pane='sales';detailSearch='';detailPrevious=[];detailPage={items:[],hasMore:false,cursor:null};await loadDetails(stamp);}
+  centralCashSummaryHtml(value);report=value;otherOpenSession=false;
+  if(native&&value.status==='closed'&&value.drawerId){
+   const invoke=call,openCheck=await invoke({action:'central-cash-read',selection:{connectionId:source.connectionId,connectionRevision:source.connectionRevision,shopId:source.shopId,storeId:source.storeId,drawerId:value.drawerId},section:'sessions',query:{status:'open',limit:5}});
+   if(!valid(stamp))throw Error('La vista ha cambiado.');
+   otherOpenSession=(openCheck?.items||[]).some(item=>item.sessionId!==value.sessionId&&item.status==='open');
+  }
+  pane='sales';detailSearch='';detailPrevious=[];detailPage={items:[],hasMore:false,cursor:null};await loadDetails(stamp);}
  async function run(work){if(busy||!valid(generation))return;const stamp=generation;busy=true;message='';render();
   try{await work(stamp);}catch(error){if(valid(stamp))message=error.message||'No se ha podido consultar la caja.';}
   finally{if(valid(stamp)){busy=false;render();}}
@@ -74,7 +80,7 @@ export function createCentralCashUI({native=false,actor,client,canExport=()=>fal
   (row.status==='closed'?'<span>Diferencia: '+esc(recordedMoney(row.differenceCents,row.currency))+'</span>':'')+'</div><button type="button" class="btn primary" data-central-cash-open="'+esc(row.sessionId)+'" '+(busy?'disabled':'')+'>Consultar sesión</button></article>').join('')+'</div>'+pages():busy?'':'<div class="empty"><h3>No hay sesiones para esta consulta</h3><p>Revisa la caja y las fechas de apertura seleccionadas.</p></div>');}
  function detailsHtml(){
   const columns=pane==='movements'?['Movimiento','Importe','Motivo','Empleado']:['Pedido','Estado','Importe','Empleado',''];
-  return '<div class="record-toolbar"><div><button class="btn link tc-back-btn" type="button" data-central-cash-back '+(busy?'disabled':'')+'>← Volver a las sesiones</button></div><div class="inline-actions">'+(native&&report.status==='closed'&&canReopen()?'<button class="btn primary" type="button" data-central-cash-reopen '+(busy?'disabled':'')+'>Reabrir caja</button>':'')+'<button class="btn secondary" type="button" data-central-cash-print '+(busy?'disabled':'')+'>Imprimir resumen</button></div></div>'+centralCashSummaryHtml(report)+
+  return '<div class="record-toolbar"><div><button class="btn link tc-back-btn" type="button" data-central-cash-back '+(busy?'disabled':'')+'>← Volver a las sesiones</button></div><div class="inline-actions">'+(native&&report.status==='closed'&&canReopen()?'<button class="btn primary" type="button" data-central-cash-reopen '+(busy||otherOpenSession?'disabled':'')+'>Reabrir caja</button>':'')+(native&&onOpenTpv?'<button class="btn '+(report.status==='open'?'primary':'secondary')+'" type="button" data-central-cash-open-tpv '+(busy?'disabled':'')+'>Entrar al TPV</button>':'')+'<button class="btn secondary" type="button" data-central-cash-print '+(busy?'disabled':'')+'>Imprimir resumen</button></div></div>'+(native&&report.status==='closed'&&otherOpenSession?'<p class="note warn">Ya hay otra sesión abierta en esta caja. Ciérrala antes de reabrir esta.</p>':'')+centralCashSummaryHtml(report)+
    '<div class="tabs" aria-label="Detalle de la sesión">'+[['sales','Ventas'],['refunds','Devoluciones'],['movements','Movimientos de efectivo']].map(([value,label])=>'<button class="tab '+(pane===value?'active':'')+'" type="button" data-central-cash-pane="'+value+'" '+(busy?'disabled':'')+'>'+label+'</button>').join('')+'</div>'+
    '<form data-central-cash-detail-search class="filters"><label class="field">'+(pane==='movements'?'Buscar motivo':'Buscar número de pedido')+'<input name="detailSearch" value="'+esc(detailSearch)+'" maxlength="100" data-draft-ignore '+(busy?'disabled':'')+'></label><button class="btn secondary" '+(busy?'disabled':'')+'>Buscar</button></form>'+
    (detailSearch?'<p class="small muted">El filtro del detalle no modifica los totales de la sesión.</p>':'')+
@@ -106,23 +112,24 @@ export function createCentralCashUI({native=false,actor,client,canExport=()=>fal
   root.onchange=event=>{if(event.target.matches('[data-central-cash-source]')){const value=sources[Number(event.target.value)];if(!value)return;void run(async token=>{source=value;filters={drawer:'',status:'all',from:'',to:'',search:''};page={items:[],hasMore:false,cursor:null};previous=[];await load(token);});}};
   root.onclick=event=>{const button=event.target.closest('button');if(!button||busy)return;
    if(button.dataset.centralCashOpen)void run(token=>open(token,button.dataset.centralCashOpen));
-   if(button.hasAttribute('data-central-cash-back')){report=null;detailPage={items:[],hasMore:false,cursor:null};render();}
+   if(button.hasAttribute('data-central-cash-back')){report=null;otherOpenSession=false;detailPage={items:[],hasMore:false,cursor:null};render();}
    if(button.hasAttribute('data-central-cash-reset'))void run(async token=>{filters={drawer:'',status:'all',from:'',to:'',search:''};previous=[];page={items:[],hasMore:false,cursor:null};await load(token);});
    if(button.dataset.centralCashPane)void run(async token=>{pane=button.dataset.centralCashPane;detailSearch='';detailPrevious=[];detailPage={items:[],hasMore:false,cursor:null};await loadDetails(token);});
    if(button.hasAttribute('data-central-cash-next')){const cursor=(report?detailPage:page).cursor;if(cursor)void run(async token=>{if(report){await loadDetails(token,cursor);detailPrevious.push(cursor);}else{await load(token,cursor);previous.push(cursor);}});}
    if(button.hasAttribute('data-central-cash-prev')){const history=report?detailPrevious:previous,cursor=history.length>1?history[history.length-2]:null;if(history.length)void run(async token=>{if(report){await loadDetails(token,cursor);detailPrevious.pop();}else{await load(token,cursor);previous.pop();}});}
    if(button.hasAttribute('data-central-cash-print')&&report){const token=generation;printTpvMarkup(centralCashPrintHtml(report),'TotusTPV · resumen de caja',{current:()=>valid(token)});}
-   if(button.hasAttribute('data-central-cash-reopen')&&report?.status==='closed'&&native&&canReopen()){
+   if(button.hasAttribute('data-central-cash-reopen')&&report?.status==='closed'&&native&&canReopen()&&!otherOpenSession){
     void run(async token=>{
-     const ok=confirm?await confirm('¿Reabrir esta caja cerrada? Volverá a aparecer como abierta en TotusTPV para seguir cobrando o corregir el arqueo.',{title:'Reabrir caja',acceptLabel:'Reabrir caja',acceptTone:'primary'}):globalThis.confirm('¿Reabrir esta caja cerrada? Volverá a aparecer como abierta en TotusTPV.');
+     const ok=confirm?await confirm('¿Reabrir esta caja cerrada? Volverá a aparecer como abierta en TotusTPV para seguir cobrando, cambiar cobros o corregir el arqueo.',{title:'Reabrir caja',acceptLabel:'Reabrir caja',acceptTone:'primary'}):globalThis.confirm('¿Reabrir esta caja cerrada? Volverá a aparecer como abierta en TotusTPV.');
      if(!ok||!valid(token))return;
      await call({action:'central-cash-reopen',sessionId:report.sessionId});
      if(!valid(token))return;
      await open(token,report.sessionId);
      await load(token);
-     if(valid(token))message='Caja reabierta. Ya vuelve a aparecer como abierta en TotusTPV.';
+     if(valid(token))message='Caja reabierta. Ya puedes entrar al TPV para corregir pedidos o el arqueo.';
     });
    }
+   if(button.hasAttribute('data-central-cash-open-tpv')&&report&&native&&onOpenTpv)void onOpenTpv({storeId:report.storeId||source?.storeId,drawerId:report.drawerId,sessionId:report.sessionId});
    if(button.hasAttribute('data-central-cash-export')&&report)void run(exportRows);
    if(button.dataset.centralCashBilling&&onBilling&&canBilling())void run(()=>onBilling({saleId:button.dataset.centralCashBilling,connectionId:source.connectionId,shopId:source.shopId}));
   };
@@ -132,6 +139,6 @@ export function createCentralCashUI({native=false,actor,client,canExport=()=>fal
    if(source){await load(stamp);if(initial?.sessionId&&valid(stamp))await open(stamp,initial.sessionId);}
   }catch(error){if(valid(stamp))message=error.message;}finally{if(valid(stamp)){busy=false;render();}}
  }
- function dispose(){generation++;if(root)root.onclick=root.onsubmit=root.onchange=null;root=null;owner=null;call=null;sources=[];source=null;busy=false;message='';report=null;pane='sales';detailSearch='';filters={drawer:'',status:'all',from:'',to:'',search:''};page={items:[],hasMore:false,cursor:null};previous=[];detailPage={items:[],hasMore:false,cursor:null};detailPrevious=[];}
+ function dispose(){generation++;if(root)root.onclick=root.onsubmit=root.onchange=null;root=null;owner=null;call=null;sources=[];source=null;busy=false;message='';report=null;otherOpenSession=false;pane='sales';detailSearch='';filters={drawer:'',status:'all',from:'',to:'',search:''};page={items:[],hasMore:false,cursor:null};previous=[];detailPage={items:[],hasMore:false,cursor:null};detailPrevious=[];}
  return {mount,dispose};
 }
