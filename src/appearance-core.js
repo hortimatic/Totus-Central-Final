@@ -1,4 +1,4 @@
-import {navigationHeadingColor} from './appearance-contrast.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
+import {navigationHeadingColor} from './appearance-contrast.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
 
 // Visual preferences only. Never use these values to authorize a user or calculate tax.
 const text=(label,value,max=90)=>({label,value,type:'text',max});

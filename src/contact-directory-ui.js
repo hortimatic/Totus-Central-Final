@@ -1,18 +1,27 @@
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {openContactAddresses} from './contact-address-ui.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {esc,csv,download} from './utils.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {createDirectorySession} from './contact-directory-session.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {attachProductTableLayout} from './productos-table-layout.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {openTableViewProfiles} from './table-view-profiles.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
-import {tablePagination} from './table-pagination.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {openContactAddresses} from './contact-address-ui.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {esc,csv,download} from './utils.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {createDirectorySession} from './contact-directory-session.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {attachProductTableLayout} from './productos-table-layout.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {openTableViewProfiles} from './table-view-profiles.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {tablePagination} from './table-pagination.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
 
+export function directoryLogoUrl({kind,row,origin=''}){
+ if(!['marcas','proveedores'].includes(kind)||!origin)return '';
+ const sourceId=row?.__native?.source_id??(/^[1-9]\d{0,14}$/.test(String(row?.id||''))?row.id:null);
+ const fallbackPath=sourceId&&/^[1-9]\d{0,14}$/.test(String(sourceId))?(kind==='marcas'?'/img/m/':'/img/su/')+sourceId+'.jpg':'';
+ const declared=row?.logo_url||row?.__native?.details?.logo_url||fallbackPath;
+ if(typeof declared!=='string'||!declared)return '';
+ try{const url=new URL(declared,origin);if(url.protocol==='https:'&&url.origin===origin&&!url.username&&!url.password)return url.href;}catch{}
+ return '';
+}
 export function directoryPageHtml(kind,local){
  return '<section class="directory-workspace" data-directory-root data-directory-kind="'+kind+'"><nav class="directory-sources" aria-label="Origen del directorio">'+WEBSITE_CHOICES.map(s=>'<button type="button" data-directory-source="'+esc(s.key)+'" aria-pressed="false">'+esc(s.name)+'</button>').join('')+''+(kind==='clientes'?'<button type="button" data-directory-source="both" aria-pressed="false">Ambas tiendas</button>':'')+'</nav><details class="directory-internal-tools"><summary>Opciones del directorio</summary><button type="button" class="btn secondary" data-directory-source="local" aria-pressed="false">Referencias internas de Totus</button><p class="small muted">Datos internos utilizados por Gastos, Facturación y los estudios de Precio.</p></details><div data-directory-local>'+local+'</div><div data-directory-shop hidden></div></section>';
 }
@@ -55,12 +64,8 @@ export function createContactDirectoryUI({rpc,invoke,actor,can,confirm=async()=>
  function cell(row,key){
   if(source==='both'&&key==='id')return esc(row.id)+'<small class="directory-shop-label">'+esc(shopLabel(row._shop))+'</small>';
   if(key==='name'&&['marcas','proveedores'].includes(kind)){
-   const origin=storeWebsites.get(row._shop||source)?.origin||WEBSITE_CHOICES.find(s=>s.key===(row.__sourceWebsite||source))?.origin||'';
-   const declared=row.logo_url||row.__native?.details?.logo_url;
-   let logo='';
-   if(typeof declared==='string'&&origin){
-    try{const url=new URL(declared,origin);if(url.protocol==='https:'&&url.origin===origin&&!url.username&&!url.password)logo=url.href;}catch{}
-   }
+   const origin=storeWebsites.get(row._shop||source)?.origin||WEBSITE_CHOICES.find(s=>s.key===(row.__sourceWebsite||source)||s.business_id===(row.__sourceWebsite||source))?.origin||'';
+   const logo=directoryLogoUrl({kind,row,origin});
    return '<span class="directory-identity">'+(logo?'<span class="directory-logo"><img src="'+esc(logo)+'" alt="Logo de '+esc(directoryText(row.name,languageId))+'" loading="lazy" decoding="async"><span class="directory-logo-fallback" hidden>Sin logo</span></span>':'<span class="directory-logo" aria-hidden="true"><span class="directory-logo-fallback">Sin logo</span></span>')+'<span>'+esc(directoryText(row.name,languageId))+'</span></span>';
   }
   const value=row[key];if(key==='email'&&value)return '<span class="tc-email-text" title="'+esc(value)+'">'+esc(value)+'</span>';if(value==='')return '—';if(value===undefined||value===null)return !row.fromCentralSnapshot&&['orders','spent','margin','products'].includes(key)?'<button type="button" class="directory-inline-link" data-directory-related="'+esc(rowKey(row))+'" title="Consultar los registros asociados y calcular sus cifras en esta tienda">'+(key==='products'?'Consultar productos':key==='orders'?'Consultar pedidos':'Calcular')+'</button>':'—';
