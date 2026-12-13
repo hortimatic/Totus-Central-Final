@@ -1,4 +1,4 @@
-import {chatPreferences} from './chat-preferences.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
+import {chatPreferences} from './chat-preferences.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
 // Pure chat rules. A message is never an accounting entry.
 export const CHAT_CHANNEL_ICONS=[['','Sin icono'],['📣','Avisos'],['💬','Conversación'],['🧾','Facturas y gastos'],['💶','Cajas'],['📦','Pedidos'],['🏪','Tienda'],['🛒','Clientes'],['✅','Tareas'],['📋','Revisiones'],['🚚','Recepciones'],['🔧','Soporte'],['📁','Documentos'],['⭐','Destacado']];
 export function chatChannelIdentity(name=''){const icon=CHAT_CHANNEL_ICONS.find(([v])=>v&&name.startsWith(v+' '))?.[0]||'';return {icon,name:icon?name.slice(icon.length+1):name};}

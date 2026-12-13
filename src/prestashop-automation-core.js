@@ -1,8 +1,8 @@
-import {websiteKey,websiteName} from './website-registry.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
-import {money as formatMoney} from './utils.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
+import {websiteKey,websiteName} from './website-registry.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import {money as formatMoney} from './utils.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
 // Shared configuration and notification rules. No model calls or arbitrary actions.
-import {PRESTASHOP_QUERY_RECIPES,recipeProducts,detailedRecipe,withinDailyWindow} from './prestashop-queries.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
-import {sourceCents} from './prestashop-insights.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
+import {PRESTASHOP_QUERY_RECIPES,recipeProducts,detailedRecipe,withinDailyWindow} from './prestashop-queries.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import {sourceCents} from './prestashop-insights.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
 export const AUTOMATION_RECIPES=[{id:'expense_due',name:'Vencimientos de gastos recurrentes',target:'expenses'},{id:'reminder',name:'Recordatorio personalizado',target:'message'},{id:'online_orders',name:'Nuevos pedidos online',target:'orders'},{id:'sales_summary',name:'Resumen de ventas del periodo',target:'orders'},{id:'missing_ean',name:'Productos sin código EAN',target:'catalog'},...PRESTASHOP_QUERY_RECIPES.filter(r=>r.target)];
 export const PRESTA_AUTOMATION_STORES=['hortimatic','newoldsmok'];
 const string=v=>String(v??'').trim();

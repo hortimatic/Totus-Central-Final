@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
-import { createStockManagePanel } from './stock-manage-panel.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
-import {tablePagination} from './table-pagination.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
-import { moneyCents } from './utils.js?v=d96e4c4aa39b4b7ed8168afce6e44acf2d7ccc5f';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import { createStockManagePanel } from './stock-manage-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import {tablePagination} from './table-pagination.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import { moneyCents } from './utils.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1362,6 +1362,16 @@ export function createStockWorkspace({
       transfer.setManualQuery(t.value);
       return;
     }
+    if (t.matches('[data-transfer-origin-sort]')) {
+      transfer.setOriginSort(t.value);
+      render();
+      return;
+    }
+    if (t.matches('[data-transfer-lines-sort]')) {
+      transfer.setLinesSort(t.value);
+      render();
+      return;
+    }
     if (t.matches('[data-transfer-dest-field]')) {
       const lineId = t.dataset.transferLine;
       transfer.setDestField(lineId, t.dataset.transferDestField, t.value);
@@ -1458,6 +1468,16 @@ export function createStockWorkspace({
     }
     if (t.matches('[data-transfer-dest-filter]')) {
       transfer.setDestFilter(t.value);
+      render();
+      return;
+    }
+    if (t.matches('[data-transfer-origin-sort]')) {
+      transfer.setOriginSort(t.value);
+      render();
+      return;
+    }
+    if (t.matches('[data-transfer-lines-sort]')) {
+      transfer.setLinesSort(t.value);
       render();
       return;
     }

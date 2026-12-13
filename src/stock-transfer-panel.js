@@ -17,6 +17,8 @@ export function createStockTransferPanel({
 }) {
   let destStoreId = '';
   let destFilter = '';
+  let originSort = '';
+  let linesSort = 'recent';
   let lines = []; // { id, origin, quantity, destStatus: 'checking'|'matched'|'missing'|'error', destItem: null, destError: '', done: false }
   let running = false;
   let resultSummary = '';
@@ -29,6 +31,8 @@ export function createStockTransferPanel({
   function reset(nextDestStoreId = '') {
     destStoreId = nextDestStoreId;
     destFilter = '';
+    originSort = '';
+    linesSort = 'recent';
     lines = [];
     running = false;
     resultSummary = '';
@@ -41,6 +45,14 @@ export function createStockTransferPanel({
 
   function setDestFilter(val = '') {
     destFilter = ['matched', 'missing'].includes(val) ? val : '';
+  }
+
+  function setOriginSort(val = '') {
+    originSort = ['missing_first', 'matched_first', 'stock_desc', 'stock_asc', 'newest'].includes(val) ? val : '';
+  }
+
+  function setLinesSort(val = 'recent') {
+    linesSort = ['recent', 'missing_first', 'matched_first', 'stock_desc', 'stock_asc', 'alpha'].includes(val) ? val : 'recent';
   }
 
   function setDestStore(id) {
@@ -159,7 +171,7 @@ export function createStockTransferPanel({
       destError: '',
       done: false
     };
-    lines.push(line);
+    lines.unshift(line);
     await resolveDestinationMatch(line);
     return line;
   }
@@ -369,9 +381,43 @@ export function createStockTransferPanel({
     const destChoices = stores.filter(s => s.id !== originStoreId);
     if (!destStoreId || destStoreId === originStoreId) destStoreId = destChoices[0]?.id || '';
     const destStoreName = stores.find(s => s.id === destStoreId)?.name || 'destino';
-    const visibleProducts = destFilter && typeof destMatchInfo === 'function'
+    const baseProducts = destFilter && typeof destMatchInfo === 'function'
       ? products.filter(p => destMatchInfo(p).state === destFilter)
-      : products;
+      : [...products];
+    const rankMatch = state => (state === 'missing' ? 0 : state === 'checking' ? 1 : 2);
+    const visibleProducts = !originSort ? baseProducts : [...baseProducts].sort((a, b) => {
+      if (originSort === 'missing_first' || originSort === 'matched_first') {
+        const sa = typeof destMatchInfo === 'function' ? destMatchInfo(a).state : 'checking';
+        const sb = typeof destMatchInfo === 'function' ? destMatchInfo(b).state : 'checking';
+        const diff = (rankMatch(sa) - rankMatch(sb)) * (originSort === 'missing_first' ? 1 : -1);
+        if (diff !== 0) return diff;
+      } else if (originSort === 'stock_desc') {
+        const diff = (Number(b.stock) || 0) - (Number(a.stock) || 0);
+        if (diff !== 0) return diff;
+      } else if (originSort === 'stock_asc') {
+        const diff = (Number(a.stock) || 0) - (Number(b.stock) || 0);
+        if (diff !== 0) return diff;
+      } else if (originSort === 'newest') {
+        const diff = (Number(b.nativeProductId) || 0) - (Number(a.nativeProductId) || 0);
+        if (diff !== 0) return diff;
+      }
+      return String(a.name || '').localeCompare(String(b.name || ''), 'es');
+    });
+    const displayLines = linesSort === 'recent' ? lines : [...lines].sort((a, b) => {
+      if (linesSort === 'missing_first' || linesSort === 'matched_first') {
+        const ra = a.destStatus === 'missing' || a.destStatus === 'error' ? 0 : a.destStatus === 'checking' ? 1 : 2;
+        const rb = b.destStatus === 'missing' || b.destStatus === 'error' ? 0 : b.destStatus === 'checking' ? 1 : 2;
+        const diff = (ra - rb) * (linesSort === 'missing_first' ? 1 : -1);
+        if (diff !== 0) return diff;
+      } else if (linesSort === 'stock_desc') {
+        const diff = (Number(b.origin?.stock) || 0) - (Number(a.origin?.stock) || 0);
+        if (diff !== 0) return diff;
+      } else if (linesSort === 'stock_asc') {
+        const diff = (Number(a.origin?.stock) || 0) - (Number(b.origin?.stock) || 0);
+        if (diff !== 0) return diff;
+      }
+      return String(a.origin?.name || '').localeCompare(String(b.origin?.name || ''), 'es');
+    });
     const allMatched = lines.length > 0 && lines.every(l => l.destStatus === 'matched');
     return `<section class="card card-pad tpv-stock tpv-stock-screen">
       <header class="tpv-screen-heading">
@@ -395,6 +441,14 @@ export function createStockTransferPanel({
               <option value="" ${destFilter === '' ? 'selected' : ''}>Todas (${esc(destStoreName)})</option>
               <option value="matched" ${destFilter === 'matched' ? 'selected' : ''}>En ${esc(destStoreName)}</option>
               <option value="missing" ${destFilter === 'missing' ? 'selected' : ''}>Sin semejante</option>
+            </select></label>
+            <label aria-label="Ordenar productos"><select data-transfer-origin-sort data-preserve-option-order>
+              <option value="" ${originSort === '' ? 'selected' : ''}>Orden: A–Z</option>
+              <option value="missing_first" ${originSort === 'missing_first' ? 'selected' : ''}>Sin semejante primero</option>
+              <option value="matched_first" ${originSort === 'matched_first' ? 'selected' : ''}>En destino primero</option>
+              <option value="stock_desc" ${originSort === 'stock_desc' ? 'selected' : ''}>Con stock primero</option>
+              <option value="stock_asc" ${originSort === 'stock_asc' ? 'selected' : ''}>Sin stock primero</option>
+              <option value="newest" ${originSort === 'newest' ? 'selected' : ''}>Último ingresado</option>
             </select></label>
           </div>
           <div class="tpv-product-list tpv-view-list">
@@ -423,11 +477,21 @@ export function createStockTransferPanel({
         <section class="tpv-panel tpv-stock-intake" aria-label="Artículos a transferir">
           <header class="tpv-inventory-head">
             <h4>Artículos a transferir</h4>
-            <button type="button" class="btn secondary" data-transfer-recheck ${!lines.length || running ? 'disabled' : ''}>Comprobar destino</button>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <select data-transfer-lines-sort data-preserve-option-order aria-label="Ordenar artículos a transferir" style="padding:4px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px;font-size:12px">
+                <option value="recent" ${linesSort === 'recent' ? 'selected' : ''}>Último añadido</option>
+                <option value="missing_first" ${linesSort === 'missing_first' ? 'selected' : ''}>Sin semejante primero</option>
+                <option value="matched_first" ${linesSort === 'matched_first' ? 'selected' : ''}>En destino primero</option>
+                <option value="stock_desc" ${linesSort === 'stock_desc' ? 'selected' : ''}>Con stock primero</option>
+                <option value="stock_asc" ${linesSort === 'stock_asc' ? 'selected' : ''}>Sin stock primero</option>
+                <option value="alpha" ${linesSort === 'alpha' ? 'selected' : ''}>Nombre A–Z</option>
+              </select>
+              <button type="button" class="btn secondary" data-transfer-recheck ${!lines.length || running ? 'disabled' : ''}>Comprobar destino</button>
+            </div>
           </header>
           ${resultSummary ? `<p class="note" role="status">${esc(resultSummary)}</p>` : ''}
           <div class="tpv-stock-rows">
-            ${lines.map(l => `<div class="tpv-stock-row" style="grid-template-columns:minmax(0,1.6fr) 54px 100px minmax(150px,1.35fr) 28px">
+            ${displayLines.map(l => `<div class="tpv-stock-row" style="grid-template-columns:minmax(0,1.6fr) 54px 100px minmax(150px,1.35fr) 28px">
               <div class="tpv-stock-item" style="display:flex;align-items:center;gap:8px">${l.origin.imageUrl ? `<img src="${esc(l.origin.imageUrl)}" width="32" height="32" style="width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid var(--line,#e2e8f0);background:#fff;flex-shrink:0" alt="" referrerpolicy="no-referrer">` : ''}<div style="min-width:0"><strong title="${esc(l.origin.name)}">${esc(l.origin.name)}</strong>${l.destStatus === 'matched' && l.destItem?.name ? `<small style="display:block;color:#047857;font-weight:600;margin-top:2px;white-space:normal;line-height:1.25" title="Entra en ${esc(destStoreName)} como: ${esc(l.destItem.name)}">→ ${esc(l.destItem.name)}</small>` : ''}</div></div>
               <span class="small muted">Ori: ${esc(l.origin.stock ?? '—')}</span>
               <div class="tpv-transfer-qty-box" style="display:inline-flex;align-items:center;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:#fff;overflow:hidden;width:96px">
@@ -482,6 +546,8 @@ export function createStockTransferPanel({
     reset,
     setDestStore,
     setDestFilter,
+    setOriginSort,
+    setLinesSort,
     getDestStoreId: () => destStoreId,
     add,
     recheckAll,
