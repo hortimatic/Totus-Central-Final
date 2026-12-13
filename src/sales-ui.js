@@ -1,25 +1,25 @@
-import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
+import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
 
-import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {websiteName} from './website-registry.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {concurrentRead} from './concurrent-read.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
+import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {websiteName} from './website-registry.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {concurrentRead} from './concurrent-read.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
 
-import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {enhanceProductSelects} from './productos-controls.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {approximateOrderMargin} from './prestashop-margin.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {listPage} from './prestashop-list-page.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {tablePagination} from './table-pagination.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {interfaceIcon} from './interface-icons.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
-import {fieldHelp} from './components.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
+import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {enhanceProductSelects} from './productos-controls.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {approximateOrderMargin} from './prestashop-margin.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {listPage} from './prestashop-list-page.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {tablePagination} from './table-pagination.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {interfaceIcon} from './interface-icons.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
+import {fieldHelp} from './components.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
 
-import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
+import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=d4d4712fb0886b49eaa11799bcdc0526293cad17';
 const tabs=[['summary','Resumen'],['orders','Pedidos y ventas'],['queries','Consultas']];
 const labels={id:'ID',id_product:'Producto',id_product_attribute:'Variante',quantity:'Existencias',physical_quantity:'Unidades',sign:'Signo',date_add:'Fecha',id_stock_mvt_reason:'Motivo',id_employee:'Empleado',id_order:'Pedido',id_supply_order:'Pedido proveedor',id_shop:'Tienda origen'};
 const amount=(value,code=null)=>{const cents=sourceCents(typeof value==='number'&&Number.isFinite(value)?value.toFixed(2):value);if(cents===null)return 'Sin importe válido';try{return code?new Intl.NumberFormat('es-ES',{style:'currency',currency:code}).format(cents/100):new Intl.NumberFormat('es-ES').format(cents/100)+' · moneda sin verificar';}catch{return 'Moneda no válida';}};
@@ -203,7 +203,7 @@ export function createSalesUI({rpc,invoke,actor,allowed,onBilling=()=>{},autoloa
  };
  const filteredOrders=({withRefunds=false}={})=>{const r=get('orders');return [...(r?.rows||[]).map(orderFacts),...(withRefunds&&r?.activity?refundMovementRows(r):[])].filter(row=>(filter.valid==='all'||row.valid===filter.valid)&&(matchesPaymentFilter(row.payment,filter.payment)||(salesTable&&row.payment.startsWith('Mixto · ')&&row.payment.slice(8).split(' + ').some(method=>filter.payment.includes(paymentFilterKey(method)))))&&(!filter.product||(previewFor(row.id)?.rows||[]).some(l=>[l.product_name,l.product_reference,l.product_id].some(v=>String(v||'').toLowerCase().includes(filter.product.toLowerCase()))))&&(!filter.query||[row.id,row.reference,row.refundSaleReference,row.payment,row.id_customer,row.customer_name,row.employee_name,row.invoice_number,...(previewFor(row.id)?.rows||[]).flatMap(l=>[l.product_name,l.product_reference,...(salesTable?[l.product_id]:[])])].some(v=>String(v||'').toLowerCase().includes(filter.query.toLowerCase()))));};
  function orderTotals(rows,partial,{showLinkedRefunds=true}={}){
-  if(centralData){const gain=centralSalesMargin(rows.map(r=>r.__centralSale),salesCostCatalogues.get(store)||[]);const total=rows.reduce((a,r)=>{const s=r.__centralSale;a.gross+=s.total_cents;a.paid+=s.paid_cents;a.returned+=(s.refunds||[]).filter(f=>f.status==='confirmed').reduce((n,f)=>n+f.total_cents,0);return a;},{gross:0,paid:0,returned:0});return '<section class="ps-order-totals" aria-label="Totales de ventas y margen"><span>Margen de ganancia <b>'+ (gain.complete?money(gain.marginCents/100):'Faltan costes')+'</b></span><span>Margen sobre venta <b>'+(gain.percent===null?'—':gain.percent.toLocaleString('es-ES',{maximumFractionDigits:2})+' %')+'</b></span>'+fieldHelp('Margen de ganancia','Venta sin impuestos menos coste actual del producto o variante, descontando las devoluciones de estas ventas. Porcentaje sobre la venta neta sin impuestos. No descuenta gastos generales. Si faltan costes no se presenta un margen completo.')+'<strong>'+rows.length+' ventas</strong><span>Ventas brutas <b>'+money(total.gross/100)+'</b></span>'+(showLinkedRefunds?'<span>Devoluciones <b>'+money(total.returned/100)+'</b></span><span>Ventas netas <b>'+money((total.gross-total.returned)/100)+'</b></span>':'')+'<span>Cobrado antes de devoluciones <b>'+money(total.paid/100)+'</b></span></section>';}
+  if(centralData){const gain=centralSalesMargin(rows.map(r=>r.__centralSale),salesCostCatalogues.get(store)||[]);const total=rows.reduce((a,r)=>{const s=r.__centralSale;a.gross+=s.total_cents;a.paid+=s.paid_cents;a.returned+=(s.refunds||[]).filter(f=>f.status==='confirmed').reduce((n,f)=>n+f.total_cents,0);return a;},{gross:0,paid:0,returned:0});return '<section class="ps-order-totals" aria-label="Totales de ventas y margen"><span>Margen de ganancia <b>'+ (gain.complete?money(gain.marginCents/100):gain.revenueCents>0?money(gain.marginCents/100)+` (parcial · faltan ${gain.missing} lín.)`:'Faltan costes')+'</b></span><span>Margen sobre venta <b>'+(gain.percent===null?'—':gain.percent.toLocaleString('es-ES',{maximumFractionDigits:2})+' %')+'</b></span>'+fieldHelp('Margen de ganancia','Venta sin impuestos menos coste actual del producto o variante, descontando las devoluciones de estas ventas. Porcentaje sobre la venta neta sin impuestos. No descuenta gastos generales; si falta algún coste en alguna línea se indica como parcial.')+'<strong>'+rows.length+' ventas</strong><span>Ventas brutas <b>'+money(total.gross/100)+'</b></span>'+(showLinkedRefunds?'<span>Devoluciones <b>'+money(total.returned/100)+'</b></span><span>Ventas netas <b>'+money((total.gross-total.returned)/100)+'</b></span>':'')+'<span>Cobrado antes de devoluciones <b>'+money(total.paid/100)+'</b></span></section>';}
 
   const groups=new Map();for(const row of rows){const key=row.currency_code||'unknown',g=groups.get(key)||{sales:0,margin:0,missing:0,count:0};const paid=sourceCents(String(row.total_paid_tax_incl));if(paid!==null)g.sales+=paid;if(typeof row.margin_value==='number'&&Number.isFinite(row.margin_value))g.margin+=row.margin_value;else g.missing++;g.count++;groups.set(key,g);}
   return '<section class="ps-order-totals" aria-label="Totales de ventas y margen">'+[...groups].map(([code,g])=>'<div><strong>'+g.count+' pedidos'+(code==='unknown'?' · moneda sin verificar':' · '+esc(code))+'</strong><span>Ventas <b>'+amount((g.sales/100).toFixed(2),code==='unknown'?null:code)+'</b></span><span>Margen sobre coste PrestaShop <b>'+(g.missing===g.count?'Pendiente de costes':amount(g.margin.toFixed(2),code==='unknown'?null:code))+'</b></span><small>'+(g.missing?g.missing+' pedidos pendientes de coste; margen parcial. ':'Margen calculado para todos estos pedidos. ')+(partial?'Quedan pedidos por consultar; no es el total del periodo.':'Total de todos los resultados filtrados consultados.')+' No es beneficio neto.</small></div>').join('')+'</section>';
