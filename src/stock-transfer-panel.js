@@ -455,13 +455,14 @@ export function createStockTransferPanel({
                   ? 'background:#fffbeb;color:#b45309;border:1px solid #fde68a;'
                   : 'background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;';
               const badgeHtml = match
-                ? `<small class="tpv-transfer-dest-badge" data-state="${esc(match.state)}" title="${esc(match.title || match.text)}" style="display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.35;width:fit-content;${badgeStyle}">${esc(match.text)}</small>`
+                ? `<small class="tpv-transfer-dest-badge" data-state="${esc(match.state)}" title="${esc(match.title || match.text)}" style="${badgeStyle}">${esc(match.text)}</small>`
                 : '';
               return `<article class="tpv-catalogue-card">
               <button type="button" class="tpv-product" data-transfer-pick="${esc(p.id)}" ${!canEdit() ? 'disabled' : ''}>
                 <small class="tpv-card-units">${p.chooseVariant ? 'Variantes' : `uds: ${esc(p.stock)}`}</small>
+                ${badgeHtml}
                 ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" decoding="async" width="44" height="44" referrerpolicy="no-referrer">` : placeholderIcon}
-                <span><strong>${esc(p.name)}</strong>${badgeHtml}</span>
+                <span><strong>${esc(p.name)}</strong></span>
                 <b>${esc(p.reference || '')}</b>
               </button>
             </article>`;
