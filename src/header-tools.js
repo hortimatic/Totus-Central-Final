@@ -1,6 +1,6 @@
-import {createOnlineOrderBell} from './header-online-orders.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {createSyncHealth} from './sync-health.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {esc} from './utils.js?v=58a36e98dcc31a972b8961e055512e5412394979';
+import {createOnlineOrderBell} from './header-online-orders.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {createSyncHealth} from './sync-health.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {esc} from './utils.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
 
 export function calendarDays(year,month){
  const first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7;

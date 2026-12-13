@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {moduleReads} from './module-navigation.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {readProfileDirectory} from './profile-directory.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {documentMimeType} from './file-utils.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {state} from './state.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {timedStartup} from './startup-timing.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {setRolePermissions,canUser} from './permissions.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=58a36e98dcc31a972b8961e055512e5412394979';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=58a36e98dcc31a972b8961e055512e5412394979';
+import {readAccountDocumentPage} from './account-document-page.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {moduleReads} from './module-navigation.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {readProfileDirectory} from './profile-directory.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {documentMimeType} from './file-utils.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {state} from './state.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {timedStartup} from './startup-timing.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {setRolePermissions,canUser} from './permissions.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
 export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -48,7 +48,8 @@ async function readWriteRecord(table,id){
  if(id===undefined||id===null)return null;
  const result=await sb.from(table).select().eq('id',id).maybeSingle();assert(result,`Comprobar ${table}`);return result.data;
 }
-const READONLY_RPCS=/^(?:totus_record_activity|totus_pending_document_removals|totus_storage_usage|totus_home_|totus_central_product_catalogue_fast|totus_central_product_workspace_meta|totus_central_product_resources|totus_central_product_detail|totus_central_product_variant_detail|totus_central_attribute_catalogue|totus_central_product_sync_status|totus_products_context|totus_products_table_layout|totus_products_creation_metadata|totus_store_products_lookup|totus_store_product_links_list|totus_central_sales_fast|totus_prestashop_context|totus_prestashop_mirror_lookup|totus_sales_context|totus_local_store_read_page|totus_tpv_local_cash_report|totus_tpv_central_cash_|totus_tpv_general_setup_context|totus_tpv_cash_setup_context|totus_tpv_target_policy|totus_orders_table_layout|totus_directory_context|totus_directory_table|totus_directory_views|totus_shared_interface_styles|totus_my_access|totus_chat_ai_accounts)/;
+const READONLY_RPCS=/^(?:totus_record_activity|totus_pending_document_removals|totus_storage_usage|totus_home_|totus_central_product_catalogue_fast|totus_central_product_workspace_meta|totus_central_product_resources|totus_central_product_detail|totus_central_product_variant_detail|totus_central_attribute_catalogue|totus_central_product_sync_status|totus_central_sales_activity|totus_products_context|totus_products_table_layout|totus_products_creation_metadata|totus_store_products_lookup|totus_store_product_links_list|totus_central_sales_fast|totus_prestashop_context|totus_prestashop_mirror_lookup|totus_sales_context|totus_local_store_read_page|totus_tpv_local_cash_report|totus_tpv_central_cash_|totus_tpv_general_setup_context|totus_tpv_cash_setup_context|totus_tpv_target_policy|totus_tpv_last_drawer_closing|totus_tpv_operator_choices|totus_orders_table_layout|totus_directory_context|totus_directory_table|totus_directory_views|totus_shared_interface_styles|totus_my_access|totus_chat_ai_accounts|totus_chat_inbox|totus_tasks_list|totus_ai_usage_summary)/;
+const KEEP_CORE_CACHE_RPCS=/^(?:totus_central_product_sync_control|totus_central_directory_sync_control|totus_central_cleanup_sync_queues|totus_central_product_save|totus_central_product_delete|totus_tpv_workspace_preferences|totus_tpv_operator_settings)$/;
 export async function insert(table,row){
  const candidate={...row};if(UUID_INSERT_TABLES.has(table)&&candidate.id==null)candidate.id=crypto.randomUUID();
  const savedRow=await verifiedWrite(async()=>{const r=await sb.from(table).insert(candidate).select().single();assert(r,`Crear ${table}`);return r.data},()=>readWriteRecord(table,candidate.id),saved=>matchesSavedFields(saved,candidate));
@@ -92,7 +93,7 @@ export async function rpc(name,args={}){
   }
  }
  assert(r,name);
- if(!isRead)invalidateCoreCache();
+ if(!isRead&&!KEEP_CORE_CACHE_RPCS.test(name))invalidateCoreCache();
  return r.data;
 }
 export async function invokeTeam(payload){const s=(await sb.auth.getSession()).data.session;if(!s)throw new Error('Sesión no válida');const res=await fetch(`${SUPABASE_URL}/functions/v1/team-admin`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${s.access_token}`,apikey:SUPABASE_KEY},body:JSON.stringify(payload)});const body=await res.json().catch(()=>({}));if(!res.ok)throw new Error(body.error||`Error ${res.status}`);return body}
