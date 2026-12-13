@@ -1,4 +1,4 @@
-import {storeDisplayName} from './utils.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {storeDisplayName} from './utils.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
 
 // Shared access to Central-owned records. A website is an optional connection,
 // never the identity of a shop or a prerequisite for reading its saved data.

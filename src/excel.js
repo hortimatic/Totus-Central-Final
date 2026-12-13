@@ -1,11 +1,11 @@
-import {expenseReportStyle,normalizeExpenseColor,EXPENSE_REPORT_COLORS,expenseReportOverride} from './expense-colors.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
-import {informationalTaxPayments,taxPaymentLabel} from './payment-information.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
-import {archiveAccepted} from './historical-acceptance.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
-import {closingDrawerValue,closingMissingFields,incompleteClosing,closingStateLabel} from './cash-closing.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
-import {fmtDate,n} from './utils.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
-import {computeModel130Accumulated,estimatePriorModel130,deductibleExpenseTotal,expenseCostAmount,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from './calculations.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
-import {GESTOR_SOURCE_COLUMNS,GESTOR_AMOUNT_COLUMNS,buildGestorSourceRows,gestorSourceTotals} from './gestor-format.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
-import {matchesText} from './report-period.js?v=4d84b15035bbc72359ae489d1bf56a1d0e4d442e';
+import {expenseReportStyle,normalizeExpenseColor,EXPENSE_REPORT_COLORS,expenseReportOverride} from './expense-colors.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {informationalTaxPayments,taxPaymentLabel} from './payment-information.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {archiveAccepted} from './historical-acceptance.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {closingDrawerValue,closingMissingFields,incompleteClosing,closingStateLabel} from './cash-closing.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {fmtDate,n} from './utils.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {computeModel130Accumulated,estimatePriorModel130,deductibleExpenseTotal,expenseCostAmount,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from './calculations.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {GESTOR_SOURCE_COLUMNS,GESTOR_AMOUNT_COLUMNS,buildGestorSourceRows,gestorSourceTotals} from './gestor-format.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
+import {matchesText} from './report-period.js?v=c09575dd77bda802c64777300bf57123dc5bfe41';
 
 // The library is loaded by the calling action, not captured during module evaluation.
 const XLSX=new Proxy({}, {get(_target,key){if(!window.XLSX)throw new Error('El motor Excel todavía no está disponible.');return window.XLSX[key];}});
