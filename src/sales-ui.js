@@ -1,25 +1,25 @@
-import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
+import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
 
-import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {websiteName} from './website-registry.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {concurrentRead} from './concurrent-read.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
+import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {websiteName} from './website-registry.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {concurrentRead} from './concurrent-read.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
 
-import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {enhanceProductSelects} from './productos-controls.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {approximateOrderMargin} from './prestashop-margin.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {listPage} from './prestashop-list-page.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {tablePagination} from './table-pagination.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {interfaceIcon} from './interface-icons.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
-import {fieldHelp} from './components.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
+import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {enhanceProductSelects} from './productos-controls.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {approximateOrderMargin} from './prestashop-margin.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {listPage} from './prestashop-list-page.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {tablePagination} from './table-pagination.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {interfaceIcon} from './interface-icons.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {fieldHelp} from './components.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
 
-import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
+import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
 const tabs=[['summary','Resumen'],['orders','Pedidos y ventas'],['queries','Consultas']];
 const labels={id:'ID',id_product:'Producto',id_product_attribute:'Variante',quantity:'Existencias',physical_quantity:'Unidades',sign:'Signo',date_add:'Fecha',id_stock_mvt_reason:'Motivo',id_employee:'Empleado',id_order:'Pedido',id_supply_order:'Pedido proveedor',id_shop:'Tienda origen'};
 const amount=(value,code=null)=>{const cents=sourceCents(typeof value==='number'&&Number.isFinite(value)?value.toFixed(2):value);if(cents===null)return 'Sin importe válido';try{return code?new Intl.NumberFormat('es-ES',{style:'currency',currency:code}).format(cents/100):new Intl.NumberFormat('es-ES').format(cents/100)+' · moneda sin verificar';}catch{return 'Moneda no válida';}};
@@ -169,7 +169,7 @@ export function createSalesUI({rpc,invoke,actor,allowed,onBilling=()=>{},autoloa
   if(row.__centralSale){
    const sale=row.__centralSale,refunds=confirmedRefunds(sale),returned=refunds.reduce((sum,item)=>sum+item.total_cents,0);
    const gain=centralSalesMargin([sale],salesCostCatalogues.get(store)||[]);
-   const customer=sale.customer||details.get(store+'|'+connection()?.id+'|'+connection()?.revision+'|'+row.id)?.customer;
+   const customer=details.get(store+'|'+connection()?.id+'|'+connection()?.revision+'|'+row.id)?.customer;
    const display=(label,value)=>'<span>'+esc(label)+'<strong>'+esc(value)+'</strong></span>';
    const euro=cents=>amount((cents/100).toFixed(2),row.currency_code);
    const facts=[['Referencia',row.reference],['Tienda',displayStore(store)],['Cliente origen',row.customer_name||customer?.invoice?.name||'Mostrador'],
@@ -293,8 +293,24 @@ export function createSalesUI({rpc,invoke,actor,allowed,onBilling=()=>{},autoloa
   function dispose(){salesCostCatalogues.clear();orderTableCleanup();orderControlsCleanup();generation++;root=null;requestDetail=null;busy=false;pagingReturn=null;if(owner!==actor()){results.clear();flows=[];flowRemove=null;deepLinkKey='';details.clear();customerCards.clear();sellerEmployees.clear();variantCards.clear();currencies.clear();opened.clear();productCards.clear();orderPreviews.clear();taxDefinitions.clear();detailAttempts.clear();connections=[];errors=[];filter=initialFilter();listPages.clear();density='comfortable';recipeGroup='all';recipeSearch='';tab=salesTable?'orders':'summary';store='';status='Elige una tienda para comenzar.';}}
  async function mount(element){
   dispose();if(!element||!allowed())return;if(requestedTab){tab=requestedTab;requestedTab=null;}if(tab==='queries')flows=flowStorage().read();if(requestedStore){store=requestedStore;requestedStore=null;}root=element;owner=actor();orderPreferences=createOrdersTablePreferences(localStorage,owner,{cloud:{load:key=>rpc('totus_orders_table_layout',{p_owner:key,p_layout:null}),save:(layout,key)=>rpc('totus_orders_table_layout',{p_owner:key,p_layout:layout})},onStatus:message=>{if(owned()){const label=root?.querySelector('[data-ps-order-layout-status]');if(label)label.textContent=message;}}});density=orderPreferences.state.density;for(const shop of PRESTASHOP_STORES)listPages.set(shop.key+'|orders',{size:orderPreferences.state.pageSize,page:0});selectedOrders.clear();const link=new URLSearchParams({...history.state?.totusOrderLink,...Object.fromEntries(new URLSearchParams(location.search))}),linkKey=owner+'|'+link.get('ps_store')+'|'+link.get('ps_order')+'|'+link.get('ps_date');if(deepLinkKey!==linkKey&&PRESTASHOP_STORES.some(s=>s.key===link.get('ps_store'))&&/^\d{1,15}$/.test(link.get('ps_order')||'')&&/^\d{4}-\d{2}-\d{2}$/.test(link.get('ps_date')||'')){store=link.get('ps_store');tab='orders';filter={...initialFilter(),from:link.get('ps_date'),to:link.get('ps_date'),query:link.get('ps_order'),...(salesTable?{anchor:link.get('ps_date')}:{})};opened.add(store+'|'+link.get('ps_order'));deepLinkKey=linkKey;}const epoch=generation,node=element,active=()=>owned()&&generation===epoch&&root===node;
-  async function refresh(){
-   if(centralData){PRESTASHOP_STORES=await centralData.stores();if(!active())return;store=chooseCentralStore(actor(),PRESTASHOP_STORES,store);results.clear();details.clear();opened.clear();for(const shop of PRESTASHOP_STORES)listPages.set(shop.key+'|orders',{size:orderPreferences.state.pageSize,page:0});status='Ventas registradas en Central, independientes de la conexión web.';await orderPreferences.load().catch(()=>{});return;}
+  const salesStoresKey=()=>owner?'totus.sales-stores.v1:'+owner:'';
+  const salesCacheKey=(chosen,from,to)=>owner&&chosen?'totus.sales-cache.v1:'+owner+':'+chosen+':'+from+':'+to:'';
+  const readSalesStores=()=>{try{const raw=localStorage.getItem(salesStoresKey());const parsed=raw?JSON.parse(raw):null;return Array.isArray(parsed)&&parsed.length?parsed:null;}catch{return null;}};
+  const writeSalesStores=list=>{try{const k=salesStoresKey();if(k&&Array.isArray(list)&&list.length)localStorage.setItem(k,JSON.stringify(list.map(s=>({id:s.id,key:s.key,name:s.name,label:s.label}))));}catch{}};
+  const readSalesSnapshot=(chosen,from,to)=>{try{const raw=localStorage.getItem(salesCacheKey(chosen,from,to));const parsed=raw?JSON.parse(raw):null;return parsed&&Array.isArray(parsed.rows)?parsed:null;}catch{return null;}};
+  const writeSalesSnapshot=(chosen,from,to,payload)=>{try{const k=salesCacheKey(chosen,from,to);if(k)localStorage.setItem(k,JSON.stringify(payload));}catch{}};
+  function hydrateCachedSales(chosen){
+   if(!centralData||!chosen)return false;
+   const from=filter.from+' '+(filter.daily?'00:00':filter.start)+':00',to=filter.to+' '+(filter.daily?'23:59':filter.end)+':59';
+   const cached=readSalesSnapshot(chosen,from,to);
+   if(!cached)return false;
+   for(const row of cached.rows){const lines=row.__centralSale?centralSaleLines(row.__centralSale):[];orderPreviews.set(chosen+'|'+chosen+'|1|'+row.id,{rows:lines,possibly_more:false});}
+   results.set(chosen+'|orders',{rows:cached.rows,possibly_more:false,page:0,raw_count:cached.rows.length,connectionId:chosen,revision:1,readAt:cached.readAt||new Date().toISOString(),periodLabel:filter.from+' → '+filter.to,__central:true,activity:cached.activity??null});
+   status=cached.rows.length+' ventas guardadas · Actualizando…';
+   return true;
+  }
+  async function refresh({keepCache=false}={}){
+   if(centralData){const [storesList]=await Promise.all([centralData.stores(),orderPreferences.load().catch(()=>{})]);if(!active())return;PRESTASHOP_STORES=storesList;writeSalesStores(PRESTASHOP_STORES);store=chooseCentralStore(actor(),PRESTASHOP_STORES,store);if(!keepCache){results.clear();details.clear();opened.clear();}for(const shop of PRESTASHOP_STORES)listPages.set(shop.key+'|orders',{size:orderPreferences.state.pageSize,page:0});if(!keepCache)status='Ventas registradas en Central, independientes de la conexión web.';return;}
 
    const [,response]=await Promise.all([orderPreferences.load().catch(()=>{}),rpc('totus_sales_context',{})]);
    if(!active())return;
@@ -369,7 +385,7 @@ export function createSalesUI({rpc,invoke,actor,allowed,onBilling=()=>{},autoloa
    if(centralData){const chosen=store;if(!ready())throw Error('Selecciona una tienda.');const from=filter.from+' '+(filter.daily?'00:00':filter.start)+':00',to=filter.to+' '+(filter.daily?'23:59':filter.end)+':59';
     if(!filter.from||!filter.to||!filter.start||!filter.end||to<from)throw Error('Revisa el periodo de consulta.');
     const {base,activity:rawActivity,items:sales}=await readCentralSalesPeriod(centralData,{store:chosen,from,to});
-    if(sales.length&&!salesCostCatalogues.has(chosen)){if(base.__costMap)salesCostCatalogues.set(chosen,base.__costMap);else{try{salesCostCatalogues.set(chosen,await centralData.all({store:chosen,kind:'products'}));}catch{salesCostCatalogues.set(chosen,null);}}}if(!active()||chosen!==store)return;
+    if(sales.length&&!salesCostCatalogues.has(chosen)){if(base.__costMap)salesCostCatalogues.set(chosen,base.__costMap);else{salesCostCatalogues.set(chosen,null);void centralData.all({store:chosen,kind:'products'}).then(all=>{if(active()&&chosen===store){salesCostCatalogues.set(chosen,all);render();}}).catch(()=>{});}}if(!active()||chosen!==store)return;
     if(orderId){const sale=sales.find(s=>s.id===orderId);if(!sale)throw Error('La venta ya no está disponible en esta tienda.');const lines=centralSaleLines(sale);await hydrateCentralImages(chosen,lines);let customer=null;
      if(salesTable&&sale.drawer_id&&sale.source!=='connected'){try{
       const document=await rpc('totus_tpv_local_document',{p_drawer:sale.drawer_id,p_sale:sale.id});
@@ -385,10 +401,12 @@ export function createSalesUI({rpc,invoke,actor,allowed,onBilling=()=>{},autoloa
      const lines=(refund.lines||[]).map(line=>({product_id:line.id,product_name:line.name||'Artículo devuelto',product_reference:line.reference||''}));
      orderPreviews.set(chosen+'|'+chosen+'|1|refund-'+refund.id,{rows:lines,possibly_more:false});allLines.push(...lines);
     }
-    await hydrateCentralImages(chosen,allLines);
-    if(!active()||chosen!==store)return;
+    void hydrateCentralImages(chosen,allLines).then(()=>{if(active()&&chosen===store)render();});
     const inDailyWindow=row=>!filter.daily||withinDailyWindow(centralSalesDate(row.at),filter.start+':00',filter.end+':59');
-    results.set(key(resource),{rows,possibly_more:false,page:0,raw_count:rows.length,connectionId:chosen,revision:1,readAt:new Date().toISOString(),periodLabel:filter.from+' → '+filter.to,__central:true,activity:rawActivity?{refunds:rawActivity.refunds.filter(inDailyWindow),movements:rawActivity.movements?.filter(inDailyWindow)??null}:null});
+    const activityFiltered=rawActivity?{refunds:rawActivity.refunds.filter(inDailyWindow),movements:rawActivity.movements?.filter(inDailyWindow)??null}:null;
+    const readAt=new Date().toISOString();
+    results.set(key(resource),{rows,possibly_more:false,page:0,raw_count:rows.length,connectionId:chosen,revision:1,readAt,periodLabel:filter.from+' → '+filter.to,__central:true,activity:activityFiltered});
+    writeSalesSnapshot(chosen,from,to,{rows,activity:activityFiltered,readAt});
     status=rows.length+' ventas de Central consultadas · '+PRESTASHOP_STORES.find(s=>s.key===chosen)?.name;return;
    }
    if(!ready())throw Error(prestashopReadiness(connection()).reason);
@@ -503,7 +521,10 @@ export function createSalesUI({rpc,invoke,actor,allowed,onBilling=()=>{},autoloa
    if(a==='export'){const r=get(b.dataset.resource);if(!r)return;const fields=PRESTASHOP_RESOURCES[b.dataset.resource];download(new Blob(['\ufeff'+csv(r.rows,fields.map(f=>({label:labels[f]||f,get:row=>row[f]})))],{type:'text/csv;charset=utf-8'}),'prestashop-'+store+'-'+b.dataset.resource+'-'+isoToday()+'.csv');return;}
    void run(async()=>{if(a==='refresh')await refresh();else if(a==='read'&&b.dataset.resource==='orders'){resetList('orders');await scan('orders');}else if(a==='more'&&b.dataset.resource==='orders')await read('orders',true);else if(a==='detail'||a==='detail-more')await read('order_details',a==='detail-more',b.dataset.id);});
   };
-  render();await run(async()=>{await refresh();if(autoload&&ready()&&!get('orders'))await (centralData?scan('orders'):read('orders'));});
+  let hasWarmCache=false;
+  if(centralData){const cachedStores=readSalesStores();if(cachedStores){PRESTASHOP_STORES=cachedStores;store=chooseCentralStore(actor(),PRESTASHOP_STORES,store);for(const shop of PRESTASHOP_STORES)listPages.set(shop.key+'|orders',{size:orderPreferences.state.pageSize,page:0});hasWarmCache=hydrateCachedSales(store);}}
+  render();if(hasWarmCache){void (async()=>{try{await refresh({keepCache:true});if(!active())return;if(autoload&&ready())await scan('orders');}catch(e){if(active())report(e);}finally{if(active())render();}})();return;}
+  await run(async()=>{await refresh();if(autoload&&ready()&&!get('orders'))await (centralData?scan('orders'):read('orders'));});
  }
  return {mount,dispose,hasDraft:()=>false,discardDraft:()=>{},selectTab(key){if(key==='saved_queries'){key='queries';manualFlowsOpen=true;}if(tabs.some(([k])=>k===key)){tab=key;requestedTab=key;}},selectStore(key){if(typeof key==='string'&&key){store=key;requestedStore=key;}}};
 }
