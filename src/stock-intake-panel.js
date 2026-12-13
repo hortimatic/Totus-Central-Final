@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=ef2b06cda041bb91e0d647ce915c8647941f9ad6';
+import { moneyCents } from './utils.js?v=e5fe72c67e1807bfe3fe09d74813b2879d7a30e5';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -119,7 +119,11 @@ export function createStockIntakePanel({
     const p = row.product;
     return `<div class="tpv-stock-row"><div class="tpv-stock-item">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" width="28" height="28" alt="" referrerpolicy="no-referrer">` : ''}<strong title="${esc(row.name)}">${esc(row.name)}</strong></div>
       <span>${esc(p.stock ?? '—')}</span>
-      <input class="tpv-stock-inline" aria-label="Unidades recibidas · ${esc(row.name)}" data-stock-quantity="${esc(row.productId)}" type="number" min="1" max="10000" step="1" required value="${row.quantity}">
+      <div style="display:inline-flex;align-items:center;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:#fff;overflow:hidden;width:96px">
+        <button type="button" data-stock-qty-step="-1" data-stock-qty-id="${esc(row.productId)}" style="width:24px;height:28px;border:0;background:transparent;font-weight:700;cursor:pointer;padding:0" ${row.quantity <= 1 ? 'disabled' : ''} aria-label="Restar unidad">−</button>
+        <input class="tpv-stock-inline" aria-label="Unidades recibidas · ${esc(row.name)}" data-stock-quantity="${esc(row.productId)}" type="number" min="1" max="10000" step="1" required value="${row.quantity}" style="width:46px;height:28px;border:0;border-inline:1px solid var(--line,#e2e8f0);text-align:center;font-weight:700;padding:0 2px;background:#fff;min-width:0">
+        <button type="button" data-stock-qty-step="1" data-stock-qty-id="${esc(row.productId)}" style="width:24px;height:28px;border:0;background:transparent;font-weight:700;cursor:pointer;padding:0" aria-label="Sumar unidad">+</button>
+      </div>
       ${editCell(row, 'ean13', 'EAN')}${canReadCost() ? editCell(row, 'wholesale_price', 'Coste sin IVA') : ''}${editCell(row, 'price', 'Venta con IVA')}
       <button class="tpv-stock-remove" type="button" data-stock-remove="${esc(row.productId)}" aria-label="Quitar ${esc(row.name)}">×</button></div>`;
   }
@@ -333,12 +337,28 @@ export function createStockIntakePanel({
       }
       if (target.hasAttribute('data-stock-quantity')) {
         const row = rows.find(item => item.productId === target.dataset.stockQuantity);
-        if (row) row.quantity = Number(target.value);
+        if (row) row.quantity = Math.max(1, Math.min(10000, Number(target.value) || 1));
         const total = target.form?.querySelector('[data-stock-units]');
         if (total) total.textContent = rows.reduce((n, item) => n + item.quantity, 0);
+        const decBtn = target.previousElementSibling;
+        if (decBtn && row) decBtn.disabled = Number(row.quantity) <= 1;
         return true;
       }
       return false;
+    },
+    stepQuantity(productId, delta, btnEl = null) {
+      const row = rows.find(item => item.productId === productId);
+      if (!row) return false;
+      row.quantity = Math.max(1, Math.min(10000, Number(row.quantity || 1) + Number(delta)));
+      const box = btnEl?.parentElement;
+      const inputEl = box?.querySelector(`[data-stock-quantity="${CSS?.escape ? CSS.escape(productId) : productId}"]`);
+      if (inputEl) inputEl.value = String(row.quantity);
+      const decBtn = box?.querySelector('[data-stock-qty-step="-1"]');
+      if (decBtn) decBtn.disabled = row.quantity <= 1;
+      const form = btnEl?.closest('form');
+      const total = form?.querySelector('[data-stock-units]');
+      if (total) total.textContent = rows.reduce((n, item) => n + item.quantity, 0);
+      return true;
     },
     remove(id) { rows = rows.filter(row => row.productId !== id); },
     close() { active = null; confirmStoreId = ''; },
