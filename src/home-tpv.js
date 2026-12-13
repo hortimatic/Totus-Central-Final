@@ -1,15 +1,17 @@
-import {saleDisplayReference} from './record-identifiers.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
-import {esc,money} from './utils.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
-import {expenseCostAmount} from './calculations.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
-import {activityChartHtml} from './dashboard-activity.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
-import {homeDateRange} from './home-period.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
-import {fieldHelp} from './components.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
+import {saleDisplayReference} from './record-identifiers.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {esc,money} from './utils.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {expenseCostAmount} from './calculations.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {activityChartHtml} from './dashboard-activity.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {homeDateRange} from './home-period.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {fieldHelp} from './components.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
- const cache=new Map(),TTL=45000;
- const readSession=key=>{if(typeof sessionStorage==='undefined')return null;try{const raw=sessionStorage.getItem('totus.home-tpv.v1:'+key);if(!raw)return null;const p=JSON.parse(raw);return p&&typeof p.at==='number'&&(Date.now()-p.at)<TTL?p.data:null;}catch{return null;}};
- const writeSession=(key,data)=>{if(typeof sessionStorage==='undefined')return;try{sessionStorage.setItem('totus.home-tpv.v1:'+key,JSON.stringify({at:Date.now(),data}));}catch{}};
- return {async read(store,from,to,force=false){const key=store+'|'+from+'|'+to;if(force){cache.delete(key);if(typeof sessionStorage!=='undefined')try{sessionStorage.removeItem('totus.home-tpv.v1:'+key);}catch{}}if(!cache.has(key)){const hit=!force?readSession(key):null;if(hit)cache.set(key,Promise.resolve(hit));else cache.set(key,rpc('totus_home_tpv_summary',{p_store:store,p_from:from,p_to:to}).then(r=>{if(r?.storeId!==store||r.from!==from||r.to!==to||r.source!=='totustpv')throw Error('Respuesta de otra tienda.');writeSession(key,r);return r;}).catch(e=>{cache.delete(key);throw e;}));}return cache.get(key);},clear(){cache.clear();}};
+ const cache=new Map(),MAX_AGE=24*60*60*1000,REVALIDATE_MS=30*1000;
+ const storeObj=()=>typeof localStorage!=='undefined'?localStorage:typeof sessionStorage!=='undefined'?sessionStorage:null;
+ const readStore=key=>{const s=storeObj();if(!s)return null;try{const raw=s.getItem('totus.home-tpv.v1:'+key);if(!raw)return null;const p=JSON.parse(raw);return p&&typeof p.at==='number'&&(Date.now()-p.at)<MAX_AGE?p:null;}catch{return null;}};
+ const writeStore=(key,data)=>{const s=storeObj();if(!s)return;try{s.setItem('totus.home-tpv.v1:'+key,JSON.stringify({at:Date.now(),data}));}catch{}};
+ const fetchLive=(store,from,to,key)=>rpc('totus_home_tpv_summary',{p_store:store,p_from:from,p_to:to}).then(r=>{if(r?.storeId!==store||r.from!==from||r.to!==to||r.source!=='totustpv')throw Error('Respuesta de otra tienda.');writeStore(key,r);return r;});
+ return {async read(store,from,to,force=false){const key=store+'|'+from+'|'+to;if(force){cache.delete(key);const s=storeObj();if(s)try{s.removeItem('totus.home-tpv.v1:'+key);}catch{}}if(!cache.has(key)){const hit=!force?readStore(key):null;if(hit){cache.set(key,Promise.resolve(hit.data));if((Date.now()-hit.at)>REVALIDATE_MS)void fetchLive(store,from,to,key).then(r=>{cache.set(key,Promise.resolve(r));}).catch(()=>{});}else cache.set(key,fetchLive(store,from,to,key).catch(e=>{cache.delete(key);throw e;}));}return cache.get(key);},clear(){cache.clear();}};
 }
 const madrid=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
 /** Adapt the native store ledger to the existing dashboard view contract. */

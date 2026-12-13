@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
-import {createCentralStoreData} from './central-store-data.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
-import {savedWebsiteTranslations} from './website-localization.js?v=408c35fda4eb5ffc5487624ddd0478548e7d574d';
+import {productDisplayId} from './record-identifiers.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {createCentralStoreData} from './central-store-data.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
+import {savedWebsiteTranslations} from './website-localization.js?v=ab1336f95b3950fbc08c30081c0858387f79b0be';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -52,7 +52,7 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
 }
 // The legacy product view and Central's TPV consume the same persistent records.
 // No PrestaShop request is made here; connection status never gates a local read.
-const CACHE_MAX_AGE_MS=15*60*1000,CACHE_REVALIDATE_MS=45*1000;
+const CACHE_MAX_AGE_MS=24*60*60*1000,CACHE_REVALIDATE_MS=60*1000;
 function openCatalogueDb(){
  if(typeof indexedDB==='undefined')return Promise.resolve(null);
  return new Promise(resolve=>{
