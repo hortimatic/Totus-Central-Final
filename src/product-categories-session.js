@@ -1,5 +1,5 @@
-import {createDirectorySession} from './contact-directory-session.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
-import {categoryFields,categoryHierarchy} from './product-categories-core.js?v=a93900361ca21499f07147a76063f8a4ae5b5bb8';
+import {createDirectorySession} from './contact-directory-session.js?v=e24d1057b536202efaf0fef113813f5b687a03c9';
+import {categoryFields,categoryHierarchy} from './product-categories-core.js?v=e24d1057b536202efaf0fef113813f5b687a03c9';
 export function createCategorySession({rpc,invoke,actor,can}){
  let owner=null,store=null,context=null,generation=0,busy=false;
  const intents=new Map(),directory=createDirectorySession({kind:'categorias',rpc,invoke,actor,can});
