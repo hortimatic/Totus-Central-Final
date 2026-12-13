@@ -377,7 +377,7 @@ export function createStockTransferPanel({
     }
   }
 
-  function html({ stores = [], originStoreId = '', products = [], search = '', categories = [], categoryId = 0, pagerHtml = '', destMatchInfo = null, serverPaged = false } = {}) {
+  function html({ stores = [], originStoreId = '', products = [], search = '', categories = [], categoryId = 0, pagerHtml = '', destMatchInfo = null, serverPaged = false, controlsHtml = '', catalogueView = 'list' } = {}) {
     const destChoices = stores.filter(s => s.id !== originStoreId);
     if (!destStoreId || destStoreId === originStoreId) destStoreId = destChoices[0]?.id || '';
     const destStoreName = stores.find(s => s.id === destStoreId)?.name || 'destino';
@@ -434,7 +434,7 @@ export function createStockTransferPanel({
       </header>
       <div class="tpv-stock-layout" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
         <section class="tpv-panel tpv-catalogue tpv-stock-catalogue" aria-label="Productos en tienda origen">
-          <div class="tpv-catalogue-controls tpv-controls-compact">
+          ${controlsHtml || `<div class="tpv-catalogue-controls tpv-controls-compact">
             <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar en tienda origen…" aria-label="Buscar en tienda origen"></label>
             <label aria-label="Categoría"><select data-stock-category data-preserve-option-order>${categories.length ? `<option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}` : '<option value="0">Todas las categorías</option>'}</select></label>
             <label aria-label="Ordenar productos"><select data-transfer-origin-sort data-preserve-option-order>
@@ -445,8 +445,8 @@ export function createStockTransferPanel({
               <option value="stock_asc" ${originSort === 'stock_asc' ? 'selected' : ''}>Sin stock primero</option>
               <option value="newest" ${originSort === 'newest' ? 'selected' : ''}>Último ingresado</option>
             </select></label>
-          </div>
-          <div class="tpv-product-list tpv-view-list">
+          </div>`}
+          <div class="tpv-product-list tpv-view-${esc(catalogueView)}">
             ${visibleProducts.map(p => {
               const match = typeof destMatchInfo === 'function' ? destMatchInfo(p) : null;
               const badgeStyle = match?.state === 'matched'
