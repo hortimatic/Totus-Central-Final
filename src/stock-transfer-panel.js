@@ -1,4 +1,5 @@
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const placeholderIcon = '<div class="tpv-product-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></div>';
 
 /**
  * Inter-store stock transfer panel.
@@ -216,6 +217,7 @@ export function createStockTransferPanel({
             ${products.map(p => `<article class="tpv-catalogue-card">
               <button type="button" class="tpv-product" data-transfer-pick="${esc(p.id)}" ${!canEdit() ? 'disabled' : ''}>
                 <small class="tpv-card-units">${p.chooseVariant ? 'Variantes' : `uds: ${esc(p.stock)}`}</small>
+                ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" decoding="async" width="44" height="44" referrerpolicy="no-referrer">` : placeholderIcon}
                 <span><strong>${esc(p.name)}</strong></span>
                 <b>${esc(p.reference || '')}</b>
               </button>
@@ -231,7 +233,7 @@ export function createStockTransferPanel({
           ${resultSummary ? `<p class="note" role="status">${esc(resultSummary)}</p>` : ''}
           <div class="tpv-stock-rows">
             ${lines.map(l => `<div class="tpv-stock-row" style="grid-template-columns:minmax(0,1.6fr) 54px 66px minmax(120px,1.2fr) 28px">
-              <div class="tpv-stock-item"><strong title="${esc(l.origin.name)}">${esc(l.origin.name)}</strong></div>
+              <div class="tpv-stock-item" style="display:flex;align-items:center;gap:8px">${l.origin.imageUrl ? `<img src="${esc(l.origin.imageUrl)}" width="32" height="32" style="width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid var(--line,#e2e8f0);background:#fff;flex-shrink:0" alt="" referrerpolicy="no-referrer">` : ''}<strong title="${esc(l.origin.name)}">${esc(l.origin.name)}</strong></div>
               <span class="small muted">Ori: ${esc(l.origin.stock ?? '—')}</span>
               <input class="tpv-stock-inline" type="number" min="1" max="10000" data-transfer-qty="${esc(l.id)}" value="${esc(l.quantity)}" ${running ? 'disabled' : ''} aria-label="Cantidad a transferir">
               <span>
