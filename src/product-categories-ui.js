@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {directoryText} from './contact-directory-core.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {confirmProductDialog} from './productos-dialogs.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {createCategorySession} from './product-categories-session.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {esc} from './utils.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {directoryText} from './contact-directory-core.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {confirmProductDialog} from './productos-dialogs.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {createCategorySession} from './product-categories-session.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {categoryHierarchy,categoryDescendants} from './product-categories-core.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
 
 export function createCategoriesWorkspace({rpc,invoke,actor,can,storeName,onChanged=()=>{},onState=()=>{}}){
  const session=createCategorySession({rpc,invoke,actor,can}),cache=new Map();

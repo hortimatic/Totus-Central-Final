@@ -1,17 +1,17 @@
-import {saleDisplayReference} from './record-identifiers.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {esc,money} from './utils.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {expenseCostAmount} from './calculations.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {activityChartHtml} from './dashboard-activity.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {homeDateRange} from './home-period.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
-import {fieldHelp} from './components.js?v=0dbb455356f0c26a2677c8a4a748722864110f25';
+import {saleDisplayReference} from './record-identifiers.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {esc,money} from './utils.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {expenseCostAmount} from './calculations.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {activityChartHtml} from './dashboard-activity.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {homeDateRange} from './home-period.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {fieldHelp} from './components.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map(),MAX_AGE=24*60*60*1000,REVALIDATE_MS=30*1000;
  const storeObj=()=>typeof localStorage!=='undefined'?localStorage:typeof sessionStorage!=='undefined'?sessionStorage:null;
- const readStore=key=>{const s=storeObj();if(!s)return null;try{const raw=s.getItem('totus.home-tpv.v1:'+key);if(!raw)return null;const p=JSON.parse(raw);return p&&typeof p.at==='number'&&(Date.now()-p.at)<MAX_AGE?p:null;}catch{return null;}};
- const writeStore=(key,data)=>{const s=storeObj();if(!s)return;try{s.setItem('totus.home-tpv.v1:'+key,JSON.stringify({at:Date.now(),data}));}catch{}};
+ const readStore=key=>{const s=storeObj();if(!s)return null;try{const raw=s.getItem('totus.home-tpv.v2:'+key);if(!raw)return null;const p=JSON.parse(raw);return p&&typeof p.at==='number'&&(Date.now()-p.at)<MAX_AGE?p:null;}catch{return null;}};
+ const writeStore=(key,data)=>{const s=storeObj();if(!s)return;try{s.setItem('totus.home-tpv.v2:'+key,JSON.stringify({at:Date.now(),data}));}catch{}};
  const fetchLive=(store,from,to,key)=>rpc('totus_home_tpv_summary',{p_store:store,p_from:from,p_to:to}).then(r=>{if(r?.storeId!==store||r.from!==from||r.to!==to||r.source!=='totustpv')throw Error('Respuesta de otra tienda.');writeStore(key,r);return r;});
- return {async read(store,from,to,force=false){const key=store+'|'+from+'|'+to;if(force){cache.delete(key);const s=storeObj();if(s)try{s.removeItem('totus.home-tpv.v1:'+key);}catch{}}if(!cache.has(key)){const hit=!force?readStore(key):null;if(hit){cache.set(key,Promise.resolve(hit.data));if((Date.now()-hit.at)>REVALIDATE_MS)void fetchLive(store,from,to,key).then(r=>{cache.set(key,Promise.resolve(r));}).catch(()=>{});}else cache.set(key,fetchLive(store,from,to,key).catch(e=>{cache.delete(key);throw e;}));}return cache.get(key);},clear(){cache.clear();}};
+ return {async read(store,from,to,force=false){const key=store+'|'+from+'|'+to;if(force){cache.delete(key);const s=storeObj();if(s)try{s.removeItem('totus.home-tpv.v2:'+key);}catch{}}if(!cache.has(key)){const hit=!force?readStore(key):null;if(hit){cache.set(key,Promise.resolve(hit.data));if((Date.now()-hit.at)>REVALIDATE_MS)void fetchLive(store,from,to,key).then(r=>{cache.set(key,Promise.resolve(r));}).catch(()=>{});}else cache.set(key,fetchLive(store,from,to,key).catch(e=>{cache.delete(key);throw e;}));}return cache.get(key);},clear(){cache.clear();}};
 }
 const madrid=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
 /** Adapt the native store ledger to the existing dashboard view contract. */
