@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
-import {WEBSITE_CHOICES} from './website-registry.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
-import {normalizeProductImage} from './productos-image-editor.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
-import {validateProductDraft} from './product-import-validate.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
+import {esc} from './utils.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
+import {WEBSITE_CHOICES} from './website-registry.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
+import {normalizeProductImage} from './productos-image-editor.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
+import {validateProductDraft} from './product-import-validate.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -445,7 +445,7 @@ function mountOdooCard(container, options = {}) {
     if (state.relatedSearchStatus === 'idle') return '<p>Escribe un nombre, una referencia o un ID.</p>';
     if (!state.relatedResults.length) return '<p>No hay coincidencias en esta tienda.</p>';
     return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${state.relatedResults.map(product =>
-      `<button type="button" class="odoo-btn" data-odoo-add-rel="${h(product.id)}" ${state.relatedProductIds.includes(product.id) || state.relatedProductIds.length >= 10 ? 'disabled' : ''}>+ ${h(product.name)} (#${h(product.id)})</button>`
+      `<button type="button" class="odoo-btn" data-odoo-add-rel="${h(product.id)}" ${state.relatedProductIds.includes(product.id) ? 'disabled' : ''}>+ ${h(product.name)} (#${h(product.id)})</button>`
     ).join('')}</div>`;
   }
 
@@ -966,7 +966,7 @@ function mountOdooCard(container, options = {}) {
       </div>
 
       <div class="odoo-field stack" style="margin-top:8px">
-        <span>Productos relacionados (mín. 5, máx. 10) — ${state.relatedProductIds.length} seleccionados</span>
+        <span>Productos relacionados — ${state.relatedProductIds.length} seleccionados</span>
         <div style="display:flex;gap:6px">
           <input data-odoo-field="relatedQuery" autocomplete="off" maxlength="100" aria-label="Buscar productos relacionados" value="${h(state.relatedQuery)}" placeholder="Buscar por nombre, referencia o ID en el catálogo de esta tienda...">
           <button type="button" class="odoo-btn" data-odoo-action="search-related">Buscar</button>
@@ -1205,7 +1205,7 @@ function mountOdooCard(container, options = {}) {
       throw Error('Selecciona al menos una tienda de destino.');
     }
     for (const v of state.variants) resolveVariantImgIndex(v);
-    if (state.importApplied) {
+    if (publishDraft && state.importApplied) {
       const check = validateProductDraft(
         { name: state.name, reference: state.reference, ean: state.productType === 'variants' ? '' : state.ean, metaTitle: state.metaTitle, metaDescription: state.metaDescription, slug: state.slug, description: state.description, descriptionShort: state.descriptionShort },
         { variants: state.variants.filter(v => !v.id), existingReferences: initialProduct ? [] : state.importExistingRefs }
@@ -2037,7 +2037,7 @@ function mountOdooCard(container, options = {}) {
     const addRel = e.target.closest('[data-odoo-add-rel]');
     if (addRel) {
       const rid = addRel.dataset.odooAddRel;
-      if (!state.relatedProductIds.includes(rid) && state.relatedProductIds.length < 10) state.relatedProductIds.push(rid);
+      if (!state.relatedProductIds.includes(rid)) state.relatedProductIds.push(rid);
       render();
       return;
     }
