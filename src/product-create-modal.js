@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
-import {WEBSITE_CHOICES} from './website-registry.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
-import {normalizeProductImage} from './productos-image-editor.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
-import {validateProductDraft} from './product-import-validate.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
+import {esc} from './utils.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
+import {WEBSITE_CHOICES} from './website-registry.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
+import {normalizeProductImage} from './productos-image-editor.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
+import {validateProductDraft} from './product-import-validate.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=55710a9ca7b40c0ec95519a99306ae4f13956797';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1205,12 +1205,6 @@ function mountOdooCard(container, options = {}) {
       throw Error('Selecciona al menos una tienda de destino.');
     }
     for (const v of state.variants) resolveVariantImgIndex(v);
-    if (publishDraft && state.variants.length && !state.isDraft && !state.importApplied) {
-      const missingVarImg = state.variants.find(v => v.imageIndex === '' || !state.images[Number(v.imageIndex)]);
-      if (missingVarImg) {
-        throw Error(`La variación "${missingVarImg.attributesText || missingVarImg.reference || 'sin nombre'}" debe tener su foto asignada antes de guardar.`);
-      }
-    }
     if (state.importApplied) {
       const check = validateProductDraft(
         { name: state.name, reference: state.reference, ean: state.productType === 'variants' ? '' : state.ean, metaTitle: state.metaTitle, metaDescription: state.metaDescription, slug: state.slug, description: state.description, descriptionShort: state.descriptionShort },
