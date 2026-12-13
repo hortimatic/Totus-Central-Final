@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=e447b6ed67f761520ec97dc3369a738b4c3efc9e';
-import {createCentralStoreData} from './central-store-data.js?v=e447b6ed67f761520ec97dc3369a738b4c3efc9e';
-import {savedWebsiteTranslations} from './website-localization.js?v=e447b6ed67f761520ec97dc3369a738b4c3efc9e';
+import {productDisplayId} from './record-identifiers.js?v=d512af73df619173997bb5f1531f3f9bc45b6f35';
+import {createCentralStoreData} from './central-store-data.js?v=d512af73df619173997bb5f1531f3f9bc45b6f35';
+import {savedWebsiteTranslations} from './website-localization.js?v=d512af73df619173997bb5f1531f3f9bc45b6f35';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -56,12 +56,15 @@ const CACHE_MAX_AGE_MS=15*60*1000,CACHE_REVALIDATE_MS=45*1000;
 function openCatalogueDb(){
  if(typeof indexedDB==='undefined')return Promise.resolve(null);
  return new Promise(resolve=>{
+  let settled=false;const done=v=>{if(!settled){settled=true;clearTimeout(timer);resolve(v);}};
+  const timer=setTimeout(()=>done(null),1200);
   try{
    const req=indexedDB.open('totus-central-catalogue-cache',1);
    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('entries'))req.result.createObjectStore('entries');};
-   req.onsuccess=()=>resolve(req.result);
-   req.onerror=()=>resolve(null);
-  }catch{resolve(null);}
+   req.onsuccess=()=>{if(settled){try{req.result.close();}catch{}}else done(req.result);};
+   req.onerror=()=>done(null);
+   req.onblocked=()=>done(null);
+  }catch{done(null);}
  });
 }
 async function idbGet(key){
