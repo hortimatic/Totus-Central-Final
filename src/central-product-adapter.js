@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
-import {createCentralStoreData} from './central-store-data.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
-import {savedWebsiteTranslations} from './website-localization.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {productDisplayId} from './record-identifiers.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
+import {createCentralStoreData} from './central-store-data.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
+import {savedWebsiteTranslations} from './website-localization.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -31,14 +31,12 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
  export function centralProductRecord(p){
  if(!p.details&&(p.light_details||p.fast_details))p={...p,details:{...(p.light_details||{}),...(p.fast_details||{})}};
  const raw=p.details?.sourceData||{},c=centralDefaultCatalogue(p,raw),ids=languages(p,raw),primary=String(p.details?.primaryLanguageId||raw.__i18n?.primaryLanguageId||raw.name?.[0]?.id||ids[0]);
- const aliases={name:null,meta_title:'metaTitle',meta_description:'metaDescription',meta_keywords:'metaKeywords',link_rewrite:'slug',description:'description',description_short:'descriptionShort',available_now:null,available_later:null,delivery_in_stock:null,delivery_out_stock:null};
- const localized=Object.fromEntries(Object.entries(aliases).map(([field,alias])=>{const original=savedWebsiteTranslations(raw,field);const entries=Array.isArray(original)?original.map(row=>({...row})):ids.map(id=>({id,value:id===primary?raw[field]??'':''}));const value=field==='name'?p.name:alias?p.details?.[alias]:undefined;if(value!==undefined){const index=entries.findIndex(row=>String(row.id??row.language_id)===primary);if(index>=0)entries[index]={...entries[index],value};}return [field,entries];}));
  const detailTags=Array.isArray(p.details?.tags)?p.details.tags.join(', '):(p.details?.metaKeywords??raw.meta_keywords??'');
  const detailCategories=Array.isArray(p.details?.categories)?p.details.categories.map(id=>({id:String(id)})):(raw.associations?.categories||[]);
  const detailRelated=Array.isArray(p.details?.relatedProductIds)?p.details.relatedProductIds.map(id=>({id:String(id)})):(raw.associations?.accessories||[]);
  const detailCost=p.details?.wholesalePrice??(Number(p.details?.suppliers?.[0]?.costNet)>0?p.details.suppliers[0].costNet:undefined)??raw.wholesale_price??'';
  const detailImages=Array.isArray(raw.associations?.images)&&raw.associations.images.length?raw.associations.images:(Array.isArray(p.details?.images)&&p.details.images.length?p.details.images.map((img,i)=>({id:String(img?.id||`local-${i+1}`),...(img?.url?{url:img.url}:{})})) :(p.image_url?[{id:String(raw.id_default_image||'cover'),url:p.image_url}]:[]));
- return {...raw,__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
+ const record={...raw,__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
   ...(p.image_url?{image_url:p.image_url}:{}),
   price:c?decimal(netMicros(c)):'',wholesale_price:detailCost!==''?String(detailCost):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??(Number.isInteger(p.details?.taxBasisPoints)?p.details.taxBasisPoints:null),
   active:p.catalogue.some(entry=>entry.active)?'1':'0',ean13:p.variants.length?String(p.details?.ean??raw.ean13??''):c?.ean||'',id_manufacturer:p.brand_id||'0',id_supplier:p.supplier_id||'0',
@@ -48,8 +46,17 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
   short_index_title:p.details?.shortIndexTitle??'',
   link_rewrite:p.details?.slug??raw.link_rewrite??'',description:p.details?.description??raw.description??'',
   description_short:p.details?.descriptionShort??raw.description_short??'',date_add:raw.date_add||p.created_at,date_upd:p.updated_at,
-  __language_ids:ids,__primary_language_id:primary,__language_names:Object.fromEntries((raw.__i18n?.languages||[]).map(row=>[String(row.id),row.name])),__localized:localized,
+  __language_ids:ids,__primary_language_id:primary,__language_names:Object.fromEntries((raw.__i18n?.languages||[]).map(row=>[String(row.id),row.name])),
   associations:{...(raw.associations||{}),images:detailImages,categories:detailCategories,accessories:detailRelated,combinations:p.variants.map(v=>({id:v.id}))}};
+ let cachedLocalized=null;
+ Object.defineProperty(record,'__localized',{enumerable:true,configurable:true,get(){
+  if(!cachedLocalized){
+   const aliases={name:null,meta_title:'metaTitle',meta_description:'metaDescription',meta_keywords:'metaKeywords',link_rewrite:'slug',description:'description',description_short:'descriptionShort',available_now:null,available_later:null,delivery_in_stock:null,delivery_out_stock:null};
+   cachedLocalized=Object.fromEntries(Object.entries(aliases).map(([field,alias])=>{const original=savedWebsiteTranslations(raw,field);const entries=Array.isArray(original)?original.map(row=>({...row})):ids.map(id=>({id,value:id===primary?raw[field]??'':''}));const value=field==='name'?p.name:alias?p.details?.[alias]:undefined;if(value!==undefined){const index=entries.findIndex(row=>String(row.id??row.language_id)===primary);if(index>=0)entries[index]={...entries[index],value};}return [field,entries];}));
+  }
+  return cachedLocalized;
+ }});
+ return record;
 }
 // The legacy product view and Central's TPV consume the same persistent records.
 // No PrestaShop request is made here; connection status never gates a local read.
@@ -192,7 +199,7 @@ export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
   }
   const pending=metas.get(store),result=await pending;ensure(store);
   if(metas.get(store)!==pending)throw Error('Los metadatos cambiaron durante la consulta. Actualiza la selección.');
-  return clone(result);
+  return {...result};
  }
  async function product(store,id){
   ensure(store);
