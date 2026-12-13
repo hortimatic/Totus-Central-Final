@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=a5a2d317ec228e952d828c842a21248300109ef3';
-import {fieldHelp} from './components.js?v=a5a2d317ec228e952d828c842a21248300109ef3';
-import {productPhoto} from './productos-catalog.js?v=a5a2d317ec228e952d828c842a21248300109ef3';
+import {esc} from './utils.js?v=ba47917f2dbca5ad180c0626b7fb24a71551ab31';
+import {fieldHelp} from './components.js?v=ba47917f2dbca5ad180c0626b7fb24a71551ab31';
+import {productPhoto} from './productos-catalog.js?v=ba47917f2dbca5ad180c0626b7fb24a71551ab31';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const fold=value=>String(value||'').normalize('NFKC').trim().toLocaleLowerCase('es');
@@ -80,5 +80,5 @@ export function createCentralProductCopyUI({data,rpc,actor,canCreate,current,onS
  }
  function bind(root){host=root;const form=root.querySelector('[data-central-copy-form]');if(!form)return;form.oninput=event=>{if(pending||result)return;const input=event.target;if(['name','reference','copyStock'].includes(input.name)){fields[input.name]=input.type==='checkbox'?input.checked:input.value;preview=null;form.querySelector('[data-central-copy-commit]')?.remove();}};form.onchange=event=>{if(pending||result)return;const input=event.target;if(input.name==='target')void run(()=>chooseTarget(input.value,false));else if(['brandId','supplierId'].includes(input.name)){fields[input.name]=input.value;preview=null;state();}};form.onsubmit=event=>{event.preventDefault();void review();};form.querySelector('[data-central-copy-commit]')?.addEventListener('click',()=>void commit());form.querySelector('[data-central-copy-recover]')?.addEventListener('click',()=>void recover());form.querySelector('[data-central-copy-open]')?.addEventListener('click',()=>{checked();onOpen(result.storeId,result.productId);});const searchInput=root.querySelector('[data-central-link-search]'),targetSelect=root.querySelector('[data-central-link-target]'),unifyInput=root.querySelector('[data-central-link-unify]'),linkBtn=root.querySelector('[data-central-link-save]');if(searchInput)searchInput.oninput=()=>{linkSearch=searchInput.value;state();};if(targetSelect)targetSelect.onchange=()=>{linkTarget=targetSelect.value;state();};if(unifyInput)unifyInput.onchange=()=>{linkUnify=unifyInput.checked;};if(linkBtn)linkBtn.onclick=()=>void saveLink();}
  function dispose(){serial++;host=null;source=null;busy=false;owner=null;}
- return {open,render,bind,dispose,review,commit,recover,get busy(){return busy;},get attempted(){return !!pending;},get hasSource(){return !!source||busy||!!pending;}};
+ return {open,chooseTarget,render,bind,dispose,review,commit,recover,get busy(){return busy;},get attempted(){return !!pending;},get hasSource(){return !!source||busy||!!pending;}};
 }
