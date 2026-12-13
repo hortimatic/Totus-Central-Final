@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=d1c5a1e6e2644c3701f5b481b5b311a97f7dafcc';
+import { moneyCents } from './utils.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -42,9 +42,10 @@ export function createStockIntakePanel({
   canEditProduct = () => false,
   canReadCost = () => false,
   saveProduct = null,
-  resolveImage = null
+  resolveImage = null,
+  getStores = () => []
 }) {
-  let rows = [], reason = '', receipts = [], active = null, epoch = 0, historyOpen = false;
+  let rows = [], reason = '', receipts = [], active = null, epoch = 0, historyOpen = false, confirmStoreId = '';
   const selectedReceiptIds = new Set();
   const hasProductId = p => typeof p.productId === 'string' && /^[a-f0-9-]{36}$/i.test(p.productId);
   const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -57,6 +58,7 @@ export function createStockIntakePanel({
     reason = '';
     receipts = [];
     active = null;
+    confirmStoreId = '';
     selectedReceiptIds.clear();
   }
 
@@ -167,6 +169,7 @@ export function createStockIntakePanel({
           </table>
         </div>
       </div>
+      ${active.status === 'pending' && getStores().length ? `<div style="margin:12px 16px 0;padding:10px 12px;border:1px solid var(--line,#dbe4ef);border-radius:8px;background:var(--surface-container-low,#f8faf9)"><label style="display:grid;gap:6px;font-weight:600"><span>Confirma la tienda de destino (obligatorio)</span><select data-stock-confirm-store required><option value="">— Selecciona la tienda para confirmar —</option>${getStores().map(s => `<option value="${esc(s.id)}" ${confirmStoreId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label></div>` : ''}
       <footer class="tpv-product-footer tpv-stock-receipt-actions">
         <div class="inline-actions">
           ${['pending', 'processing'].includes(active.status) ? `<button type="button" class="btn primary" data-stock-run="${esc(active.id)}">${active.status === 'pending' ? 'Confirmar y registrar mercancía' : 'Recuperar y continuar entrada'}</button>` : ''}
@@ -338,7 +341,10 @@ export function createStockIntakePanel({
       return false;
     },
     remove(id) { rows = rows.filter(row => row.productId !== id); },
-    close() { active = null; },
+    close() { active = null; confirmStoreId = ''; },
+    activeReceipt: () => active,
+    setConfirmStore(id) { confirmStoreId = String(id || ''); },
+    getConfirmStore() { return confirmStoreId; },
     setHistoryOpen(open) { historyOpen = Boolean(open); },
     toggleReceiptSelection(id, checked) { if (checked) selectedReceiptIds.add(id); else selectedReceiptIds.delete(id); },
     toggleAllReceipts(checked) {
@@ -352,7 +358,7 @@ export function createStockIntakePanel({
     },
     rowsHtml: rowsContentHtml,
     footerHtml: footerContentHtml,
-    async select(id) { epoch++; active = await adapter().getStockReceipt(id); return active; },
+    async select(id) { epoch++; confirmStoreId = ''; active = await adapter().getStockReceipt(id); return active; },
     async cancel(id) { active = await adapter().cancelStockReceipt(id); await load(); }
   });
 }

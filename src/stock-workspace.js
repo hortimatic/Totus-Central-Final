@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=d1c5a1e6e2644c3701f5b481b5b311a97f7dafcc';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=d1c5a1e6e2644c3701f5b481b5b311a97f7dafcc';
-import { createStockManagePanel } from './stock-manage-panel.js?v=d1c5a1e6e2644c3701f5b481b5b311a97f7dafcc';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=d1c5a1e6e2644c3701f5b481b5b311a97f7dafcc';
-import {tablePagination} from './table-pagination.js?v=d1c5a1e6e2644c3701f5b481b5b311a97f7dafcc';
-import { moneyCents } from './utils.js?v=d1c5a1e6e2644c3701f5b481b5b311a97f7dafcc';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
+import { createStockManagePanel } from './stock-manage-panel.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
+import {tablePagination} from './table-pagination.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
+import { moneyCents } from './utils.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -174,6 +174,7 @@ export function createStockWorkspace({
     canEdit,
     canEditProduct: canEdit,
     canReadCost,
+    getStores: () => stores,
     saveProduct: saveStockProduct
       ? (product, edits, expected) => saveStockProduct({ storeId: selectedStoreId, productId: product.productId, variantId: product.variantId, edits, expected })
       : null,
@@ -1473,6 +1474,20 @@ export function createStockWorkspace({
       }
     });
     if (btn.dataset.stockRun) return work(async () => {
+      const activeRec = intake.activeReceipt();
+      if (activeRec?.status === 'pending' && stores.length) {
+        const selectEl = root.querySelector('[data-stock-confirm-store]');
+        const chosenStore = String(selectEl?.value || intake.getConfirmStore() || '').trim();
+        if (!chosenStore) {
+          selectEl?.focus();
+          throw Error('Debes seleccionar obligatoriamente la tienda de destino antes de confirmar la entrada.');
+        }
+        if (chosenStore !== selectedStoreId) {
+          const chosenName = stores.find(s => s.id === chosenStore)?.name || chosenStore;
+          const prepName = storeObj()?.name || selectedStoreId;
+          throw Error(`Has seleccionado «${chosenName}», pero la entrada se preparó en «${prepName}». Cancela la entrada y cambia la tienda de destino arriba.`);
+        }
+      }
       const receipt = await intake.run(btn.dataset.stockRun);
       const updates = (receipt?.lines || [])
         .filter(l => l.status === 'verified' && Number.isFinite(Number(l.result?.after)))
