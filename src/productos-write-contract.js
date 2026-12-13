@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=1bd20e2eae2f2c2120cdc18ed51ad1dcf73bebaf';
+import {websiteKey} from './website-registry.js?v=c8691849f42045a0975b56285cd1b033765fdc1d';
 // Productos / PrestaShop 1.7: restrictive write contract.
 // Never accept XML, URLs, arbitrary paths, numeric relationships or shop IDs from the client.
 // The source XML comes exclusively from a freshly validated server-side GET.
@@ -583,11 +583,16 @@ export function inspectReconciledNewProduct(xml,expected,expectedId=null){
     invalid('Traducción '+field+' del idioma '+entry.language_id+' no coincidente.');
   }
  }
+ const equivalentMetaText=(a,b)=>{
+  const norm=s=>String(s||'').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/\s+/g,' ').trim();
+  const na=norm(a),nb=norm(b);
+  return na===nb||(!!nb&&na.startsWith(nb)&&nb.length>=Math.min(na.length,128));
+ };
  for(const field of LOCALIZED_PRODUCT_FIELDS.filter(f=>!['name','link_rewrite'].includes(f)&&expected.translations.some(t=>own(t,f)))){
   const node=direct(product,field);
   for(const t of expected.translations){
    const matches=node.children.filter(n=>n.name==='language'&&n.attributes.match(/\bid\s*=\s*(["'])(\d+)\1/i)?.[2]===t.language_id);
-   if(matches.length!==1)invalid('El campo '+field+' no coincide tras crear.');const actual=xmlValue(xml.slice(matches[0].contentStart,matches[0].contentEnd));if(actual!==t[field]){if(!['description','description_short'].includes(field)||!equivalentProductHTML(t[field],actual))invalid('El campo '+field+' no coincide tras crear.');nativeHtmlNormalized=true;}
+   if(matches.length!==1)invalid('El campo '+field+' no coincide tras crear.');const actual=xmlValue(xml.slice(matches[0].contentStart,matches[0].contentEnd));if(actual!==t[field]){if(['description','description_short'].includes(field)&&equivalentProductHTML(t[field],actual)){nativeHtmlNormalized=true;}else if(['meta_description','meta_title','meta_keywords'].includes(field)&&equivalentMetaText(t[field],actual)){nativeHtmlNormalized=true;}else invalid('El campo '+field+' no coincide tras crear.');}
   }
  }
  for(const entry of expected.fields||[]){
