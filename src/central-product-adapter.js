@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=93fe396750345d9d02276df7ef741eb031a5a05d';
-import {createCentralStoreData} from './central-store-data.js?v=93fe396750345d9d02276df7ef741eb031a5a05d';
-import {savedWebsiteTranslations} from './website-localization.js?v=93fe396750345d9d02276df7ef741eb031a5a05d';
+import {productDisplayId} from './record-identifiers.js?v=c5a9df0ef97d7f40936a672fd3b57e34a14f8263';
+import {createCentralStoreData} from './central-store-data.js?v=c5a9df0ef97d7f40936a672fd3b57e34a14f8263';
+import {savedWebsiteTranslations} from './website-localization.js?v=c5a9df0ef97d7f40936a672fd3b57e34a14f8263';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -37,6 +37,7 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
  const detailCategories=Array.isArray(p.details?.categories)?p.details.categories.map(id=>({id:String(id)})):(raw.associations?.categories||[]);
  const detailRelated=Array.isArray(p.details?.relatedProductIds)?p.details.relatedProductIds.map(id=>({id:String(id)})):(raw.associations?.accessories||[]);
  const detailCost=p.details?.wholesalePrice??(Number(p.details?.suppliers?.[0]?.costNet)>0?p.details.suppliers[0].costNet:undefined)??raw.wholesale_price??'';
+ const detailImages=Array.isArray(raw.associations?.images)&&raw.associations.images.length?raw.associations.images:(Array.isArray(p.details?.images)&&p.details.images.length?p.details.images.map((img,i)=>({id:String(img?.id||`local-${i+1}`),...(img?.url?{url:img.url}:{})})) :(p.image_url?[{id:String(raw.id_default_image||'cover'),url:p.image_url}]:[]));
  return {...raw,__central:true,__native:p,__sourceWebsite:p.source_website||p.details?.metadataWebsite||null,__sourceProductId:p.source_id||raw.id||null,id:p.id,name:p.name,reference:p.sku||'',
   ...(p.image_url?{image_url:p.image_url}:{}),
   price:c?decimal(netMicros(c)):'',wholesale_price:detailCost!==''?String(detailCost):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??(Number.isInteger(p.details?.taxBasisPoints)?p.details.taxBasisPoints:null),
@@ -48,7 +49,7 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
   link_rewrite:p.details?.slug??raw.link_rewrite??'',description:p.details?.description??raw.description??'',
   description_short:p.details?.descriptionShort??raw.description_short??'',date_add:raw.date_add||p.created_at,date_upd:p.updated_at,
   __language_ids:ids,__primary_language_id:primary,__language_names:Object.fromEntries((raw.__i18n?.languages||[]).map(row=>[String(row.id),row.name])),__localized:localized,
-  associations:{...(raw.associations||{}),categories:detailCategories,accessories:detailRelated,combinations:p.variants.map(v=>({id:v.id}))}};
+  associations:{...(raw.associations||{}),images:detailImages,categories:detailCategories,accessories:detailRelated,combinations:p.variants.map(v=>({id:v.id}))}};
 }
 // The legacy product view and Central's TPV consume the same persistent records.
 // No PrestaShop request is made here; connection status never gates a local read.
@@ -195,7 +196,15 @@ export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
  }
  async function product(store,id){
   ensure(store);
-  const item=await data.detail({store,kind:'products',id});
+  let item=null;
+  if(fastCatalogue){
+   try{
+    const owner=actor(),full=await rpc('totus_central_product_detail',{p_store:store,p_product:id});
+    ensure(store);
+    if(actor()===owner&&full?.id===id&&full.store_id===store)item=full;
+   }catch(err){if(!rpcMissing(err))throw err;}
+  }
+  if(!item)item=await data.detail({store,kind:'products',id});
   if(item.details?.retiredFromCatalogue===true||item.details?.webDeleted===true)throw Error('El producto se ha retirado del catálogo.');
   return item;
  }
