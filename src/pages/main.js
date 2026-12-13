@@ -1,39 +1,39 @@
-import {salesWorkspacePage} from '../sales-ui.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {tablePagination} from '../table-pagination.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {localStoreHost} from '../local-store-workspace.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {WEBSITE_CHOICES} from '../website-registry.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {directoryPageHtml} from '../contact-directory-ui.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {apiManagerHtml} from '../api-manager.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {aiZoneHtml} from '../ai-zone-ui.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {automationsPage} from '../automations-ui.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
+import {salesWorkspacePage} from '../sales-ui.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {tablePagination} from '../table-pagination.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {localStoreHost} from '../local-store-workspace.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {WEBSITE_CHOICES} from '../website-registry.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {directoryPageHtml} from '../contact-directory-ui.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {apiManagerHtml} from '../api-manager.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {aiZoneHtml} from '../ai-zone-ui.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {automationsPage} from '../automations-ui.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
 
-import {productosWorkspacePage} from '../productos-ui.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {appearancePage} from '../appearance-ui.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
+import {productosWorkspacePage} from '../productos-ui.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {appearancePage} from '../appearance-ui.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
 
-import {stockPage} from '../stock-ui.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {normalizeReportOrder} from '../report-layout.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {taxExpenseRecord} from '../tax-expense.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {incomeBreakdown} from '../income-breakdown.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {planStorage} from '../storage-planning.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {SUPABASE_URL} from '../config.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {expenseAttachedInvoices} from '../expense-register.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {selectExpenses} from '../expense-selection.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
-import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=52a729aacb43b6a2d3ab6be3e100ad10afc65b43';
+import {stockPage} from '../stock-ui.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {normalizeReportOrder} from '../report-layout.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {taxExpenseRecord} from '../tax-expense.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {incomeBreakdown} from '../income-breakdown.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {planStorage} from '../storage-planning.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {SUPABASE_URL} from '../config.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {expenseAttachedInvoices} from '../expense-register.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {selectExpenses} from '../expense-selection.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
+import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=7afe63f2d48f27afa722cf94621699e27b79c85f';
 
 const stores=()=>state.data.stores.filter(x=>x.active!==false);
 const storeName=id=>storeDisplayName(state.data.stores.find(x=>x.id===id)?.name)||'—';
@@ -1093,6 +1093,7 @@ export function closingRecordHtml(row=null){
      <div class="stack" style="margin-top:14px">
       ${closingHasOrigin(row)?btn('Ver registro anterior','closing-view-source','secondary',`data-id="${row.id}"`):''}
       ${row&&locked?btn('Reabrir cierre','closing-reopen','secondary',`data-id="${row.id}"`):sourceReconcile?'':btn('Guardar para terminar después','closing-save-draft','secondary',row?`data-id="${row.id}"`:'')}
+      ${row&&!locked?btn('Entrar al TPV','closing-open-tpv','secondary',`data-id="${row.id}"`):''}
       ${!locked?btn(sourceReconcile?'Comprobar y cerrar':drawers.length>1?'Cerrar las cajas':'Cerrar caja','closing-save-close','primary',row?`data-id="${row.id}"`:''):''}
       ${row?btn('Eliminar','closing-delete','danger',`data-id="${row.id}"`):''}
      </div>
