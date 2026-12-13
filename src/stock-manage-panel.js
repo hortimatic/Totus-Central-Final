@@ -1,4 +1,4 @@
-import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
+import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=d3c7308ce648adce0a0d952236cdd34ce30a0bc6';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -161,7 +161,7 @@ export function createStockManagePanel({
           </div>
         </div>
       </td>
-      <td class="num">${esc(item.stock ?? '—')}</td>
+      <td class="num" style="text-align:center">${esc(item.stock ?? '—')}</td>
       <td>
         ${item.chooseVariant
           ? `<button type="button" class="btn secondary" data-mgr-variants="${esc(item.nativeProductId)}">${expandedProductId === item.nativeProductId ? 'Ocultar variantes' : 'Ver variantes'}</button>`
@@ -245,7 +245,7 @@ export function createStockManagePanel({
       </div>
       <div class="tpv-inventory-table-wrap">
         <table class="tpv-inventory-table">
-          <thead><tr><th>Artículo</th><th>Existencias</th><th>Nuevo stock</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Artículo</th><th style="text-align:center">Existencias</th><th>Nuevo stock</th><th>Acciones</th></tr></thead>
           <tbody>
             ${products.map(p => {
               let out = rowHtml(p, false);
