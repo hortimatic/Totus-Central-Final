@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=ae2227cda00a77006e020e1ac61868c5d08e556f';
-import {createCentralStoreData} from './central-store-data.js?v=ae2227cda00a77006e020e1ac61868c5d08e556f';
-import {savedWebsiteTranslations} from './website-localization.js?v=ae2227cda00a77006e020e1ac61868c5d08e556f';
+import {productDisplayId} from './record-identifiers.js?v=2273e5f237df8d3bdc04f375a29b43f2ed8c995b';
+import {createCentralStoreData} from './central-store-data.js?v=2273e5f237df8d3bdc04f375a29b43f2ed8c995b';
+import {savedWebsiteTranslations} from './website-localization.js?v=2273e5f237df8d3bdc04f375a29b43f2ed8c995b';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -306,6 +306,11 @@ export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
   }
   return true;
  }
+ async function removeProduct(store,id){
+  ensure(store);
+  if(!uuid(id))return false;
+  return upsertProduct(store,{id,store_id:store,details:{retiredFromCatalogue:true}});
+ }
  function invalidate(store){const owner=actor();if(store){catalogues.delete(store);metas.delete(store);if(fastCatalogue&&owner)void idbDel(['cat:'+owner+':'+store,'meta:'+owner+':'+store]);for(const cache of [resources,projections])for(const key of cache.keys())if(key.startsWith(store+'|'))cache.delete(key);}else{contextLoadedAt=0;catalogues.clear();metas.clear();if(fastCatalogue)void idbDel(null);resources.clear();projections.clear();}data.invalidate();}
- return {context,catalogue,workspaceMeta,product,directory,auxiliary,associations,read,upsertProduct,invalidate,get stores(){return clone(choices);}};
+ return {context,catalogue,workspaceMeta,product,directory,auxiliary,associations,read,upsertProduct,removeProduct,invalidate,get stores(){return clone(choices);}};
 }
