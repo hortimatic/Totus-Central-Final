@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a38e726d0643ae3dfca8237a31ee606a43a914ab';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -176,7 +176,7 @@ function hasExistingProductExtensions(before,desired,config={}){
   if(Number(bMeta.ecotax??0)!==Number(dMeta.ecotax??0))return true;
  }
  if(String(bDet.defaultVariantId||'')!==String(dDet.defaultVariantId||''))return true;
- if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(dDet.relatedProductIds||[]))return true;
+ if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(dDet.relatedProductIds||[])||(Array.isArray(dDet.relatedProductIds)&&dDet.relatedProductIds.length>0))return true;
  if(JSON.stringify(bDet.features||[])!==JSON.stringify(dDet.features||[]))return true;
  if(JSON.stringify(bDet.specificPrices||[])!==JSON.stringify(dDet.specificPrices||[]))return true;
  const bCover=Array.isArray(bDet.images)?bDet.images.find(i=>i?.isCover)?.id:'';
@@ -675,8 +675,18 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    finishAssocs.categories=mainCat&&!cats.includes(mainCat)?[mainCat,...cats]:cats;
   }
  }
- if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(d.relatedProductIds||[])&&Array.isArray(d.relatedProductIds)){
-  finishAssocs.accessories=d.relatedProductIds.map(String).filter(id=>numericId(id)&&id!==remoteId);
+ if(Array.isArray(d.relatedProductIds)){
+  const desiredAcc=d.relatedProductIds.map(String).filter(id=>numericId(id)&&id!==remoteId);
+  let syncAcc=JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(d.relatedProductIds||[]);
+  if(!syncAcc&&desiredAcc.length){
+   try{
+    const pRes=await invoke('prestashop_item_read',{resource:'products',record_id:remoteId});
+    const rawAcc=pRes?.item?.associations?.accessories;
+    const remoteAcc=(Array.isArray(rawAcc)?rawAcc:[]).map(a=>String(a?.id??a??'')).filter(numericId).sort();
+    if(JSON.stringify(remoteAcc)!==JSON.stringify([...desiredAcc].sort()))syncAcc=true;
+   }catch{}
+  }
+  if(syncAcc)finishAssocs.accessories=desiredAcc;
  }
  if(JSON.stringify(bDet.features||[])!==JSON.stringify(d.features||[])&&Array.isArray(d.features)){
   const feats=d.features.map(f=>({feature_id:String(f.feature_id||f.id||''),value_id:String(f.value_id||f.id_feature_value||'')})).filter(f=>numericId(f.feature_id)&&numericId(f.value_id));
