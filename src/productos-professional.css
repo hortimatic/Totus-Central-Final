@@ -1,5 +1,5 @@
-@import url("./table-view-profiles.css?v=d4d4712fb0886b49eaa11799bcdc0526293cad17");
-@import url("./product-create-modal.css?v=d4d4712fb0886b49eaa11799bcdc0526293cad17");
+@import url("./table-view-profiles.css?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8");
+@import url("./product-create-modal.css?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8");
 /* Products V4: compact workspace hierarchy from the original Stitch delivery.
    Global appearance controls apply to the outer workspace; inner groups use dividers. */
 #productosRoot .prd-direct-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:var(--r,7px);background:var(--panel,#fff)}
@@ -115,7 +115,12 @@
 
 /* Keep filters usable at the module width, including an open app sidebar. */
 #productosRoot .prd-catalog-view{container-type:inline-size;container-name:products-catalog;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
-#productosRoot .prd-professional .prd-catalog-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
+#productosRoot .prd-professional .prd-catalog-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:0}
+#productosRoot .prd-professional .prd-cross-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.35;white-space:nowrap;border:1px solid transparent}
+#productosRoot .prd-professional .prd-cross-badge[data-state="matched"]{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
+#productosRoot .prd-professional .prd-cross-badge[data-state="only"]{background:#fffbeb;color:#b45309;border-color:#fde68a}
+#productosRoot .prd-professional .prd-cross-badge[data-state="pending"]{background:#f8fafc;color:#64748b;border-color:#e2e8f0}
+#productosRoot .prd-professional .prd-cross-dot{width:6px;height:6px;border-radius:999px;background:currentColor;flex:0 0 auto}
 #productosRoot .prd-professional .prd-catalog-filters label{min-width:0;width:100%;display:flex;flex-direction:column;align-items:stretch}
 #productosRoot .prd-professional .prd-catalog-filters label:first-child{grid-column:1/-1}
 #productosRoot .prd-professional .prd-catalog-filters :is(input,select,.prd-select-control){width:100%;min-width:0;box-sizing:border-box}
