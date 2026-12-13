@@ -1,4 +1,4 @@
-import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=968a902ba162b3258d7fc5973f109edb3e804fce';
+import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -231,7 +231,7 @@ export function createStockManagePanel({
     </section>`;
   }
 
-  function html(products, search, { storeSelectHtml = '', categories = [], categoryId = 0, pagerHtml = '' } = {}) {
+  function html(products, search, { storeSelectHtml = '', categories = [], categoryId = 0, pagerHtml = '', optionsHtml = '' } = {}) {
     return `<section class="card card-pad tpv-stock tpv-inventory">
       <header class="tpv-inventory-head">
         <div class="tpv-inventory-title"><h3>Gestión de stock</h3></div>
@@ -241,6 +241,7 @@ export function createStockManagePanel({
       <div class="tpv-inventory-toolbar">
         <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar artículo, referencia o EAN…" aria-label="Buscar artículo"></label>
         <label aria-label="Categoría"><select data-stock-category data-preserve-option-order>${categories.length ? `<option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}` : '<option value="0">Todas las categorías</option>'}</select></label>
+        ${optionsHtml}
       </div>
       <div class="tpv-inventory-table-wrap">
         <table class="tpv-inventory-table">

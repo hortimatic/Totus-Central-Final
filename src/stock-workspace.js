@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=968a902ba162b3258d7fc5973f109edb3e804fce';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=968a902ba162b3258d7fc5973f109edb3e804fce';
-import { createStockManagePanel } from './stock-manage-panel.js?v=968a902ba162b3258d7fc5973f109edb3e804fce';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=968a902ba162b3258d7fc5973f109edb3e804fce';
-import {tablePagination} from './table-pagination.js?v=968a902ba162b3258d7fc5973f109edb3e804fce';
-import { moneyCents } from './utils.js?v=968a902ba162b3258d7fc5973f109edb3e804fce';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
+import { createStockManagePanel } from './stock-manage-panel.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
+import {tablePagination} from './table-pagination.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
+import { moneyCents } from './utils.js?v=2ef5e5d6f54ce2231d240ccb44a0bbcf07bfce5a';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -921,9 +921,7 @@ export function createStockWorkspace({
     });
   }
 
-  function catalogueControlsHtml({ forTransfer = false } = {}) {
-    const selectedCategory = categories.find(c => c.id === categoryId);
-    const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
+  function catalogueOptionsHtml({ forTransfer = false } = {}) {
     const view = `<label>Vista<select data-stock-view>${[['grid', 'Fotos'], ['compact', 'Compacta'], ['list', 'Lista']].map(([id, label]) => `<option value="${id}" ${id === catalogueView ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
     const currentTransferSort = transfer.getOriginSort();
     const sortCfg = forTransfer
@@ -932,10 +930,16 @@ export function createStockWorkspace({
     const disabledCfg = `<label class="tpv-check" title="Reponer mercancía no activa estos artículos para la venta."><input type="checkbox" data-stock-disabled aria-describedby="stock-disabled-hint" ${includeDisabled ? 'checked' : ''} ${busy ? 'disabled' : ''}> Incluir artículos deshabilitados</label><span id="stock-disabled-hint" class="sr-only">Reponer mercancía no activa estos artículos para la venta.</span>`;
     const sp = readSoundPrefs();
     const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><div class="tpv-stock-sound-vol"><div class="tpv-stock-sound-vol-head"><span>Volumen</span><output data-stock-sound-vol-out>${sp.volume} %</output></div><input type="range" min="0" max="100" step="5" value="${sp.volume}" aria-label="Volumen del pitido" data-stock-sound-volume></div><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
+    return `<details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista, orden, deshabilitados y sonido">⚙</summary><div>${view}${sortCfg}${disabledCfg}${soundCfg}</div></details>`;
+  }
+
+  function catalogueControlsHtml({ forTransfer = false } = {}) {
+    const selectedCategory = categories.find(c => c.id === categoryId);
+    const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     return `<div class="tpv-catalogue-controls tpv-controls-compact">
       <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar o escanear EAN / ref." aria-label="Buscar o escanear artículo" value="${esc(search)}" autocomplete="off"></label>
       <label aria-label="Categoría"><select data-stock-category data-preserve-option-order aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0" data-cat-depth="0" data-cat-parent="0" data-cat-has-children="0" data-cat-name="Todas las categorías">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" data-cat-depth="${c.depth || 0}" data-cat-parent="${c.parentId || 0}" data-cat-has-children="${c.hasChildren ? '1' : '0'}" data-cat-name="${esc(c.name)}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
-      <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista, orden, deshabilitados y sonido">⚙</summary><div>${view}${sortCfg}${disabledCfg}${soundCfg}</div></details>
+      ${catalogueOptionsHtml({ forTransfer })}
       ${selectedCategory ? `<button type="button" class="btn secondary tpv-category-back" data-stock-parent-category="${parentCategory?.id || 0}" aria-label="← ${esc(parentCategory?.name || 'Todas las categorías')}" title="Volver a ${esc(parentCategory?.name || 'Todas las categorías')}">←</button>` : ''}
     </div>`;
   }
@@ -1158,9 +1162,9 @@ export function createStockWorkspace({
     } else if (!stores.length) {
       body = `<section class="tpv-activation" aria-busy="${busy}"><header class="tpv-entry-heading"><div><span class="tpv-entry-eyebrow">GESTIÓN DE STOCK</span><h3>${busy ? 'Cargando Stock…' : 'Stock'}</h3></div></header>${busy ? '<p class="tpv-entry-loading" role="status">Consultando tiendas y catálogo…</p>' : '<p class="note" role="status">No hay tiendas conectadas disponibles.</p>'}</section>`;
     } else if (tab === 'inventory') {
-      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, canCreate: canCreateProduct() && !!onNewProduct, gunMatches });
+      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, canCreate: canCreateProduct() && !!onNewProduct, gunMatches, optionsHtml: catalogueOptionsHtml() });
     } else if (tab === 'manage') {
-      body = manage.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true) });
+      body = manage.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), optionsHtml: catalogueOptionsHtml() });
     } else if (tab === 'transfer') {
       const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
       if (destId) ensureTransferDestIndex(selectedStoreId, destId);

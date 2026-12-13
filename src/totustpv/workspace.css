@@ -464,13 +464,17 @@
 :is(#content,main) .totus-tpv.totus-stock-module .tpv-stock-destination[data-store-tone="1"] select{background:#fef3c7!important;border-color:#d97706!important;color:#78350f!important}
 :is(#content,main) .totus-tpv.totus-stock-module .tpv-inventory-toolbar .tpv-stock-destination select{height:32px!important;min-height:32px!important;max-height:32px!important;font-size:13.5px!important;padding:0 26px 0 10px!important;min-width:130px!important;border-radius:8px!important}
 .totus-stock-module .tpv-stock-catalogue .tpv-product-list{align-content:start}
-.totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:120px!important;align-content:start!important;gap:6px!important;max-height:none!important;overflow-y:auto}
+.totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:100px!important;align-content:start!important;gap:5px!important;max-height:none!important;overflow-y:auto}
 @media(max-width:900px){.totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-catalogue-card{height:120px;min-height:120px;max-height:120px;position:relative}
-.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product{height:120px!important;min-height:120px!important;max-height:120px!important;padding:22px 6px 6px!important;gap:3px!important;grid-template-rows:42px minmax(0,1fr) auto!important;align-items:center;justify-content:space-between;overflow:hidden;box-sizing:border-box}
+.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-catalogue-card{height:100px;min-height:100px;max-height:100px;position:relative}
+.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product{height:100px!important;min-height:100px!important;max-height:100px!important;padding:19px 6px 4px!important;gap:2px!important;grid-template-rows:34px minmax(0,1fr) auto!important;align-items:center;justify-content:space-between;overflow:hidden;box-sizing:border-box}
 .totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product>span{min-height:0;max-height:100%;overflow:hidden;align-self:center}
-.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product img{width:40px!important;height:40px!important;flex-shrink:0;cursor:zoom-in}
-.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product .tpv-product-placeholder{width:40px;height:40px;margin:auto;display:grid;place-items:center}
+.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product img{width:34px!important;height:34px!important;flex-shrink:0;cursor:zoom-in}
+.totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-product .tpv-product-placeholder{width:34px;height:34px;margin:auto;display:grid;place-items:center}
+.totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-compact{grid-auto-rows:68px!important;gap:5px!important}
+.totus-stock-module .tpv-stock-catalogue .tpv-product-list.tpv-view-list{grid-auto-rows:46px!important;gap:4px!important}
+.totus-stock-module .tpv-stock-catalogue .tpv-view-list .tpv-catalogue-card>.tpv-product{padding:4px 10px!important}
+.totus-stock-module .tpv-stock-catalogue .tpv-view-list .tpv-product>:is(img,.tpv-product-placeholder){width:34px!important;height:34px!important}
 .totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-card-units{font-size:9px!important;line-height:1.1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 30px)!important;padding:1px 3px!important;background:transparent!important}
 .totus-stock-module .tpv-stock-catalogue .tpv-view-grid .tpv-transfer-dest-badge{position:absolute;top:5px;right:5px;z-index:1;max-width:calc(100% - 50px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:700;line-height:1.25;padding:1px 4px;border-radius:999px;pointer-events:none;margin:0}
 .totus-stock-module .tpv-stock-catalogue :is(.tpv-view-list,.tpv-view-compact) .tpv-transfer-dest-badge{position:static;display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:600;line-height:1.3;white-space:nowrap;flex:0 0 auto}
