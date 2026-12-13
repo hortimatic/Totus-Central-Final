@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=4cb0311182678dd1b918698eef689fa225165e87';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=4cb0311182678dd1b918698eef689fa225165e87';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=4cb0311182678dd1b918698eef689fa225165e87';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=4cb0311182678dd1b918698eef689fa225165e87';
-import {formatProductImportPrice} from './product-url-import.js?v=4cb0311182678dd1b918698eef689fa225165e87';
+import {esc} from './utils.js?v=bb4b063bd55d80a022542fe2f54f862f6d9ce3e4';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=bb4b063bd55d80a022542fe2f54f862f6d9ce3e4';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=bb4b063bd55d80a022542fe2f54f862f6d9ce3e4';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=bb4b063bd55d80a022542fe2f54f862f6d9ce3e4';
+import {formatProductImportPrice} from './product-url-import.js?v=bb4b063bd55d80a022542fe2f54f862f6d9ce3e4';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -1268,6 +1268,11 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     </form>
    </section>`;
   document.body.appendChild(root);
+  root.querySelector('[data-bubble-restore]')?.addEventListener('click',()=>{
+   setMascotHiddenLocal(threadOwner,false);
+   if(config.bubble)config.bubble.mascot_enabled=true;
+   applyMascotVisibility();
+  });
   fab=root.querySelector('[data-bubble-fab]');
   panel=root.querySelector('[data-bubble-panel]');
 
@@ -1384,13 +1389,6 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   panel.addEventListener('click',async e=>{
    resetIdleTimer();
    if(e.target.closest('[data-bubble-close]')){if(baseTab==='mascot'){const restored=normalizeAiZoneConfig({...zoneConfig,bubble:{...zoneConfig.bubble,...personalMascot()}});if(config.bubble.mascot_size!==restored.bubble.mascot_size){config.bubble.mascot_size=restored.bubble.mascot_size;root?.style.setProperty('--ai-mascot-size',config.bubble.mascot_size+'px');positionElements();}}open=false;panel.hidden=true;stopVoice();resetIdleTimer();return;}
-   if(e.target.closest('[data-bubble-restore]')){
-    const owner=threadOwner;
-    setMascotHiddenLocal(owner,false);
-    if(config.bubble)config.bubble.mascot_enabled=true;
-    applyMascotVisibility();
-    return;
-   }
    if(e.target.closest('[data-bubble-voice]')){if(activeAudio){stopVoice();showVoiceNotice('Audio detenido.');}else if(!config.bubble.voice_enabled){showVoiceNotice('Activa la voz en Ajustes de la mascota (⚙).');}return;}
    try{if(await handleBaseAction(e.target))return;}catch(error){showVoiceNotice(String(error?.message||error));return;}
    if(e.target.closest('[data-bubble-clear]')){if(!messages.length||window.confirm('¿Limpiar toda la conversación del chat?')){void editThread(null);}return;}
