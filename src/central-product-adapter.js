@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=145d7abc529854488cf72258590709dea73d7b23';
-import {createCentralStoreData} from './central-store-data.js?v=145d7abc529854488cf72258590709dea73d7b23';
-import {savedWebsiteTranslations} from './website-localization.js?v=145d7abc529854488cf72258590709dea73d7b23';
+import {productDisplayId} from './record-identifiers.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
+import {createCentralStoreData} from './central-store-data.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
+import {savedWebsiteTranslations} from './website-localization.js?v=c894d6d91f6735976388eccae05e4ffa254e22ce';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -29,6 +29,7 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
  return primary?[primary,...ids.filter(id=>id!==primary)]:ids.length?ids:['1'];
 };
  export function centralProductRecord(p){
+ if(!p.details&&(p.light_details||p.fast_details))p={...p,details:{...(p.light_details||{}),...(p.fast_details||{})}};
  const raw=p.details?.sourceData||{},c=centralDefaultCatalogue(p,raw),ids=languages(p,raw),primary=String(p.details?.primaryLanguageId||raw.__i18n?.primaryLanguageId||raw.name?.[0]?.id||ids[0]);
  const aliases={name:null,meta_title:'metaTitle',meta_description:'metaDescription',meta_keywords:'metaKeywords',link_rewrite:'slug',description:'description',description_short:'descriptionShort',available_now:null,available_later:null,delivery_in_stock:null,delivery_out_stock:null};
  const localized=Object.fromEntries(Object.entries(aliases).map(([field,alias])=>{const original=savedWebsiteTranslations(raw,field);const entries=Array.isArray(original)?original.map(row=>({...row})):ids.map(id=>({id,value:id===primary?raw[field]??'':''}));const value=field==='name'?p.name:alias?p.details?.[alias]:undefined;if(value!==undefined){const index=entries.findIndex(row=>String(row.id??row.language_id)===primary);if(index>=0)entries[index]={...entries[index],value};}return [field,entries];}));
@@ -102,7 +103,7 @@ export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
  const rpcMissing=err=>/does not exist|no existe|unknown rpc|not implemented|42883|PGRST202/i.test(String(err?.message||err||''));
  const validateCatalogue=(store,owner,result)=>{
   if(actor()!==owner||result?.storeId!==store||!Array.isArray(result.items))throw Error('La sesión o la tienda cambió durante la consulta.');
-  const seen=new Set();for(const p of result.items){if(p.store_id!==store||seen.has(p.id)||!Array.isArray(p.variants)||!Array.isArray(p.catalogue))throw Error('Catálogo de otra tienda o incompleto.');seen.add(p.id);}
+  const seen=new Set();for(const p of result.items){if(p.store_id!==store||seen.has(p.id)||!Array.isArray(p.variants)||!Array.isArray(p.catalogue))throw Error('Catálogo de otra tienda o incompleto.');if(!p.details&&(p.light_details||p.fast_details)){p.details={...(p.light_details||{}),...(p.fast_details||{})};delete p.light_details;delete p.fast_details;}seen.add(p.id);}
   return result.items.filter(product=>product.details?.retiredFromCatalogue!==true&&product.details?.webDeleted!==true);
  };
  const fetchCatalogue=(store,owner)=>rpc('totus_central_product_catalogue_fast',{p_store:store}).then(res=>validateCatalogue(store,owner,res));
