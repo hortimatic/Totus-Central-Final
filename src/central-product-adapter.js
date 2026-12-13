@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
-import {createCentralStoreData} from './central-store-data.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
-import {savedWebsiteTranslations} from './website-localization.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {productDisplayId} from './record-identifiers.js?v=58a36e98dcc31a972b8961e055512e5412394979';
+import {createCentralStoreData} from './central-store-data.js?v=58a36e98dcc31a972b8961e055512e5412394979';
+import {savedWebsiteTranslations} from './website-localization.js?v=58a36e98dcc31a972b8961e055512e5412394979';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));
@@ -60,7 +60,7 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
 }
 // The legacy product view and Central's TPV consume the same persistent records.
 // No PrestaShop request is made here; connection status never gates a local read.
-const CACHE_MAX_AGE_MS=24*60*60*1000,CACHE_REVALIDATE_MS=60*1000;
+const CACHE_MAX_AGE_MS=24*60*60*1000,CACHE_REVALIDATE_MS=5*60*1000,CONTEXT_CACHE_TTL_MS=180*1000;
 function openCatalogueDb(){
  if(typeof indexedDB==='undefined')return Promise.resolve(null);
  return new Promise(resolve=>{
@@ -107,9 +107,9 @@ async function idbDel(keys){
  }catch{}finally{try{db.close();}catch{}}
 }
 export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
- const data=createCentralStoreData({rpc,actor}),catalogues=new Map(),resources=new Map(),projections=new Map(),metas=new Map();let choices=[],contextOwner=null;
+ const data=createCentralStoreData({rpc,actor}),catalogues=new Map(),resources=new Map(),projections=new Map(),metas=new Map();let choices=[],contextOwner=null,contextLoadedAt=0;
  const auxiliaryKinds=new Set(['languages','categories','combinations','product_options','product_option_values','product_features','product_feature_values','tags','tax_rule_groups','tax_rules','taxes','countries']);
- async function context(){const owner=actor();if(owner!==contextOwner){choices=[];catalogues.clear();resources.clear();projections.clear();metas.clear();contextOwner=null;}const next=await data.stores();choices=next;contextOwner=owner;for(const key of catalogues.keys())if(!choices.some(s=>s.id===key))catalogues.delete(key);for(const key of metas.keys())if(!choices.some(s=>s.id===key))metas.delete(key);for(const cache of [resources,projections])for(const key of cache.keys())if(!choices.some(s=>key.startsWith(s.id+'|')))cache.delete(key);return {stores:clone(choices)};}
+ async function context({fresh=true}={}){const owner=actor();if(owner!==contextOwner){choices=[];catalogues.clear();resources.clear();projections.clear();metas.clear();contextOwner=null;contextLoadedAt=0;}if(!fresh&&choices.length&&contextOwner===owner&&(Date.now()-contextLoadedAt)<CONTEXT_CACHE_TTL_MS)return {stores:clone(choices)};const next=await data.stores();choices=next;contextOwner=owner;contextLoadedAt=Date.now();for(const key of catalogues.keys())if(!choices.some(s=>s.id===key))catalogues.delete(key);for(const key of metas.keys())if(!choices.some(s=>s.id===key))metas.delete(key);for(const cache of [resources,projections])for(const key of cache.keys())if(!choices.some(s=>key.startsWith(s.id+'|')))cache.delete(key);return {stores:clone(choices)};}
  function ensure(store){if(!contextOwner||contextOwner!==actor()||!choices.some(s=>s.id===store))throw Error('La tienda ya no está disponible. Actualiza la selección.');}
  const rpcMissing=err=>/does not exist|no existe|unknown rpc|not implemented|42883|PGRST202/i.test(String(err?.message||err||''));
  const validateCatalogue=(store,owner,result)=>{
@@ -306,6 +306,6 @@ export function createCentralProductAdapter({rpc,actor,fastCatalogue=false}){
   }
   return true;
  }
- function invalidate(store){const owner=actor();if(store){catalogues.delete(store);metas.delete(store);if(fastCatalogue&&owner)void idbDel(['cat:'+owner+':'+store,'meta:'+owner+':'+store]);for(const cache of [resources,projections])for(const key of cache.keys())if(key.startsWith(store+'|'))cache.delete(key);}else{catalogues.clear();metas.clear();if(fastCatalogue)void idbDel(null);resources.clear();projections.clear();}data.invalidate();}
+ function invalidate(store){const owner=actor();if(store){catalogues.delete(store);metas.delete(store);if(fastCatalogue&&owner)void idbDel(['cat:'+owner+':'+store,'meta:'+owner+':'+store]);for(const cache of [resources,projections])for(const key of cache.keys())if(key.startsWith(store+'|'))cache.delete(key);}else{contextLoadedAt=0;catalogues.clear();metas.clear();if(fastCatalogue)void idbDel(null);resources.clear();projections.clear();}data.invalidate();}
  return {context,catalogue,workspaceMeta,product,directory,auxiliary,associations,read,upsertProduct,invalidate,get stores(){return clone(choices);}};
 }
