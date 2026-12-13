@@ -1,5 +1,5 @@
-import {positionColumnPanel} from './column-settings.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {standardizeColumnPanels} from './column-settings.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {positionColumnPanel} from './column-settings.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {standardizeColumnPanels} from './column-settings.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
 // Preserve the select as the form's source of truth; stage multi-selection
 // inside one keyboard-accessible dialog before dispatching the form change.
 const fold=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
@@ -12,9 +12,16 @@ export function enhanceProductSelects(root){
  document.addEventListener('pointerdown',event=>{if(!event.target?.closest?.('.prd-columns,.prd-row-menu,.prd-select-dialog'))closeMenus();},{capture:true,signal:controller.signal});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'||['PageDown','PageUp','Home','End'].includes(event.key)&&!event.target?.matches?.('input,textarea,select'))closeMenus();},{signal:controller.signal});
  window.addEventListener('resize',closeMenus,{signal:controller.signal});
- for(const menu of root.querySelectorAll('.prd-columns,.prd-row-menu')){
-  menu.addEventListener('toggle',()=>{if(!root.contains(menu))return;if(!menu.open){const panel=menu.querySelector(':scope>div');if(panel?.matches(':popover-open'))panel.hidePopover();return;}for(const other of root.querySelectorAll('.prd-columns[open],.prd-row-menu[open]'))if(other!==menu)other.open=false;const panel=menu.querySelector(':scope>div'),anchor=menu.querySelector('summary').getBoundingClientRect();if(panel&&menu.matches('.prd-columns')){positionColumnPanel(panel,anchor);}else if(panel){const width=Math.min(220,innerWidth-24);Object.assign(panel.style,{position:'fixed',width:width+'px',left:Math.max(12,Math.min(anchor.left,innerWidth-width-12))+'px',top:Math.min(anchor.bottom+6,Math.max(12,innerHeight-Math.min(panel.scrollHeight,480)-16))+'px',right:'auto',maxHeight:'min(75dvh,480px)'});}});
- }
+ root.addEventListener('toggle',event=>{
+  const menu=event.target;
+  if(!menu?.matches?.('.prd-columns,.prd-row-menu')||!root.contains(menu))return;
+  if(!menu.open){const panel=menu.querySelector(':scope>div');if(panel?.matches(':popover-open'))panel.hidePopover();return;}
+  for(const other of root.querySelectorAll('.prd-columns[open],.prd-row-menu[open]'))if(other!==menu)other.open=false;
+  const panel=menu.querySelector(':scope>div'),anchor=menu.querySelector('summary')?.getBoundingClientRect();
+  if(!anchor)return;
+  if(panel&&menu.matches('.prd-columns')){positionColumnPanel(panel,anchor);}
+  else if(panel){const width=Math.min(220,innerWidth-24);Object.assign(panel.style,{position:'fixed',width:width+'px',left:Math.max(12,Math.min(anchor.left,innerWidth-width-12))+'px',top:Math.min(anchor.bottom+6,Math.max(12,innerHeight-Math.min(panel.scrollHeight,480)-16))+'px',right:'auto',maxHeight:'min(75dvh,480px)'});}
+ },{capture:true,signal:controller.signal});
  enhanceSearchableSelects(root);
  return ()=>controller.abort();
 }

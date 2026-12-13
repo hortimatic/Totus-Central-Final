@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {WEBSITE_CHOICES} from './website-registry.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {normalizeProductImage} from './productos-image-editor.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {validateProductDraft} from './product-import-validate.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {esc} from './utils.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {WEBSITE_CHOICES} from './website-registry.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {normalizeProductImage} from './productos-image-editor.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {validateProductDraft} from './product-import-validate.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1346,9 +1346,11 @@ function mountOdooCard(container, options = {}) {
       }
       delete state.expectedRevisionByStore[storeId];
       delete state.catalogueRevisionsByStore[storeId];
+      let savedProduct = null;
       if (savedId && typeof rpc === 'function') {
         try {
           const fresh = await rpc('totus_central_product_detail', { p_store: storeId, p_product: savedId });
+          if (fresh?.id === savedId && fresh?.store_id === storeId) savedProduct = fresh;
           if (fresh?.updated_at) state.expectedRevisionByStore[storeId] = fresh.updated_at;
           if (Array.isArray(fresh?.variants)) {
             for (let vi = 0; vi < state.variants.length; vi++) {
@@ -1362,7 +1364,7 @@ function mountOdooCard(container, options = {}) {
           }
         } catch {}
       }
-      results.push({ storeId, id: savedId, res });
+      results.push({ storeId, id: savedId, res, product: savedProduct, published: publishDraft });
     }
     return results;
   }

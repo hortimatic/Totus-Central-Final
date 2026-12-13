@@ -1,6 +1,6 @@
-import {lineAdjustment} from './line-options.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {lineName} from './line-name.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
-import {saleNote} from './sale-note.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {lineAdjustment} from './line-options.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {lineName} from './line-name.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
+import {saleNote} from './sale-note.js?v=7d9a98c84e8f81febea59a83d205a882c0421375';
 const need=ok=>{if(!ok)throw Error('TPV_BUDGET_INPUT_INVALID');};
 const positive=value=>Number.isSafeInteger(value)&&value>0&&value<=2147483647;
 function text(value,max,multiline=false){need(typeof value==='string');const s=value.replace(/\r\n?/g,'\n').trim();need(Array.from(s).length<=max&&!(multiline?/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\uD800-\uDFFF]/u:/[\u0000-\u001f\u007f\uD800-\uDFFF]/u).test(s));return s;}
