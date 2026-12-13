@@ -73,6 +73,7 @@ function supplierB2BRequest(action,supplier,request_id,options={}){
 export function createSupplierB2BGateway({rpc,probe,study}){
  return {
   accounts:()=>rpc('totus_list_supplier_b2b_accounts',{}),
+  getAccount:domain=>rpc('totus_get_supplier_b2b_account',{p_domain:domain}),
   saveAccount:args=>rpc('totus_set_supplier_b2b_account',args),
   removeAccount:domain=>rpc('totus_delete_supplier_b2b_account',{p_domain:domain}),
   listProbes:()=>rpc('totus_supplier_b2b_probe_list',{}),

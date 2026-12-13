@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=b6cce2e2acd7d21a34eaed16e13ea22f5b012eba';
-import {createSupplierB2BGateway} from './supplier-access.js?v=b6cce2e2acd7d21a34eaed16e13ea22f5b012eba';
+import {esc} from './utils.js?v=04feb92dde58c97ac11b79719c0fb08952f26d86';
+import {createSupplierB2BGateway} from './supplier-access.js?v=04feb92dde58c97ac11b79719c0fb08952f26d86';
 
 export async function mountSupplierB2B(element,{rpc,probe,active}){
  const gateway=createSupplierB2BGateway({rpc,probe});
@@ -197,20 +197,39 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
    viewingDomain=row.domain;
    const rawLabel=String(row.label||'').trim();
    const title=rawLabel&&rawLabel!==row.domain&&!rawLabel.startsWith('http')?rawLabel:row.domain;
-   const hasUser=row.has_username===undefined?true:Boolean(row.has_username);
-   const hasPass=row.has_password===undefined?true:Boolean(row.has_password);
    const updatedTxt=row.updated_at?new Date(row.updated_at).toLocaleString('es-ES'):'—';
    if(viewTitle)viewTitle.textContent=title;
    if(viewBody){
-    viewBody.innerHTML=''
-     +'<div><strong>Dominio:</strong> '+esc(row.domain)+'</div>'
-     +'<div><strong>URL de acceso:</strong> '+(row.login_url?'<a href="'+esc(row.login_url)+'" target="_blank" rel="noopener noreferrer">'+esc(row.login_url)+' ↗</a>':'—')+'</div>'
-     +'<div><strong>Usuario en Vault:</strong> '+(hasUser?'<span style="color:#047857;font-weight:600">✓ Guardado cifrado en Vault</span>':'<span style="color:#b45309">No guardado</span>')+'</div>'
-     +'<div><strong>Contraseña en Vault:</strong> '+(hasPass?'<span style="color:#047857;font-weight:600">✓ Guardada cifrada en Vault (••••••••)</span>':'<span style="color:#b45309">No guardada</span>')+'</div>'
-     +'<div class="small muted">Por seguridad, las credenciales cifradas en Vault nunca se envían en claro al navegador.</div>'
-     +'<div class="small muted"><strong>Actualizado:</strong> '+esc(updatedTxt)+'</div>';
+    viewBody.innerHTML='<div class="small muted">Cargando credenciales desde Vault…</div>';
    }
    viewDialog.showModal?.();
+   void (async()=>{
+    try{
+     const detail=await gateway.getAccount(row.domain);
+     if(!active()||viewingDomain!==row.domain||!viewBody)return;
+     const u=String(detail?.username||'');
+     const p=String(detail?.password||'');
+     viewBody.innerHTML=''
+      +'<div><strong>Dominio:</strong> '+esc(row.domain)+'</div>'
+      +'<div><strong>URL de acceso:</strong> '+(row.login_url?'<a href="'+esc(row.login_url)+'" target="_blank" rel="noopener noreferrer">'+esc(row.login_url)+' ↗</a>':'—')+'</div>'
+      +'<div><strong>Usuario o email:</strong> '+(u?'<code>'+esc(u)+'</code>':'<span style="color:#b45309">No guardado</span>')+'</div>'
+      +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>Contraseña:</strong> '+(p?'<code data-b2b-view-pass data-secret="'+esc(p)+'" data-shown="0">••••••••</code><button type="button" class="btn secondary" data-b2b-view-toggle style="min-height:26px;padding:2px 8px;font-size:11.5px">👁 Mostrar</button>':'<span style="color:#b45309">No guardada</span>')+'</div>'
+      +'<div class="small muted"><strong>Actualizado:</strong> '+esc(updatedTxt)+'</div>';
+    }catch(err){
+     if(active()&&viewingDomain===row.domain&&viewBody){
+      viewBody.innerHTML='<div style="color:#b91c1c">'+esc(err?.message||'No se pudieron leer las credenciales.')+'</div>';
+     }
+    }
+   })();
+   return;
+  }
+  if(button.hasAttribute('data-b2b-view-toggle')){
+   const el=viewBody?.querySelector('[data-b2b-view-pass]');
+   if(!el)return;
+   const shown=el.getAttribute('data-shown')==='1';
+   el.textContent=shown?'••••••••':(el.getAttribute('data-secret')||'');
+   el.setAttribute('data-shown',shown?'0':'1');
+   button.textContent=shown?'👁 Mostrar':'👁 Ocultar';
    return;
   }
   if(button.hasAttribute('data-b2b-view-close')){
@@ -238,7 +257,20 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
    form.elements.password.value='';
    setPasswordVisible(false);
    syncFormMode();
-   accountStatus.textContent='Editando '+row.domain+' (deja usuario/contraseña vacíos para conservar los guardados).';
+   accountStatus.textContent='Cargando credenciales de '+row.domain+'…';
+   void (async()=>{
+    try{
+     const detail=await gateway.getAccount(row.domain);
+     if(!active()||editingDomain!==row.domain)return;
+     form.elements.username.value=String(detail?.username||'');
+     form.elements.password.value=String(detail?.password||'');
+     accountStatus.textContent='Editando '+row.domain+'.';
+    }catch(err){
+     if(active()&&editingDomain===row.domain){
+      accountStatus.textContent=err?.message||'Editando '+row.domain+' (deja usuario/contraseña vacíos para conservar los guardados).';
+     }
+    }
+   })();
    form.elements.login.focus?.();
    return;
   }
