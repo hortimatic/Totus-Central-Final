@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=81fb65446bef8934dcc76780adcddb59a8d19ba7';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=19645de5c96872e17219a887da362822df02bee9';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
@@ -210,7 +210,32 @@ export function parseManualImpacts(input) {
  * @param {Record<string,number>|null} input.familyImpacts  impactos agregados de la familia en el catálogo
  * @param {Record<string,number>|null} input.aiImpacts  solo informativo: nunca fija dinero
  */
-export function buildPricePlan({ taxPct, groups = [], observedCombinations = null, requireObservedCombinations = false, reference = null, hints = {}, supplier = {}, familyImpacts = null, aiImpacts = null } = {}) {
+export function isTenMlEliquid(productContext = {}) {
+  const title = String(productContext?.name || productContext?.title || '').trim();
+  const cat = String(productContext?.category || '').trim();
+  const desc = String(productContext?.description || '').trim();
+  const primary = `${title} ${cat}`.trim();
+  const full = `${primary} ${desc}`.trim();
+  if (!full) return false;
+  if (/\b(?:longfill|pod\s*kit|kit\s*pod|resistencia|coil|cartucho|bater[ií]a|cargador|atomizador|claromizador|drip|pyrex)\b/i.test(primary)) return false;
+  if (/\b(?:base\s+(?:neutra|pg|vg|propilenglicol|glicerina)|solo\s+(?:pg|vg)|propilenglicol\s+puro|glicerina\s+(?:vegetal\s+)?pura)\b/i.test(full)) return false;
+  if (/\b\d+\s*ml\s*\/\s*\d+\s*ml\b/i.test(primary)) return false;
+  const hasOtherMlInTitle = /\b(?!10\s*ml\b)\d+\s*ml\b/i.test(title);
+  if (hasOtherMlInTitle) return false;
+  return /\b10\s*ml\b/i.test(primary) || (!/\b\d+\s*ml\b/i.test(primary) && /\b10\s*ml\b/i.test(desc));
+}
+
+export function vapingTaxGrossForNicotine(value, productContext = {}) {
+  if (!isTenMlEliquid(productContext)) return 0;
+  const raw = String(value || '').trim().toLowerCase().replace(',', '.');
+  const m = raw.match(/^(\d+(?:\.\d+)?)\s*(?:mg(?:\/ml)?)?$/);
+  if (!m) return 0;
+  const mg = Number(m[1]);
+  if (!Number.isFinite(mg) || mg < 0 || mg > 20) return 0;
+  return mg <= 15 ? 1.5 : 2;
+}
+
+export function buildPricePlan({ taxPct, groups = [], observedCombinations = null, requireObservedCombinations = false, reference = null, hints = {}, supplier = {}, familyImpacts = null, aiImpacts = null, productContext = null } = {}) {
   const tax = num(taxPct) ?? DEFAULT_TAX_PCT;
   const errors = [];
   const warnings = [];
@@ -250,18 +275,23 @@ export function buildPricePlan({ taxPct, groups = [], observedCombinations = nul
   if (truncated) errors.push({ code: 'too_many_combinations', message: `Salen ${total} combinaciones y se han incorporado ${combos.length}.` });
 
   const cleanImpact=v=>{const n=num(v);return n!==null&&Math.abs(n)>=0.01?round(n):0;};
+  const taxCtx = productContext || (reference?.name ? { name: reference.name } : {});
   const impactFor = (group, value) => {
     const k = impactKey(group, value);
     if (k in manual.byKey) return { amount: manual.byKey[k], source: 'usuario' };
     const c = canonValue(value);
     if (c in manual.byValue) return { amount: manual.byValue[c], source: 'usuario' };
     if (family && k in family.impacts) { const amt=cleanImpact(family.impacts[k]); if (amt!==0) return { amount: amt, source: 'catálogo' }; }
+    if (isNicotineGroup(group)) {
+      const grossTax = vapingTaxGrossForNicotine(value, taxCtx);
+      if (grossTax > 0) return { amount: round(netFromGross(grossTax, tax)), source: 'impuesto vapeo 10 ml' };
+    }
     return { amount: 0, source: 'sin impacto' };
   };
   const rows = combos.map(attrs => {
     const observed=observedImpacts.get(combinationKey(attrs));
     const manualOverride=Object.entries(attrs).some(([g,v])=>impactKey(g,v) in manual.byKey||canonValue(v) in manual.byValue);
-    if(observed!==undefined&&!manualOverride){const cleanObs=cleanImpact(observed);return {attributes:attrs,impactNet:cleanObs,impactParts:[{value:Object.values(attrs).join(' · '),amount:cleanObs,source:'proveedor'}]};}
+    if(observed!==undefined&&!manualOverride){const cleanObs=cleanImpact(observed);if(cleanObs!==0)return {attributes:attrs,impactNet:cleanObs,impactParts:[{value:Object.values(attrs).join(' · '),amount:cleanObs,source:'proveedor'}]};}
     const parts = Object.entries(attrs).map(([g, v]) => ({ group: g, value: v, ...impactFor(g, v) }));
     return { attributes: attrs, impactNet: round(parts.reduce((s, p) => s + p.amount, 0)), impactParts: parts };
   });
