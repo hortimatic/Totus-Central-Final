@@ -1,8 +1,8 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
+import {localCategories,categoryFilterIds} from './local-categories.js?v=b7861e2a9bb67f43d05e6a57d8a389bf1069ea4a';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=b7861e2a9bb67f43d05e6a57d8a389bf1069ea4a';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=09106f41080d3d5336dce24bf43f397b628ad591';
+import {catalogueSearchFields} from './search-preferences.js?v=b7861e2a9bb67f43d05e6a57d8a389bf1069ea4a';
+import {createCentralCatalogueStore} from './offline-source-store.js?v=b7861e2a9bb67f43d05e6a57d8a389bf1069ea4a';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
@@ -126,7 +126,15 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
   guard();need(station().id===drawer.id,'La caja ha cambiado durante la consulta.');
   if(cached?.items&&!force){
    catalogueSnapshots.set(cacheKey,cached);
-   if(!cached.checkedAt||(Date.now()-cached.checkedAt)>=15000)void syncCatalogueSnapshot(drawer,cacheKey,cached,device).catch(()=>{});
+   if(!cached.checkedAt||(Date.now()-cached.checkedAt)>=15000){
+    try{
+     const updated=await Promise.race([
+      syncCatalogueSnapshot(drawer,cacheKey,cached,device),
+      new Promise(resolve=>setTimeout(()=>resolve(null),4000))
+     ]);
+     if(Array.isArray(updated))return updated;
+    }catch{}
+   }
    return cached.items;
   }
   const items=await syncCatalogueSnapshot(drawer,cacheKey,cached,device);
