@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8';
-import { createStockManagePanel } from './stock-manage-panel.js?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8';
-import {tablePagination} from './table-pagination.js?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8';
-import { moneyCents } from './utils.js?v=f265d76b94419f3c94e09a347546d6ab3c0ee9b8';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
+import { createStockManagePanel } from './stock-manage-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
+import {tablePagination} from './table-pagination.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
+import { moneyCents } from './utils.js?v=fefa63bce6f477a924926706b2b8da79ec555659';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -223,6 +223,88 @@ export function createStockWorkspace({
     advanceDestinationReceipt: (storeId, id) => callStock({ action: 'stock-receipt-step', storeId, operationId: id }),
     onCopyProduct
   });
+
+  const transferDestLookupCache = new Map();
+  const transferLinksCache = new Map();
+  const transferLookupLoading = new Set();
+  const foldTransfer = v => String(v || '').normalize('NFKC').trim().toLocaleLowerCase('es');
+
+  function ensureTransferDestIndex(originId, destId) {
+    if (!originId || !destId || originId === destId) return;
+    const needDest = !transferDestLookupCache.has(destId);
+    const needLinks = !transferLinksCache.has(originId);
+    if (!needDest && !needLinks) return;
+    const loadKey = `${originId}|${destId}`;
+    if (transferLookupLoading.has(loadKey)) return;
+    transferLookupLoading.add(loadKey);
+    const run = generation;
+    void Promise.all([
+      needDest ? callRpc('totus_store_products_lookup', { p_store: destId }).catch(() => null) : Promise.resolve(null),
+      needLinks ? callRpc('totus_store_product_links_list', { p_store: originId }).catch(() => null) : Promise.resolve(null)
+    ]).then(([lookup, links]) => {
+      if (Array.isArray(lookup?.items)) {
+        const byId = new Map(), byRef = new Map(), byEan = new Map(), byName = new Map();
+        for (const item of lookup.items) {
+          byId.set(String(item.id), item);
+          const ref = foldTransfer(item.reference);
+          if (ref && !byRef.has(ref)) byRef.set(ref, item);
+          const ean = foldTransfer(item.ean13);
+          if (ean && ean !== '0' && !byEan.has(ean)) byEan.set(ean, item);
+          const name = foldTransfer(item.name);
+          if (name && !byName.has(name)) byName.set(name, item);
+        }
+        transferDestLookupCache.set(destId, { byId, byRef, byEan, byName });
+      }
+      if (Array.isArray(links)) {
+        transferLinksCache.set(originId, links);
+      }
+      if (run === generation && tab === 'transfer' && host?.isConnected) {
+        const active = document.activeElement;
+        if (!host.contains(active) || !active.matches('input,select,textarea')) render();
+      }
+    }).finally(() => {
+      transferLookupLoading.delete(loadKey);
+    });
+  }
+
+  function transferDestMatchInfo(originProduct) {
+    const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
+    if (!destId || destId === selectedStoreId) return { state: 'missing', text: 'Sin destino', title: '' };
+    const destStoreName = stores.find(s => s.id === destId)?.name || 'destino';
+    const destIdx = transferDestLookupCache.get(destId);
+    if (!destIdx) {
+      ensureTransferDestIndex(selectedStoreId, destId);
+      return { state: 'checking', text: 'Comprobando…', title: `Consultando catálogo de ${destStoreName}` };
+    }
+    const links = transferLinksCache.get(selectedStoreId) || [];
+    if (originProduct.productId) {
+      for (const l of links) {
+        let targetId = null;
+        if (l.sourceStoreId === selectedStoreId && String(l.sourceProductId) === String(originProduct.productId) && l.targetStoreId === destId) targetId = l.targetProductId;
+        else if (l.targetStoreId === selectedStoreId && String(l.targetProductId) === String(originProduct.productId) && l.sourceStoreId === destId) targetId = l.sourceProductId;
+        if (targetId) {
+          const item = destIdx.byId.get(String(targetId));
+          return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (vinculado): ${item?.name || targetId}` };
+        }
+      }
+    }
+    const ref = foldTransfer(originProduct.reference);
+    if (ref && destIdx.byRef.has(ref)) {
+      const item = destIdx.byRef.get(ref);
+      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (misma ref.): ${item.name || ref}` };
+    }
+    const ean = foldTransfer(originProduct.ean13);
+    if (ean && ean !== '0' && destIdx.byEan.has(ean)) {
+      const item = destIdx.byEan.get(ean);
+      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (mismo EAN): ${item.name || ean}` };
+    }
+    const name = foldTransfer(originProduct.name);
+    if (name && destIdx.byName.has(name)) {
+      const item = destIdx.byName.get(name);
+      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (mismo nombre): ${item.name}` };
+    }
+    return { state: 'missing', text: 'Sin semejante', title: `No existe en ${destStoreName}` };
+  }
 
   function inferVatRate(item) {
     const explicit = Number(item?.tax_rate ?? item?.vat_rate);
@@ -902,7 +984,9 @@ export function createStockWorkspace({
     } else if (tab === 'manage') {
       body = manage.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true) });
     } else if (tab === 'transfer') {
-      body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true) });
+      const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
+      if (destId) ensureTransferDestIndex(selectedStoreId, destId);
+      body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true), destMatchInfo: transferDestMatchInfo });
     } else {
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
@@ -1281,8 +1365,14 @@ export function createStockWorkspace({
     if (t.matches('[data-mgr-mvt-kind]')) { manage.setMovementFilter(t.value); render(); return; }
     if (t.matches('[data-transfer-dest]')) {
       transfer.setDestStore(t.value);
+      ensureTransferDestIndex(selectedStoreId, t.value);
       render();
       void transfer.recheckAll().then(render).catch(() => {});
+      return;
+    }
+    if (t.matches('[data-transfer-dest-filter]')) {
+      transfer.setDestFilter(t.value);
+      render();
       return;
     }
   }

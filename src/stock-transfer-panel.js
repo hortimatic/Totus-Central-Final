@@ -14,15 +14,21 @@ export function createStockTransferPanel({
   onCopyProduct = null
 }) {
   let destStoreId = '';
+  let destFilter = '';
   let lines = []; // { id, origin, quantity, destStatus: 'checking'|'matched'|'missing'|'error', destItem: null, destError: '', done: false }
   let running = false;
   let resultSummary = '';
 
   function reset(nextDestStoreId = '') {
     destStoreId = nextDestStoreId;
+    destFilter = '';
     lines = [];
     running = false;
     resultSummary = '';
+  }
+
+  function setDestFilter(val = '') {
+    destFilter = ['matched', 'missing'].includes(val) ? val : '';
   }
 
   function setDestStore(id) {
@@ -190,9 +196,13 @@ export function createStockTransferPanel({
     }
   }
 
-  function html({ stores = [], originStoreId = '', products = [], search = '', categories = [], categoryId = 0, pagerHtml = '' } = {}) {
+  function html({ stores = [], originStoreId = '', products = [], search = '', categories = [], categoryId = 0, pagerHtml = '', destMatchInfo = null } = {}) {
     const destChoices = stores.filter(s => s.id !== originStoreId);
     if (!destStoreId || destStoreId === originStoreId) destStoreId = destChoices[0]?.id || '';
+    const destStoreName = stores.find(s => s.id === destStoreId)?.name || 'destino';
+    const visibleProducts = destFilter && typeof destMatchInfo === 'function'
+      ? products.filter(p => destMatchInfo(p).state === destFilter)
+      : products;
     const allMatched = lines.length > 0 && lines.every(l => l.destStatus === 'matched');
     return `<section class="card card-pad tpv-stock tpv-stock-screen">
       <header class="tpv-screen-heading">
@@ -212,16 +222,32 @@ export function createStockTransferPanel({
           <div class="tpv-catalogue-controls tpv-controls-compact">
             <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar en tienda origen…" aria-label="Buscar en tienda origen"></label>
             <label aria-label="Categoría"><select data-stock-category data-preserve-option-order>${categories.length ? `<option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}` : '<option value="0">Todas las categorías</option>'}</select></label>
+            <label aria-label="Existencia en destino"><select data-transfer-dest-filter data-preserve-option-order>
+              <option value="" ${destFilter === '' ? 'selected' : ''}>Todas (${esc(destStoreName)})</option>
+              <option value="matched" ${destFilter === 'matched' ? 'selected' : ''}>En ${esc(destStoreName)}</option>
+              <option value="missing" ${destFilter === 'missing' ? 'selected' : ''}>Sin semejante</option>
+            </select></label>
           </div>
           <div class="tpv-product-list tpv-view-list">
-            ${products.map(p => `<article class="tpv-catalogue-card">
+            ${visibleProducts.map(p => {
+              const match = typeof destMatchInfo === 'function' ? destMatchInfo(p) : null;
+              const badgeStyle = match?.state === 'matched'
+                ? 'background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;'
+                : match?.state === 'missing'
+                  ? 'background:#fffbeb;color:#b45309;border:1px solid #fde68a;'
+                  : 'background:#f8fafc;color:#64748b;border:1px solid #e2e8f0;';
+              const badgeHtml = match
+                ? `<small class="tpv-transfer-dest-badge" data-state="${esc(match.state)}" title="${esc(match.title || match.text)}" style="display:inline-flex;align-items:center;gap:4px;margin-top:3px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;line-height:1.35;width:fit-content;${badgeStyle}">${esc(match.text)}</small>`
+                : '';
+              return `<article class="tpv-catalogue-card">
               <button type="button" class="tpv-product" data-transfer-pick="${esc(p.id)}" ${!canEdit() ? 'disabled' : ''}>
                 <small class="tpv-card-units">${p.chooseVariant ? 'Variantes' : `uds: ${esc(p.stock)}`}</small>
                 ${p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy" decoding="async" width="44" height="44" referrerpolicy="no-referrer">` : placeholderIcon}
-                <span><strong>${esc(p.name)}</strong></span>
+                <span><strong>${esc(p.name)}</strong>${badgeHtml}</span>
                 <b>${esc(p.reference || '')}</b>
               </button>
-            </article>`).join('') || '<p class="tpv-empty">No hay artículos con esa búsqueda.</p>'}
+            </article>`;
+            }).join('') || `<p class="tpv-empty">${destFilter && products.length ? 'Ningún producto de esta página coincide con el filtro de destino. Cambia de página o limpia el filtro.' : 'No hay artículos con esa búsqueda.'}</p>`}
           </div>
           ${pagerHtml}
         </section>
@@ -257,6 +283,7 @@ export function createStockTransferPanel({
   return {
     reset,
     setDestStore,
+    setDestFilter,
     getDestStoreId: () => destStoreId,
     add,
     recheckAll,
