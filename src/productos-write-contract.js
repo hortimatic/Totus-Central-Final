@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=36c9b4eca942bc3bca14e27e795808e5683ed929';
+import {websiteKey} from './website-registry.js?v=1bd20e2eae2f2c2120cdc18ed51ad1dcf73bebaf';
 // Productos / PrestaShop 1.7: restrictive write contract.
 // Never accept XML, URLs, arbitrary paths, numeric relationships or shop IDs from the client.
 // The source XML comes exclusively from a freshly validated server-side GET.
