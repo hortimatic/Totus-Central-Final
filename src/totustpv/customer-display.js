@@ -1,4 +1,4 @@
-import {moneyCents as money} from '../utils.js?v=faa5cc439c294ebfe5970cc8ae602ef21aa00637';
+import {moneyCents as money} from '../utils.js?v=145d7abc529854488cf72258590709dea73d7b23';
 const clean=(value,max=160)=>typeof value==='string'?value.replace(/[\x00-\x1f\x7f]/g,' ').trim().slice(0,max):'';
 const amount=value=>Number.isSafeInteger(value)&&value>=0&&value<=1000000000000?value:null;
 export const CUSTOMER_DISPLAY_DEFAULTS=Object.freeze({enabled:false,showPrices:true,showCustomer:false,color:'#1773c9',fontSize:23});

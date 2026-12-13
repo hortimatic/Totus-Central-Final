@@ -1,4 +1,4 @@
-import {productPurchaseAmounts} from '../productos-tax.js?v=faa5cc439c294ebfe5970cc8ae602ef21aa00637';
+import {productPurchaseAmounts} from '../productos-tax.js?v=145d7abc529854488cf72258590709dea73d7b23';
 // Same purchase basis as Products. Profit is per unit before other business expenses.
 export function productInformationAmounts(value){
  const numeric=v=>v===null||v===undefined||String(v).trim()===''?null:Number(v);

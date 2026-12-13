@@ -1,8 +1,10 @@
-import {productDisplayId} from './record-identifiers.js?v=faa5cc439c294ebfe5970cc8ae602ef21aa00637';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=faa5cc439c294ebfe5970cc8ae602ef21aa00637';
-import {textValue,associationIds} from './productos-core.js?v=faa5cc439c294ebfe5970cc8ae602ef21aa00637';
-import {csvCell} from './utils.js?v=faa5cc439c294ebfe5970cc8ae602ef21aa00637';
-import {compareTableValues} from './table-sort.js?v=faa5cc439c294ebfe5970cc8ae602ef21aa00637';
+import {productDisplayId} from './record-identifiers.js?v=145d7abc529854488cf72258590709dea73d7b23';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=145d7abc529854488cf72258590709dea73d7b23';
+import {textValue,associationIds} from './productos-core.js?v=145d7abc529854488cf72258590709dea73d7b23';
+import {csvCell} from './utils.js?v=145d7abc529854488cf72258590709dea73d7b23';
+import {tableSortValue} from './table-sort.js?v=145d7abc529854488cf72258590709dea73d7b23';
+const sortCollator=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
+const cmpSort=(a,b,dir)=>{if(a===null||b===null)return a===b?0:a===null?1:-1;return (typeof a==='number'&&typeof b==='number'?a-b:sortCollator.compare(String(a),String(b)))*dir;};
 export const PRODUCT_COLUMNS=Object.freeze([
  ['image','Foto'],['name','Producto'],['id','ID'],['reference','Ref.'],['ean13','EAN'],['brand','Marca'],['supplier','Proveedor'],['category','Categoría'],['store','Tienda'],['cost','Coste neto'],['costVat','Coste +IVA'],['costTotal','Coste total'],['price','PVP neto'],['gross','PVP final'],['margin','Margen %'],['marginTotal','Margen €'],['stock','Stock'],['variants','Variantes'],['active','Estado'],['weight','Peso'],['width','Ancho'],['height','Alto'],['depth','Fondo'],['date_add','Creado'],['creator','Autor'],['date_upd','Actualizado']
 ]);
@@ -53,7 +55,8 @@ export function productCatalogCsv(rows,columns,value){
 export function sortProductCatalog(rows,{field='date_add',direction='desc'}={},value=(row,key)=>row[key]){
  if(!PRODUCT_COLUMNS.some(([key])=>key===field)||field==='image')return [...rows];
  const read=row=>['date_add','date_upd'].includes(field)?textValue(row[field]):value(row,field);
- return rows.map((row,index)=>({row,index,value:read(row)})).sort((a,b)=>compareTableValues(a.value,b.value,direction)||compareTableValues(productDisplayId(a.row),productDisplayId(b.row),direction)||a.index-b.index).map(item=>item.row);
+ const dir=direction==='desc'?-1:1;
+ return rows.map((row,index)=>({row,index,value:tableSortValue(read(row)),idValue:tableSortValue(productDisplayId(row))})).sort((a,b)=>cmpSort(a.value,b.value,dir)||cmpSort(a.idValue,b.idValue,dir)||a.index-b.index).map(item=>item.row);
 }
 
 export const PRODUCT_COLUMN_MIN_WIDTH=80;
