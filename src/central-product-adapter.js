@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {createCentralStoreData} from './central-store-data.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {savedWebsiteTranslations} from './website-localization.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
+import {productDisplayId} from './record-identifiers.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {createCentralStoreData} from './central-store-data.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {savedWebsiteTranslations} from './website-localization.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
 
 const clone=value=>structuredClone(value);
 const cloneRows=list=>list.map(row=>row&&typeof row==='object'&&'__native' in row?{...clone({...row,__native:undefined}),__native:row.__native}:clone(row));

@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {moduleReads} from './module-navigation.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {readProfileDirectory} from './profile-directory.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {documentMimeType} from './file-utils.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {state} from './state.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {timedStartup} from './startup-timing.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {setRolePermissions,canUser} from './permissions.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
+import {readAccountDocumentPage} from './account-document-page.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {moduleReads} from './module-navigation.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {readProfileDirectory} from './profile-directory.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {documentMimeType} from './file-utils.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {state} from './state.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {timedStartup} from './startup-timing.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {setRolePermissions,canUser} from './permissions.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
 export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -73,8 +73,25 @@ export async function remove(table,id){
  return r.data[0];
 }
 export async function rpc(name,args={}){
- const r=await sb.rpc(name,args);assert(r,name);
  const isRead=READONLY_RPCS.test(name)||(name==='totus_local_store_workspace'&&(!args?.p_action||args.p_action==='list'))||(name==='totus_websites'&&['list','manage'].includes(args?.p_action))||(name==='totus_go_live'&&args?.p_action==='status')||(name==='totus_api_manager'&&(!args?.p_action||args.p_action==='list'));
+ let r;
+ for(let attempt=0;;attempt++){
+  try{
+   r=await sb.rpc(name,args);
+   if(r?.error&&isRead&&attempt<2&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(r.error.message||''))){
+    await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
+    continue;
+   }
+   break;
+  }catch(err){
+   if(isRead&&attempt<2&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(err?.message||err||''))){
+    await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
+    continue;
+   }
+   throw err;
+  }
+ }
+ assert(r,name);
  if(!isRead)invalidateCoreCache();
  return r.data;
 }

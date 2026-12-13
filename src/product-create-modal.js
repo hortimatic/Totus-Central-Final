@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {WEBSITE_CHOICES} from './website-registry.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {normalizeProductImage} from './productos-image-editor.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {validateProductDraft} from './product-import-validate.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=2b6670bda88b53c9b69c6ce7e2f2c78cf4687db8';
+import {esc} from './utils.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {WEBSITE_CHOICES} from './website-registry.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {normalizeProductImage} from './productos-image-editor.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {validateProductDraft} from './product-import-validate.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=cbf7df0c0d8eb0ca9878d0b1763ae577e54f5230';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -71,6 +71,7 @@ function mountOdooCard(container, options = {}) {
     initialImportUrl = '',
     onImportReview = null,
     catalogLookup = null,
+    metaLookup = null,
     onSaved = async () => {},
     onPublish = null,
     onPullNow = null,
@@ -388,9 +389,29 @@ function mountOdooCard(container, options = {}) {
   const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [], attributes: [] };
 
   async function loadStoreMeta(storeId, force = false) {
-    if (!storeId || (!force && state.metaByStore.has(storeId)) || typeof rpc !== 'function') return;
+    if (!storeId || (!force && state.metaByStore.has(storeId)) || (typeof rpc !== 'function' && typeof metaLookup !== 'function')) return;
     try {
-      const meta = await rpc('totus_central_product_workspace_meta', { p_store: storeId });
+      let meta = null;
+      if (!force && typeof metaLookup === 'function') {
+        try { meta = await metaLookup(storeId); } catch {}
+      }
+      if (!meta && typeof rpc === 'function') {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            meta = await rpc('totus_central_product_workspace_meta', { p_store: storeId });
+            break;
+          } catch (err) {
+            if (attempt < 2 && /failed to fetch|networkerror|load failed|fetch failed/i.test(String(err?.message || err || ''))) {
+              await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
+              continue;
+            }
+            if (typeof metaLookup === 'function') {
+              try { meta = await metaLookup(storeId); } catch {}
+            }
+            if (!meta) throw err;
+          }
+        }
+      }
       // Algunas tiendas devuelven el nombre en todos los idiomas de PrestaShop ([{id,value}]):
       // se usa el español (idioma 2 en Hortimatic y NewOldSmok) y, si no está, el primero con texto.
       const plainName = v => {
