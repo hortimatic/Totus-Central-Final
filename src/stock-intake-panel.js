@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=e937b1458a27cbaba42af7399b606b1c8d290487';
+import { moneyCents } from './utils.js?v=12005f5146d7ecffd22fcb211c4a74b8af4638d9';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -119,11 +119,7 @@ export function createStockIntakePanel({
     const p = row.product;
     return `<div class="tpv-stock-row"><div class="tpv-stock-item">${p.imageUrl ? `<img src="${esc(p.imageUrl)}" width="28" height="28" alt="" referrerpolicy="no-referrer">` : ''}<strong title="${esc(row.name)}">${esc(row.name)}</strong></div>
       <span>${esc(p.stock ?? '—')}</span>
-      <div style="display:inline-flex;align-items:center;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:#fff;overflow:hidden;width:74px">
-        <button type="button" data-stock-qty-step="-1" data-stock-qty-id="${esc(row.productId)}" style="width:20px;height:26px;border:0;background:transparent;font-weight:700;cursor:pointer;padding:0;flex:0 0 20px" ${row.quantity <= 1 ? 'disabled' : ''} aria-label="Restar unidad">−</button>
-        <input class="tpv-stock-inline" aria-label="Unidades recibidas · ${esc(row.name)}" data-stock-quantity="${esc(row.productId)}" type="number" min="1" max="10000" step="1" required value="${row.quantity}" style="width:32px;height:26px;border:0;border-inline:1px solid var(--line,#e2e8f0);text-align:center;font-weight:700;padding:0 1px;background:#fff;min-width:0">
-        <button type="button" data-stock-qty-step="1" data-stock-qty-id="${esc(row.productId)}" style="width:20px;height:26px;border:0;background:transparent;font-weight:700;cursor:pointer;padding:0;flex:0 0 20px" aria-label="Sumar unidad">+</button>
-      </div>
+      <input class="tpv-stock-inline" aria-label="Unidades recibidas · ${esc(row.name)}" data-stock-quantity="${esc(row.productId)}" type="number" min="1" max="10000" step="1" required value="${row.quantity}" style="width:54px;height:28px;border:1px solid var(--line,#cbd5e1);border-radius:6px;text-align:center;font-weight:600;padding:0 3px;background:#fff">
       ${editCell(row, 'ean13', 'EAN')}${canReadCost() ? editCell(row, 'wholesale_price', 'Coste sin IVA') : ''}${editCell(row, 'price', 'Venta con IVA')}
       <button class="tpv-stock-remove" type="button" data-stock-remove="${esc(row.productId)}" aria-label="Quitar ${esc(row.name)}">×</button></div>`;
   }
