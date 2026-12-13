@@ -1,8 +1,8 @@
-import {productDisplayId} from './record-identifiers.js?v=b65ff9782b7469dc4af57e6feb6ebd011de85320';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=b65ff9782b7469dc4af57e6feb6ebd011de85320';
-import {textValue,associationIds} from './productos-core.js?v=b65ff9782b7469dc4af57e6feb6ebd011de85320';
-import {csvCell} from './utils.js?v=b65ff9782b7469dc4af57e6feb6ebd011de85320';
-import {tableSortValue} from './table-sort.js?v=b65ff9782b7469dc4af57e6feb6ebd011de85320';
+import {productDisplayId} from './record-identifiers.js?v=fa88b4f79630af23241d2150d048e59bae338980';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=fa88b4f79630af23241d2150d048e59bae338980';
+import {textValue,associationIds} from './productos-core.js?v=fa88b4f79630af23241d2150d048e59bae338980';
+import {csvCell} from './utils.js?v=fa88b4f79630af23241d2150d048e59bae338980';
+import {tableSortValue} from './table-sort.js?v=fa88b4f79630af23241d2150d048e59bae338980';
 const sortCollator=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
 const cmpSort=(a,b,dir)=>{if(a===null||b===null)return a===b?0:a===null?1:-1;return (typeof a==='number'&&typeof b==='number'?a-b:sortCollator.compare(String(a),String(b)))*dir;};
 export const PRODUCT_COLUMNS=Object.freeze([
@@ -12,7 +12,7 @@ export function productColumnHeading(key){
  const lines={cost:['Coste','sin IVA'],costVat:['Coste','con IVA'],costTotal:['Coste','IVA + RE'],price:['PVP','sin IVA'],gross:['PVP','con IVA'],margin:['Margen %','sin IVA'],marginTotal:['Margen €','IVA + RE'],weight:['Peso','kg'],width:['Anchura','cm'],height:['Altura','cm'],depth:['Profundidad','cm'],date_add:['Creado','fecha · hora'],creator:['Autor','de alta'],date_upd:['Actualizado','fecha · hora']};
  return lines[key]||[PRODUCT_COLUMNS.find(c=>c[0]===key)?.[1]||key,''];
 }
-export const DEFAULT_PRODUCT_COLUMNS=Object.freeze(['image','name','id','reference','ean13','brand','category','store','cost','costVat','costTotal','price','gross','marginTotal','margin','stock','variants','active']);
+export const DEFAULT_PRODUCT_COLUMNS=Object.freeze(['image','name','active','id','reference','ean13','brand','category','store','cost','costVat','costTotal','price','gross','marginTotal','margin','stock','variants']);
 export function productColumns(value){const valid=new Set(PRODUCT_COLUMNS.map(c=>c[0]));return Array.isArray(value)&&value.includes('name')?[...new Set(value.filter(k=>valid.has(k)))]:[...DEFAULT_PRODUCT_COLUMNS];}
 export function catalogProductKey(product,fallbackStore=''){
  return (product.__store||fallbackStore)+'|'+String(product.id);
