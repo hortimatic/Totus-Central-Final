@@ -1,6 +1,6 @@
-import {moneyCents as money} from '../utils.js?v=ba614761c7862f6e4adfc4d92e915cbeb5508ec5';
-import {creditSettlement} from './credit-commercial.js?v=ba614761c7862f6e4adfc4d92e915cbeb5508ec5';
-import {referenceForTender} from './payment-reference.js?v=ba614761c7862f6e4adfc4d92e915cbeb5508ec5';
+import {moneyCents as money} from '../utils.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
+import {creditSettlement} from './credit-commercial.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
+import {referenceForTender} from './payment-reference.js?v=88ed860cd02f309ab6a877aaf3a74a1f463e77cb';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 export function collectionCents(value){if(!/^\d+(?:[.,]\d{1,2})?$/.test(String(value)))throw Error('Escribe un importe con hasta dos decimales.');const [whole,fraction='']=String(value).replace(',','.').split('.'),result=BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));if(result>999999999n)throw Error('El importe supera el máximo admitido.');return Number(result);}
