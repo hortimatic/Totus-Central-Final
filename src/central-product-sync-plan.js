@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=9b6877449b21788fad9ac14fdc9ae01ffda5c352';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -413,11 +413,12 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
    continue;
   }
   const previous=previousByUrl.get(url);
-  if(previous){
-   if(numericId(previous.id))idByUrl[url]=String(previous.id);
+  if(numericId(previous?.id)||idByUrl[url]){
+   const id=String(numericId(previous?.id)?previous.id:idByUrl[url]);
+   idByUrl[url]=id;
+   if(img?.id)idByUrl[String(img.id)]=id;
    continue;
   }
-  if(idByUrl[url])continue;
   let mime='image/png',ext='.png',base64='';
   if(url.startsWith('data:image/')){
    const comma=url.indexOf(',');if(comma<0)continue;
@@ -445,7 +446,12 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
    const ip=await invoke('prestashop_product_step_prepare',imgArgs);
    if(ip?.can_commit&&ip?.fingerprint){
     const ir=await invoke('prestashop_product_step_commit',{...imgArgs,expected_fingerprint:ip.fingerprint,confirmed:true});
-    if(numericId(ir?.record_id)){idByUrl[url]=String(ir.record_id);uploadedByUrl[url]=String(ir.record_id);uploaded++;}
+    if(numericId(ir?.record_id)){
+     const id=String(ir.record_id);
+     idByUrl[url]=id;
+     if(img?.id)idByUrl[String(img.id)]=id;
+     if(!ir.deduplicated){uploadedByUrl[url]=id;uploaded++;}
+    }
     else lastErr='La imagen '+(i+1)+' no tiene un ID nativo comprobado.';
    }else{lastErr='Cannot commit img-'+i+': '+JSON.stringify(ip);}
   }catch(err){lastErr='Stage img-'+i+' err: '+(err?.message||err);}
@@ -752,7 +758,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   // 3c. Existing image metadata (position / legend) & removed images
  const bImgList=Array.isArray(bDet.images)?bDet.images:[],dImgList=Array.isArray(d.images)?d.images:[];
  for(const bi of bImgList){
-  if(!numericId(bi?.id)||dImgList.some(di=>String(di?.id||idByUrl[di?.url]||'')===String(bi.id)))continue;
+  if(!numericId(bi?.id)||dImgList.some(di=>String(numericId(di?.id)?di.id:idByUrl[di?.url]||'')===String(bi.id)))continue;
   try{
    const rmImgArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(bi.id),existing_product:true,kind:'remove_image',step_key:'rmimg-'+String(bi.id),fields:{}};
    const rip=await invoke('prestashop_product_step_prepare',rmImgArgs);
