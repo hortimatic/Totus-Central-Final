@@ -1,8 +1,8 @@
-import {productDisplayId} from './record-identifiers.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import {textValue,associationIds} from './productos-core.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import {csvCell} from './utils.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import {tableSortValue} from './table-sort.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import {productDisplayId} from './record-identifiers.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import {textValue,associationIds} from './productos-core.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import {csvCell} from './utils.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import {tableSortValue} from './table-sort.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
 const sortCollator=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
 const cmpSort=(a,b,dir)=>{if(a===null||b===null)return a===b?0:a===null?1:-1;return (typeof a==='number'&&typeof b==='number'?a-b:sortCollator.compare(String(a),String(b)))*dir;};
 export const PRODUCT_COLUMNS=Object.freeze([

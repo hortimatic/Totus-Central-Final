@@ -2,8 +2,8 @@
  * Synthetic tickets live in a separate, per-user browser namespace. They are
  * not orders, payments, stock receipts or cash closings of the business.
  */
-import {catalogueSearchFields} from './search-preferences.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import {catalogueFilters as readCatalogueFilters} from './catalogue-preferences.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import {catalogueSearchFields} from './search-preferences.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import {catalogueFilters as readCatalogueFilters} from './catalogue-preferences.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 const integer=value=>Number.isSafeInteger(value)&&value>=0;
 const copy=value=>structuredClone(value);

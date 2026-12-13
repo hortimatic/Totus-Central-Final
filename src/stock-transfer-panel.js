@@ -427,10 +427,14 @@ export function createStockTransferPanel({
           </header>
           ${resultSummary ? `<p class="note" role="status">${esc(resultSummary)}</p>` : ''}
           <div class="tpv-stock-rows">
-            ${lines.map(l => `<div class="tpv-stock-row" style="grid-template-columns:minmax(0,1.6fr) 54px 66px minmax(150px,1.35fr) 28px">
+            ${lines.map(l => `<div class="tpv-stock-row" style="grid-template-columns:minmax(0,1.6fr) 54px 100px minmax(150px,1.35fr) 28px">
               <div class="tpv-stock-item" style="display:flex;align-items:center;gap:8px">${l.origin.imageUrl ? `<img src="${esc(l.origin.imageUrl)}" width="32" height="32" style="width:32px;height:32px;object-fit:contain;border-radius:6px;border:1px solid var(--line,#e2e8f0);background:#fff;flex-shrink:0" alt="" referrerpolicy="no-referrer">` : ''}<div style="min-width:0"><strong title="${esc(l.origin.name)}">${esc(l.origin.name)}</strong>${l.destStatus === 'matched' && l.destItem?.name ? `<small style="display:block;color:#047857;font-weight:600;margin-top:2px;white-space:normal;line-height:1.25" title="Entra en ${esc(destStoreName)} como: ${esc(l.destItem.name)}">→ ${esc(l.destItem.name)}</small>` : ''}</div></div>
               <span class="small muted">Ori: ${esc(l.origin.stock ?? '—')}</span>
-              <input class="tpv-stock-inline" type="number" min="1" max="10000" data-transfer-qty="${esc(l.id)}" value="${esc(l.quantity)}" ${running ? 'disabled' : ''} aria-label="Cantidad a transferir">
+              <div class="tpv-transfer-qty-box" style="display:inline-flex;align-items:center;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:#fff;overflow:hidden;width:96px">
+                <button type="button" data-transfer-qty-step="-1" data-transfer-qty-line="${esc(l.id)}" style="width:24px;height:28px;border:0;background:transparent;font-weight:700;cursor:pointer;padding:0" ${running || l.quantity <= 1 ? 'disabled' : ''} aria-label="Restar unidad">−</button>
+                <input class="tpv-stock-inline" type="number" min="1" max="10000" data-transfer-qty="${esc(l.id)}" value="${esc(l.quantity)}" style="width:46px;height:28px;border:0;border-inline:1px solid var(--line,#e2e8f0);text-align:center;font-weight:700;padding:0 2px;background:#fff;min-width:0" ${running ? 'disabled' : ''} aria-label="Cantidad a transferir">
+                <button type="button" data-transfer-qty-step="1" data-transfer-qty-line="${esc(l.id)}" style="width:24px;height:28px;border:0;background:transparent;font-weight:700;cursor:pointer;padding:0" ${running ? 'disabled' : ''} aria-label="Sumar unidad">+</button>
+              </div>
               <span style="display:flex;flex-wrap:wrap;align-items:center;gap:4px">
                 ${l.destStatus === 'checking' ? '<span class="small muted">Comprobando…</span>'
                   : l.destStatus === 'matched' ? `<span class="badge ok">En destino (${esc(l.destItem?.stock ?? '—')})</span><button type="button" class="btn secondary" style="padding:2px 7px;font-size:11px;min-height:24px" data-transfer-manual-open="${esc(l.id)}" ${running ? 'disabled' : ''}>Cambiar</button>`

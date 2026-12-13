@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import { createStockManagePanel } from './stock-manage-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import {tablePagination} from './table-pagination.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
-import { moneyCents } from './utils.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import { createStockManagePanel } from './stock-manage-panel.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import {tablePagination} from './table-pagination.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import { moneyCents } from './utils.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1345,6 +1345,12 @@ export function createStockWorkspace({
     }
     if (t.matches('[data-transfer-qty]')) {
       transfer.setQuantity(t.dataset.transferQty, t.value);
+      const snap = transfer.snapshot();
+      const totalEl = host?.querySelector('.tpv-stock-total > span');
+      if (totalEl) totalEl.innerHTML = `<b>${snap.length}</b> artículos · <b>${snap.reduce((n, l) => n + (Number(l.quantity) || 0), 0)}</b> unidades`;
+      const row = snap.find(l => l.id === t.dataset.transferQty);
+      const decBtn = t.previousElementSibling;
+      if (decBtn && row) decBtn.disabled = Number(row.quantity) <= 1;
       return;
     }
     if (t.matches('[data-transfer-manual-input]')) {
@@ -1540,6 +1546,16 @@ export function createStockWorkspace({
         void playStockBeep();
         notice = 'Artículo añadido a la transferencia.';
       });
+    }
+    if (btn.dataset.transferQtyStep) {
+      const lineId = btn.dataset.transferQtyLine;
+      const line = transfer.snapshot().find(l => l.id === lineId);
+      if (line) {
+        const next = Math.max(1, Math.min(10000, Number(line.quantity || 1) + Number(btn.dataset.transferQtyStep)));
+        transfer.setQuantity(lineId, next);
+        render();
+      }
+      return;
     }
     if (btn.dataset.transferRemove) { transfer.remove(btn.dataset.transferRemove); render(); return; }
     if (btn.dataset.transferManualOpen) {
