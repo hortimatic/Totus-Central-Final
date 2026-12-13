@@ -1,5 +1,5 @@
-import {creditSettings,creditDueDate} from './credit-commercial.js?v=03597b289279677cfeae5173e31fab344b44eb80';
-import {referenceForTender} from './payment-reference.js?v=03597b289279677cfeae5173e31fab344b44eb80';
+import {creditSettings,creditDueDate} from './credit-commercial.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
+import {referenceForTender} from './payment-reference.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const integer=value=>Number.isSafeInteger(value)&&value>=0&&value<=999999999;
 export function createCentralCheckout({adapter,beforeSubmit,isCurrent=()=>true,today=()=>new Date().toISOString().slice(0,10)}){

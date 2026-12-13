@@ -1,9 +1,9 @@
-import {createCommercialSetupPanel} from './commercial-setup.js?v=03597b289279677cfeae5173e31fab344b44eb80';
-import {createSensitiveSetupPanel} from './sensitive-setup.js?v=03597b289279677cfeae5173e31fab344b44eb80';
-import {createCheckoutRulesPanel} from './checkout-rules.js?v=03597b289279677cfeae5173e31fab344b44eb80';
-import {createGeneralSetup} from './general-setup.js?v=03597b289279677cfeae5173e31fab344b44eb80';
-import {cashOptions,cashOptionsFromForm,cashOptionsHtml,EURO_CASH_FACES} from './cash-counting.js?v=03597b289279677cfeae5173e31fab344b44eb80';
-import {paymentOptions,paymentSettingsFromForm,TPV_PAYMENT_NAMES} from './payment-options.js?v=03597b289279677cfeae5173e31fab344b44eb80';
+import {createCommercialSetupPanel} from './commercial-setup.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
+import {createSensitiveSetupPanel} from './sensitive-setup.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
+import {createCheckoutRulesPanel} from './checkout-rules.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
+import {createGeneralSetup} from './general-setup.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
+import {cashOptions,cashOptionsFromForm,cashOptionsHtml,EURO_CASH_FACES} from './cash-counting.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
+import {paymentOptions,paymentSettingsFromForm,TPV_PAYMENT_NAMES} from './payment-options.js?v=d7b7b43f0a27f743e77228b03aac6df9e07de0ff';
 const ids=['cash','card','bizum','transfer'],esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const info=(label,text)=>`<details class="tpv-info-help" name="tpv-settings-help"><summary aria-label="Ayuda: ${esc(label)}">i</summary><div role="note">${esc(text)}</div></details>`;
 export const CASH_SETUP_DEFAULTS=Object.freeze({assignmentView:'employee',denominations:[...EURO_CASH_FACES],hideSummary:false,payments:paymentOptions(undefined,ids),operators:[]});
