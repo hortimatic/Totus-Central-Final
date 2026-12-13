@@ -1,5 +1,5 @@
-import {sb} from './api.js?v=a9087bd09a1d43e344a5ef44138ddad360b8a1e2';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=a9087bd09a1d43e344a5ef44138ddad360b8a1e2';
+import {sb} from './api.js?v=a5a2d317ec228e952d828c842a21248300109ef3';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=a5a2d317ec228e952d828c842a21248300109ef3';
 export async function requestChatFile(action,values={}){
  const session=(await sb.auth.getSession()).data.session;
  if(!session)throw new Error('Vuelve a iniciar sesión para trabajar con los adjuntos.');
@@ -16,4 +16,4 @@ export function subscribeChat(channelId,onChange){
  channel.subscribe();
  return ()=>{sb.removeChannel(channel).catch(()=>{});};
 }
-export {createChatNotifier} from './chat-alerts.js?v=a9087bd09a1d43e344a5ef44138ddad360b8a1e2';
+export {createChatNotifier} from './chat-alerts.js?v=a5a2d317ec228e952d828c842a21248300109ef3';
