@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
+import { moneyCents } from './utils.js?v=1c06c0dc7007ae47425e0fcf18a18a2249df7f25';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -67,9 +67,11 @@ export function createStockIntakePanel({
     if (row && row.quantity >= 10000) throw Error('Una línea admite hasta 10.000 unidades.');
     if (row) {
       row.quantity++;
+      const idx = rows.indexOf(row);
+      if (idx > 0) { rows.splice(idx, 1); rows.unshift(row); }
     } else {
       if (rows.length >= 200) throw Error('Una entrada admite hasta 200 artículos distintos.');
-      rows.push({
+      rows.unshift({
         productId: product.id,
         name: product.name,
         quantity: 1,

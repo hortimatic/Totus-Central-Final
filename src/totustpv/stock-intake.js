@@ -1,6 +1,6 @@
-import {moneyCents} from '../utils.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
-import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
-import {printTpvMarkup} from './documents.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
+import {moneyCents} from '../utils.js?v=1c06c0dc7007ae47425e0fcf18a18a2249df7f25';
+import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=1c06c0dc7007ae47425e0fcf18a18a2249df7f25';
+import {printTpvMarkup} from './documents.js?v=1c06c0dc7007ae47425e0fcf18a18a2249df7f25';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel=status=>({pending:'Preparada',processing:'En curso',verified:'Verificada',uncertain:'Pendiente de recuperar',dispatched:'Consultando resultado',cancelled:'Cancelada'}[status]||status);
 export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>false,canReadCost=()=>false,saveProduct=null}){
@@ -16,7 +16,7 @@ export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>
   if(product.chooseVariant)throw Error('Elige la variante del artículo.');
   const row=rows.find(row=>row.productId===product.id);
   if(row&&row.quantity>=10000)throw Error('Una línea admite hasta 10.000 unidades.');
-  if(row)row.quantity++;else{if(rows.length>=200)throw Error('Una entrada admite hasta 200 artículos distintos.');rows.push({productId:product.id,name:product.name,quantity:1,product,expected:{ean13:String(product.ean13??product.barcode??''),wholesale_price:product.costCents??null,price:product.priceCents??null},draft:{}});}
+  if(row){row.quantity++;const idx=rows.indexOf(row);if(idx>0){rows.splice(idx,1);rows.unshift(row);}}else{if(rows.length>=200)throw Error('Una entrada admite hasta 200 artículos distintos.');rows.unshift({productId:product.id,name:product.name,quantity:1,product,expected:{ean13:String(product.ean13??product.barcode??''),wholesale_price:product.costCents??null,price:product.priceCents??null},draft:{}});}
  }
  const writable=row=>canEdit()&&canEditProduct()&&!!saveProduct&&hasProductId(row.product);
  const priceText=cents=>Number.isSafeInteger(cents)?(cents/100).toFixed(2).replace('.',','):'';

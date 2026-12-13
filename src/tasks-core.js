@@ -1,4 +1,4 @@
-import {taskReadIntent} from './assistant-read-intent.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
+import {taskReadIntent} from './assistant-read-intent.js?v=1c06c0dc7007ae47425e0fcf18a18a2249df7f25';
 
 // Dates are civil dates in Madrid; recurrence never depends on the device timezone.
 export const TASK_STATES={pending:'Pendiente',working:'En curso',done:'Completada',cancelled:'Cancelada'};
