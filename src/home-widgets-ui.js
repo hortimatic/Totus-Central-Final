@@ -1,26 +1,26 @@
-import {fieldHelp} from './components.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {productDisplayId} from './record-identifiers.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {inicio as renderHomeSources} from './pages/main.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {readPool} from './read-pool.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
+import {fieldHelp} from './components.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {productDisplayId} from './record-identifiers.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {inicio as renderHomeSources} from './pages/main.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {readPool} from './read-pool.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {nextOpeningSummary} from './home-openings-view.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {state,getFilters} from './state.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {esc,money} from './utils.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {storeConnection} from './prestashop-readonly.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {productPhoto} from './productos-catalog.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {centralProductRecord} from './central-product-adapter.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
-import {archiveAccepted} from './historical-acceptance.js?v=efd500b1fd76d269f156c27c6d0bbb90261e729a';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {nextOpeningSummary} from './home-openings-view.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {state,getFilters} from './state.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {esc,money} from './utils.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {storeConnection} from './prestashop-readonly.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {productPhoto} from './productos-catalog.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {centralProductRecord} from './central-product-adapter.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {archiveAccepted} from './historical-acceptance.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],

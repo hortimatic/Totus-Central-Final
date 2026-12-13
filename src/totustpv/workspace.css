@@ -584,4 +584,4 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
 .totus-stock-module .tpv-transfer-mini-btn{display:inline-flex;align-items:center;justify-content:center;height:24px!important;min-height:24px!important;max-height:24px!important;min-width:0!important;width:auto!important;padding:0 6px!important;margin:0!important;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:var(--panel,#fff);color:var(--ink,#1e293b);font-size:10.5px!important;font-weight:600;line-height:1!important;white-space:nowrap;cursor:pointer;flex:0 0 auto;box-sizing:border-box}
 .totus-stock-module .tpv-transfer-mini-btn:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8}
 .totus-stock-module .tpv-transfer-mini-btn:disabled{opacity:.45;cursor:not-allowed}
-.totus-stock-module .tpv-transfer-mini-btn.is-icon{width:24px!important;padding:0!important;font-size:12px!important}
+.totus-stock-module .tpv-transfer-mini-btn.is-icon{width:48px!important;padding:0!important;font-size:13px!important}
