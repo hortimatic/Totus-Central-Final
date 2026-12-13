@@ -491,7 +491,7 @@ export function createStockTransferPanel({
           </header>
           ${resultSummary ? `<p class="note" role="status">${esc(resultSummary)}</p>` : ''}
           <div class="tpv-stock-rows">
-            ${displayLines.length ? `<div class="tpv-stock-row tpv-stock-column-labels" style="grid-template-columns:minmax(72px,1fr) 100px 22px 44px 38px 38px 72px 54px 18px;gap:3px;min-width:0;font-size:11px;padding:3px 0"><span>Artículo</span><span>Destino</span><span>Ori</span><span>Uds</span><span>Coste</span><span>PVP</span><span>EAN</span><span>Ref</span><span></span></div>` : ''}
+            ${displayLines.length ? `<div class="tpv-stock-row tpv-stock-column-labels" style="grid-template-columns:minmax(58px,1fr) 100px 22px 44px 38px 38px 72px 74px 18px;gap:3px;min-width:0;font-size:11px;padding:3px 0"><span>Artículo</span><span>Destino</span><span>Ori</span><span>Uds</span><span>Coste</span><span>PVP</span><span>EAN</span><span>Ref</span><span></span></div>` : ''}
             ${displayLines.map(l => {
               const matched = l.destStatus === 'matched' && l.destItem;
               const disabledDest = running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : '';
@@ -500,7 +500,7 @@ export function createStockTransferPanel({
               const oriPrice = formatCents(l.origin?.priceCents);
               const oriEan = String(l.origin?.ean13 || '').trim();
               const oriRef = String(l.origin?.reference || '').trim();
-              return `<div class="tpv-stock-row" style="grid-template-columns:minmax(72px,1fr) 100px 22px 44px 38px 38px 72px 54px 18px;gap:3px;min-width:0;padding:4px 0;align-items:center">
+              return `<div class="tpv-stock-row" style="grid-template-columns:minmax(58px,1fr) 100px 22px 44px 38px 38px 72px 74px 18px;gap:3px;min-width:0;padding:4px 0;align-items:center">
               <div class="tpv-stock-item" style="display:flex;align-items:center;gap:6px;min-width:0">${l.origin.imageUrl ? `<img src="${esc(l.origin.imageUrl)}" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:5px;border:1px solid var(--line,#e2e8f0);background:#fff;flex-shrink:0" alt="" referrerpolicy="no-referrer">` : ''}<div style="min-width:0"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px" title="${esc(l.origin.name)}">${esc(l.origin.name)}</strong>${matched && l.destItem.name ? `<small style="display:block;color:#047857;font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="Entra en ${esc(destStoreName)} como: ${esc(l.destItem.name)}${esc(syncDot)}">→ ${esc(l.destItem.name)}${syncDot ? esc(syncDot) : ''}</small>` : ''}</div></div>
               <span style="display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap">
                 ${l.destStatus === 'checking' ? '<span class="small muted">…</span>'
