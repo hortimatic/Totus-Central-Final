@@ -432,16 +432,11 @@ export function createStockTransferPanel({
           </label>
         </div>
       </header>
-      <div class="tpv-stock-layout">
+      <div class="tpv-stock-layout" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
         <section class="tpv-panel tpv-catalogue tpv-stock-catalogue" aria-label="Productos en tienda origen">
           <div class="tpv-catalogue-controls tpv-controls-compact">
             <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search value="${esc(search)}" placeholder="Buscar en tienda origen…" aria-label="Buscar en tienda origen"></label>
             <label aria-label="Categoría"><select data-stock-category data-preserve-option-order>${categories.length ? `<option value="0">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}` : '<option value="0">Todas las categorías</option>'}</select></label>
-            <label aria-label="Existencia en destino"><select data-transfer-dest-filter data-preserve-option-order>
-              <option value="" ${destFilter === '' ? 'selected' : ''}>Todas (${esc(destStoreName)})</option>
-              <option value="matched" ${destFilter === 'matched' ? 'selected' : ''}>En ${esc(destStoreName)}</option>
-              <option value="missing" ${destFilter === 'missing' ? 'selected' : ''}>Sin semejante</option>
-            </select></label>
             <label aria-label="Ordenar productos"><select data-transfer-origin-sort data-preserve-option-order>
               <option value="" ${originSort === '' ? 'selected' : ''}>Orden: A–Z</option>
               <option value="missing_first" ${originSort === 'missing_first' ? 'selected' : ''}>Sin semejante primero</option>
@@ -477,17 +472,7 @@ export function createStockTransferPanel({
         <section class="tpv-panel tpv-stock-intake" aria-label="Artículos a transferir">
           <header class="tpv-inventory-head">
             <h4>Artículos a transferir</h4>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-              <select data-transfer-lines-sort data-preserve-option-order aria-label="Ordenar artículos a transferir" style="padding:4px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px;font-size:12px">
-                <option value="recent" ${linesSort === 'recent' ? 'selected' : ''}>Último añadido</option>
-                <option value="missing_first" ${linesSort === 'missing_first' ? 'selected' : ''}>Sin semejante primero</option>
-                <option value="matched_first" ${linesSort === 'matched_first' ? 'selected' : ''}>En destino primero</option>
-                <option value="stock_desc" ${linesSort === 'stock_desc' ? 'selected' : ''}>Con stock primero</option>
-                <option value="stock_asc" ${linesSort === 'stock_asc' ? 'selected' : ''}>Sin stock primero</option>
-                <option value="alpha" ${linesSort === 'alpha' ? 'selected' : ''}>Nombre A–Z</option>
-              </select>
-              <button type="button" class="btn secondary" data-transfer-recheck ${!lines.length || running ? 'disabled' : ''}>Comprobar destino</button>
-            </div>
+            <button type="button" class="btn secondary" data-transfer-recheck ${!lines.length || running ? 'disabled' : ''}>Comprobar destino</button>
           </header>
           ${resultSummary ? `<p class="note" role="status">${esc(resultSummary)}</p>` : ''}
           <div class="tpv-stock-rows">
