@@ -1,6 +1,6 @@
-import {esc} from './utils.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
-import {fieldHelp} from './components.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
-import {productPhoto} from './productos-catalog.js?v=c1a1164a5f394974fd5e36cd4fa7c5eb0781293d';
+import {esc} from './utils.js?v=8b0804c4c356cb3d4fa2dc4f46356ed0299466d9';
+import {fieldHelp} from './components.js?v=8b0804c4c356cb3d4fa2dc4f46356ed0299466d9';
+import {productPhoto} from './productos-catalog.js?v=8b0804c4c356cb3d4fa2dc4f46356ed0299466d9';
 
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
 const fold=value=>String(value||'').normalize('NFKC').trim().toLocaleLowerCase('es');
