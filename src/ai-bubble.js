@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
-import {formatProductImportPrice} from './product-url-import.js?v=d7101cd13e4b91cfa71b378a12550464022b4e48';
+import {esc} from './utils.js?v=717788523d8d58bce5ca3310c458a002ff9d672b';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=717788523d8d58bce5ca3310c458a002ff9d672b';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=717788523d8d58bce5ca3310c458a002ff9d672b';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=717788523d8d58bce5ca3310c458a002ff9d672b';
+import {formatProductImportPrice} from './product-url-import.js?v=717788523d8d58bce5ca3310c458a002ff9d672b';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -996,7 +996,7 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
   root.style.setProperty('--ai-bubble-accent',config.bubble.accent||'#2563eb');
   root.style.setProperty('--ai-mascot-size',(config.bubble.mascot_size||128)+'px');
   const style=config.bubble.mascot_style||'cat_real';
-  preloadMascotPoses(style);
+  setTimeout(() => preloadMascotPoses(style), 5000);
   const initPose=(style==='chico_gafas'||style==='chica_rock')?'think':'idle';
   curPose=initPose;
   poseScale=targetPoseScale=getPoseScale(style,initPose);
