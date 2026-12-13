@@ -1,7 +1,7 @@
-import {RECEIPT_DEFAULTS} from './receipt-options.js?v=c8691849f42045a0975b56285cd1b033765fdc1d';
-import {workstationIcon} from './workstation-visual.js?v=c8691849f42045a0975b56285cd1b033765fdc1d';
-import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=c8691849f42045a0975b56285cd1b033765fdc1d';
-import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=c8691849f42045a0975b56285cd1b033765fdc1d';
+import {RECEIPT_DEFAULTS} from './receipt-options.js?v=551cfc39c878f8081c06a75325dc56950d9e5ecf';
+import {workstationIcon} from './workstation-visual.js?v=551cfc39c878f8081c06a75325dc56950d9e5ecf';
+import {REFERENCE_PREFERENCE_FIELDS,RECEIPT_LAYOUT_FIELDS,normalizeReferencePreferences} from './reference-preferences.js?v=551cfc39c878f8081c06a75325dc56950d9e5ecf';
+import {REFERENCE_SETTINGS} from './reference-settings-catalogue.js?v=551cfc39c878f8081c06a75325dc56950d9e5ecf';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const folderIcon='<svg viewBox="0 0 160 112" aria-hidden="true"><path fill="#277da8" d="M2 15Q2 5 12 5h40l18 14h78q10 0 10 10v67H2z"/><path fill="#c5e2ef" d="M5 29h148v68H5z"/><path fill="#349bd4" d="M0 38q0-9 10-9h140q10 0 10 9v65q0 9-10 9H10q-10 0-10-9z"/></svg>';
 export const productIcon='<svg viewBox="0 0 120 120" aria-hidden="true"><path fill="#2e89ba" d="M60 5 111 33 60 62 9 33zM5 42l48 28v47L5 89zm110 0L67 70v47l48-28z"/></svg>';

@@ -1,4 +1,4 @@
-import {sourceCents,ticketSourceKey} from './prestashop-insights.js?v=c8691849f42045a0975b56285cd1b033765fdc1d';
+import {sourceCents,ticketSourceKey} from './prestashop-insights.js?v=551cfc39c878f8081c06a75325dc56950d9e5ecf';
 const decimal=value=>typeof value==='string'&&/^\d{1,10}(?:\.\d{1,6})?$/.test(value)?Number(value):null;
 export function prestashopInvoiceLineAmounts(line){
  const round=v=>Math.sign(v)*Math.round((Math.abs(v)+Number.EPSILON)*100)/100;
