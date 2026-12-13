@@ -1,15 +1,15 @@
-import {productDisplayId} from './record-identifiers.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {columnSettingsRow} from './column-settings.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {productGallery} from './productos-gallery.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {esc,pct} from './utils.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {fieldHelp} from './components.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {tablePagination} from './table-pagination.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
+import {productDisplayId} from './record-identifiers.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {columnSettingsRow} from './column-settings.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {productGallery} from './productos-gallery.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {STITCH_VIEWS} from './productos-stitch-template.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {esc,pct} from './utils.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {fieldHelp} from './components.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {tablePagination} from './table-pagination.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.
@@ -92,11 +92,11 @@ export function stitchCatalog({stores=WEBSITE_CHOICES,central=false,sort={field:
  const sortOptions=[['date_add:desc','Más recientes'],['date_add:asc','Más antiguos'],['date_upd:desc','Actualizados recientemente'],['date_upd:asc','Actualizados hace más tiempo'],['id:asc','ID · menor a mayor'],['id:desc','ID · mayor a menor'],['name:asc','Nombre · A–Z'],['name:desc','Nombre · Z–A'],['gross:asc','Precio · menor a mayor'],['gross:desc','Precio · mayor a menor'],['stock:asc','Existencias · menor a mayor'],['stock:desc','Existencias · mayor a menor']];
  const selectedSort=sort.field+':'+sort.direction;if(!sortOptions.some(([key])=>key===selectedSort))sortOptions.push([selectedSort,(PRODUCT_COLUMNS.find(([key])=>key===sort.field)?.[1]||sort.field)+(sort.direction==='asc'?' · ascendente':' · descendente')]);for(const [key,text]of sortOptions)order.append(new Option(text,key,false,key===selectedSort));orderLabel.append(order);loading.append(orderLabel);
  const purchase=document.createElement('label');purchase.className='prd-purchase-rate';purchase.innerHTML='<span>RE de compra estimado (%)</span><input type="number" min="0" max="100" step="0.01" data-pr-price-option="re" value="'+esc(purchaseSurcharge)+'" aria-label="Recargo de compra estimado (%)">'+fieldHelp('Coste con IVA y recargo','Coste base × (1 + IVA / 100 + recargo / 100). Usa el IVA general de España verificado para el producto y el recargo que indiques aquí. Es una estimación: no acredita el impuesto de vuestra factura de compra ni modifica la tienda.');toolbar.append(purchase);
- const full=f.querySelector('#check-full-catalog');full.dataset.prCatalogLoaded='';full.checked=rows.some(r=>r.__visible!==false)&&rows.filter(r=>r.__visible!==false).every(r=>selected.has(rowKey(r)));if(full.checked)full.setAttribute('checked','');
+ const filtered=rows.filter(r=>r.__visible!==false),pages=Math.max(1,Math.ceil(filtered.length/size));
+ const full=f.querySelector('#check-full-catalog');full.dataset.prCatalogLoaded='';full.checked=filtered.length>0&&filtered.every(r=>selected.has(rowKey(r)));if(full.checked)full.setAttribute('checked','');
  setText(f.querySelector('label[for="check-full-catalog"]'),'Seleccionar todos los resultados del filtro');
  setText(full.parentElement.parentElement.querySelector('span'),'Seleccionados: '+selected.size);
  controls.append(full.parentElement.parentElement);
- const filtered=rows.filter(r=>r.__visible!==false),pages=Math.max(1,Math.ceil(filtered.length/size));
  const visible=filtered.slice(page*size,(page+1)*size);
  const table=f.querySelector('table'),head=table.querySelector('thead tr'),originalCells=[...head.children],body=f.querySelector('tbody'),originalData=[...body.querySelector('tr').children];
  const indexes={image:1,reference:2,name:3,brand:4,category:5,store:6,cost:7,price:8,gross:8,margin:8,stock:9,active:10};

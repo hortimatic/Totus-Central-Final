@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import { createStockManagePanel } from './stock-manage-panel.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import {tablePagination} from './table-pagination.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
-import { moneyCents } from './utils.js?v=3dfdb5845e71da9ab4b0f5251ace858112c3e343';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import { createStockManagePanel } from './stock-manage-panel.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import {tablePagination} from './table-pagination.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
+import { moneyCents } from './utils.js?v=33e4bc867830f7ced9f0d7600d90946bea663d89';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1233,7 +1233,7 @@ export function createStockWorkspace({
     }
 
     host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${tab === 'stock' && stores.length ? '' : status}<div data-stock-body data-tpv-body>${body}</div></div>${variantsDialogHtml()}${infoDialogHtml()}`;
-    sizeWorkspace();
+    if (!lastWorkspaceHeight) sizeWorkspace();
     if (tab === 'inventory' && typeof requestAnimationFrame === 'function') {
       const dockTools = () => {
         const bar = host?.querySelector('.tpv-inventory-toolbar');
@@ -1498,7 +1498,9 @@ export function createStockWorkspace({
     }
     if (t.matches('[data-mgr-mvt-query]')) {
       manage.setMovementQuery(t.value);
-      render();
+      clearTimeout(searchTimer);
+      const rev = ++searchRevision;
+      searchTimer = setTimeout(() => { if (rev === searchRevision) render(); }, 150);
       return;
     }
     if (t.matches('[data-transfer-qty]')) {
@@ -2081,9 +2083,11 @@ export function createStockWorkspace({
     if (leaving && !leaving.contains?.(event.relatedTarget)) hideZoom();
   }
 
+  let lastWorkspaceHeight = '';
   function sizeWorkspace() {
     if (!host || typeof window === 'undefined' || typeof host.getBoundingClientRect !== 'function') return;
-    host.style.setProperty('--tpv-height', Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px');
+    const next = Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px';
+    if (next !== lastWorkspaceHeight) { lastWorkspaceHeight = next; host.style.setProperty('--tpv-height', next); }
   }
 
   return {
@@ -2161,6 +2165,7 @@ export function createStockWorkspace({
     },
     dispose() {
       generation++;
+      lastWorkspaceHeight = '';
       clearTimeout(searchTimer);
       if (scanAbort) { scanAbort.abort(); scanAbort = null; }
       if (audioFeedback) { void audioFeedback.close?.().catch(() => {}); audioFeedback = null; }
