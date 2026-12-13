@@ -1,4 +1,4 @@
-import {expectedFromNativeQuote,nativeQuoteFingerprint} from './quote-contract.js?v=2127d24cdb821ab4cb4766e2d48edb549babebc1';
+import {expectedFromNativeQuote,nativeQuoteFingerprint} from './quote-contract.js?v=d3639d88f63c04e8021af7f99ff6a0016359d8c9';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 /** Server preparation/revalidation coordinator; all providers are authenticated
  * adapters. Native quote requests can apply cart rules to the owned cart, but

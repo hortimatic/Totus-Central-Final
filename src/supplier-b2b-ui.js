@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=2127d24cdb821ab4cb4766e2d48edb549babebc1';
-import {createSupplierB2BGateway} from './supplier-access.js?v=2127d24cdb821ab4cb4766e2d48edb549babebc1';
+import {esc} from './utils.js?v=d3639d88f63c04e8021af7f99ff6a0016359d8c9';
+import {createSupplierB2BGateway} from './supplier-access.js?v=d3639d88f63c04e8021af7f99ff6a0016359d8c9';
 
 export async function mountSupplierB2B(element,{rpc,probe,active}){
  const gateway=createSupplierB2BGateway({rpc,probe});
@@ -14,17 +14,17 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
   +'<label>Dominio <input name="domain" placeholder="ej. vaperalia.es" required></label>'
   +'<label>URL de acceso <input name="login" type="url" placeholder="https://vaperalia.es/autenticacion" required></label>'
   +'<label>Usuario o email <input name="username" placeholder="Vacío conserva el guardado" required></label>'
-  +'<label>Contraseña <div class="b2b-pass-wrap"><input name="password" type="password" autocomplete="new-password" placeholder="Vacía conserva la guardada" required><button type="button" class="btn secondary b2b-pass-toggle" data-b2b-toggle-pass aria-pressed="false" aria-label="Mostrar contraseña">👁 Mostrar</button></div></label>'
-  +'<div class="b2b-form-actions">'
+  +'<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px">'
+  +'<label style="flex:0 1 250px;min-width:190px">Contraseña <div class="b2b-pass-wrap"><input name="password" type="password" autocomplete="new-password" placeholder="Vacía conserva la guardada" required><button type="button" class="btn secondary b2b-pass-toggle" data-b2b-toggle-pass aria-pressed="false" aria-label="Mostrar contraseña">👁 Mostrar</button></div></label>'
+  +'<div class="b2b-form-actions" style="display:flex;align-items:center;gap:6px;margin:0">'
   +'<button class="btn primary" type="submit" data-b2b-submit>Guardar acceso B2B</button>'
   +'<button class="btn secondary" type="button" data-b2b-cancel hidden>Cancelar</button>'
   +'</div>'
+  +'<input type="search" data-b2b-filter placeholder="Buscar proveedor…" aria-label="Buscar proveedor" style="flex:0 1 210px;min-width:150px">'
+  +'<p role="status" class="small muted" style="margin:0;flex:1 1 180px;align-self:center;font-size:12px" data-b2b-credentials-status></p>'
+  +'</div>'
   +'</div>'
   +'</form>'
-  +'<div class="b2b-filter-bar">'
-  +'<input type="search" data-b2b-filter placeholder="Buscar proveedor por nombre o dominio…" aria-label="Buscar proveedor">'
-  +'<p role="status" class="small muted" style="margin:0" data-b2b-credentials-status></p>'
-  +'</div>'
   +'<div class="b2b-cards-grid" data-b2b-accounts></div>'
   +'<dialog class="tpv-stock-dialog" data-b2b-view-dialog aria-label="Detalle de acceso B2B" style="width:min(460px,94vw);padding:0;border:1px solid var(--line,#dbe4ee);border-radius:14px">'
   +'<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line,#e2e8f0)"><strong data-b2b-view-title style="font-size:16px">Acceso B2B</strong><button type="button" class="btn secondary" data-b2b-view-close style="min-height:30px;padding:4px 10px">×</button></div>'
