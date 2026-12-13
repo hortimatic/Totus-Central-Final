@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
-import {PIPER_VOICES} from './piper-tts.js?v=b2a30c3b14e13af4af2b28ca4bd597720b68d33d';
+import {esc} from './utils.js?v=4cb0311182678dd1b918698eef689fa225165e87';
+import {PIPER_VOICES} from './piper-tts.js?v=4cb0311182678dd1b918698eef689fa225165e87';
 
 export const MASCOT_CHOICES=[
  {id:'cat_real',label:'Kitty'},
@@ -121,7 +121,7 @@ export function renderMascotSettingsPanel(config,{canOpenZone=false}={}){
    </header>
    <div class="totus-ai-mascot-settings-body">
     <label class="check-field">
-     <input type="checkbox" data-ms-field="mascot_enabled" ${s.mascot_enabled?'checked':''}>
+     <input type="checkbox" data-ms-local-enabled ${s.mascot_enabled?'checked':''}>
      <span>Mostrar mascota en la interfaz</span>
     </label>
     <label>Mascota
