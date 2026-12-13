@@ -1,17 +1,17 @@
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {openContactAddresses} from './contact-address-ui.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {esc,csv,download} from './utils.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {createDirectorySession} from './contact-directory-session.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {attachProductTableLayout} from './productos-table-layout.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {openTableViewProfiles} from './table-view-profiles.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
-import {tablePagination} from './table-pagination.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {openContactAddresses} from './contact-address-ui.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {esc,csv,download} from './utils.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {createDirectorySession} from './contact-directory-session.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {attachProductTableLayout} from './productos-table-layout.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {openTableViewProfiles} from './table-view-profiles.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
+import {tablePagination} from './table-pagination.js?v=d0d9067a54a79df93a07b8d95ec56d0856c354da';
 
 export function directoryLogoUrl({kind,row,origin=''}){
  if(!['marcas','proveedores'].includes(kind)||!origin)return '';
@@ -36,6 +36,9 @@ export function createContactDirectoryUI({rpc,invoke,actor,can,confirm=async()=>
  const rowKey=row=>source==='both'?row._key:String(row.id);
  const shopLabel=shop=>shop==='both'?'Todas las tiendas':DIRECTORY_STORES.find(s=>s.key===shop)?.name||websiteName(shop);
  const sourceKey=()=> 'totus.directory-source.v1:'+owner+':'+kind;
+ const cacheKey=()=> 'totus.dir-cache.v1:'+owner+':'+kind+':'+source;
+ const readLocalDirCache=()=>{if(!['marcas','proveedores'].includes(kind))return null;try{const raw=localStorage.getItem(cacheKey());if(!raw)return null;const parsed=JSON.parse(raw);return Array.isArray(parsed?.rows)?parsed:null;}catch{return null;}};
+ const writeLocalDirCache=(data)=>{if(!['marcas','proveedores'].includes(kind)||!Array.isArray(data?.rows)||data.rows.length>1000)return;try{localStorage.setItem(cacheKey(),JSON.stringify({rows:data.rows,languageId:data.languageId??null,checked:data.checked||new Date().toISOString()}));}catch{}};
  function status(text){message=text;for(const el of root?.querySelectorAll('[data-directory-status],[data-column-save-status]')||[])el.textContent=text;}
  function saveLayout(){
   const who=owner,k=kind,data=structuredClone(layout);status('Guardando distribución…');
@@ -82,14 +85,15 @@ export function createContactDirectoryUI({rpc,invoke,actor,can,confirm=async()=>
   if(centralData&&!online()){const n=++generation,selected=source;busy=true;render();try{const items=await centralData.all({store:selected,kind:CENTRAL_DIRECTORY_KINDS[kind]});if(!valid()||n!==generation||selected!==source)return;rows=items.map(row=>centralDirectoryRow(kind,row));languageId=null;message=rows.length+' registros guardados en Central · '+shopLabel(source);}catch(error){if(valid()&&n===generation)message=error.message;}finally{if(valid()&&n===generation){busy=false;render();}}return;}
 
   if(source==='both')return loadBoth();
-  const n=++generation,selected=source,website=online(),readKind=kind;busy=true;
-  if(online())try{status('Comprobando la conexión…');render();await session.enter(online().key);if(!valid()||n!==generation)return;}catch(error){if(valid()&&n===generation){busy=false;message=error.message;render();}return;}
-  const previous=session.peek(primary());
-  if(previous){rows=previous.rows;status('Datos guardados · '+new Date(previous.checked).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' · Actualizando…');}
-  else status('Consultando el directorio completo…');
-  render();
+  const n=++generation,selected=source,website=online(),readKind=kind;
+  const localCache=readLocalDirCache();
+  if(localCache){rows=localCache.rows;languageId=localCache.languageId;status('Datos guardados · Actualizando…');busy=false;render();}
+  else{busy=true;status(online()?'Comprobando la conexión…':'Consultando el directorio completo…');render();}
+  if(online())try{await session.enter(online().key);if(!valid()||n!==generation)return;}catch(error){if(valid()&&n===generation){busy=false;message=(localCache?'Datos guardados visibles; no se pudo conectar: ':'')+error.message;render();}return;}
+  const previous=session.peek(primary())||localCache;
+  if(previous&&!localCache){rows=previous.rows;status('Datos guardados · '+new Date(previous.checked).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+' · Actualizando…');render();}
   try{
-   const result=await readDirectorySnapshot(session,kind,{languageTask,current:()=>valid()&&n===generation,onRows:(items,id)=>{rows=items;languageId=id;render();}});
+   const result=await readDirectorySnapshot(session,kind,{languageTask,current:()=>valid()&&n===generation,onRows:(items,id)=>{if(!localCache){rows=items;languageId=id;render();}}});
    let items=result.rows,notice='',complete=true;
    try{
     items=await completeCustomers(result.rows,selected,website,readKind);
@@ -98,6 +102,7 @@ export function createContactDirectoryUI({rpc,invoke,actor,can,confirm=async()=>
    }catch(error){complete=false;notice=' · Lectura de Central pendiente: '+error.message;}
    if(!valid()||n!==generation||selected!==source)return;
    rows=items;languageId=result.languageId;metadata={...metadata,...result.metadata};const contactError=result.contactsError;
+   writeLocalDirCache({rows,languageId,checked:result.checked});
    status(rows.length+' registros · '+(complete?'consulta completa':'consulta web')+' · '+new Date(result.checked).toLocaleString('es-ES',{timeZone:'Europe/Madrid'})+notice+(contactError?' · Contactos pendientes: '+contactError:''));
   }catch(error){if(valid()&&n===generation)status((previous?'Datos guardados visibles; no se pudo actualizar: ':'')+error.message);}
   finally{if(valid()&&n===generation){busy=false;render();}}
