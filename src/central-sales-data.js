@@ -1,4 +1,4 @@
-import {saleDisplayReference} from './record-identifiers.js?v=61a9ac17ccbad10f1b8c70906b988808bb54e33d';
+import {saleDisplayReference} from './record-identifiers.js?v=5d47da37929c2f0749d852fb416d16734b3d1f06';
 const methodNames={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 const decimal=cents=>(Number(cents)/100).toFixed(2);
 export const centralSalesDate=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
@@ -38,5 +38,5 @@ export function centralSalesMargin(sales,products){
  let margin=0,revenue=0,missing=0;
  for(const sale of sales){const lines=sale.snapshot?.lines||[];for(const line of lines){const cost=resolveCost(line),qty=Number(line.qty),net=line.netCents;if(cost==null||!Number.isFinite(qty)||qty<0||!Number.isSafeInteger(net)){missing++;continue;}revenue+=net;margin+=net-Math.round(cost*qty*100);}
  for(const refund of (sale.refunds||[]).filter(r=>r.status==='confirmed')){if(refund.total_cents>0&&!refund.lines?.length)missing++;for(const line of refund.lines||[]){const origin=lines.find(l=>l.productId===line.productId),cost=resolveCost(origin||line),qty=Number(line.qty);if(!origin||cost==null||!Number.isSafeInteger(line.totalCents)||!Number.isSafeInteger(origin.netCents)||!Number.isSafeInteger(origin.totalCents)||origin.totalCents<=0||!Number.isFinite(qty)||qty<0){missing++;continue;}const net=Math.round(line.totalCents*origin.netCents/origin.totalCents);revenue-=net;margin-=net-Math.round(cost*qty*100);}}}
- return {complete:missing===0,missing,marginCents:margin,revenueCents:revenue,percent:missing===0&&revenue>0?margin/revenue*100:null};
+ return {complete:missing===0,missing,marginCents:margin,revenueCents:revenue,percent:revenue>0?margin/revenue*100:null};
 }
