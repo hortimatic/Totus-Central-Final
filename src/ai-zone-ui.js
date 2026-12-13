@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=04feb92dde58c97ac11b79719c0fb08952f26d86';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=04feb92dde58c97ac11b79719c0fb08952f26d86';
-import {esc,fmtDate,money} from './utils.js?v=04feb92dde58c97ac11b79719c0fb08952f26d86';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=04feb92dde58c97ac11b79719c0fb08952f26d86';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
+import {esc,fmtDate,money} from './utils.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -51,16 +51,57 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
       const t=usageSummary?.today||{calls_count:0,tts_calls_count:0,input_tokens:0,output_tokens:0,estimated_cost_eur:0};
       const m=usageSummary?.month||{calls_count:0,tts_calls_count:0,input_tokens:0,output_tokens:0,estimated_cost_eur:0};
       const bu=config.budget;
+      const dayIn=Number(t.input_tokens||0),dayOut=Number(t.output_tokens||0),dayTok=dayIn+dayOut;
+      const dayCallsCount=Number(t.calls_count||0),dayTts=Number(t.tts_calls_count||0),dayCalls=dayCallsCount+dayTts;
+      const dayEur=Number(t.estimated_cost_eur||0),maxDayEur=Number(bu.daily_budget_eur||0),maxDayCalls=Number(bu.daily_call_limit||0);
+      const dayBudgetPct=maxDayEur>0?Math.min(100,Math.round((dayEur/maxDayEur)*100)):0;
+      const dayCallsPct=maxDayCalls>0?Math.min(100,Math.round((dayCalls/maxDayCalls)*100)):0;
+      const dayAvgTokens=dayCallsCount>0?Math.round(dayTok/dayCallsCount):0;
+      const dayAvgCost=dayCallsCount>0?dayEur/dayCallsCount:0;
+      const dayRemainEur=maxDayEur>0?Math.max(0,maxDayEur-dayEur):0;
+
+      const mIn=Number(m.input_tokens||0),mOut=Number(m.output_tokens||0),mTok=mIn+mOut;
+      const mCallsCount=Number(m.calls_count||0),mTts=Number(m.tts_calls_count||0);
       const monthEur=Number(m.estimated_cost_eur||0),maxMonth=Number(bu.monthly_budget_eur||0);
       const pct=maxMonth>0?Math.min(100,Math.round((monthEur/maxMonth)*100)):0;
       const warn=maxMonth>0&&monthEur>=maxMonth*bu.warn_at_pct/100;
-      const dayCalls=Number(t.calls_count||0)+Number(t.tts_calls_count||0);
-      const dayWarn=(bu.daily_budget_eur>0&&Number(t.estimated_cost_eur||0)>=bu.daily_budget_eur*bu.warn_at_pct/100)
-       ||(bu.daily_call_limit>0&&dayCalls>=bu.daily_call_limit*bu.warn_at_pct/100);
+      const dayWarn=(maxDayEur>0&&dayEur>=maxDayEur*bu.warn_at_pct/100)||(maxDayCalls>0&&dayCalls>=maxDayCalls*bu.warn_at_pct/100);
+
+      const refDate=usageSummary?.today_date?new Date(String(usageSummary.today_date)+'T12:00:00'):new Date();
+      const dayOfMonth=Math.max(1,refDate.getDate());
+      const daysInMonth=new Date(refDate.getFullYear(),refDate.getMonth()+1,0).getDate();
+      const avgDailyEur=monthEur/dayOfMonth;
+      const avgDailyCalls=Math.round((mCallsCount/dayOfMonth)*10)/10;
+      const projectedMonthEur=avgDailyEur*daysInMonth;
+      const monthRemainEur=maxMonth>0?Math.max(0,maxMonth-monthEur):0;
+      const projWarn=maxMonth>0&&projectedMonthEur>maxMonth;
+      const barHtml=(p,isWarn)=>`<div style="height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin:5px 0 6px"><div style="height:100%;width:${p}%;background:${isWarn?'#d97706':'#2563eb'};border-radius:999px"></div></div>`;
+      const eurPrecise=v=>Number(v||0).toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:4,maximumFractionDigits:4});
+
       return `
        <div class="ai-zone-grid" style="margin-top:10px">
-        <div class="note ${dayWarn?'warn':''}"><strong>Hoy${usageSummary?.today_date?' ('+esc(fmtDate(usageSummary.today_date))+')':''}</strong><br>${Number(t.calls_count||0)} consultas · ${Number(t.tts_calls_count||0)} audios de voz<br>${Number(t.input_tokens||0).toLocaleString('es-ES')} entrada · ${Number(t.output_tokens||0).toLocaleString('es-ES')} salida<br><strong>Gasto estimado hoy: ${money(t.estimated_cost_eur||0)}</strong></div>
-        <div class="note ${warn?'warn':''}"><strong>Acumulado del mes</strong><br>${Number(m.calls_count||0)} consultas · ${Number(m.tts_calls_count||0)} audios de voz<br>${(Number(m.input_tokens||0)+Number(m.output_tokens||0)).toLocaleString('es-ES')} tokens totales<br><strong>Gasto estimado mes: ${money(monthEur)}</strong>${maxMonth>0?` (${pct}% de ${money(maxMonth)})`:''}</div>
+        <div class="note ${dayWarn?'warn':''}" style="display:grid;gap:4px">
+         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>Hoy${usageSummary?.today_date?' ('+esc(fmtDate(usageSummary.today_date))+')':''}</strong>
+          <span class="badge ${dayWarn?'warn':'ok'}">${maxDayEur>0?`${dayBudgetPct}% presupuesto`:`${dayCalls} pet.`}</span>
+         </div>
+         ${maxDayEur>0?barHtml(dayBudgetPct,dayWarn):''}
+         <div><strong>Consultas:</strong> ${dayCallsCount} · <strong>Voz:</strong> ${dayTts}${maxDayCalls>0?` · <strong>Límite:</strong> ${dayCalls}/${maxDayCalls} (${dayCallsPct}%)`:''}</div>
+         <div><strong>Tokens:</strong> ${dayIn.toLocaleString('es-ES')} entrada · ${dayOut.toLocaleString('es-ES')} salida (<strong>${dayTok.toLocaleString('es-ES')}</strong> total · ~${dayAvgTokens.toLocaleString('es-ES')}/consulta)</div>
+         <div><strong>Gasto estimado hoy:</strong> ${money(dayEur)}${maxDayEur>0?` de ${money(maxDayEur)} · <strong>Restante:</strong> ${money(dayRemainEur)}`:''}</div>
+         <div class="small muted">Coste medio/consulta hoy: ${eurPrecise(dayAvgCost)}</div>
+        </div>
+        <div class="note ${warn||projWarn?'warn':''}" style="display:grid;gap:4px">
+         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>Acumulado del mes (día ${dayOfMonth}/${daysInMonth})</strong>
+          <span class="badge ${warn?'warn':'ok'}">${maxMonth>0?`${pct}% de ${money(maxMonth)}`:money(monthEur)}</span>
+         </div>
+         ${maxMonth>0?barHtml(pct,warn):''}
+         <div><strong>Consultas:</strong> ${mCallsCount} (~${avgDailyCalls.toLocaleString('es-ES')}/día) · <strong>Voz:</strong> ${mTts}</div>
+         <div><strong>Tokens mes:</strong> ${mIn.toLocaleString('es-ES')} entrada · ${mOut.toLocaleString('es-ES')} salida (<strong>${mTok.toLocaleString('es-ES')}</strong> total)</div>
+         <div><strong>Gasto acumulado:</strong> ${money(monthEur)}${maxMonth>0?` · <strong>Restante:</strong> ${money(monthRemainEur)}`:''}</div>
+         <div><strong>Ritmo diario:</strong> ${money(avgDailyEur)}/día · <strong>Estimación fin de mes:</strong> <span style="font-weight:700;color:${projWarn?'#b45309':'#047857'}">${money(projectedMonthEur)}</span>${projWarn?' (supera tope)':''}</div>
+        </div>
        </div>`;
  }
 
