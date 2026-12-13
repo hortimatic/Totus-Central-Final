@@ -1,5 +1,5 @@
-import {buildStoreMonthlyWorkbook} from './excel.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {selectReportData} from './report-period.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
+import {buildStoreMonthlyWorkbook} from './excel.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {selectReportData} from './report-period.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
 export function monthlyDiaryFile(data,{store,year,month},engine){
  const from=`${year}-${String(month).padStart(2,'0')}-01`;
  const to=`${year}-${String(month).padStart(2,'0')}-${new Date(year,month,0).getDate()}`;

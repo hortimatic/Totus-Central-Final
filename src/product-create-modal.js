@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {WEBSITE_CHOICES} from './website-registry.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {normalizeProductImage} from './productos-image-editor.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {validateProductDraft} from './product-import-validate.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
+import {esc} from './utils.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {WEBSITE_CHOICES} from './website-registry.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {normalizeProductImage} from './productos-image-editor.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {validateProductDraft} from './product-import-validate.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -71,7 +71,6 @@ function mountOdooCard(container, options = {}) {
     initialImportUrl = '',
     onImportReview = null,
     catalogLookup = null,
-    metaLookup = null,
     onSaved = async () => {},
     onPublish = null,
     onPullNow = null,
@@ -391,29 +390,9 @@ function mountOdooCard(container, options = {}) {
   const currentStoreMeta = () => state.metaByStore.get(state.activeStoreTab) || { brands: [], suppliers: [], categories: [], taxGroups: [], attributes: [] };
 
   async function loadStoreMeta(storeId, force = false) {
-    if (!storeId || (!force && state.metaByStore.has(storeId)) || (typeof rpc !== 'function' && typeof metaLookup !== 'function')) return;
+    if (!storeId || (!force && state.metaByStore.has(storeId)) || typeof rpc !== 'function') return;
     try {
-      let meta = null;
-      if (!force && typeof metaLookup === 'function') {
-        try { meta = await metaLookup(storeId); } catch {}
-      }
-      if (!meta && typeof rpc === 'function') {
-        for (let attempt = 0; attempt < 3; attempt++) {
-          try {
-            meta = await rpc('totus_central_product_workspace_meta', { p_store: storeId });
-            break;
-          } catch (err) {
-            if (attempt < 2 && /failed to fetch|networkerror|load failed|fetch failed/i.test(String(err?.message || err || ''))) {
-              await new Promise(resolve => setTimeout(resolve, 250 * (attempt + 1)));
-              continue;
-            }
-            if (typeof metaLookup === 'function') {
-              try { meta = await metaLookup(storeId); } catch {}
-            }
-            if (!meta) throw err;
-          }
-        }
-      }
+      const meta = await rpc('totus_central_product_workspace_meta', { p_store: storeId });
       // Algunas tiendas devuelven el nombre en todos los idiomas de PrestaShop ([{id,value}]):
       // se usa el español (idioma 2 en Hortimatic y NewOldSmok) y, si no está, el primero con texto.
       const plainName = v => {
@@ -1225,6 +1204,7 @@ function mountOdooCard(container, options = {}) {
     if (!state.selectedStores.size) {
       throw Error('Selecciona al menos una tienda de destino.');
     }
+    for (const v of state.variants) resolveVariantImgIndex(v);
     if (publishDraft && state.variants.length && !state.isDraft && !state.importApplied) {
       const missingVarImg = state.variants.find(v => v.imageIndex === '' || !state.images[Number(v.imageIndex)]);
       if (missingVarImg) {
@@ -1417,11 +1397,9 @@ function mountOdooCard(container, options = {}) {
       }
       delete state.expectedRevisionByStore[storeId];
       delete state.catalogueRevisionsByStore[storeId];
-      let savedProduct = null;
       if (savedId && typeof rpc === 'function') {
         try {
           const fresh = await rpc('totus_central_product_detail', { p_store: storeId, p_product: savedId });
-          if (fresh?.id === savedId && fresh?.store_id === storeId) savedProduct = fresh;
           if (fresh?.updated_at) state.expectedRevisionByStore[storeId] = fresh.updated_at;
           if (Array.isArray(fresh?.variants)) {
             for (let vi = 0; vi < state.variants.length; vi++) {
@@ -1435,7 +1413,7 @@ function mountOdooCard(container, options = {}) {
           }
         } catch {}
       }
-      results.push({ storeId, id: savedId, res, product: savedProduct, published: publishDraft });
+      results.push({ storeId, id: savedId, res });
     }
     return results;
   }
@@ -2331,6 +2309,7 @@ function mountOdooCard(container, options = {}) {
             const wImp = fd.variantMeta?.[fv.id]?.weightImpact ?? fv.weight_impact;
             if (wImp != null && sv.weight === 0) sv.weight = toNum(wImp);
           }
+          for (const sv of state.variants) resolveVariantImgIndex(sv);
         }
         if (originalDraft && !draft?.fields.variants) originalDraft.variants = structuredClone(state.variants);
         if (Array.isArray(fd.specificPrices) && !draft?.fields.specificPrices && !state.specificPrices.length) {

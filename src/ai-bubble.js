@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {formatProductImportPrice} from './product-url-import.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
+import {esc} from './utils.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {formatProductImportPrice} from './product-url-import.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -62,10 +62,8 @@ function mascotPoseUrl(style,pose='idle',outfit='normal'){
 
 function preloadMascotPoses(style){
  if(!POSE_MASCOTS.has(style))return;
- const list=['idle','walk'];
- const load=()=>{for(const p of list){const i=new Image();i.src=mascotPoseUrl(style,p);}};
- if(typeof requestIdleCallback==='function')requestIdleCallback(load,{timeout:4000});
- else setTimeout(load,4000);
+ const list=style==='chico_gafas'?DIEGITO_POSES:style==='chica_rock'?DAVINIA_POSES:style==='cat_real'?KITTY_POSES:['idle','walk','laptop','break'];
+ for(const p of list){const i=new Image();i.src=mascotPoseUrl(style,p);}
 }
 
 function mascotMarkup(style='cat_real',pose='idle',articulated=true,outfit='normal'){

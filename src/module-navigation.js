@@ -1,10 +1,10 @@
-import {websiteKey} from './website-registry.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
+import {websiteKey} from './website-registry.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
 export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;
 const legacyProductRoutes=new Set(['precio','pricing','prestashop']);
 const routeSegment=value=>Object.hasOwn(MODULE_PATHS,moduleId(value))||legacyProductRoutes.has(value);
-const ADMIN_SECTIONS=new Set(['usuarios','roles','negocio','fiscal','storage','backups','log','salud']);
+const ADMIN_SECTIONS=new Set(['usuarios','roles','negocio','fiscal','storage','backups','log']);
 export function adminSectionFromUrl(href){const section=new URL(href).searchParams.get('section');return ADMIN_SECTIONS.has(section)?section:null;}
 export function drawerManagementUrl(href){const url=new URL(moduleUrl(href,'administracion'));url.searchParams.set('section','negocio');return url.href;}
 export const navigableModule=module=>legacyProductRoutes.has(module)?'productos':module;

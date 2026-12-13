@@ -1,28 +1,24 @@
-import {positionColumnPanel,standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow,columnSettingsCaption} from './column-settings.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {compareTableValues} from './table-sort.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
+import {positionColumnPanel,standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow,columnSettingsCaption} from './column-settings.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {compareTableValues} from './table-sort.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
 /** Shared presentation and personal layouts; never writes business records. */
 export function installSharedTableArrows(root=document,{owner=()=>null}={}){
  const entries=new Map(),abort=new AbortController();let frame=0;
- const sorting=new WeakMap(),scannedTables=new WeakMap();
+ const sorting=new WeakMap();
  const scanSorting=()=>{for(const table of root.querySelectorAll('table')){
   if(table.closest('.invoice-preview,[data-tc-static-table],.record-page,[data-draft-form],form')||!table.tHead||table.tHead.rows.length!==1)continue;
-  const headRow=table.tHead.rows[0],body=table.tBodies[0];
-  const rowCount=body?body.rows.length:0,firstRow=body?.rows[0]||null,lastRow=rowCount?body.rows[rowCount-1]:null;
-  const cached=scannedTables.get(table),currentState=sorting.get(table);
-  if(cached&&cached.headRow===headRow&&cached.rowCount===rowCount&&cached.firstRow===firstRow&&cached.lastRow===lastRow&&(!currentState||currentState.field===null))continue;
-  const headers=[...headRow.cells];
+  const headers=[...table.tHead.rows[0].cells];
   // Existing controllers sort their complete result sets and own pagination.
   const managed=table.querySelector('thead [data-pr-sort-field],thead [data-directory-sort],thead [data-ps-table-action="sort"],thead [data-tpv-sort]');
   if(managed){for(const button of table.querySelectorAll('thead button:not([disabled])')){
     if(!button.matches('[data-pr-sort-field],[data-directory-sort],[data-ps-table-action="sort"],[data-tpv-sort]'))continue;
     const text=button.textContent.trim(),head=button.closest('th');if(!head.hasAttribute('aria-sort'))head.setAttribute('aria-sort',text.endsWith('↑')?'ascending':text.endsWith('↓')?'descending':'none');
     if(!/[↑↓↕]/.test(text)){const arrow=document.createElement('span');arrow.className='tc-sort-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent=' ↕';button.append(arrow);}
-   }scannedTables.set(table,{headRow,rowCount,firstRow,lastRow});continue;}
-  if(headers.length<2||headers.some(h=>h.colSpan!==1)||!table.tBodies.length){scannedTables.set(table,{headRow,rowCount,firstRow,lastRow});continue;}
-  const rows=[...body.rows];if(rows.some(r=>r.cells.length!==headers.length||[...r.cells].some(c=>c.colSpan!==1))){scannedTables.set(table,{headRow,rowCount,firstRow,lastRow});continue;}
+   }continue;}
+  if(headers.length<2||headers.some(h=>h.colSpan!==1)||!table.tBodies.length)continue;
+  const body=table.tBodies[0],rows=[...body.rows];if(rows.some(r=>r.cells.length!==headers.length||[...r.cells].some(c=>c.colSpan!==1)))continue;
   // A custom interactive header owns its contract; do not replace its controls.
-  if(headers.some(h=>h.querySelector('button:not([data-tc-sort-column]),a'))){scannedTables.set(table,{headRow,rowCount,firstRow,lastRow});continue;}
-  let state=currentState;if(!state){state={field:null,direction:'asc',lastRows:[]};sorting.set(table,state);}
+  if(headers.some(h=>h.querySelector('button:not([data-tc-sort-column]),a')))continue;
+  let state=sorting.get(table);if(!state){state={field:null,direction:'asc',lastRows:[]};sorting.set(table,state);}
   if(state.field&&!headers.includes(state.field)){state.field=null;state.lastRows=[];}
   const apply=()=>{const body=table.tBodies[0],current=[...body.rows];if(state.field===null)return;const field=state.field.cellIndex;
    const sorted=current.map((row,index)=>({row,index,value:row.cells[field]?.dataset.sortValue??row.cells[field]?.innerText??''})).sort((a,b)=>compareTableValues(a.value,b.value,state.direction)||a.index-b.index);
@@ -34,7 +30,6 @@ export function installSharedTableArrows(root=document,{owner=()=>null}={}){
    button.addEventListener('click',()=>{state.direction=state.field===head&&state.direction==='asc'?'desc':'asc';state.field=head;apply();},{signal:abort.signal});
   });
   if(state.field!==null&&(rows.length!==state.lastRows.length||rows.some((row,index)=>row!==state.lastRows[index])))apply();
-  scannedTables.set(table,{headRow,rowCount:body.rows.length,firstRow:body.rows[0]||null,lastRow:body.rows.length?body.rows[body.rows.length-1]:null});
  }};
  const shift=(row,direction)=>{const select=row?.querySelector('.tc-column-move select');if(!select||select.disabled)return;const next=Math.max(0,Math.min(select.options.length-1,Number(select.value)+direction));if(next!==Number(select.value)){select.value=String(next);select.dispatchEvent(new Event('change',{bubbles:true}));}};
  root.addEventListener('click',e=>{const button=e.target.closest?.('[data-tc-column-step]');if(button&&!button.disabled)shift(button.closest('.tc-column-row'),Number(button.dataset.tcColumnStep));},{signal:abort.signal});
@@ -68,8 +63,7 @@ export function installSharedTableArrows(root=document,{owner=()=>null}={}){
   }
   scanSorting();
  };
- const hasElementMutation=mutations=>{for(const m of mutations){for(const n of m.addedNodes)if(n.nodeType===1)return true;for(const n of m.removedNodes)if(n.nodeType===1)return true;}return false;};
- const observer=new MutationObserver(mutations=>{if(!frame&&hasElementMutation(mutations))frame=requestAnimationFrame(scan);});observer.observe(root,{childList:true,subtree:true});scan();
+ const observer=new MutationObserver(()=>{if(!frame)frame=requestAnimationFrame(scan);});observer.observe(root,{childList:true,subtree:true});scan();
  return ()=>{abort.abort();observer.disconnect();cancelAnimationFrame(frame);for(const item of entries.values()){item.observer.disconnect();item.arrows.remove();item.columns?.remove();}entries.clear();};
 }
 
@@ -88,7 +82,7 @@ function installColumns(table,viewport,owner){
  const caption=document.createElement('summary');caption.className='btn secondary';caption.setAttribute('aria-label','Configurar columnas');details.append(caption);
  const panel=document.createElement('div');details.append(panel);const tools=document.createElement('div');tools.className='tc-table-tools';tools.setAttribute('aria-label','Herramientas de tabla');tools.append(details);viewport.insertAdjacentElement('beforebegin',tools);
  const status=document.createElement('p');status.setAttribute('role','status');status.className='tc-column-status';
- const apply=()=>{const visibleSet=new Set(visible);const isDefaultOrder=order.every((v,idx)=>v===idx);rows.forEach((r,n)=>{const needsReorder=!isDefaultOrder||r.firstElementChild!==original[n][order[0]];for(const i of order){const cell=original[n][i];cell.hidden=!visibleSet.has(i);if(needsReorder)r.append(cell);}});caption.innerHTML=columnSettingsCaption(visible.length);};
+ const apply=()=>{rows.forEach((r,n)=>order.forEach(i=>{const cell=original[n][i];cell.hidden=!visible.includes(i);r.append(cell);}));caption.innerHTML=columnSettingsCaption(visible.length);};
  const save=()=>{apply();try{localStorage.setItem(key,JSON.stringify({order,visible,views,viewName}));status.textContent='Distribución guardada para esta cuenta en este navegador.';}catch{status.textContent='No se pudo guardar la distribución en este navegador.';}};
  const label=document.createElement('label');label.className='prd-column-search';label.textContent='Buscar columna';const search=document.createElement('input');search.type='search';search.placeholder='Nombre de columna';search.setAttribute('aria-label','Buscar columna');search.dataset.draftIgnore='';label.append(search);panel.append(label);
  const help=document.createElement('p');help.className='prd-column-instructions';help.textContent='Elige columnas y su posición. Guarda una vista para reutilizarla.';panel.append(help);

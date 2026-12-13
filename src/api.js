@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {moduleReads} from './module-navigation.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {readProfileDirectory} from './profile-directory.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {documentMimeType} from './file-utils.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {state} from './state.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {timedStartup} from './startup-timing.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {setRolePermissions,canUser} from './permissions.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=1506db5973595493c1272fdf0a2d7570e837f013';
+import {readAccountDocumentPage} from './account-document-page.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {moduleReads} from './module-navigation.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {readProfileDirectory} from './profile-directory.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {documentMimeType} from './file-utils.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {state} from './state.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {timedStartup} from './startup-timing.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {setRolePermissions,canUser} from './permissions.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=87f71b0f9ca6d65c10945e959e22904dab15843b';
 export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -48,8 +48,7 @@ async function readWriteRecord(table,id){
  if(id===undefined||id===null)return null;
  const result=await sb.from(table).select().eq('id',id).maybeSingle();assert(result,`Comprobar ${table}`);return result.data;
 }
-const READONLY_RPCS=/^(?:totus_record_activity|totus_pending_document_removals|totus_storage_usage|totus_home_|totus_sync_health|totus_admin_queues_overview|totus_header_online_orders|totus_online_order_watch|totus_chat_notification_context|totus_ai_zone_get|totus_central_product_catalogue_fast|totus_central_product_workspace_meta|totus_central_product_resources|totus_central_product_detail|totus_central_product_variant_detail|totus_central_attribute_catalogue|totus_central_product_sync_status|totus_central_sales_activity|totus_products_context|totus_products_table_layout|totus_products_creation_metadata|totus_store_products_lookup|totus_store_product_links_list|totus_central_sales_fast|totus_prestashop_context|totus_prestashop_mirror_lookup|totus_sales_context|totus_local_store_read_page|totus_tpv_local_cash_report|totus_tpv_central_cash_|totus_tpv_general_setup_context|totus_tpv_cash_setup_context|totus_tpv_target_policy|totus_tpv_last_drawer_closing|totus_tpv_operator_choices|totus_orders_table_layout|totus_directory_context|totus_directory_table|totus_directory_views|totus_shared_interface_styles|totus_my_access|totus_chat_ai_accounts|totus_chat_inbox|totus_tasks_list|totus_ai_usage_summary)/;
-const KEEP_CORE_CACHE_RPCS=/^(?:totus_central_product_sync_control|totus_central_directory_sync_control|totus_central_cleanup_sync_queues|totus_central_product_save|totus_central_product_delete|totus_tpv_workspace_preferences|totus_tpv_operator_settings)$/;
+const READONLY_RPCS=/^(?:totus_record_activity|totus_pending_document_removals|totus_storage_usage|totus_home_|totus_central_product_catalogue_fast|totus_central_product_workspace_meta|totus_central_product_resources|totus_central_product_detail|totus_central_product_variant_detail|totus_central_attribute_catalogue|totus_central_product_sync_status|totus_products_context|totus_products_table_layout|totus_products_creation_metadata|totus_store_products_lookup|totus_store_product_links_list|totus_central_sales_fast|totus_prestashop_context|totus_prestashop_mirror_lookup|totus_sales_context|totus_local_store_read_page|totus_tpv_local_cash_report|totus_tpv_central_cash_|totus_tpv_general_setup_context|totus_tpv_cash_setup_context|totus_tpv_target_policy|totus_orders_table_layout|totus_directory_context|totus_directory_table|totus_directory_views|totus_shared_interface_styles|totus_my_access|totus_chat_ai_accounts)/;
 export async function insert(table,row){
  const candidate={...row};if(UUID_INSERT_TABLES.has(table)&&candidate.id==null)candidate.id=crypto.randomUUID();
  const savedRow=await verifiedWrite(async()=>{const r=await sb.from(table).insert(candidate).select().single();assert(r,`Crear ${table}`);return r.data},()=>readWriteRecord(table,candidate.id),saved=>matchesSavedFields(saved,candidate));
@@ -74,26 +73,9 @@ export async function remove(table,id){
  return r.data[0];
 }
 export async function rpc(name,args={}){
- const isRead=(READONLY_RPCS.test(name)&&!(name==='totus_home_dashboard'&&args?.p_action&&args.p_action!=='read'))||(name==='totus_ai_my_mascot'&&!args?.p_config)||(name==='totus_local_store_workspace'&&(!args?.p_action||args.p_action==='list'))||(name==='totus_websites'&&['list','manage'].includes(args?.p_action))||(name==='totus_go_live'&&args?.p_action==='status')||(name==='totus_api_manager'&&(!args?.p_action||args.p_action==='list'));
- let r;
- for(let attempt=0;;attempt++){
-  try{
-   r=await sb.rpc(name,args);
-   if(r?.error&&isRead&&attempt<2&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(r.error.message||''))){
-    await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
-    continue;
-   }
-   break;
-  }catch(err){
-   if(isRead&&attempt<2&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(err?.message||err||''))){
-    await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
-    continue;
-   }
-   throw err;
-  }
- }
- assert(r,name);
- if(!isRead&&!KEEP_CORE_CACHE_RPCS.test(name))invalidateCoreCache();
+ const r=await sb.rpc(name,args);assert(r,name);
+ const isRead=READONLY_RPCS.test(name)||(name==='totus_local_store_workspace'&&(!args?.p_action||args.p_action==='list'))||(name==='totus_websites'&&['list','manage'].includes(args?.p_action))||(name==='totus_go_live'&&args?.p_action==='status')||(name==='totus_api_manager'&&(!args?.p_action||args.p_action==='list'));
+ if(!isRead)invalidateCoreCache();
  return r.data;
 }
 export async function invokeTeam(payload){const s=(await sb.auth.getSession()).data.session;if(!s)throw new Error('Sesión no válida');const res=await fetch(`${SUPABASE_URL}/functions/v1/team-admin`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${s.access_token}`,apikey:SUPABASE_KEY},body:JSON.stringify(payload)});const body=await res.json().catch(()=>({}));if(!res.ok)throw new Error(body.error||`Error ${res.status}`);return body}
