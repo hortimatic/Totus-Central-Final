@@ -377,15 +377,15 @@ export function createStockTransferPanel({
     }
   }
 
-  function html({ stores = [], originStoreId = '', products = [], search = '', categories = [], categoryId = 0, pagerHtml = '', destMatchInfo = null } = {}) {
+  function html({ stores = [], originStoreId = '', products = [], search = '', categories = [], categoryId = 0, pagerHtml = '', destMatchInfo = null, serverPaged = false } = {}) {
     const destChoices = stores.filter(s => s.id !== originStoreId);
     if (!destStoreId || destStoreId === originStoreId) destStoreId = destChoices[0]?.id || '';
     const destStoreName = stores.find(s => s.id === destStoreId)?.name || 'destino';
-    const baseProducts = destFilter && typeof destMatchInfo === 'function'
+    const baseProducts = !serverPaged && destFilter && typeof destMatchInfo === 'function'
       ? products.filter(p => destMatchInfo(p).state === destFilter)
       : [...products];
     const rankMatch = state => (state === 'missing' ? 0 : state === 'checking' ? 1 : 2);
-    const visibleProducts = !originSort ? baseProducts : [...baseProducts].sort((a, b) => {
+    const visibleProducts = serverPaged || !originSort ? baseProducts : [...baseProducts].sort((a, b) => {
       if (originSort === 'missing_first' || originSort === 'matched_first') {
         const sa = typeof destMatchInfo === 'function' ? destMatchInfo(a).state : 'checking';
         const sb = typeof destMatchInfo === 'function' ? destMatchInfo(b).state : 'checking';
@@ -548,6 +548,8 @@ export function createStockTransferPanel({
     setDestFilter,
     setOriginSort,
     setLinesSort,
+    getDestFilter: () => destFilter,
+    getOriginSort: () => originSort,
     getDestStoreId: () => destStoreId,
     add,
     recheckAll,

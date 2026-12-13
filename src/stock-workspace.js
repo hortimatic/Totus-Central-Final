@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
-import { createStockManagePanel } from './stock-manage-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
-import {tablePagination} from './table-pagination.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
-import { moneyCents } from './utils.js?v=7fec62a5d1731d9c29ea555fedccf2c19dcbf0c7';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=fde2088aea527ba1b6c36f52887f00cac5f71b5c';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=fde2088aea527ba1b6c36f52887f00cac5f71b5c';
+import { createStockManagePanel } from './stock-manage-panel.js?v=fde2088aea527ba1b6c36f52887f00cac5f71b5c';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=fde2088aea527ba1b6c36f52887f00cac5f71b5c';
+import {tablePagination} from './table-pagination.js?v=fde2088aea527ba1b6c36f52887f00cac5f71b5c';
+import { moneyCents } from './utils.js?v=fde2088aea527ba1b6c36f52887f00cac5f71b5c';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -288,19 +288,19 @@ export function createStockWorkspace({
 
   const transferDestLookupCache = new Map();
   const transferLinksCache = new Map();
-  const transferLookupLoading = new Set();
+  const transferLookupLoading = new Map();
+  const transferFullOriginCache = new Map();
   const foldTransfer = v => String(v || '').normalize('NFKC').trim().toLocaleLowerCase('es');
 
   function ensureTransferDestIndex(originId, destId) {
-    if (!originId || !destId || originId === destId) return;
+    if (!originId || !destId || originId === destId) return Promise.resolve();
     const needDest = !transferDestLookupCache.has(destId);
     const needLinks = !transferLinksCache.has(originId);
-    if (!needDest && !needLinks) return;
+    if (!needDest && !needLinks) return Promise.resolve();
     const loadKey = `${originId}|${destId}`;
-    if (transferLookupLoading.has(loadKey)) return;
-    transferLookupLoading.add(loadKey);
+    if (transferLookupLoading.has(loadKey)) return transferLookupLoading.get(loadKey);
     const run = generation;
-    void Promise.all([
+    const promise = Promise.all([
       needDest ? callRpc('totus_store_products_lookup', { p_store: destId }).catch(() => null) : Promise.resolve(null),
       needLinks ? callRpc('totus_store_product_links_list', { p_store: originId }).catch(() => null) : Promise.resolve(null)
     ]).then(([lookup, links]) => {
@@ -327,6 +327,8 @@ export function createStockWorkspace({
     }).finally(() => {
       transferLookupLoading.delete(loadKey);
     });
+    transferLookupLoading.set(loadKey, promise);
+    return promise;
   }
 
   function transferDestMatchInfo(originProduct) {
@@ -705,7 +707,68 @@ export function createStockWorkspace({
     return cached;
   }
 
+  async function loadTransferFullOrigin(cacheKey, storeId) {
+    if (transferFullOriginCache.has(cacheKey)) return transferFullOriginCache.get(cacheKey);
+    const run = generation;
+    const first = await searchProducts({ storeId, page: 0, pageSize: 50, inventoryOnly: true });
+    const total = Number(first?.total || 0);
+    const all = [...(first?.items || [])];
+    const totalPages = Math.ceil(total / 50);
+    for (let p = 1; p < totalPages; p += 10) {
+      if (run !== generation || selectedStoreId !== storeId) return null;
+      const batch = [];
+      for (let k = p; k < Math.min(p + 10, totalPages); k++) {
+        batch.push(searchProducts({ storeId, page: k, pageSize: 50, inventoryOnly: true }));
+      }
+      const results = await Promise.all(batch);
+      for (const r of results) if (r?.items?.length) all.push(...r.items);
+    }
+    if (run !== generation || selectedStoreId !== storeId) return null;
+    const entry = { items: all, total: all.length };
+    transferFullOriginCache.set(cacheKey, entry);
+    return entry;
+  }
+
   async function reloadCatalogue({ backgroundSort = false } = {}) {
+    if (tab === 'transfer' && (transfer.getDestFilter() || transfer.getOriginSort())) {
+      const size = Number(pageSize) || 20;
+      const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
+      const cacheKey = `${selectedStoreId}:${categoryId}:${search.trim()}`;
+      const [full] = await Promise.all([
+        loadTransferFullOrigin(cacheKey, selectedStoreId),
+        destId ? ensureTransferDestIndex(selectedStoreId, destId) : Promise.resolve()
+      ]);
+      if (full) {
+        const destFilter = transfer.getDestFilter();
+        const originSort = transfer.getOriginSort();
+        const filtered = destFilter
+          ? full.items.filter(p => transferDestMatchInfo(p).state === destFilter)
+          : [...full.items];
+        const rankMatch = state => (state === 'missing' ? 0 : state === 'checking' ? 1 : 2);
+        const sorted = !originSort ? filtered : [...filtered].sort((a, b) => {
+          if (originSort === 'missing_first' || originSort === 'matched_first') {
+            const diff = (rankMatch(transferDestMatchInfo(a).state) - rankMatch(transferDestMatchInfo(b).state)) * (originSort === 'missing_first' ? 1 : -1);
+            if (diff !== 0) return diff;
+          } else if (originSort === 'stock_desc') {
+            const diff = (Number(b.stock) || 0) - (Number(a.stock) || 0);
+            if (diff !== 0) return diff;
+          } else if (originSort === 'stock_asc') {
+            const diff = (Number(a.stock) || 0) - (Number(b.stock) || 0);
+            if (diff !== 0) return diff;
+          } else if (originSort === 'newest') {
+            const diff = (Number(b.nativeProductId) || 0) - (Number(a.nativeProductId) || 0);
+            if (diff !== 0) return diff;
+          }
+          return catCollator.compare(a.name || '', b.name || '');
+        });
+        totalProducts = sorted.length;
+        const maxPage = Math.max(0, Math.ceil(totalProducts / size) - 1);
+        if (page > maxPage) page = maxPage;
+        products = sorted.slice(page * size, (page + 1) * size);
+        prefetchVisibleVariants(products);
+        return;
+      }
+    }
     if (sortOrder === 'stock' && tab === 'stock') {
       const size = Number(pageSize) || 20;
       const cacheKey = `${selectedStoreId}:${categoryId}:${search.trim()}:${includeDisabled ? 1 : 0}`;
@@ -755,6 +818,7 @@ export function createStockWorkspace({
   function invalidateCatalogueCaches() {
     sortedStockCache.clear();
     cataloguePageCache.clear();
+    transferFullOriginCache.clear();
   }
 
   async function selectStore(nextId) {
@@ -1055,7 +1119,7 @@ export function createStockWorkspace({
     } else if (tab === 'transfer') {
       const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
       if (destId) ensureTransferDestIndex(selectedStoreId, destId);
-      body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true), destMatchInfo: transferDestMatchInfo });
+      body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true), destMatchInfo: transferDestMatchInfo, serverPaged: !!(transfer.getDestFilter() || transfer.getOriginSort()) });
     } else {
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
@@ -1462,19 +1526,27 @@ export function createStockWorkspace({
     if (t.matches('[data-transfer-dest]')) {
       transfer.setDestStore(t.value);
       ensureTransferDestIndex(selectedStoreId, t.value);
+      if (transfer.getDestFilter() || transfer.getOriginSort()) {
+        page = 0;
+        void work(async () => {
+          await reloadCatalogue();
+          await transfer.recheckAll();
+        });
+        return;
+      }
       render();
       void transfer.recheckAll().then(render).catch(() => {});
       return;
     }
     if (t.matches('[data-transfer-dest-filter]')) {
       transfer.setDestFilter(t.value);
-      render();
-      return;
+      page = 0;
+      return work(() => reloadCatalogue());
     }
     if (t.matches('[data-transfer-origin-sort]')) {
       transfer.setOriginSort(t.value);
-      render();
-      return;
+      page = 0;
+      return work(() => reloadCatalogue());
     }
     if (t.matches('[data-transfer-lines-sort]')) {
       transfer.setLinesSort(t.value);
