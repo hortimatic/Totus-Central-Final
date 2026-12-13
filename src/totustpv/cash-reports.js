@@ -1,6 +1,6 @@
-import {moneyCents as money} from '../utils.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
-import {ticketLogoData} from './ticket-branding.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
-import {printTpvMarkup} from './documents.js?v=e4ee2f7e03b372591c55cb4603c27677179099d9';
+import {moneyCents as money} from '../utils.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
+import {ticketLogoData} from './ticket-branding.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
+import {printTpvMarkup} from './documents.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
 const label=method=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque',voucher:'Vale de descuento'}[method]||method);
@@ -43,20 +43,29 @@ export function cashReportHtml(report,{logoData=''}={}){
   ${report.movementCount>(report.movements?.length||0)?'<p>Se muestran los últimos 200 movimientos. El resumen incluye todos.</p>':''}</article>`;
 }
 export function createCashReportsPanel({adapter,getLogo=()=>'',canReadCost=()=>true,capturePrintContext=()=>()=>true,canOpenCentral=()=>false}){
- let visible=false,rows=[],report=null;
- const reset=()=>{visible=false;rows=[];report=null;};
+ let visible=false,rows=[],report=null,dateFrom='',dateTo='';
+ const reset=()=>{visible=false;rows=[];report=null;dateFrom='';dateTo='';};
+ const madridDay=iso=>{if(!iso)return '';const d=new Date(iso);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'}).format(d);};
+ const filteredRows=()=>rows.filter(row=>{const day=madridDay(row.openedAt);if(dateFrom&&day&&day<dateFrom)return false;if(dateTo&&day&&day>dateTo)return false;return true;});
  async function select(id){
   const data=await adapter().cashReports({sessionId:id});
   if(data.length!==1)throw Error('No se encuentra este informe en la caja seleccionada.');
   report={...data[0],showCost:canReadCost()===true};
  }
  return {reset,isOpen:()=>visible,selectedSession:()=>report?.sessionId,
-  async open(){visible=true;rows=await adapter().cashReports();report=null;if(rows.length)await select(rows[0].sessionId);},
-  html(){if(!visible)return '';return `<section class="card card-pad tpv-cash-reports" aria-label="Informes de caja"><header class="inline-actions"><h3>Informes de caja · últimas 30 sesiones</h3><button type="button" class="btn secondary" data-tpv-report-action="close">Cerrar informes</button></header>
-   ${rows.length?`<label>Sesión de caja<select data-tpv-report-id>${rows.map(row=>`<option value="${esc(row.sessionId)}" ${row.sessionId===report?.sessionId?'selected':''}>${esc(date(row.openedAt))} · ${esc(row.drawerName)} · ${row.status==='closed'?'cerrada':'abierta'}</option>`).join('')}</select></label>`:'<p>Todavía no hay sesiones registradas para esta caja.</p>'}
+  async open(){visible=true;dateFrom='';dateTo='';rows=await adapter().cashReports();report=null;if(rows.length)await select(rows[0].sessionId);},
+  html(){if(!visible)return '';const visibleRows=filteredRows();return `<section class="card card-pad tpv-cash-reports" aria-label="Informes de caja"><header class="inline-actions"><h3>Informes de caja · últimas 30 sesiones</h3><button type="button" class="btn secondary" data-tpv-report-action="close">Cerrar informes</button></header>
+   <div class="inline-actions" style="flex-wrap:wrap;gap:8px;align-items:end;margin:6px 0"><label>Desde<input type="date" data-tpv-report-from value="${esc(dateFrom)}"></label><label>Hasta<input type="date" data-tpv-report-to value="${esc(dateTo)}"></label>${dateFrom||dateTo?'<button type="button" class="btn secondary" data-tpv-report-action="clear-dates">Limpiar fechas</button>':''}</div>
+   ${visibleRows.length?`<label>Sesión de caja<select data-tpv-report-id>${visibleRows.map(row=>`<option value="${esc(row.sessionId)}" ${row.sessionId===report?.sessionId?'selected':''}>${esc(date(row.openedAt))} · ${esc(row.drawerName)} · ${row.status==='closed'?'cerrada':'abierta'}</option>`).join('')}</select></label>`:`<p>${rows.length?'No hay sesiones de caja en el rango de fechas seleccionado.':'Todavía no hay sesiones registradas para esta caja.'}</p>`}
    ${report?cashReportHtml(report,{logoData:getLogo()})+'<div class="inline-actions"><button type="button" class="btn secondary" data-tpv-report-action="print">Imprimir informe</button>'+(canOpenCentral()?'<button type="button" class="btn secondary" data-tpv-report-action="central">Ver en Cajas de Central</button>':'')+'</div>':''}</section>`;},
-  async change(target){if(!target.hasAttribute('data-tpv-report-id'))return false;await select(target.value);return true;},
-  click(target){if(!target.dataset.tpvReportAction)return false;
-   if(target.dataset.tpvReportAction==='close')reset();else if(target.dataset.tpvReportAction==='print'&&report)printTpvMarkup(cashReportHtml(report,{logoData:getLogo()}),'TotusTPV · informe de caja',{current:capturePrintContext()});return true;}
+  async change(target){
+   if(target.hasAttribute('data-tpv-report-from')){dateFrom=String(target.value||'');const vis=filteredRows();if(!vis.some(r=>r.sessionId===report?.sessionId)){report=null;if(vis.length)await select(vis[0].sessionId);}return true;}
+   if(target.hasAttribute('data-tpv-report-to')){dateTo=String(target.value||'');const vis=filteredRows();if(!vis.some(r=>r.sessionId===report?.sessionId)){report=null;if(vis.length)await select(vis[0].sessionId);}return true;}
+   if(!target.hasAttribute('data-tpv-report-id'))return false;await select(target.value);return true;
+  },
+  async click(target){if(!target.dataset.tpvReportAction)return false;
+   if(target.dataset.tpvReportAction==='close')reset();
+   else if(target.dataset.tpvReportAction==='clear-dates'){dateFrom='';dateTo='';const vis=filteredRows();if(!vis.some(r=>r.sessionId===report?.sessionId)){report=null;if(vis.length)await select(vis[0].sessionId);}}
+   else if(target.dataset.tpvReportAction==='print'&&report)printTpvMarkup(cashReportHtml(report,{logoData:getLogo()}),'TotusTPV · informe de caja',{current:capturePrintContext()});return true;}
  };
 }
