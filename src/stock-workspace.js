@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
-import { createStockManagePanel } from './stock-manage-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
-import {tablePagination} from './table-pagination.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
-import { moneyCents } from './utils.js?v=44f123027fccdba45c23e0b5a184c4537e0d1a6f';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import { createStockManagePanel } from './stock-manage-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import {tablePagination} from './table-pagination.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
+import { moneyCents } from './utils.js?v=9c4558d00c291a7002c5fc7a004b55328197173d';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1019,6 +1019,7 @@ export function createStockWorkspace({
 
   function render() {
     if (!host) return;
+    hideZoom();
     const searchInput = host.querySelector('[data-stock-search]');
     const focusState = searchInput && document.activeElement === searchInput;
     const searchSelStart = focusState ? searchInput.selectionStart : null;
@@ -1839,10 +1840,11 @@ export function createStockWorkspace({
     const card = event.target?.closest?.('.tpv-catalogue-card');
     const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img')
       || (event.target?.closest?.('.tpv-catalogue-card .tpv-product') ? card?.querySelector?.('img') : null);
-    if (!img || !img.src || typeof document === 'undefined' || !document.body) return;
+    if (!img || !img.src || typeof document === 'undefined' || !document.body) { hideZoom(); return; }
     if (!zoomEl) {
       zoomEl = document.createElement('div');
       zoomEl.className = 'tpv-img-zoom-pop';
+      zoomEl.style.pointerEvents = 'none';
       zoomEl.innerHTML = '<img alt="" referrerpolicy="no-referrer">';
       document.body.append(zoomEl);
     }
@@ -1886,6 +1888,9 @@ export function createStockWorkspace({
       host.addEventListener('submit', onSubmit);
       host.addEventListener('pointerover', onPointerOver);
       host.addEventListener('pointerout', onPointerOut);
+      host.addEventListener('pointerleave', hideZoom);
+      host.addEventListener('pointerdown', hideZoom, true);
+      host.addEventListener('scroll', hideZoom, true);
       host.addEventListener('toggle', event => {
         if (event.target?.matches?.('.tpv-stock-history-details')) intake.setHistoryOpen?.(event.target.open);
       }, true);
