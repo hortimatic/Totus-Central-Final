@@ -1,4 +1,4 @@
-import {esc} from './utils.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
+import {esc} from './utils.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
 
 /** Aviso de colas atascadas. Lee public.totus_sync_health (solo lectura):
  * lista lo que lleva demasiado tiempo sin confirmarse entre Central y las webs
@@ -15,7 +15,7 @@ export function syncHealthView(result,now=Date.now(),{canClean=false}={}){
   age:age(row.since),notice:String(row.notice||'')
  }));
  const label=total===0?'Sincronización al día':total+(total===1?' elemento atascado':' elementos atascados')+' entre Central y las webs';
- const cleanupActions=total>0&&canClean?'<div class="inline-actions" style="margin:8px 0"><button type="button" class="btn secondary" data-sync-health="clean-stuck">Limpiar atascados</button><button type="button" class="btn secondary" data-sync-health="clean-all">Vaciar todo</button></div><p class="small" data-sync-health-status hidden></p>':'';
+ const cleanupActions=total>0&&canClean?'<div class="inline-actions" style="margin:8px 0"><button type="button" class="btn secondary" data-sync-health="clean-stuck">Limpiar atascados</button><button type="button" class="btn secondary" data-sync-health="clean-all">Vaciar todo</button><a class="btn secondary" href="/administracion?section=salud">Ver panel completo</a></div><p class="small" data-sync-health-status hidden></p>':'';
  const html=total===0?'':'<header><strong>Sincronización con las webs</strong><button type="button" data-sync-health="close" aria-label="Cerrar">×</button></header>'
   +'<p class="small muted">Estos elementos llevan demasiado tiempo sin confirmarse. No se pierden datos: al limpiarlos solo se retiran de la cola.</p>'+cleanupActions+'<ul>'
   +rows.map(r=>'<li><strong>'+esc(r.title)+'</strong> · '+esc(r.kind)+'<br><span>'+esc(r.status)+(r.age?' · hace '+esc(r.age):'')+'</span>'+(r.notice?'<br><small>'+esc(r.notice)+'</small>':'')+'</li>').join('')

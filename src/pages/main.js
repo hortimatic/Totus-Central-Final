@@ -1,39 +1,39 @@
-import {salesWorkspacePage} from '../sales-ui.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {tablePagination} from '../table-pagination.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {localStoreHost} from '../local-store-workspace.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {WEBSITE_CHOICES} from '../website-registry.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {directoryPageHtml} from '../contact-directory-ui.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {apiManagerHtml} from '../api-manager.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {aiZoneHtml} from '../ai-zone-ui.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {automationsPage} from '../automations-ui.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
+import {salesWorkspacePage} from '../sales-ui.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {tablePagination} from '../table-pagination.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {localStoreHost} from '../local-store-workspace.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {WEBSITE_CHOICES} from '../website-registry.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {directoryPageHtml} from '../contact-directory-ui.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {apiManagerHtml} from '../api-manager.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {aiZoneHtml} from '../ai-zone-ui.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {automationsPage} from '../automations-ui.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
 
-import {productosWorkspacePage} from '../productos-ui.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {appearancePage} from '../appearance-ui.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
+import {productosWorkspacePage} from '../productos-ui.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {appearancePage} from '../appearance-ui.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {closingDrawerValue,incompleteClosing,drawerCashSales} from '../cash-closing.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
 
-import {stockPage} from '../stock-ui.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {normalizeReportOrder} from '../report-layout.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {taxExpenseRecord} from '../tax-expense.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {incomeBreakdown} from '../income-breakdown.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {planStorage} from '../storage-planning.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {SUPABASE_URL} from '../config.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {expenseAttachedInvoices} from '../expense-register.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {selectExpenses} from '../expense-selection.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
-import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=8bf2d74dde2b46fb0db4a6d0482bb476fb898dca';
+import {stockPage} from '../stock-ui.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {normalizeReportOrder} from '../report-layout.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {taxExpenseRecord} from '../tax-expense.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {incomeBreakdown} from '../income-breakdown.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {planStorage} from '../storage-planning.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {SUPABASE_URL} from '../config.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {expenseAttachedInvoices} from '../expense-register.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {selectExpenses} from '../expense-selection.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
+import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=4b50b26412f930ac01f3760c0b0eb1dc3f666a3d';
 
 const stores=()=>state.data.stores.filter(x=>x.active!==false);
 const storeName=id=>storeDisplayName(state.data.stores.find(x=>x.id===id)?.name)||'—';
@@ -658,8 +658,8 @@ export function administracion(){
  if(!canUser(state.user,'administracion','view',state.data.userPermissions))return '<div class="page"><div class="card card-pad"><h2>Sin acceso</h2></div></div>';
  const selectedSection=getView('administracion').section||'usuarios';
  const section=selectedSection==='onedrive'?'storage':selectedSection;
- const tabs=`<div class="tabs module-tabs"><button class="tab ${section==='usuarios'?'active':''}" data-action="admin-section" data-section="usuarios">Usuarios</button><button class="tab ${section==='roles'?'active':''}" data-action="admin-section" data-section="roles">Roles y permisos</button><button class="tab ${section==='negocio'?'active':''}" data-action="admin-section" data-section="negocio">Negocio y cajas</button><button class="tab ${section==='fiscal'?'active':''}" data-action="admin-section" data-section="fiscal">Configuración fiscal</button><button class="tab ${section==='storage'?'active':''}" data-action="admin-section" data-section="storage">Almacenamiento</button><button class="tab ${section==='backups'?'active':''}" data-action="admin-section" data-section="backups">Copias</button><button class="tab ${section==='log'?'active':''}" data-action="admin-section" data-section="log">Log</button></div><p class="tab-scroll-hint">Más secciones: desliza la barra horizontalmente →</p>`;
- return `<div class="page">${tabs}${section==='usuarios'?adminUsersHtml():section==='roles'?adminRolesHtml():section==='negocio'?adminBusinessHtml():section==='fiscal'?adminFiscalHtml():section==='storage'?adminStorageHtml():section==='backups'?adminBackupHtml():adminLogHtml()}</div>`;
+ const tabs=`<div class="tabs module-tabs"><button class="tab ${section==='usuarios'?'active':''}" data-action="admin-section" data-section="usuarios">Usuarios</button><button class="tab ${section==='roles'?'active':''}" data-action="admin-section" data-section="roles">Roles y permisos</button><button class="tab ${section==='negocio'?'active':''}" data-action="admin-section" data-section="negocio">Negocio y cajas</button><button class="tab ${section==='fiscal'?'active':''}" data-action="admin-section" data-section="fiscal">Configuración fiscal</button><button class="tab ${section==='storage'?'active':''}" data-action="admin-section" data-section="storage">Almacenamiento</button><button class="tab ${section==='backups'?'active':''}" data-action="admin-section" data-section="backups">Copias</button><button class="tab ${section==='salud'?'active':''}" data-action="admin-section" data-section="salud">Colas y salud</button><button class="tab ${section==='log'?'active':''}" data-action="admin-section" data-section="log">Log</button></div><p class="tab-scroll-hint">Más secciones: desliza la barra horizontalmente →</p>`;
+ return `<div class="page">${tabs}${section==='usuarios'?adminUsersHtml():section==='roles'?adminRolesHtml():section==='negocio'?adminBusinessHtml():section==='fiscal'?adminFiscalHtml():section==='storage'?adminStorageHtml():section==='backups'?adminBackupHtml():section==='salud'?adminSaludHtml():adminLogHtml()}</div>`;
 }
 function adminUsersHtml(){
  if(!isAdmin())return '<section class="card card-pad"><h2>Usuarios</h2><div class="note">Solo el administrador gestiona usuarios.</div></section>';
@@ -968,6 +968,67 @@ function adminRecoveryHistoryHtml(){
   {label:'Incidencia',html:r=>esc(r.error||'—')},
   {label:'',html:r=>`<div class="inline-actions">${r.checkpoint_path?btn('Copia anterior','recovery-download','secondary',`data-id="${r.id}" data-kind="checkpoint"`):''}${r.source_path?btn('Copia solicitada','recovery-download','secondary',`data-id="${r.id}" data-kind="source"`):''}${r.requested_by===state.session?.user?.id&&['uploaded','prepared'].includes(r.status)?btn('Continuar recuperación','recovery-continue','secondary',`data-id="${r.id}"`):''}</div>`}
  ],(state.data.recoveryJobs||[]).slice(0,20),{emptyTitle:'Sin recuperaciones',emptyText:'Las recuperaciones y sus puntos de vuelta atrás aparecerán aquí.'})}</section>`;
+}
+function adminSaludHtml(){
+ const view=getView('administracion');
+ const storeFilter=view.saludStore||'';
+ const data=state.data.saludOverview||null;
+ const loading=Boolean(state.data.saludLoading);
+ const err=state.data.saludError||'';
+ const stores=state.data.stores||[];
+ const q=data?.queues||{};
+ const inbound=q.inbound||{};
+ const outProd=q.outboundProducts||{};
+ const outDir=q.outboundDirectory||{};
+ const locks=Array.isArray(data?.activeQueries)?data.activeQueries:[];
+ const crons=Array.isArray(data?.crons)?data.crons:[];
+ const items=Array.isArray(data?.items)?data.items:[];
+ const fmtDate=v=>v?new Date(v).toLocaleString('es-ES',{timeZone:'Europe/Madrid'}):'—';
+ const queueLabel={inbound:'Entrada web',product_sync:'Salida producto',directory_sync:'Salida directorio'};
+ const statusLabel={pending:'En cola',running:'En ejecución',conflict:'Conflicto',error:'Error',uncertain:'Sin confirmar',needs_configuration:'Falta config.'};
+ const storeTabs=`<div class="tabs admin-user-store-tabs" role="tablist" aria-label="Filtrar colas por tienda"><button type="button" class="tab ${!storeFilter?'active':''}" data-action="admin-salud-store" data-store="">Todas</button>${stores.map(s=>`<button type="button" class="tab ${storeFilter===s.id?'active':''}" data-action="admin-salud-store" data-store="${esc(s.id)}">${esc(s.name)}</button>`).join('')}</div>`;
+ const kpis=`<div class="kpis" style="margin:12px 0">
+  <article class="card card-pad"><span>Entrada desde webs</span><h3>${Number(inbound.pending||0)+Number(inbound.running||0)+Number(inbound.conflict||0)}</h3><small class="muted">${Number(inbound.stuck||0)} atascados · ${Number(inbound.running||0)} en ejecución</small></article>
+  <article class="card card-pad"><span>Salida de productos</span><h3>${Number(outProd.pending||0)+Number(outProd.running||0)+Number(outProd.problem||0)}</h3><small class="muted">${Number(outProd.stuck||0)} atascados · ${Number(outProd.problem||0)} con incidencia</small></article>
+  <article class="card card-pad"><span>Salida de directorios</span><h3>${Number(outDir.pending||0)+Number(outDir.running||0)+Number(outDir.problem||0)}</h3><small class="muted">${Number(outDir.stuck||0)} atascados · ${Number(outDir.problem||0)} con incidencia</small></article>
+  <article class="card card-pad"><span>Consultas lentas / bloqueos BD</span><h3>${locks.length}</h3><small class="muted">${locks.length?'Consultas activas > 1 s en Postgres':'Base de datos despejada'}</small></article>
+ </div>`;
+ const itemRows=items.map(r=>[
+  esc(queueLabel[r.queue]||r.queue),
+  esc(r.storeName||'—'),
+  `<strong>${esc(r.title||'Sin nombre')}</strong>`,
+  esc(statusLabel[r.status]||r.status||'—'),
+  esc(String(r.attempts??0)),
+  esc(fmtDate(r.since)),
+  `<span class="small muted">${esc(r.notice||'—')}</span>`
+ ]);
+ const lockRows=locks.map(l=>[
+  esc(String(l.pid)),
+  esc(Math.round(Number(l.durationMs||0)/100)/10+' s'),
+  esc(l.waitEvent||'CPU / activo'),
+  `<code>${esc(l.query||'')}</code>`
+ ]);
+ const cronRows=crons.map(c=>[
+  `<strong>${esc(c.name)}</strong>`,
+  `<code>${esc(c.schedule)}</code>`,
+  c.active?'Activo':'Pausado',
+  esc(c.lastStatus||'—'),
+  esc(fmtDate(c.lastStart)),
+  `<span class="small muted">${esc(c.lastMessage||'—')}</span>`
+ ]);
+ return `<div class="stack">
+  <section class="card card-pad">
+   <div class="section-head"><div><h2>Colas de sincronización y salud del sistema</h2><p>Vista en directo de colas de entrada/salida, procesos programados y bloqueos en base de datos.${data?.checkedAt?' Última lectura: '+esc(fmtDate(data.checkedAt)):''}</p></div>
+   <div class="inline-actions">${btn('Actualizar','admin-salud-refresh','secondary',loading?'disabled':'')}${can('productos','edit')?btn('Limpiar atascados (≥5 min / error)','admin-salud-clean-stuck','secondary',loading?'disabled':'')+btn('Vaciar todas las colas','admin-salud-clean-all','danger',loading?'disabled':''):''}</div></div>
+   ${storeTabs}
+   ${loading?'<div class="note" role="status">Consultando colas y estado de la base de datos…</div>':''}
+   ${err?`<div class="note warn" role="alert">${esc(err)}</div>`:''}
+   ${kpis}
+  </section>
+  ${locks.length?`<section class="card table-card"><div class="section-head card-pad"><div><h3>Consultas lentas o bloqueos activos en Postgres (&gt; 1 s)</h3></div></div>${table(['PID','Duración','Espera','Consulta'],lockRows)}</section>`:''}
+  <section class="card table-card"><div class="section-head card-pad"><div><h3>Elementos en cola o con error (${items.length})</h3><p>Muestra hasta 100 elementos activos, parados o con fallo de conexión (por ejemplo errores de PrestaShop).</p></div></div>${table(['Cola','Tienda','Elemento','Estado','Intentos','Desde','Motivo / Error'],itemRows,{emptyTitle:'Sin elementos en cola',emptyText:'Todas las colas de entrada y salida están limpias.'})}</section>
+  <section class="card table-card"><div class="section-head card-pad"><div><h3>Procesos automáticos en segundo plano (Cron)</h3></div></div>${table(['Proceso','Frecuencia','Estado','Último resultado','Última ejecución','Detalle'],cronRows,{emptyTitle:'Sin procesos visibles'})}</section>
+ </div>`;
 }
 function adminLogHtml(){
  const f=state.filters.adminLog||{},all=state.data.audit||[];
