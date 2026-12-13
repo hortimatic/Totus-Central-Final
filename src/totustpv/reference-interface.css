@@ -654,10 +654,10 @@ html[data-appearance] #app .totus-tpv.tpv-active .tpv-main-nav>.tab.active,:is(#
 
 .totus-tpv .tpv-stock-rows{overflow-x:auto;max-width:100%}
 .totus-tpv .tpv-stock-rows .tpv-stock-row{
- grid-template-columns:minmax(100px,1fr) 34px 52px 99px 59px 22px;
- min-width:390px;gap:5px;padding:5px 0;align-items:center;font-size:12px
+ grid-template-columns:minmax(100px,1fr) 34px 76px 99px 59px 22px;
+ min-width:414px;gap:5px;padding:5px 0;align-items:center;font-size:12px
 }
-.totus-tpv .tpv-stock-rows.has-cost .tpv-stock-row{grid-template-columns:minmax(90px,1fr) 34px 46px 96px 49px 49px 22px;min-width:416px}
+.totus-tpv .tpv-stock-rows.has-cost .tpv-stock-row{grid-template-columns:minmax(90px,1fr) 34px 76px 96px 49px 49px 22px;min-width:446px}
 .totus-tpv .tpv-stock-column-labels{font-weight:650;color:var(--muted)}
 .totus-tpv .tpv-stock-item img{flex:0 0 28px;width:28px;height:28px;object-fit:contain}
 .totus-tpv .tpv-stock-item strong{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
