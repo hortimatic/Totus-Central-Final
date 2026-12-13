@@ -1,5 +1,5 @@
-import {DIRECTORY_KINDS,directoryQuery} from './contact-directory-contract.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
-import {storeConnection} from './prestashop-readonly.js?v=ea4d4c3a6728ee33e96688e381e9184efddc4090';
+import {DIRECTORY_KINDS,directoryQuery} from './contact-directory-contract.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
+import {storeConnection} from './prestashop-readonly.js?v=a11b8d8f34b6657ecda7c21927712d3013c8ac55';
 
 export function createDirectorySession({kind,actor,can,rpc,invoke,onProgress=()=>{}}){
  if(!DIRECTORY_KINDS[kind])throw Error('Directorio no válido.');
@@ -57,5 +57,15 @@ export function createDirectorySession({kind,actor,can,rpc,invoke,onProgress=()=
    intents.delete(key);return result;
   }finally{busy=false;}
  }
- return {enter,read,peek,publish,get store(){return store;},get publishing(){return busy;},dispose(){generation++;connection=null;owner=null;store=null;},clearCache(){cache.clear();}};
+ async function uploadLogo(recordId,image,{creating=false}={}){
+  const permission=creating?'create':'edit';
+  if(!['marcas','proveedores'].includes(kind)||!can(permission)||busy)throw Error(busy?'Hay una publicación en curso.':'No tienes permiso para subir este logo.');
+  const identity=requestIdentity(),who=owner,n=generation;busy=true;
+  try{
+   const result=await invoke({action:'prestashop_directory_image_upload',...identity,call_id:crypto.randomUUID(),record_id:String(recordId),creating,image});
+   ensure(who,n);if(result?.ok!==true||result.store!==store||result.kind!==kind||String(result.record_id)!==String(recordId))throw Error('No se pudo verificar la subida del logo.');
+   cache.clear();return result;
+  }finally{busy=false;}
+ }
+ return {enter,read,peek,publish,uploadLogo,get store(){return store;},get publishing(){return busy;},dispose(){generation++;connection=null;owner=null;store=null;},clearCache(){cache.clear();}};
 }
