@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
-import { createStockManagePanel } from './stock-manage-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=8cb819058362af900f682f001e73c8460c064e37';
-import {tablePagination} from './table-pagination.js?v=8cb819058362af900f682f001e73c8460c064e37';
-import { moneyCents } from './utils.js?v=8cb819058362af900f682f001e73c8460c064e37';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
+import { createStockManagePanel } from './stock-manage-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
+import {tablePagination} from './table-pagination.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
+import { moneyCents } from './utils.js?v=16c67ff68f7616c0c3507a0c2510ec0cb1ce8270';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -224,6 +224,9 @@ export function createStockWorkspace({
     createDestinationReceipt: (storeId, payload) => callStock({ action: 'stock-receipt-create', storeId, operationId: crypto.randomUUID(), payload: normalizeReceiptPayload(payload) }),
     advanceDestinationReceipt: (storeId, id) => callStock({ action: 'stock-receipt-step', storeId, operationId: id }),
     onCopyProduct,
+    saveDestProduct: saveStockProduct
+      ? (storeId, product, edits, expected) => saveStockProduct({ storeId, productId: product.productId, variantId: product.variantId, edits, expected })
+      : null,
     onResolved: (origin, destItem, destId) => {
       if (!origin || !destItem || !destId) return;
       transferResolvedMatches.set(`${selectedStoreId}|${destId}|${origin.id}`, destItem);
@@ -1299,6 +1302,13 @@ export function createStockWorkspace({
       transfer.setManualQuery(t.value);
       return;
     }
+    if (t.matches('[data-transfer-dest-field]')) {
+      const lineId = t.dataset.transferLine;
+      transfer.setDestField(lineId, t.dataset.transferDestField, t.value);
+      const saveBtn = host?.querySelector(`[data-transfer-save-dest="${CSS?.escape ? CSS.escape(lineId) : lineId}"]`);
+      if (saveBtn) saveBtn.disabled = !transfer.hasDestChanges(transfer.snapshot().find(l => l.id === lineId));
+      return;
+    }
     if (intake.input(t)) return;
     if (t.matches('[data-stock-inventory-count]')) {
       const id = t.dataset.stockInventoryCount;
@@ -1500,6 +1510,13 @@ export function createStockWorkspace({
       notice = 'Producto semejante vinculado en destino.';
       render();
       return;
+    }
+    if (btn.dataset.transferSaveDest) {
+      return work(async () => {
+        await transfer.saveDestFields(btn.dataset.transferSaveDest);
+        invalidateCatalogueCaches();
+        notice = 'Datos de destino guardados y sincronizados.';
+      });
     }
     if (btn.hasAttribute('data-transfer-recheck')) return work(() => transfer.recheckAll());
     if (btn.dataset.transferCopy) {

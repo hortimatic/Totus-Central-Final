@@ -12,7 +12,8 @@ export function createStockTransferPanel({
   createDestinationReceipt = null,
   advanceDestinationReceipt = null,
   onCopyProduct = null,
-  onResolved = null
+  onResolved = null,
+  saveDestProduct = null
 }) {
   let destStoreId = '';
   let destFilter = '';
@@ -57,6 +58,30 @@ export function createStockTransferPanel({
   }
 
   const fold = v => String(v || '').normalize('NFKC').trim().toLocaleLowerCase('es');
+  const formatCents = c => (Number.isSafeInteger(c) ? (c / 100).toFixed(2) : '');
+  const parseCents = raw => {
+    const clean = String(raw ?? '').trim().replace(',', '.');
+    if (!clean) return null;
+    if (!/^\d+(?:\.\d{1,2})?$/.test(clean)) throw Error('Introduce un importe válido (ej. 12.50).');
+    return Math.round(Number(clean) * 100);
+  };
+  function initDestDraft(line, item) {
+    line.draftCost = formatCents(item?.costCents);
+    line.draftPrice = formatCents(item?.priceCents);
+    line.draftEan = String(item?.ean13 || '');
+    line.syncBusy = false;
+    line.syncStatus = '';
+    line.syncMessage = '';
+  }
+  function hasDestChanges(line) {
+    if (!line?.destItem) return false;
+    const origCost = formatCents(line.destItem.costCents);
+    const origPrice = formatCents(line.destItem.priceCents);
+    const origEan = String(line.destItem.ean13 || '');
+    return String(line.draftCost ?? '').trim() !== origCost
+      || String(line.draftPrice ?? '').trim() !== origPrice
+      || String(line.draftEan ?? '').trim() !== origEan;
+  }
 
   async function resolveDestinationMatch(line) {
     if (!destStoreId || !searchStore) {
@@ -88,6 +113,7 @@ export function createStockTransferPanel({
         if (matched) {
           line.destStatus = 'matched';
           line.destItem = matched;
+          initDestDraft(line, matched);
           onResolved?.(line.origin, matched, destStoreId);
           return;
         }
@@ -213,8 +239,60 @@ export function createStockTransferPanel({
     line.destStatus = 'matched';
     line.destItem = chosen;
     line.destError = '';
+    initDestDraft(line, chosen);
     onResolved?.(line.origin, chosen, destStoreId);
     closeManualSearch();
+  }
+
+  function setDestField(lineId, field, value) {
+    const line = lines.find(l => l.id === lineId);
+    if (!line) return;
+    if (field === 'cost') line.draftCost = String(value ?? '');
+    else if (field === 'price') line.draftPrice = String(value ?? '');
+    else if (field === 'ean') line.draftEan = String(value ?? '');
+    line.syncStatus = '';
+    line.syncMessage = '';
+  }
+
+  async function saveDestFields(lineId) {
+    if (!canEdit()) throw Error('No tienes permiso para modificar productos.');
+    const line = lines.find(l => l.id === lineId);
+    if (!line?.destItem || !destStoreId || !saveDestProduct) throw Error('No se puede guardar en destino.');
+    const costCents = parseCents(line.draftCost);
+    const priceCents = parseCents(line.draftPrice);
+    const ean = String(line.draftEan ?? '').trim();
+    if (ean && !/^\d{8,14}$/.test(ean)) throw Error('El EAN debe tener entre 8 y 14 dígitos.');
+    const edits = {};
+    if (costCents !== line.destItem.costCents && costCents !== null) edits.wholesale_price = costCents;
+    if (priceCents !== line.destItem.priceCents && priceCents !== null) edits.price = priceCents;
+    if (ean !== String(line.destItem.ean13 || '')) edits.ean13 = ean;
+    if (!Object.keys(edits).length) return;
+    line.syncBusy = true;
+    line.syncStatus = '';
+    line.syncMessage = '';
+    try {
+      const expected = {
+        ean13: line.destItem.ean13 || '',
+        price: line.destItem.priceCents,
+        wholesale_price: line.destItem.costCents
+      };
+      const status = await saveDestProduct(destStoreId, line.destItem, edits, expected);
+      line.destItem = {
+        ...line.destItem,
+        costCents: edits.wholesale_price !== undefined ? edits.wholesale_price : line.destItem.costCents,
+        priceCents: edits.price !== undefined ? edits.price : line.destItem.priceCents,
+        ean13: edits.ean13 !== undefined ? edits.ean13 : line.destItem.ean13
+      };
+      initDestDraft(line, line.destItem);
+      line.syncStatus = status === 'verified' ? 'verified' : 'pending';
+      line.syncMessage = status === 'verified' ? 'Sincronizado ✓' : 'En cola PS';
+    } catch (err) {
+      line.syncStatus = 'error';
+      line.syncMessage = err?.message || 'Error al guardar';
+      throw err;
+    } finally {
+      line.syncBusy = false;
+    }
   }
 
   async function execute({ originStore, destStore }) {
@@ -350,7 +428,22 @@ export function createStockTransferPanel({
                   : `<button type="button" class="btn secondary" style="padding:3px 8px;font-size:11.5px;min-height:26px" data-transfer-manual-open="${esc(l.id)}" ${running ? 'disabled' : ''}>Buscar semejante</button><button type="button" class="btn secondary" style="padding:3px 8px;font-size:11.5px;min-height:26px" data-transfer-copy="${esc(l.id)}" ${!onCopyProduct || !l.origin.productId ? 'disabled' : ''} title="Copiar con Productos/Copia">Copiar (Productos)</button>${l.destStatus === 'error' ? `<span class="badge warn">${esc(l.destError)}</span>` : ''}`}
               </span>
               <button type="button" class="tpv-stock-remove" data-transfer-remove="${esc(l.id)}" ${running ? 'disabled' : ''} aria-label="Quitar">×</button>
-            </div>${manualLineId === l.id ? `<div class="tpv-transfer-manual-box" style="margin:4px 0 10px;padding:10px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--bg,#f8fafc)">
+            </div>${l.destStatus === 'matched' && l.destItem ? `<div class="tpv-transfer-dest-fields" style="display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:6px 10px 8px;margin:-2px 0 6px;background:var(--bg,#f8fafc);border:1px solid var(--line,#e2e8f0);border-radius:8px;font-size:11.5px">
+              <label style="display:flex;flex-direction:column;gap:2px;min-width:82px">
+                <span class="muted">Coste (€)</span>
+                <input type="text" inputmode="decimal" data-transfer-dest-field="cost" data-transfer-line="${esc(l.id)}" value="${esc(l.draftCost ?? '')}" placeholder="0.00" style="width:86px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:2px;min-width:82px">
+                <span class="muted">PVP (€)</span>
+                <input type="text" inputmode="decimal" data-transfer-dest-field="price" data-transfer-line="${esc(l.id)}" value="${esc(l.draftPrice ?? '')}" placeholder="0.00" style="width:86px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:130px">
+                <span class="muted">EAN</span>
+                <input type="text" inputmode="numeric" data-transfer-dest-field="ean" data-transfer-line="${esc(l.id)}" value="${esc(l.draftEan ?? '')}" placeholder="Sin EAN" style="width:100%;min-width:120px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+              </label>
+              ${saveDestProduct && canEdit() ? `<button type="button" class="btn primary" style="padding:4px 10px;min-height:28px;font-size:11.5px" data-transfer-save-dest="${esc(l.id)}" ${running || l.syncBusy || !hasDestChanges(l) ? 'disabled' : ''}>${l.syncBusy ? 'Guardando…' : 'Guardar en PS'}</button>` : ''}
+              ${l.syncMessage ? `<span class="badge ${l.syncStatus === 'verified' ? 'ok' : l.syncStatus === 'error' ? 'warn' : ''}" style="font-size:11px">${esc(l.syncMessage)}</span>` : ''}
+            </div>` : ''}${manualLineId === l.id ? `<div class="tpv-transfer-manual-box" style="margin:4px 0 10px;padding:10px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--bg,#f8fafc)">
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <input type="search" data-transfer-manual-input="${esc(l.id)}" value="${esc(manualQuery)}" placeholder="Buscar producto semejante en ${esc(destStoreName)}…" style="flex:1;min-width:180px;padding:5px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px" ${manualBusy ? 'disabled' : ''}>
                 <button type="button" class="btn primary" style="padding:5px 10px;min-height:30px;font-size:12px" data-transfer-manual-search="${esc(l.id)}" ${manualBusy ? 'disabled' : ''}>${manualBusy ? 'Buscando…' : 'Buscar'}</button>
@@ -384,6 +477,9 @@ export function createStockTransferPanel({
     setManualQuery,
     searchManual,
     selectManualMatch,
+    setDestField,
+    saveDestFields,
+    hasDestChanges,
     snapshot: () => lines.map(l => ({ ...l })),
     html
   };
