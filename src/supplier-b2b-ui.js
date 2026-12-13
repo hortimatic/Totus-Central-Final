@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
-import {createSupplierB2BGateway} from './supplier-access.js?v=308cc24461ca5db22071764a8c2170359d9aca3d';
+import {esc} from './utils.js?v=2127d24cdb821ab4cb4766e2d48edb549babebc1';
+import {createSupplierB2BGateway} from './supplier-access.js?v=2127d24cdb821ab4cb4766e2d48edb549babebc1';
 
 export async function mountSupplierB2B(element,{rpc,probe,active}){
  const gateway=createSupplierB2BGateway({rpc,probe});
@@ -25,7 +25,12 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
   +'<input type="search" data-b2b-filter placeholder="Buscar proveedor por nombre o dominio…" aria-label="Buscar proveedor">'
   +'<p role="status" class="small muted" style="margin:0" data-b2b-credentials-status></p>'
   +'</div>'
-  +'<div class="b2b-cards-grid" data-b2b-accounts></div>';
+  +'<div class="b2b-cards-grid" data-b2b-accounts></div>'
+  +'<dialog class="tpv-stock-dialog" data-b2b-view-dialog aria-label="Detalle de acceso B2B" style="width:min(460px,94vw);padding:0;border:1px solid var(--line,#dbe4ee);border-radius:14px">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line,#e2e8f0)"><strong data-b2b-view-title style="font-size:16px">Acceso B2B</strong><button type="button" class="btn secondary" data-b2b-view-close style="min-height:30px;padding:4px 10px">×</button></div>'
+  +'<div data-b2b-view-body style="padding:16px 18px;display:grid;gap:10px;font-size:13.5px"></div>'
+  +'<div style="display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line,#e2e8f0)"><button type="button" class="btn secondary" data-b2b-view-edit>Modificar</button><button type="button" class="btn primary" data-b2b-view-close>Cerrar</button></div>'
+  +'</dialog>';
 
  const form=element.querySelector('[data-b2b-credentials]');
  const accountList=element.querySelector('[data-b2b-accounts]');
@@ -35,6 +40,10 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
  const refreshBtn=element.querySelector('[data-b2b-refresh]');
  const togglePassBtn=element.querySelector('[data-b2b-toggle-pass]');
  const filterInput=element.querySelector('[data-b2b-filter]');
+ const viewDialog=element.querySelector('[data-b2b-view-dialog]');
+ const viewTitle=element.querySelector('[data-b2b-view-title]');
+ const viewBody=element.querySelector('[data-b2b-view-body]');
+ let viewingDomain=null;
  let filterQuery='';
 
  const setPasswordVisible=visible=>{
@@ -83,16 +92,22 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
    const rawLabel=String(row.label||'').trim();
    const title=rawLabel&&rawLabel!==row.domain&&!rawLabel.startsWith('http')?rawLabel:row.domain;
    const loginUrl=row.login_url||'Sin URL';
+   const hasCreds=row.has_username===undefined?true:Boolean(row.has_username&&row.has_password);
+   const credBadge=hasCreds
+    ?'<span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">✓ En Vault</span>'
+    :'<span style="display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#fffbeb;color:#b45309;border:1px solid #fde68a">Sin credenciales</span>';
+   const btnStyle='padding:4px 7px;min-height:28px;font-size:11.5px;flex:1 1 0;white-space:nowrap;text-align:center';
    return '<section class="b2b-card" data-b2b-card="'+esc(row.domain)+'">'
-    +'<div class="b2b-card-head"><strong title="'+esc(title)+'">'+esc(title)+'</strong></div>'
+    +'<div class="b2b-card-head" style="display:flex;align-items:center;justify-content:space-between;gap:6px"><strong title="'+esc(title)+'">'+esc(title)+'</strong>'+credBadge+'</div>'
     +'<div class="b2b-card-meta">'
     +'<span class="b2b-user muted"><strong>Dominio:</strong> '+esc(row.domain)+'</span>'
     +'<span class="b2b-url muted" title="'+esc(loginUrl)+'"><strong>URL:</strong> '+esc(loginUrl)+'</span>'
     +'</div>'
-    +'<div class="inline-actions">'
-    +'<button type="button" class="btn secondary" data-b2b-edit="'+esc(row.domain)+'">Modificar</button>'
-    +'<button type="button" class="btn secondary" data-b2b-duplicate="'+esc(row.domain)+'">Duplicar</button>'
-    +'<button type="button" class="btn danger" data-b2b-remove="'+esc(row.domain)+'">Borrar</button>'
+    +'<div class="inline-actions" style="display:flex;flex-wrap:nowrap;gap:5px;width:100%">'
+    +'<button type="button" class="btn secondary" style="'+btnStyle+'" data-b2b-view="'+esc(row.domain)+'">Ver</button>'
+    +'<button type="button" class="btn secondary" style="'+btnStyle+'" data-b2b-edit="'+esc(row.domain)+'">Modificar</button>'
+    +'<button type="button" class="btn secondary" style="'+btnStyle+'" data-b2b-duplicate="'+esc(row.domain)+'">Duplicar</button>'
+    +'<button type="button" class="btn danger" style="'+btnStyle+'" data-b2b-remove="'+esc(row.domain)+'">Borrar</button>'
     +'</div></section>';
   }).join('');
  };
@@ -174,6 +189,41 @@ export async function mountSupplierB2B(element,{rpc,probe,active}){
   if(button===cancelBtn){
    resetForm();
    accountStatus.textContent='Edición cancelada.';
+   return;
+  }
+  if(button.dataset.b2bView){
+   const row=accounts.find(a=>a.domain===button.dataset.b2bView);
+   if(!row||!viewDialog)return;
+   viewingDomain=row.domain;
+   const rawLabel=String(row.label||'').trim();
+   const title=rawLabel&&rawLabel!==row.domain&&!rawLabel.startsWith('http')?rawLabel:row.domain;
+   const hasUser=row.has_username===undefined?true:Boolean(row.has_username);
+   const hasPass=row.has_password===undefined?true:Boolean(row.has_password);
+   const updatedTxt=row.updated_at?new Date(row.updated_at).toLocaleString('es-ES'):'—';
+   if(viewTitle)viewTitle.textContent=title;
+   if(viewBody){
+    viewBody.innerHTML=''
+     +'<div><strong>Dominio:</strong> '+esc(row.domain)+'</div>'
+     +'<div><strong>URL de acceso:</strong> '+(row.login_url?'<a href="'+esc(row.login_url)+'" target="_blank" rel="noopener noreferrer">'+esc(row.login_url)+' ↗</a>':'—')+'</div>'
+     +'<div><strong>Usuario en Vault:</strong> '+(hasUser?'<span style="color:#047857;font-weight:600">✓ Guardado cifrado en Vault</span>':'<span style="color:#b45309">No guardado</span>')+'</div>'
+     +'<div><strong>Contraseña en Vault:</strong> '+(hasPass?'<span style="color:#047857;font-weight:600">✓ Guardada cifrada en Vault (••••••••)</span>':'<span style="color:#b45309">No guardada</span>')+'</div>'
+     +'<div class="small muted">Por seguridad, las credenciales cifradas en Vault nunca se envían en claro al navegador.</div>'
+     +'<div class="small muted"><strong>Actualizado:</strong> '+esc(updatedTxt)+'</div>';
+   }
+   viewDialog.showModal?.();
+   return;
+  }
+  if(button.hasAttribute('data-b2b-view-close')){
+   viewDialog?.close?.();
+   return;
+  }
+  if(button.hasAttribute('data-b2b-view-edit')){
+   const dom=viewingDomain;
+   viewDialog?.close?.();
+   if(dom){
+    const editBtn=element.querySelector('[data-b2b-edit="'+CSS.escape(dom)+'"]');
+    editBtn?.click();
+   }
    return;
   }
   if(button.dataset.b2bEdit){
