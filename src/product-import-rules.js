@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
@@ -249,26 +249,19 @@ export function buildPricePlan({ taxPct, groups = [], observedCombinations = nul
   }
   if (truncated) errors.push({ code: 'too_many_combinations', message: `Salen ${total} combinaciones y se han incorporado ${combos.length}.` });
 
-  const familyImpactByValue = {};
-  if (familyImpacts && typeof familyImpacts === 'object') {
-    for (const [val, amt] of Object.entries(familyImpacts)) {
-      const n = num(amt);
-      if (n !== null && n !== 0) familyImpactByValue[canonValue(val)] = round(n);
-    }
-  }
+  const cleanImpact=v=>{const n=num(v);return n!==null&&Math.abs(n)>=0.01?round(n):0;};
   const impactFor = (group, value) => {
     const k = impactKey(group, value);
     if (k in manual.byKey) return { amount: manual.byKey[k], source: 'usuario' };
     const c = canonValue(value);
     if (c in manual.byValue) return { amount: manual.byValue[c], source: 'usuario' };
-    if (family && k in family.impacts) return { amount: family.impacts[k], source: 'catálogo' };
-    if (c in familyImpactByValue) return { amount: familyImpactByValue[c], source: 'catálogo (familia)' };
+    if (family && k in family.impacts) { const amt=cleanImpact(family.impacts[k]); if (amt!==0) return { amount: amt, source: 'catálogo' }; }
     return { amount: 0, source: 'sin impacto' };
   };
   const rows = combos.map(attrs => {
     const observed=observedImpacts.get(combinationKey(attrs));
     const manualOverride=Object.entries(attrs).some(([g,v])=>impactKey(g,v) in manual.byKey||canonValue(v) in manual.byValue);
-    if(observed!==undefined&&!manualOverride)return {attributes:attrs,impactNet:round(observed),impactParts:[{value:Object.values(attrs).join(' · '),amount:observed,source:'proveedor'}]};
+    if(observed!==undefined&&!manualOverride){const cleanObs=cleanImpact(observed);return {attributes:attrs,impactNet:cleanObs,impactParts:[{value:Object.values(attrs).join(' · '),amount:cleanObs,source:'proveedor'}]};}
     const parts = Object.entries(attrs).map(([g, v]) => ({ group: g, value: v, ...impactFor(g, v) }));
     return { attributes: attrs, impactNet: round(parts.reduce((s, p) => s + p.amount, 0)), impactParts: parts };
   });

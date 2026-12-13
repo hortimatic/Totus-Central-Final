@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
-import {WEBSITE_CHOICES} from './website-registry.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
-import {normalizeProductImage} from './productos-image-editor.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
-import {validateProductDraft} from './product-import-validate.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=d9f651545e7788bdd5f9fbe5e99a15e0782bbcf5';
+import {esc} from './utils.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
+import {WEBSITE_CHOICES} from './website-registry.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
+import {normalizeProductImage} from './productos-image-editor.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
+import {validateProductDraft} from './product-import-validate.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1848,10 +1848,6 @@ function mountOdooCard(container, options = {}) {
               for (const val of vals) {
                 const mKey = Object.keys(manualImpacts).find(k => normTok(k) === val);
                 if (mKey) return manualImpacts[mKey];
-              }
-              for (const val of vals) {
-                const aKey = Object.keys(aiImpacts).find(k => normTok(k) === val);
-                if (aKey) return aiImpacts[aKey];
               }
               return 0;
             };
