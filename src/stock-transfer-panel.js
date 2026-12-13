@@ -441,25 +441,25 @@ export function createStockTransferPanel({
                   : `<button type="button" class="btn secondary" style="padding:3px 8px;font-size:11.5px;min-height:26px" data-transfer-manual-open="${esc(l.id)}" ${running ? 'disabled' : ''}>Buscar semejante</button><button type="button" class="btn secondary" style="padding:3px 8px;font-size:11.5px;min-height:26px" data-transfer-copy="${esc(l.id)}" ${!onCopyProduct || !l.origin.productId ? 'disabled' : ''} title="Copiar con Productos/Copia">Copiar (Productos)</button>${l.destStatus === 'error' ? `<span class="badge warn">${esc(l.destError)}</span>` : ''}`}
               </span>
               <button type="button" class="tpv-stock-remove" data-transfer-remove="${esc(l.id)}" ${running ? 'disabled' : ''} aria-label="Quitar">×</button>
-            </div>${l.destStatus === 'matched' && l.destItem ? `<div class="tpv-transfer-dest-fields" style="display:flex;flex-wrap:wrap;align-items:end;gap:8px;padding:6px 10px 8px;margin:-2px 0 6px;background:var(--bg,#f8fafc);border:1px solid var(--line,#e2e8f0);border-radius:8px;font-size:11.5px">
-              <label style="display:flex;flex-direction:column;gap:2px;min-width:82px">
+            </div>${l.destStatus === 'matched' && l.destItem ? `<div class="tpv-transfer-dest-fields" style="display:grid;grid-template-columns:68px 68px minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:6px;padding:6px 10px 8px;margin:-2px 0 6px;background:var(--bg,#f8fafc);border:1px solid var(--line,#e2e8f0);border-radius:8px;font-size:11.5px">
+              <label style="display:flex;flex-direction:column;gap:2px;min-width:0">
                 <span class="muted">Coste (€)</span>
-                <input type="text" inputmode="decimal" data-transfer-dest-field="cost" data-transfer-line="${esc(l.id)}" value="${esc(l.draftCost ?? '')}" placeholder="0.00" style="width:86px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+                <input type="text" inputmode="decimal" data-transfer-dest-field="cost" data-transfer-line="${esc(l.id)}" value="${esc(l.draftCost ?? '')}" placeholder="0.00" style="width:100%;min-width:0;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
               </label>
-              <label style="display:flex;flex-direction:column;gap:2px;min-width:82px">
+              <label style="display:flex;flex-direction:column;gap:2px;min-width:0">
                 <span class="muted">PVP (€)</span>
-                <input type="text" inputmode="decimal" data-transfer-dest-field="price" data-transfer-line="${esc(l.id)}" value="${esc(l.draftPrice ?? '')}" placeholder="0.00" style="width:86px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+                <input type="text" inputmode="decimal" data-transfer-dest-field="price" data-transfer-line="${esc(l.id)}" value="${esc(l.draftPrice ?? '')}" placeholder="0.00" style="width:100%;min-width:0;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
               </label>
-              <label style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:120px">
+              <label style="display:flex;flex-direction:column;gap:2px;min-width:0">
                 <span class="muted">EAN</span>
-                <input type="text" inputmode="numeric" data-transfer-dest-field="ean" data-transfer-line="${esc(l.id)}" value="${esc(l.draftEan ?? '')}" placeholder="Sin EAN" style="width:100%;min-width:110px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+                <input type="text" inputmode="numeric" data-transfer-dest-field="ean" data-transfer-line="${esc(l.id)}" value="${esc(l.draftEan ?? '')}" placeholder="Sin EAN" style="width:100%;min-width:0;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
               </label>
-              <label style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:130px">
+              <label style="display:flex;flex-direction:column;gap:2px;min-width:0">
                 <span class="muted">Referencia</span>
-                <input type="text" data-transfer-dest-field="reference" data-transfer-line="${esc(l.id)}" value="${esc(l.draftRef ?? '')}" placeholder="Sin referencia" style="width:100%;min-width:120px;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
+                <input type="text" data-transfer-dest-field="reference" data-transfer-line="${esc(l.id)}" value="${esc(l.draftRef ?? '')}" placeholder="Sin referencia" style="width:100%;min-width:0;padding:3px 6px;border:1px solid var(--line,#cbd5e1);border-radius:5px;font-size:12px" ${running || l.syncBusy || !canEdit() || !saveDestProduct ? 'disabled' : ''}>
               </label>
-              ${saveDestProduct && canEdit() ? `<button type="button" class="btn primary" style="padding:4px 10px;min-height:28px;font-size:11.5px" data-transfer-save-dest="${esc(l.id)}" ${running || l.syncBusy || !hasDestChanges(l) ? 'disabled' : ''}>${l.syncBusy ? 'Guardando…' : 'Guardar en PS'}</button>` : ''}
-              ${l.syncMessage ? `<span class="badge ${l.syncStatus === 'verified' ? 'ok' : l.syncStatus === 'error' ? 'warn' : ''}" style="font-size:11px">${esc(l.syncMessage)}</span>` : ''}
+              ${saveDestProduct && canEdit() ? `<button type="button" class="btn primary" style="padding:4px 10px;min-height:28px;font-size:11.5px;white-space:nowrap" data-transfer-save-dest="${esc(l.id)}" ${running || l.syncBusy || !hasDestChanges(l) ? 'disabled' : ''}>${l.syncBusy ? 'Guardando…' : 'Guardar en PS'}</button>` : '<span></span>'}
+              ${l.syncMessage ? `<span class="badge ${l.syncStatus === 'verified' ? 'ok' : l.syncStatus === 'error' ? 'warn' : ''}" style="font-size:11px;grid-column:1/-1;width:fit-content">${esc(l.syncMessage)}</span>` : ''}
             </div>` : ''}${manualLineId === l.id ? `<div class="tpv-transfer-manual-box" style="margin:4px 0 10px;padding:10px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--bg,#f8fafc)">
               <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
                 <input type="search" data-transfer-manual-input="${esc(l.id)}" value="${esc(manualQuery)}" placeholder="Buscar producto semejante en ${esc(destStoreName)}…" style="flex:1;min-width:180px;padding:5px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px" ${manualBusy ? 'disabled' : ''}>

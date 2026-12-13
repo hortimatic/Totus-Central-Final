@@ -1,7 +1,7 @@
-import {moneyCents} from '../utils.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
-import {canExceedStock,canSellProduct} from './stock-policy.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
-import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
-import {variantDetails} from './catalogue-preferences.js?v=a8c9f06689ff41d8739e24acee5880b3b22d6280';
+import {moneyCents} from '../utils.js?v=ef2b06cda041bb91e0d647ce915c8647941f9ad6';
+import {canExceedStock,canSellProduct} from './stock-policy.js?v=ef2b06cda041bb91e0d647ce915c8647941f9ad6';
+import {columnSettingsRow,columnSettingsCaption,standardizeColumnPanel,positionColumnPanel} from '../column-settings.js?v=ef2b06cda041bb91e0d647ce915c8647941f9ad6';
+import {variantDetails} from './catalogue-preferences.js?v=ef2b06cda041bb91e0d647ce915c8647941f9ad6';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=value=>Number.isSafeInteger(value)?moneyCents(value):'—';
 export const TPV_COLUMNS=Object.freeze({photo:{label:'Foto',width:64},name:{label:'Nombre',width:220,sort:'name'},
