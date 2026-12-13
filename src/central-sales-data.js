@@ -1,4 +1,4 @@
-import {saleDisplayReference} from './record-identifiers.js?v=d3a146e910e8b58c000afe5eb49e712e05507bf3';
+import {saleDisplayReference} from './record-identifiers.js?v=7f2a6a6085ee1d530409fde95abc522d44be6687';
 const methodNames={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 const decimal=cents=>(Number(cents)/100).toFixed(2);
 export const centralSalesDate=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
@@ -15,7 +15,13 @@ export function centralSaleRow(sale){
 }
 export function mergeCentralSales(sales,connected){
  const known=new Set(sales.filter(row=>row.drawer_id).map(row=>row.id));
- const native=connected.filter(row=>!known.has(row.id));
+ const byId=new Map(sales.map(row=>[row.id,row]));
+ const native=connected.filter(row=>!known.has(row.id)).map(row=>{
+  if(row.customer)return row;
+  const match=byId.get(row.mirror_id)||byId.get(row.id);
+  if(!match?.customer)return row;
+  return {...row,customer_id:row.customer_id||match.customer_id,customer:match.customer,snapshot:row.snapshot?{...row.snapshot,customerName:row.snapshot.customerName||match.snapshot?.customerName}:row.snapshot};
+ });
  const linked=new Set(connected.flatMap(row=>[row.id,row.mirror_id]).filter(Boolean));
  return [...sales.filter(row=>row.drawer_id||!linked.has(row.id)),...native];
 }
