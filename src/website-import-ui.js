@@ -1,10 +1,10 @@
-import {sb} from './api.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
-import {esc} from './utils.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
-import {fieldHelp} from './components.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
-import {WEBSITE_IMPORT_GROUPS} from './website-import-contract.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
-import {openWebsiteDirectories} from './website-directory-adoption.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
-import {openNativeWebsiteCatalogue} from './website-native-catalogue-ui.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
-import {openWebsiteProducts} from './website-product-adoption.js?v=9192763e9ec83bb1fde6ae054b43d3b397d99457';
+import {sb} from './api.js?v=3013faf4c88592075c60cbf3d284d1dd8d088c5b';
+import {esc} from './utils.js?v=3013faf4c88592075c60cbf3d284d1dd8d088c5b';
+import {fieldHelp} from './components.js?v=3013faf4c88592075c60cbf3d284d1dd8d088c5b';
+import {WEBSITE_IMPORT_GROUPS} from './website-import-contract.js?v=3013faf4c88592075c60cbf3d284d1dd8d088c5b';
+import {openWebsiteDirectories} from './website-directory-adoption.js?v=3013faf4c88592075c60cbf3d284d1dd8d088c5b';
+import {openNativeWebsiteCatalogue} from './website-native-catalogue-ui.js?v=3013faf4c88592075c60cbf3d284d1dd8d088c5b';
+import {openWebsiteProducts} from './website-product-adoption.js?v=3013faf4c88592075c60cbf3d284d1dd8d088c5b';
 export async function openWebsiteImport({rpc,website,name,resources,current=()=>true,onCreateStore=null}){
  const readable=new Set(resources.filter(r=>r.readable).map(r=>r.name));
  const dialog=document.createElement('dialog');dialog.className='api-user-dialog';
