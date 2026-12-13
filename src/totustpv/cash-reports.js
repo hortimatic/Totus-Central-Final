@@ -1,6 +1,6 @@
-import {moneyCents as money} from '../utils.js?v=6a5d33e68a0ae14d5a7b9d158b14270939824303';
-import {ticketLogoData} from './ticket-branding.js?v=6a5d33e68a0ae14d5a7b9d158b14270939824303';
-import {printTpvMarkup} from './documents.js?v=6a5d33e68a0ae14d5a7b9d158b14270939824303';
+import {moneyCents as money} from '../utils.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
+import {ticketLogoData} from './ticket-branding.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
+import {printTpvMarkup} from './documents.js?v=dfe08f02032de61eb29d6267b8ccf5bf02faa973';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
 const label=method=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque',voucher:'Vale de descuento'}[method]||method);
@@ -15,9 +15,11 @@ export function cashReportHtml(report,{logoData=''}={}){
  const averageTicketCents=Number(report.orderCount)>0?Math.round(totalPaymentsCents/Number(report.orderCount)):0;
  const cashInCents=Number.isSafeInteger(report.cashInCents)?report.cashInCents:(report.movements||[]).reduce((s,m)=>s+(m.kind==='cash-in'&&Number.isSafeInteger(m.amountCents)?m.amountCents:0),0);
  const cashOutCents=Number.isSafeInteger(report.cashOutCents)?report.cashOutCents:(report.movements||[]).reduce((s,m)=>s+(m.kind!=='cash-in'&&Number.isSafeInteger(m.amountCents)?m.amountCents:0),0);
- const hasMargin=Number.isSafeInteger(report.marginRevenueCents)&&Number.isSafeInteger(report.marginCostCents);
+ const hasMargin=report.showCost!==false&&Number.isSafeInteger(report.marginRevenueCents)&&Number.isSafeInteger(report.marginCostCents);
+ const marginTotalLines=Number(report.marginTotalLines??0),marginCostLines=Number(report.marginCostLines??(hasMargin?1:0));
  const marginCents=hasMargin?report.marginRevenueCents-report.marginCostCents:null;
  const marginPct=hasMargin&&report.marginRevenueCents>0?((marginCents/report.marginRevenueCents)*100).toFixed(1).replace('.',',')+' %':'0,0 %';
+ const marginScopeNote=marginTotalLines>0&&marginCostLines>0&&marginCostLines<marginTotalLines?` (${marginCostLines}/${marginTotalLines} líneas con coste)`:'';
  return `<article class="tpv-cash-report"><header class="tpv-cash-document-heading">${logoData?`<img src="${esc(ticketLogoData(logoData))}" alt="Logo del establecimiento" style="display:block;max-width:100%;max-height:70px;object-fit:contain;margin:0 auto 10px">`:''}<small>TOTUSTPV · CONTROL DE CAJA</small><h4>${report.status==='closed'?'Cierre de caja':'Informe de caja abierta'}</h4><span>${report.status==='closed'?'Sesión cerrada':'Sesión en curso'}</span></header>
   <p><strong>${esc(report.storeName)} · ${esc(report.drawerName)}</strong><br>Apertura: ${esc(date(report.openedAt))} · ${esc(report.openedByName)}<br>Cierre: ${esc(date(report.closedAt))}${report.closedAt?' · '+esc(report.closedByName):''}</p>
   <small>Consultado: ${esc(date(report.generatedAt))}</small><dl class="tpv-cash-document-totals">
@@ -31,7 +33,7 @@ export function cashReportHtml(report,{logoData=''}={}){
    <div><dt>Pedidos / devoluciones</dt><dd>${report.orderCount} / ${report.refundCount}</dd></div>
    ${methods.map(method=>`<div><dt>${esc(label(method))} · cobros / reintegros</dt><dd>${money(report.payments?.[method]||0)} / ${money(report.refunds?.[method]||0)}</dd></div>`).join('')}
    <div><dt>Entradas / retiradas de efectivo</dt><dd>${money(cashInCents)} / ${money(cashOutCents)}</dd></div>
-   ${hasMargin?`<div><dt>Coste de mercancía</dt><dd>${money(report.marginCostCents)}</dd></div><div><dt>Margen de ganancia</dt><dd>${money(marginCents)} (${marginPct})</dd></div>`:''}
+   ${report.showCost!==false&&marginCostLines>0&&hasMargin?`<div><dt>Coste de mercancía${esc(marginScopeNote)}</dt><dd>${money(report.marginCostCents)}</dd></div><div><dt>Margen de ganancia${esc(marginScopeNote)}</dt><dd>${money(marginCents)} (${marginPct})</dd></div>`:(report.showCost!==false&&marginTotalLines>0?`<div><dt>Margen de ganancia</dt><dd>Sin coste registrado (0/${marginTotalLines} líneas)</dd></div>`:'')}
    <div class="tpv-cash-expected"><dt>Efectivo esperado</dt><dd>${money(report.expectedCashCents)}</dd></div>
    ${Number.isSafeInteger(report.reservedCashCents)&&report.reservedCashCents>0?`<div><dt>Efectivo reservado</dt><dd>${money(report.reservedCashCents)}</dd></div><div><dt>Efectivo disponible</dt><dd>${money(report.availableCashCents??(report.expectedCashCents-report.reservedCashCents))}</dd></div>`:''}
    ${report.status==='closed'?`<div><dt>Efectivo contado</dt><dd>${money(report.countedCents)}</dd></div><div class="tpv-cash-difference"><dt>Diferencia</dt><dd>${money(report.differenceCents)}</dd></div>`:''}</dl>
@@ -40,17 +42,13 @@ export function cashReportHtml(report,{logoData=''}={}){
   <h4>Movimientos de efectivo</h4>${(report.movements||[]).map(row=>`<p><strong>${row.kind==='cash-in'?'Entrada':'Retirada'} · ${money(row.amountCents)}</strong><br>${esc(row.reason)}<small>${esc(date(row.recordedAt))}</small></p>`).join('')||'<p>Sin movimientos de efectivo.</p>'}
   ${report.movementCount>(report.movements?.length||0)?'<p>Se muestran los últimos 200 movimientos. El resumen incluye todos.</p>':''}</article>`;
 }
-export function createCashReportsPanel({adapter,getLogo=()=>'',enrichReport=null,capturePrintContext=()=>()=>true,canOpenCentral=()=>false}){
+export function createCashReportsPanel({adapter,getLogo=()=>'',canReadCost=()=>true,capturePrintContext=()=>()=>true,canOpenCentral=()=>false}){
  let visible=false,rows=[],report=null;
  const reset=()=>{visible=false;rows=[];report=null;};
  async function select(id){
   const data=await adapter().cashReports({sessionId:id});
   if(data.length!==1)throw Error('No se encuentra este informe en la caja seleccionada.');
-  const base=data[0];
-  if(base&&base.cashSummaryHidden!==true&&typeof enrichReport==='function'){
-   try{Object.assign(base,await enrichReport(id));}catch{}
-  }
-  report=base;
+  report={...data[0],showCost:canReadCost()===true};
  }
  return {reset,isOpen:()=>visible,selectedSession:()=>report?.sessionId,
   async open(){visible=true;rows=await adapter().cashReports();report=null;if(rows.length)await select(rows[0].sessionId);},
