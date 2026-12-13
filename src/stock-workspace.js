@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=219a98a389a7450e67929b6245045594ad67e598';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=219a98a389a7450e67929b6245045594ad67e598';
-import { createStockManagePanel } from './stock-manage-panel.js?v=219a98a389a7450e67929b6245045594ad67e598';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=219a98a389a7450e67929b6245045594ad67e598';
-import {tablePagination} from './table-pagination.js?v=219a98a389a7450e67929b6245045594ad67e598';
-import { moneyCents } from './utils.js?v=219a98a389a7450e67929b6245045594ad67e598';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=3d1a1b5f1a9b648eef0d2778155af6abd138a117';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=3d1a1b5f1a9b648eef0d2778155af6abd138a117';
+import { createStockManagePanel } from './stock-manage-panel.js?v=3d1a1b5f1a9b648eef0d2778155af6abd138a117';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=3d1a1b5f1a9b648eef0d2778155af6abd138a117';
+import {tablePagination} from './table-pagination.js?v=3d1a1b5f1a9b648eef0d2778155af6abd138a117';
+import { moneyCents } from './utils.js?v=3d1a1b5f1a9b648eef0d2778155af6abd138a117';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -840,7 +840,7 @@ export function createStockWorkspace({
     const noticeSlot = host.querySelector('.tpv-stock-header-notice');
     if (!panel) { render(); return; }
     if (includeHistory || typeof intake.rowsHtml !== 'function' || typeof intake.footerHtml !== 'function') {
-      panel.outerHTML = intake.html();
+      panel.outerHTML = intake.html({ busy });
     } else {
       const escId = updatedProductId && typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
         ? CSS.escape(updatedProductId)
@@ -859,7 +859,7 @@ export function createStockWorkspace({
           rowsBox.innerHTML = intake.rowsHtml();
           footerBox.innerHTML = intake.footerHtml();
         } else {
-          panel.outerHTML = intake.html();
+          panel.outerHTML = intake.html({ busy });
         }
       }
     }
@@ -921,7 +921,7 @@ export function createStockWorkspace({
             <div class="tpv-product-list tpv-view-${catalogueView}">${products.map(catalogueCardHtml).join('') || '<p class="tpv-empty">No hay artículos con esa búsqueda.</p>'}</div>
             ${pagerHtml()}
           </section>
-          ${intake.html()}
+          ${intake.html({ busy })}
         </div>
       </section>`;
     }
