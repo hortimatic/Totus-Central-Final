@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=83a8d8296bd86de36cf41d4142300a4ba729e231';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
-import {esc,fmtDate,money} from './utils.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=83a8d8296bd86de36cf41d4142300a4ba729e231';
+import {esc,fmtDate,money} from './utils.js?v=83a8d8296bd86de36cf41d4142300a4ba729e231';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=83a8d8296bd86de36cf41d4142300a4ba729e231';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -51,57 +51,16 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
       const t=usageSummary?.today||{calls_count:0,tts_calls_count:0,input_tokens:0,output_tokens:0,estimated_cost_eur:0};
       const m=usageSummary?.month||{calls_count:0,tts_calls_count:0,input_tokens:0,output_tokens:0,estimated_cost_eur:0};
       const bu=config.budget;
-      const dayIn=Number(t.input_tokens||0),dayOut=Number(t.output_tokens||0),dayTok=dayIn+dayOut;
-      const dayCallsCount=Number(t.calls_count||0),dayTts=Number(t.tts_calls_count||0),dayCalls=dayCallsCount+dayTts;
-      const dayEur=Number(t.estimated_cost_eur||0),maxDayEur=Number(bu.daily_budget_eur||0),maxDayCalls=Number(bu.daily_call_limit||0);
-      const dayBudgetPct=maxDayEur>0?Math.min(100,Math.round((dayEur/maxDayEur)*100)):0;
-      const dayCallsPct=maxDayCalls>0?Math.min(100,Math.round((dayCalls/maxDayCalls)*100)):0;
-      const dayAvgTokens=dayCallsCount>0?Math.round(dayTok/dayCallsCount):0;
-      const dayAvgCost=dayCallsCount>0?dayEur/dayCallsCount:0;
-      const dayRemainEur=maxDayEur>0?Math.max(0,maxDayEur-dayEur):0;
-
-      const mIn=Number(m.input_tokens||0),mOut=Number(m.output_tokens||0),mTok=mIn+mOut;
-      const mCallsCount=Number(m.calls_count||0),mTts=Number(m.tts_calls_count||0);
       const monthEur=Number(m.estimated_cost_eur||0),maxMonth=Number(bu.monthly_budget_eur||0);
       const pct=maxMonth>0?Math.min(100,Math.round((monthEur/maxMonth)*100)):0;
       const warn=maxMonth>0&&monthEur>=maxMonth*bu.warn_at_pct/100;
-      const dayWarn=(maxDayEur>0&&dayEur>=maxDayEur*bu.warn_at_pct/100)||(maxDayCalls>0&&dayCalls>=maxDayCalls*bu.warn_at_pct/100);
-
-      const refDate=usageSummary?.today_date?new Date(String(usageSummary.today_date)+'T12:00:00'):new Date();
-      const dayOfMonth=Math.max(1,refDate.getDate());
-      const daysInMonth=new Date(refDate.getFullYear(),refDate.getMonth()+1,0).getDate();
-      const avgDailyEur=monthEur/dayOfMonth;
-      const avgDailyCalls=Math.round((mCallsCount/dayOfMonth)*10)/10;
-      const projectedMonthEur=avgDailyEur*daysInMonth;
-      const monthRemainEur=maxMonth>0?Math.max(0,maxMonth-monthEur):0;
-      const projWarn=maxMonth>0&&projectedMonthEur>maxMonth;
-      const barHtml=(p,isWarn)=>`<div style="height:6px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin:5px 0 6px"><div style="height:100%;width:${p}%;background:${isWarn?'#d97706':'#2563eb'};border-radius:999px"></div></div>`;
-      const eurPrecise=v=>Number(v||0).toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:4,maximumFractionDigits:4});
-
+      const dayCalls=Number(t.calls_count||0)+Number(t.tts_calls_count||0);
+      const dayWarn=(bu.daily_budget_eur>0&&Number(t.estimated_cost_eur||0)>=bu.daily_budget_eur*bu.warn_at_pct/100)
+       ||(bu.daily_call_limit>0&&dayCalls>=bu.daily_call_limit*bu.warn_at_pct/100);
       return `
        <div class="ai-zone-grid" style="margin-top:10px">
-        <div class="note ${dayWarn?'warn':''}" style="display:grid;gap:4px">
-         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <strong>Hoy${usageSummary?.today_date?' ('+esc(fmtDate(usageSummary.today_date))+')':''}</strong>
-          <span class="badge ${dayWarn?'warn':'ok'}">${maxDayEur>0?`${dayBudgetPct}% presupuesto`:`${dayCalls} pet.`}</span>
-         </div>
-         ${maxDayEur>0?barHtml(dayBudgetPct,dayWarn):''}
-         <div><strong>Consultas:</strong> ${dayCallsCount} · <strong>Voz:</strong> ${dayTts}${maxDayCalls>0?` · <strong>Límite:</strong> ${dayCalls}/${maxDayCalls} (${dayCallsPct}%)`:''}</div>
-         <div><strong>Tokens:</strong> ${dayIn.toLocaleString('es-ES')} entrada · ${dayOut.toLocaleString('es-ES')} salida (<strong>${dayTok.toLocaleString('es-ES')}</strong> total · ~${dayAvgTokens.toLocaleString('es-ES')}/consulta)</div>
-         <div><strong>Gasto estimado hoy:</strong> ${money(dayEur)}${maxDayEur>0?` de ${money(maxDayEur)} · <strong>Restante:</strong> ${money(dayRemainEur)}`:''}</div>
-         <div class="small muted">Coste medio/consulta hoy: ${eurPrecise(dayAvgCost)}</div>
-        </div>
-        <div class="note ${warn||projWarn?'warn':''}" style="display:grid;gap:4px">
-         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <strong>Acumulado del mes (día ${dayOfMonth}/${daysInMonth})</strong>
-          <span class="badge ${warn?'warn':'ok'}">${maxMonth>0?`${pct}% de ${money(maxMonth)}`:money(monthEur)}</span>
-         </div>
-         ${maxMonth>0?barHtml(pct,warn):''}
-         <div><strong>Consultas:</strong> ${mCallsCount} (~${avgDailyCalls.toLocaleString('es-ES')}/día) · <strong>Voz:</strong> ${mTts}</div>
-         <div><strong>Tokens mes:</strong> ${mIn.toLocaleString('es-ES')} entrada · ${mOut.toLocaleString('es-ES')} salida (<strong>${mTok.toLocaleString('es-ES')}</strong> total)</div>
-         <div><strong>Gasto acumulado:</strong> ${money(monthEur)}${maxMonth>0?` · <strong>Restante:</strong> ${money(monthRemainEur)}`:''}</div>
-         <div><strong>Ritmo diario:</strong> ${money(avgDailyEur)}/día · <strong>Estimación fin de mes:</strong> <span style="font-weight:700;color:${projWarn?'#b45309':'#047857'}">${money(projectedMonthEur)}</span>${projWarn?' (supera tope)':''}</div>
-        </div>
+        <div class="note ${dayWarn?'warn':''}"><strong>Hoy${usageSummary?.today_date?' ('+esc(fmtDate(usageSummary.today_date))+')':''}</strong><br>${Number(t.calls_count||0)} consultas · ${Number(t.tts_calls_count||0)} audios de voz<br>${Number(t.input_tokens||0).toLocaleString('es-ES')} entrada · ${Number(t.output_tokens||0).toLocaleString('es-ES')} salida<br><strong>Gasto estimado hoy: ${money(t.estimated_cost_eur||0)}</strong></div>
+        <div class="note ${warn?'warn':''}"><strong>Acumulado del mes</strong><br>${Number(m.calls_count||0)} consultas · ${Number(m.tts_calls_count||0)} audios de voz<br>${(Number(m.input_tokens||0)+Number(m.output_tokens||0)).toLocaleString('es-ES')} tokens totales<br><strong>Gasto estimado mes: ${money(monthEur)}</strong>${maxMonth>0?` (${pct}% de ${money(maxMonth)})`:''}</div>
        </div>`;
  }
 
@@ -144,8 +103,36 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
     </section>
 
     <section class="card card-pad">
-     <h3>Conocimiento y memoria</h3>
+     <div class="section-head">
+      <div><h3>Perfiles de IA y asignación por tarea</h3><p class="small muted">Organiza varias IAs registradas y decide cuál atiende el chat, la creación por URL o los documentos.</p></div>
+      <button type="button" class="btn secondary" data-aiz="add-profile" ${(config.profiles||[]).length>=8?'disabled':''}>+ Registrar otra IA</button>
+     </div>
+     <div class="ai-zone-stack" data-aiz-profiles style="margin-top:10px">
+      ${(config.profiles||[]).slice(1).map((p,idx)=>`
+       <div class="card card-pad" data-profile-row="${idx}" style="border:1px solid var(--line,#e2e8f0)">
+        <input type="hidden" data-p-id value="${esc(p.id)}">
+        <div class="section-head"><strong>Perfil adicional: ${esc(p.name)}</strong><button type="button" class="btn secondary" data-aiz="del-profile" data-idx="${idx}">Quitar</button></div>
+        <div class="form-grid" style="margin-top:8px">
+         <label>Nombre de la IA<input type="text" data-p-name maxlength="80" value="${esc(p.name)}" required></label>
+         <label>Modelo preferido<input type="text" data-p-model maxlength="80" placeholder="Ej. gemini-3.5-flash o modelo de APIs" value="${esc(p.model||'')}"></label>
+         <label class="wide">Carácter y tono<textarea data-p-character rows="2" maxlength="2000">${esc(p.character||'')}</textarea></label>
+         <label class="wide">Rol específico<textarea data-p-role rows="2" maxlength="2000">${esc(p.role||'')}</textarea></label>
+         <label class="wide">Reglas de este perfil<textarea data-p-rules rows="2" maxlength="4000">${esc(p.rules||'')}</textarea></label>
+        </div>
+       </div>`).join('')}
+      ${(config.profiles||[]).length<=1?'<p class="small muted">Solo está registrada Totus IA. Pulsa "+ Registrar otra IA" si quieres añadir una asistenta especializada.</p>':''}
+     </div>
+     <div class="form-grid" style="margin-top:12px">
+      <label>IA para Chat y Burbuja<select name="route_chat">${(config.profiles||[]).map(p=>`<option value="${esc(p.id)}" ${config.routing?.chat===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label>IA para Productos por URL<select name="route_product_url">${(config.profiles||[]).map(p=>`<option value="${esc(p.id)}" ${config.routing?.product_url===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label>IA para Cotejos y Documentos<select name="route_documents">${(config.profiles||[]).map(p=>`<option value="${esc(p.id)}" ${config.routing?.documents===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+     </div>
+    </section>
+
+    <section class="card card-pad">
+     <h3>Conocimiento, entrenamiento URL y memoria</h3>
      <div class="form-grid">
+      <label class="wide">Reglas permanentes para creación de productos por URL (Totus IA)<textarea name="products_instructions" maxlength="12000" rows="5" placeholder="Ej.: En Eciglogistica busca la marca en la descripción; en líquidos longfill separa 0 mg; no heredes costes de otro formato...">${esc(config.products_instructions||'')}</textarea></label>
       <label class="wide check-field"><input type="checkbox" name="knowledge_enabled" ${config.knowledge_enabled?'checked':''}>Usar el manual operativo en las conversaciones</label>
       ${knowledge?'<label class="wide">Manual operativo (Markdown)<textarea name="knowledge_text" maxlength="24000" rows="8">'+esc(knowledgeDraft??knowledge.text)+'</textarea></label>':''}
       <label class="wide check-field"><input type="checkbox" name="memory_enabled" ${config.memory_enabled?'checked':''}>Usar y guardar recuerdos persistentes en el chat privado y en la importación de Productos</label>
@@ -210,16 +197,31 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
    label:String(row.querySelector('[data-q-label]')?.value||'').trim().slice(0,40),
    prompt:String(row.querySelector('[data-q-prompt]')?.value||'').trim().slice(0,240)
   })).slice(0,6);
+  const extraProfiles=[...form.querySelectorAll('[data-profile-row]')].map((row,idx)=>({
+   id:String(row.querySelector('[data-p-id]')?.value||('ia-'+(idx+2))).trim(),
+   name:String(row.querySelector('[data-p-name]')?.value||('IA '+(idx+2))).trim(),
+   model:String(row.querySelector('[data-p-model]')?.value||'').trim(),
+   character:String(row.querySelector('[data-p-character]')?.value||''),
+   role:String(row.querySelector('[data-p-role]')?.value||''),
+   rules:String(row.querySelector('[data-p-rules]')?.value||'')
+  }));
   const draft=normalizeAiZoneConfig({
    identity_name:String(fd.get('identity_name')||'').trim(),
    model:String(fd.get('model')||'').trim(),
    memory_enabled:fd.has('memory_enabled'),
    knowledge_enabled:fd.has('knowledge_enabled'),
+   products_instructions:String(fd.get('products_instructions')||''),
    character:String(fd.get('character')||''),
    role:String(fd.get('role')||''),
    rules:String(fd.get('rules')||''),
    tasks:String(fd.get('tasks')||''),
    capabilities,
+   profiles:[{id:'totus-ia'},...extraProfiles],
+   routing:{
+    chat:String(fd.get('route_chat')||'totus-ia'),
+    product_url:String(fd.get('route_product_url')||'totus-ia'),
+    documents:String(fd.get('route_documents')||'totus-ia')
+   },
    budget:{
     daily_call_limit:Number(fd.get('budget_daily_calls')||0),
     daily_budget_eur:Number(fd.get('budget_daily_eur')||0),
@@ -269,6 +271,9 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
     const res=await rpc('totus_ai_zone_save',{p_config:nextCfg,p_expected_revision:revision});
     if(!active(element,gen,owner))return;
     if(res?.ok!==true||!Number.isSafeInteger(res.revision)||!res.config)throw Error('No se pudo confirmar el guardado. Vuelve a abrir Zona IA para releer.');
+    if(nextCfg.products_instructions!==config.products_instructions){
+     await rpc('totus_set_gemini_products_instructions',{p_instructions:nextCfg.products_instructions}).catch(()=>{});
+    }
     revision=res.revision;
     knowledge=res.knowledge||knowledge;
     config=normalizeAiZoneConfig(res.config);
@@ -310,6 +315,24 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
     config=collectForm(true);
     const knowledgeDraft=config.knowledge_edit?.text;
     config.bubble.quick_actions.splice(idx,1);
+    dirty=true;render(knowledgeDraft);return;
+   }
+   if(act==='add-profile'){
+    config=collectForm(true);
+    const knowledgeDraft=config.knowledge_edit?.text;
+    const count=(config.profiles||[]).length;
+    if(count<8){
+     config.profiles.push({id:'ia-'+(count+1),name:'Nueva IA '+(count+1),model:'',character:'',role:'',rules:''});
+     dirty=true;render(knowledgeDraft);
+    }
+    return;
+   }
+   if(act==='del-profile'){
+    const idx=Number(btn.dataset.idx);
+    config=collectForm(true);
+    const knowledgeDraft=config.knowledge_edit?.text;
+    config.profiles.splice(idx+1,1);
+    config=normalizeAiZoneConfig(config);
     dirty=true;render(knowledgeDraft);
    }
   };

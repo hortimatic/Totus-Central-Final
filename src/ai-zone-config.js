@@ -50,11 +50,12 @@ export function normalizeAiZoneConfig(raw){
  const quick=Array.isArray(bubble.quick_actions)
   ?bubble.quick_actions.slice(0,6).map(q=>({label:String(q?.label||'').trim().slice(0,40),prompt:operationalPrompt(q?.prompt).trim().slice(0,240)})).filter(q=>q.label&&q.prompt)
   :def.bubble.quick_actions;
- return {
+ const base={
   identity_name:String(src.identity_name||def.identity_name).trim()||def.identity_name,
   model:GEMINI_MODELS.includes(src.model)?src.model:def.model,
   memory_enabled:src.memory_enabled!==false,
   knowledge_enabled:src.knowledge_enabled!==false,
+  products_instructions:String(src.products_instructions??'').slice(0,12000),
   character:String(src.character??def.character),
   role:String(src.role??def.role),
   rules:String(src.rules??def.rules),
@@ -83,4 +84,51 @@ export function normalizeAiZoneConfig(raw){
    quick_actions:quick
   }
  };
+ const rawProfiles=Array.isArray(src.profiles)?src.profiles:[];
+ const seen=new Set(['totus-ia']);
+ const extraProfiles=rawProfiles.filter(p=>p&&typeof p==='object'&&String(p.id||'')&&String(p.id)!=='totus-ia').slice(0,7).map((p,idx)=>{
+  const rawId=String(p.id||'ia-'+(idx+2)).toLowerCase().replace(/[^a-z0-9_-]/g,'-').slice(0,40)||('ia-'+(idx+2));
+  const id=seen.has(rawId)?rawId+'-'+(idx+2):rawId;
+  seen.add(id);
+  return {
+   id,
+   name:String(p.name||'IA '+(idx+2)).trim().slice(0,80)||('IA '+(idx+2)),
+   connection_id:String(p.connection_id||'').trim().slice(0,80),
+   model:GEMINI_MODELS.includes(p.model)?p.model:String(p.model||'').trim().slice(0,80),
+   character:String(p.character??def.character).slice(0,2000),
+   role:String(p.role??def.role).slice(0,2000),
+   rules:String(p.rules??def.rules).slice(0,4000),
+   tasks:operationalPrompt(p.tasks??def.tasks).slice(0,4000),
+   capabilities:{...def.capabilities,...(p.capabilities&&typeof p.capabilities==='object'?p.capabilities:{})}
+  };
+ });
+ const profiles=[{
+  id:'totus-ia',
+  name:base.identity_name,
+  connection_id:String(src.connection_id||'').trim().slice(0,80),
+  model:base.model,
+  character:base.character,
+  role:base.role,
+  rules:base.rules,
+  tasks:base.tasks,
+  capabilities:base.capabilities
+ },...extraProfiles];
+ const profileIds=new Set(profiles.map(p=>p.id));
+ const rawRouting=src.routing&&typeof src.routing==='object'?src.routing:{};
+ const pickRoute=key=>profileIds.has(String(rawRouting[key]||''))?String(rawRouting[key]):'totus-ia';
+ return {
+  ...base,
+  profiles,
+  routing:{
+   chat:pickRoute('chat'),
+   product_url:pickRoute('product_url'),
+   documents:pickRoute('documents')
+  }
+ };
+}
+
+export function resolveAiZoneProfile(config,task='chat'){
+ const norm=normalizeAiZoneConfig(config);
+ const targetId=norm.routing?.[task]||'totus-ia';
+ return norm.profiles.find(p=>p.id===targetId)||norm.profiles[0];
 }

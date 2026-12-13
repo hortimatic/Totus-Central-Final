@@ -1,4 +1,4 @@
-import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=fecc7ca05f3100f95c311fd281d81c8f6426d48e';
+import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=83a8d8296bd86de36cf41d4142300a4ba729e231';
 
 const browserSuppliers={'vaperalia.es':'vaperalia','gardenseedstrading.com':'garden-seeds','distribucioneslk.com':'lion-king'};
 const MAX_BROWSER_READING_AGE=15*60*1000;
@@ -235,7 +235,8 @@ export async function importProductFromUrl(
     delegatedActorId = null,
     delegatedJobId = null,
     delegation = '',
-    saveDraft = null
+    saveDraft = null,
+    skipSaveOnDuplicate = false
   } = {}
 ) {
   const url = String(sourceUrl || '').trim();
@@ -262,7 +263,10 @@ export async function importProductFromUrl(
     const observation=await readSupplierPublicPage(url).catch(()=>null);
     if(observation)result=await invoke({...body,public_browser_reading:observation},headers);
   }
-  if(saveDraft&&result?.plan){
+  const isDuplicate=Boolean(result?.existing_references?.length)||Boolean(result?.references?.some(r=>r?.eanMatch||(r?.sku&&result?.draft?.reference&&String(r.sku).toLowerCase()===String(result.draft.reference).toLowerCase())));
+  if(saveDraft&&result?.plan&&skipSaveOnDuplicate&&isDuplicate){
+    result.duplicate_blocked=true;
+  }else if(saveDraft&&result?.plan){
     const source=new URL(result.product?.source_url||url);
     source.username='';source.password='';source.search='';source.hash='';
     result.saved_draft=await saveImportedDraft(saveDraft,storeId,body.request_id,source.href,result);

@@ -67,6 +67,8 @@ export function createStockTransferPanel({
       line.destStatus = 'checking';
       line.destItem = null;
       line.destError = '';
+      line.manualMatch = false;
+      line.manualDestStoreId = '';
       line.done = false;
     }
   }
@@ -106,6 +108,23 @@ export function createStockTransferPanel({
       line.destItem = null;
       return;
     }
+    if (line.manualMatch && line.destItem && line.manualDestStoreId === destStoreId) {
+      line.destStatus = 'matched';
+      line.destError = '';
+      const q = String(line.destItem.reference || line.destItem.name || '').trim();
+      if (q.length >= 2) {
+        try {
+          const res = await searchStore(destStoreId, { search: q, page: 0, pageSize: 20, inventoryOnly: true });
+          const refreshed = (res?.items || []).find(it => !it.chooseVariant && it.id === line.destItem.id);
+          if (refreshed) {
+            const changed = hasDestChanges(line);
+            line.destItem = refreshed;
+            if (!changed) initDestDraft(line, refreshed);
+          }
+        } catch {}
+      }
+      return;
+    }
     line.destStatus = 'checking';
     line.destError = '';
     const p = line.origin;
@@ -143,16 +162,28 @@ export function createStockTransferPanel({
     }
   }
 
+  function variantStrength(item) {
+    const text = fold([item?.variantName, item?.name].filter(Boolean).join(' '));
+    const m = text.match(/\b(\d+(?:[.,]\d+)?)\s*mg\b/);
+    return m ? m[1].replace(',', '.') + 'mg' : '';
+  }
+
   function pickBestMatch(origin, candidates) {
+    const origMg = variantStrength(origin);
+    const sameStrength = c => {
+      if (!origMg) return true;
+      const candMg = variantStrength(c);
+      return !candMg || candMg === origMg;
+    };
     const byCode = (field, val) => {
       const target = fold(val);
       if (!target) return null;
-      return candidates.find(c => !c.chooseVariant && fold(c[field]) === target) || null;
+      return candidates.find(c => !c.chooseVariant && fold(c[field]) === target && sameStrength(c)) || null;
     };
     return byCode('reference', origin.reference)
       || byCode('ean13', origin.ean13)
       || byCode('upc', origin.upc)
-      || candidates.find(c => !c.chooseVariant && fold(c.name) === fold(origin.name))
+      || candidates.find(c => !c.chooseVariant && fold(c.name) === fold(origin.name) && sameStrength(c))
       || null;
   }
 
@@ -268,6 +299,8 @@ export function createStockTransferPanel({
     line.destStatus = 'matched';
     line.destItem = chosen;
     line.destError = '';
+    line.manualMatch = true;
+    line.manualDestStoreId = destStoreId;
     initDestDraft(line, chosen);
     onResolved?.(line.origin, chosen, destStoreId, { manual: true });
     closeManualSearch();
@@ -514,14 +547,14 @@ export function createStockTransferPanel({
               ${matched ? `<input class="tpv-stock-inline" type="text" inputmode="numeric" data-transfer-dest-field="ean" data-transfer-line="${esc(l.id)}" value="${esc(l.draftEan ?? '')}" placeholder="Sin EAN" title="EAN en destino" style="width:100%;min-width:0;height:26px;font-size:11px" ${disabledDest}>` : `<span class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px" title="EAN en origen: ${esc(oriEan || 'Sin EAN')}">${esc(oriEan || '—')}</span>`}
               ${matched ? `<input class="tpv-stock-inline" type="text" data-transfer-dest-field="reference" data-transfer-line="${esc(l.id)}" value="${esc(l.draftRef ?? '')}" placeholder="Sin ref." title="Referencia en destino" style="width:100%;min-width:0;height:26px;font-size:11px" ${disabledDest}>` : `<span class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px" title="Ref. en origen: ${esc(oriRef || 'Sin ref.')}">${esc(oriRef || '—')}</span>`}
               <button type="button" class="tpv-stock-remove" data-transfer-remove="${esc(l.id)}" ${running ? 'disabled' : ''} aria-label="Quitar">×</button>
-            </div>${manualLineId === l.id ? `<div class="tpv-transfer-manual-box" style="margin:4px 0 10px;padding:10px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--bg,#f8fafc)">
-              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-                <input type="search" data-transfer-manual-input="${esc(l.id)}" value="${esc(manualQuery)}" placeholder="Buscar producto semejante en ${esc(destStoreName)}…" style="flex:1;min-width:180px;padding:5px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px" ${manualBusy ? 'disabled' : ''}>
-                <button type="button" class="btn primary" style="padding:5px 10px;min-height:30px;font-size:12px" data-transfer-manual-search="${esc(l.id)}" ${manualBusy ? 'disabled' : ''}>${manualBusy ? 'Buscando…' : 'Buscar'}</button>
-                <button type="button" class="btn secondary" style="padding:5px 10px;min-height:30px;font-size:12px" data-transfer-manual-close>Cerrar</button>
+            </div>${manualLineId === l.id ? `<div class="tpv-transfer-manual-box" style="margin:4px 0 10px;padding:10px;border:1px solid var(--line,#cbd5e1);border-radius:10px;background:var(--bg,#f8fafc);max-width:100%;min-width:0;overflow:hidden;box-sizing:border-box">
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0">
+                <input type="search" data-transfer-manual-input="${esc(l.id)}" value="${esc(manualQuery)}" placeholder="Buscar producto semejante en ${esc(destStoreName)}…" style="flex:1;min-width:140px;max-width:100%;padding:5px 8px;border:1px solid var(--line,#cbd5e1);border-radius:6px" ${manualBusy ? 'disabled' : ''}>
+                <button type="button" class="btn primary" style="padding:5px 10px;min-height:30px;font-size:12px;flex-shrink:0" data-transfer-manual-search="${esc(l.id)}" ${manualBusy ? 'disabled' : ''}>${manualBusy ? 'Buscando…' : 'Buscar'}</button>
+                <button type="button" class="btn secondary" style="padding:5px 10px;min-height:30px;font-size:12px;flex-shrink:0" data-transfer-manual-close>Cerrar</button>
               </div>
               ${manualError ? `<p class="small muted" style="margin:6px 0 0">${esc(manualError)}</p>` : ''}
-              ${manualResults.length ? `<div style="display:grid;gap:4px;margin-top:8px;max-height:200px;overflow:auto">${manualResults.map(it => `<button type="button" class="btn secondary" data-transfer-manual-pick="${esc(it.id)}" data-transfer-manual-line="${esc(l.id)}" style="justify-content:space-between;text-align:left;padding:6px 8px;min-height:32px;font-size:12px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(it.name)}${it.reference ? ` · ${esc(it.reference)}` : ''}</span><span class="badge ok">uds: ${esc(it.stock ?? '—')}</span></button>`).join('')}</div>` : ''}
+              ${manualResults.length ? `<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:8px;max-height:200px;overflow-y:auto;overflow-x:hidden;min-width:0">${manualResults.map(it => `<button type="button" class="btn secondary" data-transfer-manual-pick="${esc(it.id)}" data-transfer-manual-line="${esc(l.id)}" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:100%;min-width:0;text-align:left;padding:6px 8px;min-height:32px;font-size:12px;overflow:hidden"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(it.name)}${it.reference ? ` · ${esc(it.reference)}` : ''}">${esc(it.name)}${it.reference ? ` · ${esc(it.reference)}` : ''}</span><span class="badge ok" style="flex-shrink:0">uds: ${esc(it.stock ?? '—')}</span></button>`).join('')}</div>` : ''}
             </div>` : ''}`;
             }).join('') || '<p class="tpv-empty">Elige productos de la tienda origen para transferirlos a la tienda destino.</p>'}
           </div>
