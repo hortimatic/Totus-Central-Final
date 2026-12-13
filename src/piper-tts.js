@@ -16,7 +16,7 @@ const sessions=new Map();
 
 async function getPiper(){
  if(!piperMod){
-  piperMod=await import('./vendor/piper/piper-tts-web.js?v=d3639d88f63c04e8021af7f99ff6a0016359d8c9');
+  piperMod=await import('./vendor/piper/piper-tts-web.js?v=b6cce2e2acd7d21a34eaed16e13ea22f5b012eba');
  }
  return piperMod;
 }
