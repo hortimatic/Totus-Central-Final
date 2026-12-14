@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
+import { moneyCents } from './utils.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -124,7 +124,7 @@ export function createStockIntakePanel({
       <button class="tpv-stock-remove" type="button" data-stock-remove="${esc(row.productId)}" aria-label="Quitar ${esc(row.name)}">×</button></div>`;
   }
 
-  function receiptDialogHtml(busy = false) {
+  function receiptDialogHtml(busy = false, error = '') {
     if (!active) return '';
     const when = formatReceiptDate(active.verifiedAt || active.createdAt);
     const lines = Array.isArray(active.lines) ? active.lines : [];
@@ -170,6 +170,7 @@ export function createStockIntakePanel({
         </div>
       </div>
       ${active.status === 'pending' && getStores().length ? `<div style="margin:12px 16px 0;padding:10px 12px;border:1px solid var(--line,#dbe4ef);border-radius:8px;background:var(--surface-container-low,#f8faf9)"><label style="display:grid;gap:6px;font-weight:600"><span>Confirma la tienda de destino (obligatorio)</span><select data-stock-confirm-store required><option value="">— Selecciona la tienda para confirmar —</option>${getStores().map(s => `<option value="${esc(s.id)}" ${confirmStoreId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label></div>` : ''}
+      ${error ? `<p class="note bad" role="alert" style="margin:10px 16px 0">${esc(error)}</p>` : ''}
       <footer class="tpv-product-footer tpv-stock-receipt-actions">
         <div class="inline-actions">
           ${['pending', 'processing'].includes(active.status) ? `<button type="button" class="btn primary" data-stock-run="${esc(active.id)}" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? 'Registrando en tienda…' : active.status === 'pending' ? 'Confirmar y registrar mercancía' : 'Recuperar y continuar entrada'}</button>` : ''}
@@ -218,12 +219,12 @@ export function createStockIntakePanel({
     return `<span><b>${rows.length}</b> artículos · <b data-stock-units>${rows.reduce((n, row) => n + row.quantity, 0)}</b> unidades</span><button class="btn primary" type="submit" ${!rows.length || !canEdit() ? 'disabled' : ''}>Registrar entrada</button>`;
   }
 
-  function html({ busy = false } = {}) {
+  function html({ busy = false, error = '' } = {}) {
     return `<section class="tpv-panel tpv-stock-intake" aria-labelledby="stock-intake-title"><header><h4 id="stock-intake-title">Mercancía recibida</h4></header>
       <form data-stock-form="batch"><label>Albarán o motivo<input name="reason" data-stock-reason maxlength="500" required value="${esc(reason)}" placeholder="Ej.: Albarán del proveedor 1582"></label>
       <div class="tpv-stock-rows ${canReadCost() ? 'has-cost' : ''}">${rowsContentHtml()}</div>
       <footer class="tpv-stock-total">${footerContentHtml()}</footer></form>
-      ${historyHtml()}${receiptDialogHtml(busy)}</section>`;
+      ${historyHtml()}${receiptDialogHtml(busy, error)}</section>`;
   }
 
   async function load() {

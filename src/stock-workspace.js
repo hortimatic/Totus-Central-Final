@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
-import { createStockManagePanel } from './stock-manage-panel.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
-import {tablePagination} from './table-pagination.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
-import { moneyCents } from './utils.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
+import { createStockManagePanel } from './stock-manage-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
+import {tablePagination} from './table-pagination.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
+import { moneyCents } from './utils.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1148,7 +1148,7 @@ export function createStockWorkspace({
     const noticeSlot = host.querySelector('.tpv-stock-header-notice');
     if (!panel) { render(); return; }
     if (includeHistory || typeof intake.rowsHtml !== 'function' || typeof intake.footerHtml !== 'function') {
-      panel.outerHTML = intake.html({ busy });
+      panel.outerHTML = intake.html({ busy, error: failure });
     } else {
       const escId = updatedProductId && typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
         ? CSS.escape(updatedProductId)
@@ -1167,7 +1167,7 @@ export function createStockWorkspace({
           rowsBox.innerHTML = intake.rowsHtml();
           footerBox.innerHTML = intake.footerHtml();
         } else {
-          panel.outerHTML = intake.html({ busy });
+          panel.outerHTML = intake.html({ busy, error: failure });
         }
       }
     }
@@ -1233,7 +1233,7 @@ export function createStockWorkspace({
             <div class="tpv-product-list tpv-view-${catalogueView}">${products.map(catalogueCardHtml).join('') || '<p class="tpv-empty">No hay artículos con esa búsqueda.</p>'}</div>
             ${pagerHtml()}
           </section>
-          ${intake.html({ busy })}
+          ${intake.html({ busy, error: failure })}
         </div>
       </section>`;
     }
@@ -1577,6 +1577,11 @@ export function createStockWorkspace({
 
   async function onChange(event) {
     const t = event.target;
+    if (t.matches('[data-stock-confirm-store]')) {
+      intake.setConfirmStore?.(t.value);
+      if (failure) { failure = ''; renderIntakeOnly(null, { includeHistory: true }); }
+      return;
+    }
     if (t.matches('[data-stock-receipt-select-all]')) {
       intake.toggleAllReceipts?.(t.checked);
       renderIntakeOnly(null, { includeHistory: true });
@@ -1887,29 +1892,33 @@ export function createStockWorkspace({
         })();
       }
     });
-    if (btn.dataset.stockRun) return work(async () => {
-      const activeRec = intake.activeReceipt();
-      if (activeRec?.status === 'pending' && stores.length) {
-        const selectEl = root.querySelector('[data-stock-confirm-store]');
-        const chosenStore = String(selectEl?.value || intake.getConfirmStore() || '').trim();
-        if (!chosenStore) {
-          selectEl?.focus();
-          throw Error('Debes seleccionar obligatoriamente la tienda de destino antes de confirmar la entrada.');
+    if (btn.dataset.stockRun) {
+      const preSelectedStore = String(host?.querySelector('[data-stock-confirm-store]')?.value || intake.getConfirmStore() || '').trim();
+      if (preSelectedStore) intake.setConfirmStore?.(preSelectedStore);
+      return work(async () => {
+        const activeRec = intake.activeReceipt();
+        if (activeRec?.status === 'pending' && stores.length) {
+          const selectEl = host?.querySelector('[data-stock-confirm-store]');
+          const chosenStore = String(preSelectedStore || selectEl?.value || intake.getConfirmStore() || '').trim();
+          if (!chosenStore) {
+            selectEl?.focus();
+            throw Error('Debes seleccionar obligatoriamente la tienda de destino antes de confirmar la entrada.');
+          }
+          if (chosenStore !== selectedStoreId) {
+            const chosenName = stores.find(s => s.id === chosenStore)?.name || chosenStore;
+            const prepName = storeObj()?.name || selectedStoreId;
+            throw Error(`Has seleccionado «${chosenName}», pero la entrada se preparó en «${prepName}». Cancela la entrada y cambia la tienda de destino arriba.`);
+          }
         }
-        if (chosenStore !== selectedStoreId) {
-          const chosenName = stores.find(s => s.id === chosenStore)?.name || chosenStore;
-          const prepName = storeObj()?.name || selectedStoreId;
-          throw Error(`Has seleccionado «${chosenName}», pero la entrada se preparó en «${prepName}». Cancela la entrada y cambia la tienda de destino arriba.`);
-        }
-      }
-      const receipt = await intake.run(btn.dataset.stockRun);
-      const updates = (receipt?.lines || [])
-        .filter(l => l.status === 'verified' && Number.isFinite(Number(l.result?.after)))
-        .map(l => ({ id: `${l.productId}:${l.attributeId || 0}`, stock: Number(l.result.after) }));
-      applyLocalStockUpdates(updates);
-      void reloadCatalogue().catch(() => {});
-      notice = 'Entrada de mercancía verificada.';
-    });
+        const receipt = await intake.run(btn.dataset.stockRun);
+        const updates = (receipt?.lines || [])
+          .filter(l => l.status === 'verified' && Number.isFinite(Number(l.result?.after)))
+          .map(l => ({ id: `${l.productId}:${l.attributeId || 0}`, stock: Number(l.result.after) }));
+        applyLocalStockUpdates(updates);
+        void reloadCatalogue().catch(() => {});
+        notice = 'Entrada de mercancía verificada.';
+      });
+    }
     if (btn.dataset.stockRetryUncertain) return work(async () => {
       if (!await confirmAction('Se creará una entrada solo con las líneas pendientes de confirmar para aplicarlas en la tienda.')) return;
       const receipt = await intake.retryUncertain(btn.dataset.stockRetryUncertain);
