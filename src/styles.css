@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=8fc84d59921098f61d0aa469eb8224324d08bcad');
-@import url('./totustpv/central-cash.css?v=8fc84d59921098f61d0aa469eb8224324d08bcad');
+@import url('./totustpv/billing.css?v=ee8b84185d559378dfc71ada74dee480481144ff');
+@import url('./totustpv/central-cash.css?v=ee8b84185d559378dfc71ada74dee480481144ff');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
