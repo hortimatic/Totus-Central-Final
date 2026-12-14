@@ -1,6 +1,6 @@
-import {moneyCents as money} from '../utils.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
-import {ticketLogoData} from './ticket-branding.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
-import {printTpvMarkup} from './documents.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {moneyCents as money} from '../utils.js?v=5484bfdb8856ad3373c2d661111517fe66c27a27';
+import {ticketLogoData} from './ticket-branding.js?v=5484bfdb8856ad3373c2d661111517fe66c27a27';
+import {printTpvMarkup} from './documents.js?v=5484bfdb8856ad3373c2d661111517fe66c27a27';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
 const label=method=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque',voucher:'Vale de descuento'}[method]||method);
