@@ -1,4 +1,4 @@
-import {storeDisplayName} from './utils.js?v=d5cc48ebe7b0c5eaadf827b9f6959b8098b0ddd4';
+import {storeDisplayName} from './utils.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
 
 // Shared access to Central-owned records. A website is an optional connection,
 // never the identity of a shop or a prerequisite for reading its saved data.
@@ -82,6 +82,7 @@ export function createCentralStoreData({rpc,actor,fastSales=false}){
   }else result=await call('totus_local_store_workspace',{p_store:store,p_kind:'sales'});
   if(result?.storeId!==store||!Array.isArray(result.items)||result.items.some(r=>r.store_id!==store||!uuid(r.id)))throw Error('Ventas de otra tienda o incompletas.');
   if(result.costMap&&typeof result.costMap==='object')Object.defineProperty(result.items,'__costMap',{value:result.costMap,enumerable:false});
+  if(Array.isArray(result.orderStates))Object.defineProperty(result.items,'__orderStates',{value:result.orderStates,enumerable:false});
   return result.items;
  }
  async function salesActivity({store,from,to}){

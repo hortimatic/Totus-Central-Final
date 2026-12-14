@@ -1,11 +1,13 @@
-import {saleDisplayReference} from './record-identifiers.js?v=d5cc48ebe7b0c5eaadf827b9f6959b8098b0ddd4';
+import {saleDisplayReference} from './record-identifiers.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
 const methodNames={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 const decimal=cents=>(Number(cents)/100).toFixed(2);
 export const centralSalesDate=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
 export function centralSaleRow(sale){
  if(!Number.isSafeInteger(sale.total_cents)||!Number.isSafeInteger(sale.paid_cents)||!Array.isArray(sale.snapshot?.lines)||!Array.isArray(sale.payments))throw Error('Venta de Central incompleta.');
  const methods=[...new Set(sale.payments.map(p=>methodNames[p.method]||p.method))];
- return {id:sale.id,reference:saleDisplayReference(sale),date_add:centralSalesDate(sale.created_at),valid:'1',current_state:'Central',
+ return {id:sale.id,reference:saleDisplayReference(sale),date_add:centralSalesDate(sale.created_at),valid:sale.valid??'1',current_state:sale.current_state||'Central',
+  state_name:sale.state_name||'',state_color:sale.state_color||'',state_paid:Boolean(sale.state_paid),
+  prestashop_order_id:sale.prestashop_order_id??null,website_key:sale.website_key||'',is_online_order:Boolean(sale.is_online_order),
   employee_name:sale.employee_name||'',id_customer:sale.customer_id||'',customer_name:sale.snapshot.customerName||'',currency_code:sale.snapshot.currency==='EUR'?'EUR':null,
   total_paid_tax_incl:decimal(sale.total_cents),total_paid_tax_excl:Number.isSafeInteger(sale.snapshot.productsNetCents)?decimal(sale.snapshot.productsNetCents):'',
   total_shipping_tax_incl:'0.00',total_shipping_tax_excl:'0.00',total_wrapping_tax_excl:'0.00',
