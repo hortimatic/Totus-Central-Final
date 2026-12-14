@@ -1,4 +1,4 @@
-import {esc} from './utils.js?v=de00bc8236923106c838993306618b2623b8a4e6';
+import {esc} from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 
 /** Aviso de colas atascadas. Lee public.totus_sync_health (solo lectura):
  * lista lo que lleva demasiado tiempo sin confirmarse entre Central y las webs
@@ -6,7 +6,7 @@ import {esc} from './utils.js?v=de00bc8236923106c838993306618b2623b8a4e6';
 const KIND={product_sync:'Producto hacia la web',directory_sync:'Directorio hacia la web',catalogue_notice:'Cambio llegado de la web'};
 const STATUS={uncertain:'Sin confirmar',conflict:'Conflicto: revisa el producto',pending:'Parado en cola',running:'Turno caducado',needs_configuration:'Falta configurar la conexión'};
 
-export function syncHealthView(result,now=Date.now()){
+export function syncHealthView(result,now=Date.now(),{canClean=false}={}){
  const items=Array.isArray(result?.items)?result.items:[];
  const total=Number.isFinite(Number(result?.total))?Math.max(0,Number(result.total)):items.length;
  const age=since=>{const ms=now-Date.parse(since);if(!Number.isFinite(ms)||ms<0)return '';const m=Math.floor(ms/60000);return m<60?m+' min':m<2880?Math.floor(m/60)+' h':Math.floor(m/1440)+' días';};
@@ -15,8 +15,9 @@ export function syncHealthView(result,now=Date.now()){
   age:age(row.since),notice:String(row.notice||'')
  }));
  const label=total===0?'Sincronización al día':total+(total===1?' elemento atascado':' elementos atascados')+' entre Central y las webs';
+ const cleanupActions=total>0&&canClean?'<div class="inline-actions" style="margin:8px 0"><button type="button" class="btn secondary" data-sync-health="clean-stuck">Limpiar atascados</button><button type="button" class="btn secondary" data-sync-health="clean-all">Vaciar todo</button><a class="btn secondary" href="/administracion?section=salud">Ver panel completo</a></div><p class="small" data-sync-health-status hidden></p>':'';
  const html=total===0?'':'<header><strong>Sincronización con las webs</strong><button type="button" data-sync-health="close" aria-label="Cerrar">×</button></header>'
-  +'<p class="small muted">Estos elementos llevan demasiado tiempo sin confirmarse. No se pierden datos: avisa a un responsable antes de repetirlos.</p><ul>'
+  +'<p class="small muted">Estos elementos llevan demasiado tiempo sin confirmarse. No se pierden datos: al limpiarlos solo se retiran de la cola.</p>'+cleanupActions+'<ul>'
   +rows.map(r=>'<li><strong>'+esc(r.title)+'</strong> · '+esc(r.kind)+'<br><span>'+esc(r.status)+(r.age?' · hace '+esc(r.age):'')+'</span>'+(r.notice?'<br><small>'+esc(r.notice)+'</small>':'')+'</li>').join('')
   +'</ul>'+(total>rows.length?'<small>Y '+esc(total-rows.length)+' más.</small>':'');
  return {total,label,html};
@@ -36,13 +37,28 @@ export function createSyncHealth({rpc,actor,can=()=>true,every=60000,doc=globalT
  async function refresh(){
   if(busy||!host||!can('productos')||doc.visibilityState==='hidden')return;
   const who=owner,n=epoch;busy=true;
-  try{const result=await rpc('totus_sync_health');if(valid(who,n))paint(syncHealthView(result));}
+  try{const result=await rpc('totus_sync_health');if(valid(who,n))paint(syncHealthView(result,Date.now(),{canClean:Boolean(can('productos','edit'))}));}
   catch{/* un fallo al comprobar no debe molestar al cajero; se reintenta en el siguiente turno */}
   finally{if(valid(who,n))busy=false;}
  }
- function click(event){
-  const target=event.target.closest?.('[data-header="sync-health"],[data-sync-health="close"]');if(!target)return;
-  if(target.dataset.syncHealth==='close'){panel.hidden=true;return;}
+ async function click(event){
+  const target=event.target.closest?.('[data-header="sync-health"],[data-sync-health]');if(!target)return;
+  const action=target.dataset.syncHealth;
+  if(action==='close'){panel.hidden=true;return;}
+  if(action==='clean-stuck'||action==='clean-all'){
+   const scope=action==='clean-all'?'all':'stuck';
+   const statusEl=panel.querySelector('[data-sync-health-status]');
+   panel.querySelectorAll('[data-sync-health^="clean-"]').forEach(b=>b.disabled=true);
+   if(statusEl){statusEl.hidden=false;statusEl.textContent='Limpiando colas atascadas…';}
+   try{
+    await rpc('totus_central_cleanup_sync_queues',{p_store:null,p_scope:scope});
+    await refresh();
+   }catch(err){
+    if(statusEl){statusEl.hidden=false;statusEl.textContent=err?.message||'No se pudo limpiar la cola.';}
+    panel.querySelectorAll('[data-sync-health^="clean-"]').forEach(b=>b.disabled=false);
+   }
+   return;
+  }
   panel.hidden=!panel.hidden;
  }
  return {

@@ -1,8 +1,8 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=de00bc8236923106c838993306618b2623b8a4e6';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=de00bc8236923106c838993306618b2623b8a4e6';
+import {localCategories,categoryFilterIds} from './local-categories.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=de00bc8236923106c838993306618b2623b8a4e6';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=de00bc8236923106c838993306618b2623b8a4e6';
+import {catalogueSearchFields} from './search-preferences.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {createCentralCatalogueStore} from './offline-source-store.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
@@ -13,10 +13,10 @@ export function localOrderLookupInput(value){const text=String(value??'').trim()
 export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,provePrice,proveOperator,nativeIdentifiers=false,catalogueStoreFactory=createCentralCatalogueStore,uuid=()=>crypto.randomUUID()}){
  need(typeof invoke==='function'&&actorId&&typeof currentActor==='function'&&storage,'Falta la sesión de Central.');
  let context=null,selected=null,session=null,customer=null,workspace=null,activeDraft=null,categoryTree=[];
- let workspaceInflight=null,mappedCache=null,searchCache=new Map();
+ let workspaceInflight=null,mappedCache=null,searchCache=null;
  const catalogueSnapshots=new Map(),catalogueRevalidating=new Map();
  const guard=()=>need(currentActor()===actorId,'La cuenta ha cambiado. Vuelve a abrir el mostrador.');
- const invalidateVersion=()=>{for(const [k,v]of catalogueSnapshots)catalogueSnapshots.set(k,{...v,checkedAt:0});};
+ const invalidateVersion=()=>{for(const [k,v]of catalogueSnapshots)catalogueSnapshots.set(k,{...v,checkedAt:0});mappedCache=null;searchCache=null;};
  const call=async(name,args={})=>{guard();let result;try{result=await invoke(name,copy(args));}catch(error){if(typeof error?.message==='string'&&error.message.startsWith(name+': '))error.message=error.message.slice(name.length+2);throw error;}guard();if(name==='totus_tpv_local_finish'||name==='totus_tpv_local_tax_apply')invalidateVersion();return result;};
  const station=()=>{guard();need(selected,'Selecciona una caja de Central.');return selected;};
  const active=()=>{station();need(session?.status==='open','Abre una caja de Central.');return session;};
@@ -72,7 +72,7 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
  }
  async function storeSnapshot(cacheKey,snapshot,device,itemsChanged){
   catalogueSnapshots.set(cacheKey,snapshot);
-  if(itemsChanged){mappedCache=null;searchCache.clear();}
+  if(itemsChanged){mappedCache=null;searchCache=null;}
   try{await device?.put(snapshot);}catch{}
   return snapshot.items;
  }
@@ -127,7 +127,13 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
   if(cached?.items&&!force){
    catalogueSnapshots.set(cacheKey,cached);
    if(!cached.checkedAt||(Date.now()-cached.checkedAt)>=15000){
-    void syncCatalogueSnapshot(drawer,cacheKey,cached,device).catch(()=>{});
+    try{
+     const updated=await Promise.race([
+      syncCatalogueSnapshot(drawer,cacheKey,cached,device),
+      new Promise(resolve=>setTimeout(()=>resolve(null),4000))
+     ]);
+     if(Array.isArray(updated))return updated;
+    }catch{}
    }
    return cached.items;
   }
@@ -155,8 +161,8 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
   async discardQuote(id){station();need(!storage.getItem(key('submit-'+id)),'Recupera el resultado del cobro antes de descartar esta operación.');const pending=JSON.parse(storage.getItem(pendingKey())||'null');const saved=JSON.parse(storage.getItem(key('quote-'+id))||'null');if(saved?.couponCode)await call('totus_tpv_local_coupon_release',{p_quote:id});if(pending?.id===id)storage.removeItem(pendingKey());},
   async document({saleId,kind='receipt',refundId}){station();if(kind==='credit-note'){const r=await call('totus_tpv_local_refund',{p_drawer:selected.id,p_action:'get',p_id:refundId});need(r.status==='confirmed'&&r.saleId===saleId,'El abono no corresponde a esta venta.');const original=await call('totus_tpv_local_document',{p_drawer:selected.id,p_sale:saleId});return {...original,kind:'credit-note',reference:r.reference,created_at:r.confirmed_at,total_cents:-r.totalCents,total_tax_excl_cents:original.fee_cents===0&&r.lines.every(l=>Number.isSafeInteger(l.netCents))?-r.lines.reduce((n,l)=>n+l.netCents,0):undefined,tax_breakdown_complete:original.fee_cents===0&&r.lines.every(l=>Number.isSafeInteger(l.netCents)),discount_cents:0,line_discount_cents:0,lines:r.lines.map(l=>({name:l.name,reference:l.reference,quantity:-l.qty,line_cents:-l.totalCents,...(Number.isSafeInteger(l.netCents)?{tax_cents:-(l.totalCents-l.netCents)}:{})})),payments:Object.fromEntries(r.payments.map(p=>[p.method,-p.amountCents])),payment_intent:r.payments.map(p=>({method:p.method,amount_cents:-p.amountCents})),ticket_number:r.ticket_number||null};}need(['receipt','gift'].includes(kind),'Selecciona ticket o ticket regalo.');const result=await call('totus_tpv_local_document',{p_drawer:selected.id,p_sale:saleId});need(result?.central_sale===true&&result.sale_id===saleId&&result.existing_document===true,'No se ha podido verificar el justificante de Central.');return kind==='gift'?{...result,kind:'gift'}:result;},
   async context(){const result=await call('totus_tpv_local_context');need(result?.actorId===actorId&&Array.isArray(result.drawers)&&Array.isArray(result.sessions),'No se ha podido verificar el puesto de Central.');context={mode:'central',operator:actorId,currency:'EUR',stores:[...new Map(result.drawers.map(d=>[d.storeId,{id:d.storeId,name:d.storeName}])).values()],drawers:result.drawers.map(d=>({...d,mode:'central'})),sessions:result.sessions};return copy(context);},
-  async selectWorkstation({storeId,drawerId,connectionId}){need(context,'Consulta los puestos antes de seleccionar.');const found=context.drawers.find(d=>d.id===drawerId&&d.storeId===storeId);need(found,'La caja no pertenece al establecimiento seleccionado.');selected=copy(found);if(nativeIdentifiers){need(typeof connectionId==='string'&&connectionId.length>0,'Falta la web seleccionada.');selected.sourceWebsite='web-'+connectionId;}session=null;customer=null;categoryTree=[];workspace=null;workspaceInflight=null;mappedCache=null;searchCache.clear();},
-  async selectSession(value){need(context,'Consulta los puestos antes de seleccionar.');const known=context.sessions.find(s=>s.id===value.id);need(known&&known.status==='open','La sesión ya no está disponible.');selected=copy(context.drawers.find(d=>d.id===known.drawerId));need(selected,'Ya no tienes acceso a esta caja.');session=copy(known);workspace=null;workspaceInflight=null;mappedCache=null;searchCache.clear();},
+  async selectWorkstation({storeId,drawerId,connectionId}){need(context,'Consulta los puestos antes de seleccionar.');const found=context.drawers.find(d=>d.id===drawerId&&d.storeId===storeId);need(found,'La caja no pertenece al establecimiento seleccionado.');selected=copy(found);if(nativeIdentifiers){need(typeof connectionId==='string'&&connectionId.length>0,'Falta la web seleccionada.');selected.sourceWebsite='web-'+connectionId;}session=null;customer=null;categoryTree=[];workspace=null;workspaceInflight=null;mappedCache=null;searchCache=null;},
+  async selectSession(value){need(context,'Consulta los puestos antes de seleccionar.');const known=context.sessions.find(s=>s.id===value.id);need(known&&known.status==='open','La sesión ya no está disponible.');selected=copy(context.drawers.find(d=>d.id===known.drawerId));need(selected,'Ya no tienes acceso a esta caja.');session=copy(known);workspace=null;workspaceInflight=null;mappedCache=null;searchCache=null;},
   async openSession({storeId,drawerId,openingCents}){need(selected?.id===drawerId&&station().storeId===storeId,'La caja no pertenece a la tienda.');const pendingKey=key('opening-'+drawerId),pending=storage.getItem(pendingKey),request=pending?JSON.parse(pending):{p_id:uuid(),p_drawer:drawerId,p_opening:openingCents};need(request.p_opening===openingCents,'Recupera primero la apertura pendiente con su importe original.');storage.setItem(pendingKey,JSON.stringify(request));remember(request.p_id,{rpc:'totus_tpv_local_open',request});const result=await call('totus_tpv_local_open',request);need(result?.id===request.p_id&&result.drawerId===drawerId,'No se ha verificado la apertura de caja.');need(station().id===drawerId,'La caja ha cambiado; recupera la apertura registrada.');session=result;storage.removeItem(pendingKey);return copy(session);},
   async categories(){const drawer=station(),result=await call('totus_tpv_local_categories',{p_drawer:drawer.id});need(station().id===drawer.id&&result?.storeId===drawer.storeId,'La tienda o la caja ha cambiado durante la consulta.');const visible=localCategories(result.categories);categoryTree=copy(result.categories);return visible;},
   async searchProducts({search='',page:pageIndex=0,pageSize=40,productId=0,variantGroupId=0,sortField='name',sortDirection='asc',categoryId=0,searchFields,catalogueFilters={},groupVariants=true,inventoryOnly=false}={}){
@@ -164,19 +170,15 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
    const websiteKey=nativeIdentifiers?station().sourceWebsite:'';
    if(!mappedCache||mappedCache.items!==items||mappedCache.websiteKey!==websiteKey){
     const mapped=items.filter(p=>p.metadata?.retiredFromCatalogue!==true&&p.metadata?.webDeleted!==true).filter(p=>!nativeIdentifiers||(p.metadata?.sourceWebsite===websiteKey&&Number.isSafeInteger(p.metadata.sourceProductId)&&p.metadata.sourceProductId>0)).map(p=>({id:nativeIdentifiers?p.metadata.sourceProductId+':'+(p.metadata.sourceVariantId||0):p.id,centralItemId:p.id,...(nativeIdentifiers?{nativeProductId:p.metadata.sourceProductId,nativeAttributeId:p.metadata.sourceVariantId||0}:{}),productId:p.product_id,variantId:p.variant_id,name:p.name,reference:p.reference,ean13:p.ean,barcode:p.ean,taxBasisPoints:p.tax_basis_points,priceCents:p.price_cents,costCents:Number.isSafeInteger(p.cost_cents)&&p.cost_cents>=0?p.cost_cents:null,originalPriceCents:Number.isSafeInteger(p.original_price_cents)&&p.original_price_cents>p.price_cents?p.original_price_cents:null,netPriceCents:Number((BigInt(p.price_cents)*10000n+BigInt(10000+p.tax_basis_points)/2n)/BigInt(10000+p.tax_basis_points)),stock:p.stock,createdAt:Number(p.created_at_ms||Date.parse(p.created_at)||0),saleEnabled:p.active!==false,localTpv:!nativeIdentifiers,allowInactive:true,allowOutOfStock:true,temporaryLineNames:Boolean(nativeIdentifiers),unitPriceOverride:true,quantityUnit:p.quantity_unit||'unit',revision:p.revision,categoryId:p.metadata?.categoryId||0,categoryIds:Array.isArray(p.metadata?.categoryIds)?p.metadata.categoryIds.filter(Number.isSafeInteger):[],category:p.metadata?.category||'',variantAttributes:p.metadata?.variantAttributes||[],imageUrl:p.metadata?.imageUrl||'',images:p.metadata?.images||[],_search:{name:String(p.name||'').toLocaleLowerCase('es'),reference:String(p.reference||'').toLocaleLowerCase('es'),ean13:String(p.ean||'').toLocaleLowerCase('es')}}));
-    if(mapped.length>1)mapped.sort((a,b)=>esCollator.compare(String(a.name),String(b.name))||esCollator.compare(String(a.id),String(b.id)));
-    mappedCache={items,websiteKey,mapped};searchCache.clear();
+    mappedCache={items,websiteKey,mapped};searchCache=null;
    }
    const queryKey=JSON.stringify({websiteKey,term,effectiveCategory,productId,variantGroupId,sortField,sortDirection,fields,catalogueFilters,groupVariants,inventoryOnly});
    let products,variantGroupsList,productCount;
-   const cachedQuery=searchCache.get(queryKey);
-   if(cachedQuery&&cachedQuery.items===items){
-    ({products,variantGroupsList,productCount}=cachedQuery);
+   if(searchCache&&searchCache.items===items&&searchCache.queryKey===queryKey){
+    ({products,variantGroupsList,productCount}=searchCache);
    }else{
-    const excluded=new Set((catalogueFilters.excludedCategories||[]).flatMap(id=>[...categoryFilterIds(categoryTree,id)]));
-    const hasExcluded=excluded.size>0;
-    const hideUnavail=Boolean(catalogueFilters.hideUnavailable);
-    products=mappedCache.mapped.filter(p=>(!productId||Number(p.nativeProductId||0)===Number(productId)||String(p.productId)===String(productId))&&(productId||inventoryOnly||p.saleEnabled)&&(productId||!effectiveCategory||p.categoryId===effectiveCategory||p.categoryIds.includes(effectiveCategory))&&(productId||!hasExcluded||(!excluded.has(p.categoryId)&&!p.categoryIds.some(id=>excluded.has(id))))&&(productId||!hideUnavail||p.stock>0)&&(!term||fields.some(f=>(p._search[f]??String(p[{reference:'reference',ean13:'ean13',name:'name'}[f]||f]||'').toLocaleLowerCase('es')).includes(term))));
+    const chosen=new Set(effectiveCategory?[effectiveCategory]:[]),excluded=new Set((catalogueFilters.excludedCategories||[]).flatMap(id=>[...categoryFilterIds(categoryTree,id)]));
+    products=mappedCache.mapped.filter(p=>(!productId||Number(p.nativeProductId||0)===Number(productId)||String(p.productId)===String(productId))&&(productId||inventoryOnly||p.saleEnabled)&&(productId||!effectiveCategory||[p.categoryId,...p.categoryIds].some(id=>chosen.has(id)))&&(productId||![p.categoryId,...p.categoryIds].some(id=>excluded.has(id)))&&(productId||!catalogueFilters.hideUnavailable||p.stock>0)&&(!term||fields.some(f=>(p._search[f]??String(p[{reference:'reference',ean13:'ean13',name:'name'}[f]||f]||'').toLocaleLowerCase('es')).includes(term))));
     const variantGroupsMap=new Map();
     if(productId){
      for(const p of products)for(const a of p.variantAttributes||[])if(a?.groupId&&a?.groupName&&!variantGroupsMap.has(a.groupId))variantGroupsMap.set(a.groupId,{id:a.groupId,name:a.groupName});
@@ -194,12 +196,10 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
     }
     const field={price:'priceCents',stock:'stock',reference:'reference',id:'id',createdAt:'createdAt'}[sortField]||'name';
     const dir=sortDirection==='desc'?-1:1;
-    const alreadySortedByNameAsc=field==='name'&&dir===1&&(!groupVariants||!nativeIdentifiers||Boolean(productId));
-    if(products.length>1&&!alreadySortedByNameAsc)products.sort((a,b)=>{const x=a[field],y=b[field];return ((typeof x==='number'?x-y:esCollator.compare(String(x),String(y)))||esCollator.compare(String(a.id),String(b.id)))*dir;});
+    if(products.length>1)products.sort((a,b)=>{const x=a[field],y=b[field];return ((typeof x==='number'?x-y:esCollator.compare(String(x),String(y)))||esCollator.compare(String(a.id),String(b.id)))*dir;});
     variantGroupsList=productId?[...variantGroupsMap.values()]:null;
     productCount=products.length<=1?products.length:new Set(products.map(row=>row.productId||row.id)).size;
-    if(searchCache.size>=32){const firstKey=searchCache.keys().next().value;searchCache.delete(firstKey);}
-    searchCache.set(queryKey,{items,products,variantGroupsList,productCount});
+    searchCache={items,queryKey,products,variantGroupsList,productCount};
    }
    const size=pageSize==='all'||Number(pageSize)===0?Math.max(1,products.length):Math.max(1,Number(pageSize)||40);
    const result=products.slice(pageIndex*size,(pageIndex+1)*size);result.totalCount=products.length;result.pageCount=Math.max(1,Math.ceil(products.length/size));result.pageSize=pageSize==='all'||Number(pageSize)===0?'all':size;result.productCount=productCount;result.hasMore=(pageIndex+1)*size<products.length;if(variantGroupsList)result.variantGroups=variantGroupsList;return result;

@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=de00bc8236923106c838993306618b2623b8a4e6';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=de00bc8236923106c838993306618b2623b8a4e6';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=de00bc8236923106c838993306618b2623b8a4e6';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
@@ -176,7 +176,7 @@ function hasExistingProductExtensions(before,desired,config={}){
   if(Number(bMeta.ecotax??0)!==Number(dMeta.ecotax??0))return true;
  }
  if(String(bDet.defaultVariantId||'')!==String(dDet.defaultVariantId||''))return true;
- if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(dDet.relatedProductIds||[])||(Array.isArray(dDet.relatedProductIds)&&dDet.relatedProductIds.length>0))return true;
+ if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(dDet.relatedProductIds||[]))return true;
  if(JSON.stringify(bDet.features||[])!==JSON.stringify(dDet.features||[]))return true;
  if(JSON.stringify(bDet.specificPrices||[])!==JSON.stringify(dDet.specificPrices||[]))return true;
  const bCover=Array.isArray(bDet.images)?bDet.images.find(i=>i?.isCover)?.id:'';
@@ -413,12 +413,11 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
    continue;
   }
   const previous=previousByUrl.get(url);
-  if(numericId(previous?.id)||idByUrl[url]){
-   const id=String(numericId(previous?.id)?previous.id:idByUrl[url]);
-   idByUrl[url]=id;
-   if(img?.id)idByUrl[String(img.id)]=id;
+  if(previous){
+   if(numericId(previous.id))idByUrl[url]=String(previous.id);
    continue;
   }
+  if(idByUrl[url])continue;
   let mime='image/png',ext='.png',base64='';
   if(url.startsWith('data:image/')){
    const comma=url.indexOf(',');if(comma<0)continue;
@@ -446,12 +445,7 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
    const ip=await invoke('prestashop_product_step_prepare',imgArgs);
    if(ip?.can_commit&&ip?.fingerprint){
     const ir=await invoke('prestashop_product_step_commit',{...imgArgs,expected_fingerprint:ip.fingerprint,confirmed:true});
-    if(numericId(ir?.record_id)){
-     const id=String(ir.record_id);
-     idByUrl[url]=id;
-     if(img?.id)idByUrl[String(img.id)]=id;
-     if(!ir.deduplicated){uploadedByUrl[url]=id;uploaded++;}
-    }
+    if(numericId(ir?.record_id)){idByUrl[url]=String(ir.record_id);uploadedByUrl[url]=String(ir.record_id);uploaded++;}
     else lastErr='La imagen '+(i+1)+' no tiene un ID nativo comprobado.';
    }else{lastErr='Cannot commit img-'+i+': '+JSON.stringify(ip);}
   }catch(err){lastErr='Stage img-'+i+' err: '+(err?.message||err);}
@@ -681,18 +675,8 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
    finishAssocs.categories=mainCat&&!cats.includes(mainCat)?[mainCat,...cats]:cats;
   }
  }
- if(Array.isArray(d.relatedProductIds)){
-  const desiredAcc=d.relatedProductIds.map(String).filter(id=>numericId(id)&&id!==remoteId);
-  let syncAcc=JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(d.relatedProductIds||[]);
-  if(!syncAcc&&desiredAcc.length){
-   try{
-    const pRes=await invoke('prestashop_item_read',{resource:'products',record_id:remoteId});
-    const rawAcc=pRes?.item?.associations?.accessories;
-    const remoteAcc=(Array.isArray(rawAcc)?rawAcc:[]).map(a=>String(a?.id??a??'')).filter(numericId).sort();
-    if(JSON.stringify(remoteAcc)!==JSON.stringify([...desiredAcc].sort()))syncAcc=true;
-   }catch{}
-  }
-  if(syncAcc)finishAssocs.accessories=desiredAcc;
+ if(JSON.stringify(bDet.relatedProductIds||[])!==JSON.stringify(d.relatedProductIds||[])&&Array.isArray(d.relatedProductIds)){
+  finishAssocs.accessories=d.relatedProductIds.map(String).filter(id=>numericId(id)&&id!==remoteId);
  }
  if(JSON.stringify(bDet.features||[])!==JSON.stringify(d.features||[])&&Array.isArray(d.features)){
   const feats=d.features.map(f=>({feature_id:String(f.feature_id||f.id||''),value_id:String(f.value_id||f.id_feature_value||'')})).filter(f=>numericId(f.feature_id)&&numericId(f.value_id));
@@ -758,7 +742,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   // 3c. Existing image metadata (position / legend) & removed images
  const bImgList=Array.isArray(bDet.images)?bDet.images:[],dImgList=Array.isArray(d.images)?d.images:[];
  for(const bi of bImgList){
-  if(!numericId(bi?.id)||dImgList.some(di=>String(numericId(di?.id)?di.id:idByUrl[di?.url]||'')===String(bi.id)))continue;
+  if(!numericId(bi?.id)||dImgList.some(di=>String(di?.id||idByUrl[di?.url]||'')===String(bi.id)))continue;
   try{
    const rmImgArgs={parent_request_id:job.external_request,product_id:remoteId,record_id:String(bi.id),existing_product:true,kind:'remove_image',step_key:'rmimg-'+String(bi.id),fields:{}};
    const rip=await invoke('prestashop_product_step_prepare',rmImgArgs);
