@@ -1,8 +1,8 @@
-@import url("./productos-relations.css?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8");
-@import url("./productos-professional.css?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8");
-@import url("./productos-photo-preview.css?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8");
-@import url("./productos-stitch.css?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8");
-@import url("./product-categories.css?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8");
+@import url("./productos-relations.css?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3");
+@import url("./productos-professional.css?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3");
+@import url("./productos-photo-preview.css?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3");
+@import url("./productos-stitch.css?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3");
+@import url("./product-categories.css?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3");
 /* Legacy business controls retained until their individual Stitch mapping is verified. */
 .productos-page{min-width:0}
 .prd-shell{display:grid;gap:16px;min-width:0}

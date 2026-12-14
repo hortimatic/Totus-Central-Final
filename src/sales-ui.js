@@ -1,25 +1,25 @@
-import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
+import {salesPeriod,salesPeriodBar,salesAddresses,SALES_COLUMN_WIDTHS} from './central-sales-layout.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
 
-import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {websiteName} from './website-registry.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {concurrentRead} from './concurrent-read.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
+import {centralSaleRow,centralSaleLines,centralSalesMargin,centralSalesDate,readCentralSalesPeriod} from './central-sales-data.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {websiteName} from './website-registry.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {concurrentRead} from './concurrent-read.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
 
-import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {enhanceProductSelects} from './productos-controls.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {approximateOrderMargin} from './prestashop-margin.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {listPage} from './prestashop-list-page.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {tablePagination} from './table-pagination.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {interfaceIcon} from './interface-icons.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
-import {fieldHelp} from './components.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
+import {createOrdersTablePreferences,orderDefaultWidth,sortOrderRows,renderOrdersTable,attachOrdersTable} from './prestashop-orders-table.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {enhanceProductSelects} from './productos-controls.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {approximateOrderMargin} from './prestashop-margin.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {listPage} from './prestashop-list-page.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {paymentFilterChoices,paymentFilterKey,matchesPaymentFilter} from './prestashop-payment-filter.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {PRESTASHOP_STORES as REGISTERED_STORES,storeConnection,PRESTASHOP_RESOURCES,prestashopProductImage} from './prestashop-readonly.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {PRESTASHOP_QUERY_RECIPES,withinDailyWindow} from './prestashop-queries.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {orderInsights,sourceCents,ticketSourceKey} from './prestashop-insights.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {esc,money,fmtDate,isoToday,csv,download} from './utils.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {tablePagination} from './table-pagination.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {interfaceIcon} from './interface-icons.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
+import {fieldHelp} from './components.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
 
-import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
+import {prestashopFlowStore,prestashopFlowRange} from './prestashop-flows.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
 const tabs=[['summary','Resumen'],['orders','Pedidos y ventas'],['queries','Consultas']];
 const labels={id:'ID',id_product:'Producto',id_product_attribute:'Variante',quantity:'Existencias',physical_quantity:'Unidades',sign:'Signo',date_add:'Fecha',id_stock_mvt_reason:'Motivo',id_employee:'Empleado',id_order:'Pedido',id_supply_order:'Pedido proveedor',id_shop:'Tienda origen'};
 const amount=(value,code=null)=>{const cents=sourceCents(typeof value==='number'&&Number.isFinite(value)?value.toFixed(2):value);if(cents===null)return 'Sin importe válido';try{return code?new Intl.NumberFormat('es-ES',{style:'currency',currency:code}).format(cents/100):new Intl.NumberFormat('es-ES').format(cents/100)+' · moneda sin verificar';}catch{return 'Moneda no válida';}};
@@ -35,7 +35,7 @@ function prestashopReadiness(c){
  if(!c.real_data_authorized)return {ready:false,reason:'Lectura de datos reales pendiente de autorización.'};
  return {ready:true,reason:'API preparada para consultar'};
 }
-export function createSalesUI({rpc,invoke,actor,allowed,canEdit=()=>false,onBilling=()=>{},autoload=true,centralData=null}){
+export function createSalesUI({rpc,invoke,actor,allowed,canEdit=()=>false,confirm=null,onBilling=()=>{},autoload=true,centralData=null}){
  let PRESTASHOP_STORES=REGISTERED_STORES;const salesCostCatalogues=new Map(),orderStatesByStore=new Map();
  const salesTable=Boolean(centralData);
  const salesWidth=id=>SALES_COLUMN_WIDTHS[id]||orderDefaultWidth(id);
@@ -178,7 +178,8 @@ export function createSalesUI({rpc,invoke,actor,allowed,canEdit=()=>false,onBill
     ['Descuentos',Number.isSafeInteger(sale.snapshot.discountCents)?euro(sale.snapshot.discountCents):'—'],
     ['Ventas brutas',euro(sale.total_cents)],['Cobrado',euro(sale.paid_cents)],['Devoluciones confirmadas',euro(returned)]];
    const storeOrderStates=row.prestashop_order_id?(orderStatesByStore.get(store)||[]).filter(s=>!row.website_key||s.website_key===row.website_key):[];
-   const stateControl=row.prestashop_order_id&&canEdit()&&storeOrderStates.length?'<section class="ps-margin" aria-label="Estado del pedido en PrestaShop"><strong>Estado en PrestaShop</strong><div class="ps-state-editor"><label>Nuevo estado <select data-sales-order-state-select data-order-id="'+esc(row.prestashop_order_id)+'" data-website-key="'+esc(row.website_key)+'">'+storeOrderStates.map(st=>'<option value="'+esc(st.id)+'" '+(String(st.id)===String(row.current_state)?'selected':'')+'>'+esc(st.name)+'</option>').join('')+'</select></label><label class="ps-daily-toggle"><input type="checkbox" data-sales-order-state-email> Enviar email al cliente</label><button type="button" class="btn primary" data-prestashop-action="change-order-state" data-sale-id="'+esc(row.id)+'" data-order-id="'+esc(row.prestashop_order_id)+'" data-website-key="'+esc(row.website_key)+'" '+(busy?'disabled':'')+'>Cambiar estado y sincronizar</button></div></section>':'';
+   const deleteControl=row.prestashop_order_id&&canEdit()&&row.valid!=='1'?'<button type="button" class="btn secondary" data-prestashop-action="delete-order" data-sale-id="'+esc(row.id)+'" data-order-id="'+esc(row.prestashop_order_id)+'" data-website-key="'+esc(row.website_key)+'" '+(busy?'disabled':'')+'>Anular y eliminar pedido</button>':'';
+   const stateControl=row.prestashop_order_id&&canEdit()&&(storeOrderStates.length||deleteControl)?'<section class="ps-margin" aria-label="Estado del pedido en PrestaShop"><strong>Estado en PrestaShop</strong><div class="ps-state-editor">'+(storeOrderStates.length?'<label>Nuevo estado <select data-sales-order-state-select data-order-id="'+esc(row.prestashop_order_id)+'" data-website-key="'+esc(row.website_key)+'">'+storeOrderStates.map(st=>'<option value="'+esc(st.id)+'" '+(String(st.id)===String(row.current_state)?'selected':'')+'>'+esc(st.name)+'</option>').join('')+'</select></label><label class="ps-daily-toggle"><input type="checkbox" data-sales-order-state-email> Enviar email al cliente</label><button type="button" class="btn primary" data-prestashop-action="change-order-state" data-sale-id="'+esc(row.id)+'" data-order-id="'+esc(row.prestashop_order_id)+'" data-website-key="'+esc(row.website_key)+'" '+(busy?'disabled':'')+'>Cambiar estado y sincronizar</button>':'')+deleteControl+'</div>'+(deleteControl?'<p class="small muted">Anular y eliminar cancela el pedido en PrestaShop para devolver las unidades reservadas al stock normal y sincroniza el stock en Totus Central.</p>':'')+'</section>':'';
    return '<section class="ps-order-detail sales-order-detail" aria-label="Detalle del pedido '+esc(row.reference)+'"><div class="ps-facts">'+facts.map(([label,value])=>display(label,value)).join('')+'</div>'+stateControl+refundDetails(refunds,euro)+
     '<section class="ps-margin" aria-label="Margen de la venta"><strong>Margen comercial</strong><div class="ps-facts">'+
     display('Venta neta sin IVA',gain.complete?euro(gain.revenueCents):'Sin verificar')+
@@ -531,8 +532,31 @@ export function createSalesUI({rpc,invoke,actor,allowed,canEdit=()=>false,onBill
      await invoke({action:'prestashop_order_state_change',store:websiteKey,id:conn.id,revision:conn.revision,call_id:crypto.randomUUID(),order_id:orderId,order_state_id:nextStateId,send_email:sendEmail});
      try{const from=filter.from+' '+(filter.daily?'00:00':filter.start)+':00',to=filter.to+' '+(filter.daily?'23:59':filter.end)+':59';localStorage.removeItem(salesCacheKey(store,from,to));}catch{}
      await scan('orders');
-     status='Estado del pedido #'+orderId+' actualizado y sincronizado con PrestaShop.';
+     status='Estado del pedido #'+orderId+' actualizado y stock sincronizado con PrestaShop.';
     });
+    return;
+   }
+   if(salesTable&&a==='delete-order'){
+    const orderId=b.dataset.orderId,websiteKey=b.dataset.websiteKey,saleId=b.dataset.saleId;
+    const currentRow=get('orders')?.rows?.find(r=>String(r.prestashop_order_id)===String(orderId)&&r.website_key===websiteKey);
+    if(!orderId||!websiteKey)return;
+    void (async()=>{
+     const label=currentRow?.reference?`${currentRow.reference} (#${orderId})`:`#${orderId}`;
+     if(confirm){
+      const ok=await confirm(`¿Anular y eliminar el pedido ${label}? Primero se cancelará en PrestaShop para devolver las unidades reservadas a su stock normal y se sincronizará Totus Central.`,{title:'Anular y eliminar pedido',acceptLabel:'Anular y eliminar'});
+      if(!ok||!active())return;
+     }
+     await run(async()=>{
+      const ctx=await rpc('totus_sales_edit_context',{});
+      const conn=(ctx?.connections||[]).find(c=>c.store_key===websiteKey&&c.enabled);
+      if(!conn)throw Error('No se encontró una conexión PrestaShop activa para esta tienda.');
+      const res=await invoke({action:'prestashop_order_delete',store:websiteKey,id:conn.id,revision:conn.revision,call_id:crypto.randomUUID(),order_id:orderId});
+      try{const from=filter.from+' '+(filter.daily?'00:00':filter.start)+':00',to=filter.to+' '+(filter.daily?'23:59':filter.end)+':59';localStorage.removeItem(salesCacheKey(store,from,to));}catch{}
+      if(res?.deleted)opened.delete(store+'|'+saleId);
+      await scan('orders');
+      status=res?.message||(res?.deleted?'Pedido #'+orderId+' eliminado y stock restaurado en PrestaShop y Central.':'Pedido #'+orderId+' anulado y stock restaurado.');
+     });
+    })();
     return;
    }
    readFilters();if(centralData&&a==='orders-basics'){status='Los artículos y cobros ya están disponibles en el detalle de cada venta de Central.';render();return;}

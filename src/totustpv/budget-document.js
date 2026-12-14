@@ -1,4 +1,4 @@
-import {moneyCents as money} from '../utils.js?v=9a22b7b4fea5794a3da146c0a510d617e365c1d8';
+import {moneyCents as money} from '../utils.js?v=71c752b6b072d66ec1ed1be32e6a17d6bf6b20b3';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>new Date(value).toLocaleString('es-ES',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 export const budgetStatus=value=>({saved:'Guardado',checkout:'Ticket abierto',sold:'Convertido en venta',cancelled:'Anulado'}[value]||'Estado pendiente');
