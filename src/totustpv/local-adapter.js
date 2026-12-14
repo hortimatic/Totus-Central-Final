@@ -1,8 +1,8 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=5484bfdb8856ad3373c2d661111517fe66c27a27';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=5484bfdb8856ad3373c2d661111517fe66c27a27';
+import {localCategories,categoryFilterIds} from './local-categories.js?v=b3de5225b3d7b9e715b2f700696e204cc91b38b4';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=b3de5225b3d7b9e715b2f700696e204cc91b38b4';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=5484bfdb8856ad3373c2d661111517fe66c27a27';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=5484bfdb8856ad3373c2d661111517fe66c27a27';
+import {catalogueSearchFields} from './search-preferences.js?v=b3de5225b3d7b9e715b2f700696e204cc91b38b4';
+import {createCentralCatalogueStore} from './offline-source-store.js?v=b3de5225b3d7b9e715b2f700696e204cc91b38b4';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
@@ -37,6 +37,7 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
    need(Object.hasOwn(preferences,'stockPolicy')?result.stockPolicy&&['allowOutOfStock','allowInactive'].every(k=>result.stockPolicy[k]===preferences.stockPolicy[k]):result.initialCategoryId===preferences.initialCategoryId,'No se han confirmado los ajustes de esta caja.');
    workspace=result;workspaceInflight=null;return copy(result);
   }
+  if(workspace&&workspace.drawerId===id)return copy(workspace);
   if(workspaceInflight&&workspaceInflight.id===id)return copy(await workspaceInflight.promise);
   const promise=call('totus_tpv_local_workspace',args).then(result=>{need(station().id===id&&result?.drawerId===id,'La caja cambió durante la lectura de sus ajustes.');workspace=result;return result;}).finally(()=>{if(workspaceInflight?.id===id)workspaceInflight=null;});
   workspaceInflight={id,promise};
