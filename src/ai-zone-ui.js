@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=de00bc8236923106c838993306618b2623b8a4e6';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {esc,fmtDate,money} from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=de00bc8236923106c838993306618b2623b8a4e6';
+import {esc,fmtDate,money} from './utils.js?v=de00bc8236923106c838993306618b2623b8a4e6';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=de00bc8236923106c838993306618b2623b8a4e6';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},
@@ -160,9 +160,9 @@ export function createAiZoneUI({rpc,actor,allowed,supplierProbe,supplierStudy,br
      </div>
      <div data-aiz-usage>${renderUsage()}</div>
      <div class="form-grid" style="margin-top:12px">
-      <label>Límite diario de peticiones (0 = sin tope)<input type="number" name="budget_daily_calls" min="0" max="50000" step="1" value="${esc(String(config.budget.daily_call_limit))}"></label>
-      <label>Presupuesto máximo diario (€)<input type="number" name="budget_daily_eur" min="0" max="500" step="any" value="${esc(String(config.budget.daily_budget_eur))}"></label>
-      <label>Presupuesto máximo mensual (€)<input type="number" name="budget_monthly_eur" min="0" max="5000" step="any" value="${esc(String(config.budget.monthly_budget_eur))}"></label>
+      <label>Límite diario de peticiones (0 = sin tope)<input type="number" name="budget_daily_calls" min="0" step="1" value="${esc(String(config.budget.daily_call_limit))}"></label>
+      <label>Presupuesto máximo diario (€)<input type="number" name="budget_daily_eur" min="0" step="any" value="${esc(String(config.budget.daily_budget_eur))}"></label>
+      <label>Presupuesto máximo mensual (€)<input type="number" name="budget_monthly_eur" min="0" step="any" value="${esc(String(config.budget.monthly_budget_eur))}"></label>
       <label>Avisar al llegar al (%)<input type="number" name="budget_warn_pct" min="10" max="99" step="1" value="${esc(String(config.budget.warn_at_pct))}"></label>
       <label class="wide check-field"><input type="checkbox" name="budget_stop_on_limit" ${config.budget.stop_on_limit?'checked':''}>Detener automáticamente las llamadas IA si se alcanza el límite diario o mensual</label>
      </div>

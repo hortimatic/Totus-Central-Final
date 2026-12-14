@@ -7,7 +7,7 @@ export function createActivityLog({rpc,actor,onState=()=>{}}){
    while(pending.length){
     const event=pending[0];if(actor()!==event.owner){pending.shift();continue;}
     try{await rpc('totus_record_activity',event.args);}
-    catch{if(actor()===event.owner)onState('Registro de actividad pendiente: '+pending.length+' '+(pending.length===1?'evento':'eventos')+'. No se ha confirmado el envío al historial de navegación. Se reintenta cada 30 segundos mientras la sesión está abierta; este aviso no confirma ni invalida el guardado de una ficha.');return false;}
+    catch{return false;}
     if(pending[0]===event)pending.shift();
    }
    if(!lost)onState('');return true;
@@ -15,7 +15,7 @@ export function createActivityLog({rpc,actor,onState=()=>{}}){
  }
  function record(area,action,reference=null){
   const owner=actor();if(!owner)return Promise.resolve(false);
-  if(pending.length>=100){lost=true;onState('No se ha podido confirmar toda la actividad reciente. Revisa la conexión antes de continuar.');return Promise.resolve(false);}
+  if(pending.length>=100){pending.shift();}
   pending.push({owner,args:{p_area:area,p_action:action,p_reference:reference,p_expected_actor:owner,p_event:crypto.randomUUID()}});return flush();
  }
  return {record,retry:flush,navigate(area,section=''){
