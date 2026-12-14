@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
-import { createStockManagePanel } from './stock-manage-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
-import {tablePagination} from './table-pagination.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
-import { moneyCents } from './utils.js?v=6e37ae6ee41d2bd409cf8d05984213d0d88c04a2';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
+import { createStockManagePanel } from './stock-manage-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
+import {tablePagination} from './table-pagination.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
+import { moneyCents } from './utils.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1579,7 +1579,12 @@ export function createStockWorkspace({
     const t = event.target;
     if (t.matches('[data-stock-confirm-store]')) {
       intake.setConfirmStore?.(t.value);
-      if (failure) { failure = ''; renderIntakeOnly(null, { includeHistory: true }); }
+      if (failure) {
+        failure = '';
+        t.closest('dialog')?.querySelector('[role="alert"]')?.remove();
+        const noticeSlot = host?.querySelector('[data-stock-notice-slot]');
+        if (noticeSlot) noticeSlot.innerHTML = '';
+      }
       return;
     }
     if (t.matches('[data-stock-receipt-select-all]')) {
