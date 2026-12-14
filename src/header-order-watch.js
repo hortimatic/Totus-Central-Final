@@ -1,15 +1,17 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=e6641003caa796f35f24bc31bffa1ccfda2e0f0d';
-import {esc} from './utils.js?v=e6641003caa796f35f24bc31bffa1ccfda2e0f0d';
+import {WEBSITE_CHOICES} from './website-registry.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
+import {esc} from './utils.js?v=481d1238f4edf2fc186ba8b985c6a5d39d480f0b';
 
 const shops=()=>WEBSITE_CHOICES.map(s=>[s.key,s.name]);
 const offline=['tpvtienda','bo_order','totuscentralconnector'];
-export function headerWatchHtml(state,busy){
- if(!state)return '<p class="small muted">Comprobando detección automática…</p>';
+export function headerWatchHtml(state,busy,headerData=null){
+ if(headerData?.connector_mode){
+  const active=Number(headerData.active_rules||0)>0;
+  const lastSync=headerData.last_sync_at?new Date(headerData.last_sync_at).toLocaleString('es-ES'):'';
+  return '<section class="header-watch"><strong>Conector PrestaShop · '+(active?'Activo en tiempo real':'Sin tiendas vinculadas')+'</strong><p class="small">'+(active?'Los pedidos online llegan al instante desde el conector de cada web, sin consultas periódicas al servidor.':'Vincula el conector PrestaShop en APIs para recibir pedidos online en tiempo real.')+'</p>'+(lastSync?'<small>Última sincronización del conector: '+esc(lastSync)+'</small>':'')+'</section>';
+ }
+ if(!state)return '<p class="small muted">Comprobando conector de pedidos…</p>';
  const watch=state.watch,active=watch?.enabled===true;
- return '<section class="header-watch"><strong>Detección automática · '+(active?'Activa':'Desactivada')+'</strong><p class="small">'+(active?'Consulta las webs configuradas en el servidor, incluso con Totus cerrado.':'Recibe los pedidos web aquí, sin elegir ningún chat.')+'</p>'+
- (watch?.last_error?'<p role="alert">'+esc(watch.last_error)+'</p>':'')+
- (watch?.last_success_at?'<small>Última comprobación: '+esc(new Date(watch.last_success_at).toLocaleString('es-ES'))+'</small>':'')+
- (state.can_configure?'<details data-watch-settings><summary>Configurar detección</summary><div class="header-order-options">'+shops().map(([id,name])=>'<label><input type="checkbox" data-watch-store="'+id+'" '+(!watch||watch.stores.includes(id)?'checked':'')+'>'+name+'</label>').join('')+'</div><label>Comprobar cada <select data-watch-minutes>'+[1,2,5,10,30,60,120].map(n=>'<option value="'+n+'" '+(n===(watch?.interval_minutes||2)?'selected':'')+'>'+n+' min</option>').join('')+'</select></label><p class="small muted">Se excluyen las ventas de TPV y los pedidos manuales. No se utiliza el medio de pago para distinguirlos.</p><details><summary>Orígenes de tienda física</summary>'+shops().map(([id,name])=>'<label>'+name+'<input data-watch-offline="'+id+'" value="'+esc((watch?.offline_modules?.[id]||offline).join(', '))+'"></label>').join('')+'</details><button type="button" data-online="watch-save" '+(busy?'disabled':'')+'>Guardar detección</button></details><div class="header-order-actions"><button type="button" data-online="watch-toggle" '+(busy?'disabled':'')+'>'+(active?'Pausar detección':'Activar avisos automáticos')+'</button>'+(active?'<button type="button" data-online="watch-run" '+(busy?'disabled':'')+'>Comprobar tiendas ahora</button>':'')+'</div>':'<p class="small muted">Administración configura la detección común de las tiendas.</p>')+'</section>';
+ return '<section class="header-watch"><strong>Conector PrestaShop · '+(active?'Activo':'Desactivado')+'</strong><p class="small">Los pedidos online llegan desde el conector de cada web.</p></section>';
 }
 export function headerWatchData(panel,state,{toggle=false,run=false}={}){
  const watch=state?.watch,stores=[...panel.querySelectorAll('[data-watch-store]:checked')].map(el=>el.dataset.watchStore);
