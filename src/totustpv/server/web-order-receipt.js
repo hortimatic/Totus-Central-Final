@@ -1,10 +1,10 @@
-import {readReceiptCustomerExtra} from './receipt-customer-extra.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
+import {readReceiptCustomerExtra} from './receipt-customer-extra.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
 /** Read-only copies of existing shop orders through the official Webservice.
  * No cart, command, payment, order-state update or Central sale is created. */
-import {withHistoricalGroupRates} from './receipt-group-rates.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {nativeMicros} from './native-adapter.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {roundPriceMicros} from '../offline-rounding.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
+import {withHistoricalGroupRates} from './receipt-group-rates.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {nativeMicros} from './native-adapter.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {roundPriceMicros} from '../offline-rounding.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
 const need=(ok,code='TPV_WEB_ORDER_INVALID')=>{if(!ok)throw Error(code);};
 const id=value=>/^[1-9][0-9]{0,14}$/.test(String(value))&&Number.isSafeInteger(Number(value))?Number(value):null;
 const text=(value,max=512)=>typeof value==='string'&&value.length<=max&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value);

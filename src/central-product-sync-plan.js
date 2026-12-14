@@ -1,7 +1,9 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
+const replacesProductImage=(image,previous)=>numericId(image?.id)&&
+ typeof image.url==='string'&&image.url.startsWith('data:image/png;base64,')&&image.url!==previous?.url;
 export async function isWebProductAbsent(remoteId,invoke){
  const id=String(remoteId);
  if(!numericId(id))throw Error('Identidad del producto remoto no válida.');
@@ -199,6 +201,7 @@ function hasExistingProductExtensions(before,desired,config={}){
  }
  if(Array.isArray(dDet.images)&&dDet.images.some(img=>!numericId(img?.id)&&typeof img?.url==='string'&&img.url.startsWith('data:image/')))return true;
  const bImgs=Array.isArray(bDet.images)?bDet.images:[],dImgs=Array.isArray(dDet.images)?dDet.images:[];
+ if(dImgs.some(image=>replacesProductImage(image,bImgs.find(previous=>String(previous?.id)===String(image?.id)))))return true;
  if(bImgs.some(bi=>numericId(bi?.id)&&!dImgs.some(di=>String(di?.id||'')===String(bi.id))))return true;
  if(dImgs.some(di=>!numericId(di?.id)&&String(di?.url||'')&&String(di?.legend??'').trim()))return true;
  if(dImgs.some((di,idx)=>{if(!numericId(di?.id))return false;const biIdx=bImgs.findIndex(bi=>String(bi?.id||'')===String(di.id));return biIdx>=0&&(biIdx!==idx||String(bImgs[biIdx]?.legend||'')!==String(di.legend||''));}))return true;
@@ -403,17 +406,19 @@ function imageLegendUnsupported(err){return /totus_product_images/i.test(String(
 async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images,existingProduct,details=null,previousImages=[],storeLanguages=null){
  const idByUrl={},warnings=[];let uploaded=0,lastErr='';
  if(!Array.isArray(images))return {uploaded,idByUrl,warnings};
- const previousByUrl=new Map((Array.isArray(previousImages)?previousImages:[])
-  .filter(image=>image?.url).map(image=>[String(image.url),image]));
+ const previousList=Array.isArray(previousImages)?previousImages:[];
+ const previousByUrl=new Map(previousList.filter(image=>image?.url).map(image=>[String(image.url),image]));
+ const previousById=new Map(previousList.filter(image=>numericId(image?.id)).map(image=>[String(image.id),image]));
  const uploadedByUrl={};
  for(let i=0;i<images.length;i++){
   const img=images[i],url=String(img?.url||'');
-  if(numericId(img?.id)){
+  const replace=existingProduct&&replacesProductImage(img,previousById.get(String(img?.id)));
+  if(numericId(img?.id)&&!replace){
    if(url)idByUrl[url]=String(img.id);
    continue;
   }
   const previous=previousByUrl.get(url);
-  if(numericId(previous?.id)||idByUrl[url]){
+  if(!replace&&(numericId(previous?.id)||idByUrl[url])){
    const id=String(numericId(previous?.id)?previous.id:idByUrl[url]);
    idByUrl[url]=id;
    if(img?.id)idByUrl[String(img.id)]=id;
@@ -441,16 +446,18 @@ async function uploadPendingProductImages(invoke,parentRequestId,remoteId,images
   }else continue;
   if(!base64||base64.length>5592408){lastErr='Datos no válidos para la imagen '+(i+1)+'.';continue;}
   const rawName=String(img?.name||`imagen-${i+1}`).replace(/[^\w.-]+/g,'-').replace(/\.[^.]+$/,'').slice(0,100)||`imagen-${i+1}`;
-  const imgArgs={parent_request_id:parentRequestId,product_id:remoteId,...(existingProduct?{existing_product:true}:{}),kind:'image',step_key:'img-'+i,image:{name:rawName+ext,mime,base64}};
+  const imgArgs={parent_request_id:parentRequestId,product_id:remoteId,...(existingProduct?{existing_product:true}:{}),
+   ...(replace?{kind:'image_replace',record_id:String(img.id),step_key:'img-replace-'+img.id}:{kind:'image',step_key:'img-'+i}),
+   image:{name:rawName+ext,mime,base64}};
   try{
    const ip=await invoke('prestashop_product_step_prepare',imgArgs);
    if(ip?.can_commit&&ip?.fingerprint){
     const ir=await invoke('prestashop_product_step_commit',{...imgArgs,expected_fingerprint:ip.fingerprint,confirmed:true});
-    if(numericId(ir?.record_id)){
+    if(numericId(ir?.record_id)&&(!replace||(String(ir.record_id)===String(img.id)&&ir.verified===true))){
      const id=String(ir.record_id);
      idByUrl[url]=id;
      if(img?.id)idByUrl[String(img.id)]=id;
-     if(!ir.deduplicated){uploadedByUrl[url]=id;uploaded++;}
+     if(!ir.deduplicated){if(!replace)uploadedByUrl[url]=id;uploaded++;}
     }
     else lastErr='La imagen '+(i+1)+' no tiene un ID nativo comprobado.';
    }else{lastErr='Cannot commit img-'+i+': '+JSON.stringify(ip);}

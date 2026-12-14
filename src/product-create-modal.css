@@ -112,6 +112,11 @@ dialog.totus-odoo-modal::backdrop {
   background: #005075;
 }
 
+html[data-appearance] #app label.odoo-btn.odoo-gallery-upload,
+html[data-appearance] dialog label.odoo-btn.odoo-gallery-upload {
+  color: #fff;
+}
+
 .odoo-btn.accent {
   background: #0f766e;
   border-color: #0f766e;

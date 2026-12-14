@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {WEBSITE_CHOICES} from './website-registry.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {normalizeProductImage} from './productos-image-editor.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {validateProductDraft} from './product-import-validate.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=3ac88080e59a6cbc3df7d51ae4da78324c8379d8';
+import {esc} from './utils.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {WEBSITE_CHOICES} from './website-registry.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {normalizeProductImage} from './productos-image-editor.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {validateProductDraft} from './product-import-validate.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -66,6 +66,7 @@ function mountOdooCard(container, options = {}) {
     inlineDraft = null,
     rpc,
     importSupplierUrl = null,
+    readRemoteImage = null,
     startImport = false,
     startPrices = false,
     initialImportUrl = '',
@@ -1008,7 +1009,7 @@ function mountOdooCard(container, options = {}) {
       ? `Con variaciones: 1 imagen por variación (${state.images.length} / ${state.variants.length}).`
       : `Sin variaciones: mínimo 2 y máximo 5 imágenes (${state.images.length} / 2–5).`;
     return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
-      <label class="odoo-btn primary" style="cursor:pointer">
+      <label class="odoo-btn primary odoo-gallery-upload">
         + Subir imagen(es)
         <input type="file" accept="image/*" multiple data-odoo-upload="gallery" hidden>
       </label>
@@ -1035,6 +1036,7 @@ function mountOdooCard(container, options = {}) {
             Sustituir
             <input type="file" accept="image/*" data-odoo-replace-img="${i}" hidden>
           </label>
+          <button type="button" class="odoo-btn" style="padding:4px 8px" data-odoo-img-remove-bg="${i}" ${state.busy ? 'disabled' : ''}>Quitar fondo</button>
           <button type="button" class="odoo-btn" style="padding:4px 8px" data-odoo-img-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>↑</button>
           <button type="button" class="odoo-btn" style="padding:4px 8px" data-odoo-img-move="${i}" data-dir="1" ${i === state.images.length - 1 ? 'disabled' : ''}>↓</button>
           <button type="button" class="odoo-btn" style="padding:4px 8px" data-odoo-img-del="${i}">Eliminar</button>
@@ -1406,8 +1408,9 @@ function mountOdooCard(container, options = {}) {
       if (res?.id) state.productIdByStore[storeId] = res.id;
       const savedId = res?.id || existingId;
       if (savedId) {
-        const withBase64 = state.images.filter(img => img.base64);
-        if (withBase64.length) pendingImagesByProduct.set(`${storeId}|${savedId}`, withBase64.map(x => ({ ...x })));
+        if (state.images.some(img => img.base64)) {
+          pendingImagesByProduct.set(`${storeId}|${savedId}`, state.images.map(img => ({ ...img })));
+        }
         else pendingImagesByProduct.delete(`${storeId}|${savedId}`);
       }
       delete state.expectedRevisionByStore[storeId];
@@ -2066,6 +2069,45 @@ function mountOdooCard(container, options = {}) {
     }
     const delRel = e.target.closest('[data-odoo-remove-rel]');
     if (delRel) { state.relatedProductIds.splice(Number(delRel.dataset.odooRemoveRel), 1); render(); return; }
+    const removeBg = e.target.closest('[data-odoo-img-remove-bg]');
+    if (removeBg) {
+      const img = state.images[Number(removeBg.dataset.odooImgRemoveBg)];
+      if (!img || state.busy) return;
+      const originalUrl = img.url;
+      state.busy = true;
+      state.status = 'Quitando el fondo de la imagen…';
+      state.statusKind = '';
+      render();
+      try {
+        let blob;
+        try {
+          const response = await fetch(originalUrl, { signal: AbortSignal.any([listeners.signal, AbortSignal.timeout(10000)]) });
+          if (!response.ok || !response.headers.get('content-type')?.startsWith('image/')) throw Error();
+          blob = await response.blob();
+        } catch {
+          if (listeners.signal.aborted) return;
+          if (!readRemoteImage || !/^https:\/\//i.test(originalUrl)) throw Error('No se pudo leer la foto guardada.');
+          blob = await readRemoteImage(originalUrl);
+        }
+        const file = new File([blob], img.name || 'imagen.png', { type: blob.type });
+        const processed = await normalizeProductImage(file, { requireBackgroundRemoval: true });
+        if (listeners.signal.aborted || !state.images.includes(img) || img.url !== originalUrl) return;
+        const url = `data:image/png;base64,${processed.base64}`;
+        for (const variant of state.variants) {
+          if (variant.imageId === originalUrl) variant.imageId = url;
+        }
+        Object.assign(img, { url, base64: processed.base64, name: processed.name });
+        state.status = 'Fondo eliminado. Guarda la ficha para aplicar el cambio.';
+        state.statusKind = 'ok';
+      } catch (error) {
+        state.status = error?.message || 'No se pudo quitar el fondo de la imagen.';
+        state.statusKind = 'error';
+      } finally {
+        state.busy = false;
+        if (!listeners.signal.aborted) render();
+      }
+      return;
+    }
     const delImg = e.target.closest('[data-odoo-img-del]');
     if (delImg) { state.images.splice(Number(delImg.dataset.odooImgDel), 1); render(); return; }
     const moveImg = e.target.closest('[data-odoo-img-move]');
