@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import { createStockManagePanel } from './stock-manage-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {tablePagination} from './table-pagination.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import { moneyCents } from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import { createStockManagePanel } from './stock-manage-panel.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {tablePagination} from './table-pagination.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import { moneyCents } from './utils.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -865,6 +865,9 @@ export function createStockWorkspace({
         const fast = await searchProducts({ page: 0, pageSize: 50 });
         products = fast.items.slice().sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || '')).slice(0, size);
         totalProducts = fast.total;
+        if (products.length && !search.trim() && Number(categoryId) === 0) {
+          try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: products, total: totalProducts })); } catch {}
+        }
         prefetchVisibleVariants(products);
         const storeId = selectedStoreId, expectedKey = cacheKey, run = generation;
         void warmSortedStockCache(cacheKey, storeId, fast).then(done => {
@@ -893,6 +896,9 @@ export function createStockWorkspace({
     const res = await searchProducts();
     products = res.items;
     totalProducts = res.total;
+    if (res?.items?.length && page === 0 && !search.trim() && Number(categoryId) === 0 && tab === 'stock') {
+      try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: res.items, total: res.total })); } catch {}
+    }
     prefetchVisibleVariants(products);
   }
 
@@ -2144,9 +2150,27 @@ export function createStockWorkspace({
           }
         }, scanAbort ? { signal: scanAbort.signal, capture: true } : { capture: true });
       }
-      void work(async () => {
+      let hydrated = false;
+      try {
+        const rawCtx = storage?.getItem?.('totus_stock_ctx_v1');
+        const parsedCtx = rawCtx ? JSON.parse(rawCtx) : null;
+        if (Array.isArray(parsedCtx?.stores) && parsedCtx.stores.length) {
+          stores = parsedCtx.stores;
+          if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) selectedStoreId = stores[0]?.id || '';
+          const rawP0 = selectedStoreId ? storage?.getItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`) : null;
+          const parsedP0 = rawP0 ? JSON.parse(rawP0) : null;
+          if (parsedP0 && Array.isArray(parsedP0.items) && parsedP0.items.length) {
+            products = parsedP0.items;
+            totalProducts = Number(parsedP0.total) || products.length;
+            hydrated = true;
+            render();
+          }
+        }
+      } catch {}
+      const syncInitial = async () => {
         const ctx = await callStock({ action: 'context' });
         stores = Array.isArray(ctx?.stores) ? ctx.stores : [];
+        try { storage?.setItem?.('totus_stock_ctx_v1', JSON.stringify({ at: Date.now(), stores })); } catch {}
         if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) {
           selectedStoreId = stores[0]?.id || '';
         }
@@ -2161,7 +2185,9 @@ export function createStockWorkspace({
             tab === 'stock' ? intake.load() : Promise.resolve()
           ]);
         }
-      });
+      };
+      if (hydrated) void syncInitial().then(render).catch(() => {});
+      else void work(syncInitial);
     },
     dispose() {
       generation++;

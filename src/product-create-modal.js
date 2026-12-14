@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {WEBSITE_CHOICES} from './website-registry.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {normalizeProductImage} from './productos-image-editor.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {validateProductDraft} from './product-import-validate.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {esc} from './utils.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {WEBSITE_CHOICES} from './website-registry.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {normalizeProductImage} from './productos-image-editor.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {validateProductDraft} from './product-import-validate.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -179,8 +179,10 @@ function mountOdooCard(container, options = {}) {
     initialStore: initialProduct?.id ? firstStore : '',
     variantIdByStore: {},
     metaByStore: new Map(),
-    relatedCatalogByStore: new Map(),
+    relatedNames: new Map(),
     relatedQuery: '',
+    relatedResults: [],
+    relatedSearchStatus: 'idle',
     productIdByStore: initialProduct?.id && firstStore ? { [firstStore]: initialProduct.id } : {},
     expectedRevisionByStore: initialProduct?.updated_at && firstStore ? { [firstStore]: initialProduct.updated_at } : {},
     catalogueRevisionsByStore: Array.isArray(initialProduct?.catalogue) && firstStore
@@ -453,13 +455,70 @@ function mountOdooCard(container, options = {}) {
     }
   }
 
-  async function loadRelatedCatalog(storeId) {
-    if (!storeId || state.relatedCatalogByStore.has(storeId) || typeof catalogLookup !== 'function') return;
-    try {
-      const items = await catalogLookup(storeId);
-      state.relatedCatalogByStore.set(storeId, Array.isArray(items) ? items : []);
-      render();
-    } catch { /* ignore */ }
+  let relatedSearchTimer;
+  let relatedSearchRun = 0;
+  const relatedNativeId = /^\d{1,15}$/;
+  const relatedUuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+  function renderRelatedResults() {
+    if (state.relatedSearchStatus === 'loading') return '<p>Buscando en el catálogo de esta tienda…</p>';
+    if (state.relatedSearchStatus === 'error') return '<p>No se pudo consultar el catálogo. Pulsa «Buscar» para reintentar.</p>';
+    if (state.relatedSearchStatus === 'idle') return '<p>Escribe un nombre, una referencia o un ID.</p>';
+    if (!state.relatedResults.length) return '<p>No hay coincidencias en esta tienda.</p>';
+    return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${state.relatedResults.map(product =>
+      `<button type="button" class="odoo-btn" data-odoo-add-rel="${h(product.id)}" ${state.relatedProductIds.includes(product.id) ? 'disabled' : ''}>+ ${h(product.name)} (#${h(product.id)})</button>`
+    ).join('')}</div>`;
+  }
+
+  function refreshRelatedResults() {
+    const results = dialog.querySelector('[data-odoo-related-results]');
+    if (results) results.innerHTML = renderRelatedResults();
+  }
+
+  function queueRelatedSearch(immediate = false) {
+    clearTimeout(relatedSearchTimer);
+    const run = ++relatedSearchRun;
+    const storeId = state.activeStoreTab;
+    const query = state.relatedQuery.trim().slice(0, 100);
+    state.relatedResults = [];
+    state.relatedSearchStatus = !query ? 'idle' : 'loading';
+    refreshRelatedResults();
+    if (!query) return;
+    const search = async () => {
+      const current = () => !listeners.signal.aborted && run === relatedSearchRun && state.activeStoreTab === storeId;
+      try {
+        const byNumber = relatedNativeId.test(query);
+        const byUuid = relatedUuid.test(query);
+        const result = await (byNumber ? rpc('totus_store_products_lookup', { p_store: storeId }) :
+          rpc('totus_local_store_read_page', { p_store: storeId, p_kind: 'products', p_search: byUuid ? '' : query, p_after: null, p_limit: 15, p_id: byUuid ? query : null }));
+        if (!current()) return;
+        if (result?.storeId !== storeId || !Array.isArray(result.items)) throw Error('Búsqueda no disponible');
+        const self = state.productIdByStore[storeId];
+        const matchesId = p => [p.__sourceProductId, p.source_id, p.display_number].some(id => String(id ?? '') === query);
+        const matchesText = p => [p.name, p.sku, p.reference].some(value => String(value ?? '').includes(query));
+        const items = result.items.filter(p => p.store_id === storeId && p.id !== self &&
+          (!state.reference || String(p.sku || p.reference || '').toLowerCase() !== state.reference.trim().toLowerCase()));
+        const candidates = byNumber
+          ? [...items.filter(matchesId), ...items.filter(matchesText)]
+          : items;
+        const unique = new Map();
+        for (const p of candidates) {
+          const id = String(p.source_id || p.__sourceProductId || p.id);
+          if ((!relatedNativeId.test(id) && !relatedUuid.test(id)) || !p.name || unique.has(id)) continue;
+          unique.set(id, { id, name: String(p.name) });
+          if (unique.size === 12) break;
+        }
+        state.relatedResults = [...unique.values()];
+        for (const product of state.relatedResults) state.relatedNames.set(product.id, product.name);
+        state.relatedSearchStatus = 'done';
+      } catch {
+        if (!current()) return;
+        state.relatedSearchStatus = 'error';
+      }
+      refreshRelatedResults();
+    };
+    if (immediate) void search();
+    else relatedSearchTimer = setTimeout(search, 320);
   }
 
   function parseAttributes(text) {
@@ -886,12 +945,6 @@ function mountOdooCard(container, options = {}) {
   }
 
   function renderSeoTab() {
-    const relatedList = state.relatedCatalogByStore.get(state.activeStoreTab) || [];
-    const q = state.relatedQuery.trim().toLowerCase();
-    const filteredRelated = q
-      ? relatedList.filter(p => `${p.name} ${p.sku} ${p.source_id}`.toLowerCase().includes(q)).slice(0, 12)
-      : relatedList.slice(0, 8);
-
     return `<div class="odoo-col">
       <div class="odoo-field stack">
         <span>Descripción detallada (HTML) ${counterHtml(state.description.length, 21844)}</span>
@@ -934,21 +987,18 @@ function mountOdooCard(container, options = {}) {
       </div>
 
       <div class="odoo-field stack" style="margin-top:8px">
-        <span>Productos relacionados (mín. 5, máx. 10) — ${state.relatedProductIds.length} seleccionados</span>
-        <input data-odoo-field="relatedQuery" value="${h(state.relatedQuery)}" placeholder="Buscar por nombre, referencia o ID en el catálogo de esta tienda...">
+        <span>Productos relacionados — ${state.relatedProductIds.length} seleccionados</span>
+        <div style="display:flex;gap:6px">
+          <input data-odoo-field="relatedQuery" autocomplete="off" maxlength="100" aria-label="Buscar productos relacionados" value="${h(state.relatedQuery)}" placeholder="Buscar por nombre, referencia o ID en el catálogo de esta tienda...">
+          <button type="button" class="odoo-btn" data-odoo-action="search-related">Buscar</button>
+        </div>
         <div class="odoo-chips">
           ${state.relatedProductIds.map((rid, idx) => {
-            const match = relatedList.find(p => String(p.source_id || p.id) === String(rid));
-            return `<span class="odoo-chip">#${h(rid)}${match ? ' · ' + h(match.name) : ''} <button type="button" data-odoo-remove-rel="${idx}">×</button></span>`;
+            const name = state.relatedNames.get(String(rid));
+            return `<span class="odoo-chip">#${h(rid)}${name ? ' · ' + h(name) : ''} <button type="button" data-odoo-remove-rel="${idx}">×</button></span>`;
           }).join('')}
         </div>
-        ${filteredRelated.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
-          ${filteredRelated.map(p => {
-            const pid = String(p.source_id || p.id);
-            const added = state.relatedProductIds.includes(pid);
-            return `<button type="button" class="odoo-btn" data-odoo-add-rel="${h(pid)}" ${added || state.relatedProductIds.length >= 10 ? 'disabled' : ''}>+ ${h(p.name)} (#${h(pid)})</button>`;
-          }).join('')}
-        </div>` : '<p class="odoo-inline-note">Pulsa «Buscar» o escribe para elegir productos reales de la tienda.</p>'}
+        <div data-odoo-related-results aria-live="polite">${renderRelatedResults()}</div>
       </div>
     </div>`;
   }
@@ -1175,13 +1225,8 @@ function mountOdooCard(container, options = {}) {
     if (!state.selectedStores.size) {
       throw Error('Selecciona al menos una tienda de destino.');
     }
-    if (publishDraft && state.variants.length && !state.isDraft && !state.importApplied) {
-      const missingVarImg = state.variants.find(v => v.imageIndex === '' || !state.images[Number(v.imageIndex)]);
-      if (missingVarImg) {
-        throw Error(`La variación "${missingVarImg.attributesText || missingVarImg.reference || 'sin nombre'}" debe tener su foto asignada antes de guardar.`);
-      }
-    }
-    if (state.importApplied) {
+    for (const v of state.variants) resolveVariantImgIndex(v);
+    if (publishDraft && state.importApplied) {
       const check = validateProductDraft(
         { name: state.name, reference: state.reference, ean: state.productType === 'variants' ? '' : state.ean, metaTitle: state.metaTitle, metaDescription: state.metaDescription, slug: state.slug, description: state.description, descriptionShort: state.descriptionShort },
         { variants: state.variants.filter(v => !v.id), existingReferences: initialProduct ? [] : state.importExistingRefs }
@@ -1402,6 +1447,7 @@ function mountOdooCard(container, options = {}) {
     const actionBtn = e.target.closest('[data-odoo-action]');
     if (actionBtn) {
       const action = actionBtn.dataset.odooAction;
+      if (action === 'search-related') { queueRelatedSearch(true); return; }
       if (action === 'close') {
         onClose?.();
         return;
@@ -2014,7 +2060,7 @@ function mountOdooCard(container, options = {}) {
     const addRel = e.target.closest('[data-odoo-add-rel]');
     if (addRel) {
       const rid = addRel.dataset.odooAddRel;
-      if (!state.relatedProductIds.includes(rid) && state.relatedProductIds.length < 10) state.relatedProductIds.push(rid);
+      if (!state.relatedProductIds.includes(rid)) state.relatedProductIds.push(rid);
       render();
       return;
     }
@@ -2049,8 +2095,20 @@ function mountOdooCard(container, options = {}) {
     if (delOffer) { state.specificPrices.splice(Number(delOffer.dataset.odooRemoveOffer), 1); render(); }
   },{signal:listeners.signal});
 
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing && e.target.dataset.odooField === 'relatedQuery') {
+      e.preventDefault();
+      queueRelatedSearch(true);
+    }
+  },{signal:listeners.signal});
+
   dialog.addEventListener('input', e => {
     const t = e.target;
+    if (t.dataset.odooField === 'relatedQuery') {
+      state.relatedQuery = t.value;
+      queueRelatedSearch();
+      return;
+    }
     if (t.dataset.odooPrice === 'net') {
       state.priceNet = toNum(t.value);
       state.priceGross = round2(grossFromNet(state.priceNet,toNum(state.taxPct)));
@@ -2247,7 +2305,6 @@ function mountOdooCard(container, options = {}) {
   render();
   if (firstStore) {
     void loadStoreMeta(firstStore);
-    void loadRelatedCatalog(firstStore);
     if (initialProduct?.id && typeof rpc === 'function') {
       void rpc('totus_central_product_detail', { p_store: firstStore, p_product: initialProduct.id }).then(fresh => {
         if (!fresh?.id) return;
@@ -2269,6 +2326,7 @@ function mountOdooCard(container, options = {}) {
             const wImp = fd.variantMeta?.[fv.id]?.weightImpact ?? fv.weight_impact;
             if (wImp != null && sv.weight === 0) sv.weight = toNum(wImp);
           }
+          for (const sv of state.variants) resolveVariantImgIndex(sv);
         }
         if (originalDraft && !draft?.fields.variants) originalDraft.variants = structuredClone(state.variants);
         if (Array.isArray(fd.specificPrices) && !draft?.fields.specificPrices && !state.specificPrices.length) {

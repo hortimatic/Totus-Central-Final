@@ -1,10 +1,10 @@
-import {readPrestashopPage,readPrestashopProductItem} from '../../../supabase/functions/totus-connections/prestashop.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {readPrestashopProductCreateProfile,runPrestashopProductCreate} from '../../../supabase/functions/totus-connections/prestashop-create.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {runPrestashopProductStage,validateProductStage} from '../../../supabase/functions/totus-connections/prestashop-product-stage.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {createContactCategory,directoryMutationSignature} from '../../../supabase/functions/totus-connections/contact-directory-write.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {categoryCreateRequest} from '../../category-create-contract.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
-import {assertQaTarget} from './qa-policy.js?v=f0be09993ef33375aa3bb9536c1a9c093cd62b0e';
+import {readPrestashopPage,readPrestashopProductItem} from '../../../supabase/functions/totus-connections/prestashop.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {readPrestashopProductCreateProfile,runPrestashopProductCreate} from '../../../supabase/functions/totus-connections/prestashop-create.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {runPrestashopProductStage,validateProductStage} from '../../../supabase/functions/totus-connections/prestashop-product-stage.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {createContactCategory,directoryMutationSignature} from '../../../supabase/functions/totus-connections/contact-directory-write.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {categoryCreateRequest} from '../../category-create-contract.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {TOTUS_QA_POLICY} from './deployment-qa-policy.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
+import {assertQaTarget} from './qa-policy.js?v=af09e0706d52b4f64efe0eae4415c663269828be';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const resources=new Set(['categories','manufacturers','suppliers','tax_rule_groups','tax_rules','taxes','countries','product_options','product_option_values','languages','currencies']);
 /** The official Webservice uses id_shop for reads AND writes. Bind it here to
@@ -50,6 +50,13 @@ export function createOfficialProductWriter({connection,scope,websiteKey,website
   const operation=(action,op,signature,recordId)=>call('totus_prestashop_product_step',{p_action:action,p_request_id:parentId,p_stage:op.stage,
    p_data:{...shared,product_id:String(productId),...(signature?{signature}:{}),...(recordId?{record_id:String(recordId)}:{})}});
   return {parent:id=>{need(id===parentId,'TPV_PRODUCT_SCOPE_INVALID');return baseJournal.lookup(id);},
+   imageReceipts:(op,signature)=>call('totus_prestashop_product_image_receipts',{
+    p_connection:scope.connectionId,p_revision:scope.connectionRevision,p_store:websiteKey,p_product:op.product_id,p_signature:signature
+   }),
+   claimImage:(op,signature,recordIds)=>call('totus_prestashop_product_image_claim',{
+    p_existing:false,p_request_id:parentId,p_stage:op.stage,
+    p_data:{...shared,product_id:String(productId),store:websiteKey,signature},p_record_ids:recordIds
+   }),
    lookup:op=>operation('lookup',op),claim:(op,signature)=>operation('claim',op,signature),
    complete:(op,signature,id)=>operation('complete',op,signature,id),uncertain:(op,signature)=>operation('uncertain',op,signature)};
  }
