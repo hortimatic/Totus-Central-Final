@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
+import { moneyCents } from './utils.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -185,7 +185,7 @@ export function createStockIntakePanel({
   }
 
   function historyHtml() {
-    const deletable = receipts;
+    const deletable = Array.isArray(receipts) ? receipts : [];
     const selectedCount = deletable.filter(r => selectedReceiptIds.has(r.id)).length;
     const allChecked = deletable.length > 0 && selectedCount === deletable.length;
     return `<details class="tpv-stock-history tpv-stock-history-details" aria-labelledby="stock-history-title" ${historyOpen ? 'open' : ''}>
@@ -228,7 +228,8 @@ export function createStockIntakePanel({
   }
 
   async function load() {
-    receipts = await adapter().stockReceipts();
+    const list = await adapter().stockReceipts();
+    receipts = Array.isArray(list) ? list : [];
     if (active) active = receipts.find(row => row.id === active.id) || active;
   }
 

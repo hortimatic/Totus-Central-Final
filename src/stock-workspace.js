@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
-import { createStockManagePanel } from './stock-manage-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
-import {tablePagination} from './table-pagination.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
-import { moneyCents } from './utils.js?v=60b327c0b49f7c22f7757758a9bbd7d2bf329d83';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
+import { createStockManagePanel } from './stock-manage-panel.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
+import {tablePagination} from './table-pagination.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
+import { moneyCents } from './utils.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -44,7 +44,7 @@ export function createStockWorkspace({
   onOpenCotejo = null
 } = {}) {
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
-  let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
+  let stores = [], selectedStoreId = '', storePicked = false, categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
   let catalogueView = 'grid', includeDisabled = true, sortOrder = (() => { try { return storage?.getItem?.('totus_stock_sort') === 'stock' ? 'stock' : 'alpha'; } catch { return 'alpha'; } })(), mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
   let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null, audioFeedback = null;
@@ -945,6 +945,32 @@ export function createStockWorkspace({
     warmBarcodeIndex(selectedStoreId);
   }
 
+  function storeEntryScreenHtml() {
+    return `<section class="tpv-activation" aria-busy="${busy}">
+      <header class="tpv-entry-heading">
+        <div>
+          <span class="tpv-entry-eyebrow">GESTIÓN DE STOCK · ENTRADAS</span>
+          <h3>${busy ? 'Abriendo tienda…' : 'Elige la tienda de destino'}</h3>
+        </div>
+      </header>
+      <p class="small muted" style="margin:0 0 14px">Selecciona primero en qué tienda vas a introducir la mercancía. Así evitamos registrar stock en la tienda equivocada.</p>
+      <div class="tpv-entry-stores">${stores.map((s, idx) => `<article class="tpv-entry-store-card" data-store-tone="${idx % 2}">
+        <header>
+          <div>
+            <h4>${esc(s.name)}</h4>
+            <span class="tpv-entry-badge is-web">Web conectada</span>
+          </div>
+        </header>
+        <div class="tpv-entry-drawers">
+          <button type="button" class="btn primary tpv-entry-drawer-btn" data-stock-entry-store="${esc(s.id)}" ${busy ? 'disabled' : ''}>
+            <strong>Entrar en ${esc(s.name)}</strong>
+            <small>Registrar entradas de stock en esta tienda</small>
+          </button>
+        </div>
+      </article>`).join('')}</div>
+    </section>`;
+  }
+
   function storeSelectHtml(compact = false) {
     const idx = Math.max(0, stores.findIndex(s => s.id === selectedStoreId));
     return `<label class="tpv-stock-destination" data-store-tone="${idx % 2}">${compact ? '' : 'Tienda de destino'}<select data-stock-store aria-label="Tienda de destino" title="Tienda de destino">${stores.map(s =>
@@ -1215,13 +1241,17 @@ export function createStockWorkspace({
       if (destId) ensureTransferDestIndex(selectedStoreId, destId);
       if (selectedStoreId) void loadTransferFullOrigin(`${selectedStoreId}:0:`, selectedStoreId).catch(() => null);
       body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true), destMatchInfo: transferDestMatchInfo, serverPaged: !!(transfer.getDestFilter() || transfer.getOriginSort()), controlsHtml: catalogueControlsHtml({ forTransfer: true }), catalogueView });
+    } else if (tab === 'stock' && !storePicked) {
+      body = storeEntryScreenHtml();
     } else {
+      const activeStore = storeObj();
+      const storeIdx = Math.max(0, stores.findIndex(s => s.id === selectedStoreId));
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
           <span>${storeIcon}</span>
-          <div><h3>Entrada</h3></div>
+          <div><h3>Entrada · ${esc(activeStore?.name || 'Tienda')}</h3></div>
           <div class="tpv-stock-header-notice">${status}</div>
-          <div class="tpv-stock-heading-actions">${storeSelectHtml()}${canCreateProduct() && onNewProduct ? '<button type="button" class="btn primary tpv-stock-new-btn" data-stock-new-product title="Nuevo producto" aria-label="Nuevo producto">+ Nuevo</button>' : ''}</div>
+          <div class="tpv-stock-heading-actions"><span class="tpv-stock-destination" data-store-tone="${storeIdx % 2}" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-weight:700">${esc(activeStore?.name || '')}</span><button type="button" class="btn secondary" data-stock-switch-store ${busy ? 'disabled' : ''}>Cambiar tienda</button>${canCreateProduct() && onNewProduct ? '<button type="button" class="btn primary tpv-stock-new-btn" data-stock-new-product title="Nuevo producto" aria-label="Nuevo producto">+ Nuevo</button>' : ''}</div>
         </header>
         <div class="tpv-stock-switch" role="group" aria-label="Panel de entrada de mercancía">
           <button type="button" class="btn secondary" data-stock-pane="catalogue" aria-pressed="${mobilePane === 'catalogue'}">Productos</button>
@@ -1821,6 +1851,32 @@ export function createStockWorkspace({
         notice = res?.summary || 'Transferencia completada.';
       });
     }
+    if (btn.dataset.stockEntryStore) {
+      const nextId = btn.dataset.stockEntryStore;
+      return work(async () => {
+        const changed = nextId !== selectedStoreId;
+        storePicked = true;
+        if (changed) {
+          await selectStore(nextId);
+        } else {
+          await Promise.all([
+            loadCategories(),
+            reloadCatalogue({ backgroundSort: true }),
+            intake.load()
+          ]);
+          warmBarcodeIndex(selectedStoreId);
+        }
+      });
+    }
+    if (btn.hasAttribute('data-stock-switch-store')) {
+      return work(async () => {
+        if (intake.hasDraft() && !await confirmAction('¿Descartar la entrada en curso y cambiar de tienda?')) return;
+        intake.reset();
+        storePicked = false;
+        notice = '';
+        failure = '';
+      });
+    }
     if (btn.hasAttribute('data-stock-close-receipt')) { intake.close(); render(); return; }
     if (btn.dataset.stockParentCategory !== undefined) {
       return work(async () => { categoryId = Number(btn.dataset.stockParentCategory) || 0; page = 0; await reloadCatalogue(); });
@@ -1851,7 +1907,9 @@ export function createStockWorkspace({
         } else if (tab === 'transfer') {
           await reloadCatalogue();
         } else {
-          await Promise.all([intake.load(), reloadCatalogue()]);
+          if (storePicked && selectedStoreId) {
+            await Promise.all([intake.load(), reloadCatalogue()]);
+          }
         }
       });
     }
@@ -2164,6 +2222,7 @@ export function createStockWorkspace({
           }
         }, scanAbort ? { signal: scanAbort.signal, capture: true } : { capture: true });
       }
+      storePicked = false;
       let hydrated = false;
       try {
         const rawCtx = storage?.getItem?.('totus_stock_ctx_v1');
@@ -2171,13 +2230,18 @@ export function createStockWorkspace({
         if (Array.isArray(parsedCtx?.stores) && parsedCtx.stores.length) {
           stores = parsedCtx.stores;
           if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) selectedStoreId = stores[0]?.id || '';
-          const rawP0 = selectedStoreId ? storage?.getItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`) : null;
-          const parsedP0 = rawP0 ? JSON.parse(rawP0) : null;
-          if (parsedP0 && Array.isArray(parsedP0.items) && parsedP0.items.length) {
-            products = parsedP0.items;
-            totalProducts = Number(parsedP0.total) || products.length;
+          if (tab === 'stock' && !storePicked) {
             hydrated = true;
             render();
+          } else {
+            const rawP0 = selectedStoreId ? storage?.getItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`) : null;
+            const parsedP0 = rawP0 ? JSON.parse(rawP0) : null;
+            if (parsedP0 && Array.isArray(parsedP0.items) && parsedP0.items.length) {
+              products = parsedP0.items;
+              totalProducts = Number(parsedP0.total) || products.length;
+              hydrated = true;
+              render();
+            }
           }
         }
       } catch {}
@@ -2188,7 +2252,7 @@ export function createStockWorkspace({
         if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) {
           selectedStoreId = stores[0]?.id || '';
         }
-        if (selectedStoreId) {
+        if (selectedStoreId && !(tab === 'stock' && !storePicked)) {
           if (tab === 'inventory') {
             const s = storeObj();
             if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
@@ -2205,6 +2269,7 @@ export function createStockWorkspace({
     },
     dispose() {
       generation++;
+      storePicked = false;
       lastWorkspaceHeight = '';
       clearTimeout(searchTimer);
       if (scanAbort) { scanAbort.abort(); scanAbort = null; }
