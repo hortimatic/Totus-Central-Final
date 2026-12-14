@@ -1,17 +1,17 @@
-import {code128Modules} from './code128.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {barcodeSvg} from './barcode-labels.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {promotionReceiptHtml} from './promotions.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {loyaltyReceiptHtml} from './loyalty.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {ticketLogoData} from './ticket-branding.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {receiptVouchersHtml} from './receipt-vouchers.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {taxSummaryHtml} from './tax-summary.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {receiptNumber} from './receipt-series.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {documentPaymentReferences} from './payment-reference.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {marginPercent} from '../calculations.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {money as euros,moneyCents as money} from '../utils.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
+import {code128Modules} from './code128.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {barcodeSvg} from './barcode-labels.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {promotionReceiptHtml} from './promotions.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {loyaltyReceiptHtml} from './loyalty.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {ticketLogoData} from './ticket-branding.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {giftDiscountState,giftReceiptBase,giftReceiptWithDiscounts} from './gift-discounts.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {receiptPriceVisible,historicalGroupRate,receiptGroupDiscountHtml} from './receipt-discount-display.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {receiptVouchersHtml} from './receipt-vouchers.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {RECEIPT_MERCHANT_FIELDS,receiptOptions,receiptLogoUrl,receiptBarcodeUrl,receiptWebsiteUrl} from './receipt-options.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {taxSummaryHtml} from './tax-summary.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {receiptNumber} from './receipt-series.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {documentPaymentReferences} from './payment-reference.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {marginPercent} from '../calculations.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {money as euros,moneyCents as money} from '../utils.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const unitMoney=value=>euros(value/1000000,{minimumFractionDigits:2,maximumFractionDigits:6});
 function linePriceDetails(line,o,gift){if(gift||!receiptPriceVisible(line,o))return '';
@@ -242,7 +242,7 @@ export function cashCloseTicketHtml(report,options={},closeOpts={}, {preview=fal
    </dl>`:''}
    ${co.showPayments?`<dl>
     <div><dt><strong>Desglose por forma de pago</strong></dt><dd></dd></div>
-    ${paymentKeys.length?paymentKeys.map(m=>`<div><dt>${esc(paymentLabel(m))}</dt><dd>${money(report.payments?.[m]||0)}${(report.refunds?.[m]||0)>0?' / −'+money(report.refunds[m]):''}</dd></div>`).join(''):'<div><dt>Sin cobros registrados</dt><dd>0,00 €</dd></div>'}
+    ${paymentKeys.length?paymentKeys.map(m=>{const paid=report.payments?.[m]||0,ref=report.refunds?.[m]||0,net=paid-ref,netText=net<0?'−'+money(-net):money(net);return `<div><dt>${esc(paymentLabel(m))}${ref>0?`<small>Cobros ${money(paid)} · Dev. −${money(ref)}</small>`:''}</dt><dd>${ref>0?`<strong>${netText}</strong>`:netText}</dd></div>`;}).join(''):'<div><dt>Sin cobros registrados</dt><dd>0,00 €</dd></div>'}
    </dl>`:''}
    ${co.showMovements?`<dl>
     <div><dt><strong>Movimientos de efectivo</strong></dt><dd></dd></div>

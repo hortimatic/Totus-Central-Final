@@ -1,6 +1,6 @@
-import {esc,csv,download} from '../utils.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {printTpvMarkup} from './documents.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {moneyCents} from '../utils.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
+import {esc,csv,download} from '../utils.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {printTpvMarkup} from './documents.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {moneyCents} from '../utils.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
 const money=(value,currency='EUR')=>moneyCents(value,{currency});
 const recordedMoney=(value,currency)=>Number.isSafeInteger(value)?money(value,currency):'Sin dato';
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
@@ -31,8 +31,8 @@ export function centralCashPrintHtml(report){
   ...(report.status==='closed'?[['Efectivo contado',recordedMoney(report.countedCents,report.currency)],['Diferencia',recordedMoney(report.differenceCents,report.currency)]]:[])];
  if(Number.isSafeInteger(report.cashInCents))rows.push(['Entradas extra',money(report.cashInCents,report.currency)]);
  if(Number.isSafeInteger(report.cashOutCents))rows.push(['Retiradas',money(report.cashOutCents,report.currency)]);
- for(const key of paymentMethods(report)){rows.push([method(key)+' · cobros',money(report.payments?.[key]||0,report.currency)],
-  [method(key)+' · devoluciones',money(report.refunds?.[key]||0,report.currency)]);}
+ for(const key of paymentMethods(report)){const paid=report.payments?.[key]||0,ref=report.refunds?.[key]||0,net=paid-ref;rows.push([method(key)+' · neto',net<0?'−'+money(-net,report.currency):money(net,report.currency)],[method(key)+' · cobros',money(paid,report.currency)],
+  [method(key)+' · devoluciones',money(ref,report.currency)]);}
  return '<h3>Resumen de caja'+(report.environment==='qa'?' · pruebas':'')+'</h3><p><b>'+esc(report.storeName)+' · '+esc(report.drawerName)+'</b></p><p>'+esc(state(report.status))+'<br>Apertura: '+esc(date(report.openedAt))+' · '+esc(report.openedByName)+
   (report.closedAt?'<br>Cierre: '+esc(date(report.closedAt))+' · '+esc(report.closedByName):'')+'</p><dl>'+rows.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>'+
   '<p>'+esc(report.orderCount)+' ventas confirmadas · '+esc(report.refundCount)+' devoluciones confirmadas · '+esc(report.movementCount)+' movimientos de efectivo.</p>'+

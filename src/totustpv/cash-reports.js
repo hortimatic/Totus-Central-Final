@@ -1,6 +1,6 @@
-import {moneyCents as money} from '../utils.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {ticketLogoData} from './ticket-branding.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
-import {printTpvMarkup} from './documents.js?v=714f88cfcc2fc722b6e85497d59af095988b1739';
+import {moneyCents as money} from '../utils.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {ticketLogoData} from './ticket-branding.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
+import {printTpvMarkup} from './documents.js?v=88cf2b100f2adc3d0818132b55f767e8f101e81a';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';
 const label=method=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque',voucher:'Vale de descuento'}[method]||method);
@@ -31,7 +31,7 @@ export function cashReportHtml(report,{logoData=''}={}){
    ${Number.isSafeInteger(report.totalDiscountCents)&&report.totalDiscountCents>0?`<div><dt>Descuentos aplicados</dt><dd>−${money(report.totalDiscountCents)}</dd></div>`:''}
    <div><dt>Ticket medio</dt><dd>${money(averageTicketCents)}</dd></div>
    <div><dt>Pedidos / devoluciones</dt><dd>${report.orderCount} / ${report.refundCount}</dd></div>
-   ${methods.map(method=>`<div><dt>${esc(label(method))} · cobros / reintegros</dt><dd>${money(report.payments?.[method]||0)} / ${money(report.refunds?.[method]||0)}</dd></div>`).join('')}
+   ${methods.map(method=>{const paid=report.payments?.[method]||0,ref=report.refunds?.[method]||0,net=paid-ref,netText=net<0?'−'+money(-net):money(net);return `<div><dt>${esc(label(method))}${ref>0?`<small>Cobros ${money(paid)} · Reintegros −${money(ref)}</small>`:''}</dt><dd>${netText}</dd></div>`;}).join('')}
    <div><dt>Entradas / retiradas de efectivo</dt><dd>${money(cashInCents)} / ${money(cashOutCents)}</dd></div>
    ${report.showCost!==false&&marginCostLines>0&&hasMargin?`<div><dt>Coste de mercancía${esc(marginScopeNote)}</dt><dd>${money(report.marginCostCents)}</dd></div><div><dt>Margen de ganancia${esc(marginScopeNote)}</dt><dd>${money(marginCents)} (${marginPct})</dd></div>`:(report.showCost!==false&&marginTotalLines>0?`<div><dt>Margen de ganancia</dt><dd>Sin coste registrado (0/${marginTotalLines} líneas)</dd></div>`:'')}
    <div class="tpv-cash-expected"><dt>Efectivo esperado</dt><dd>${money(report.expectedCashCents)}</dd></div>
