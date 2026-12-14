@@ -190,6 +190,11 @@
 .tpv-daily-group{display:grid;gap:12px}.tpv-daily-group>header h4{margin:0 0 4px;font-size:15px;color:var(--ink)}.tpv-daily-group>header p{margin:0;color:var(--muted);font-size:12px}
 .tpv-daily-group .tpv-action-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tpv-reference-actions .tpv-action-card-grid>button{min-height:132px}
+.tpv-reference-actions>header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px}
+.tpv-daily-scope{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.tpv-daily-scope>label{display:grid!important;gap:4px!important;min-width:170px;margin:0!important}
+.tpv-daily-scope>label>span{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6d7f93)}
+.tpv-daily-scope select{min-height:38px;min-width:170px;padding:6px 10px;border:1px solid var(--line,#d0ddeb);border-radius:8px;background:var(--panel,#fff);color:var(--ink,#203d5e);font:inherit;font-size:13px}
 .tpv-opening{max-width:920px!important;margin:28px auto!important;padding:28px!important;border-radius:16px!important}
 .tpv-opening-heading{display:flex;align-items:center;gap:16px;margin-bottom:24px}.tpv-opening-heading>span{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--accent-soft,#eaf4fc);color:var(--accent)}.tpv-opening-heading svg{width:30px;height:30px}.tpv-opening-heading small{font-size:10px;font-weight:700;letter-spacing:.09em;color:var(--muted)}.tpv-opening-heading h3{margin:5px 0;font-size:25px}.tpv-opening-heading p{margin:0;color:var(--muted)}
 .tpv-opening-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:16px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--accent) 4%,var(--panel));margin-bottom:22px}.tpv-opening-context div{display:grid;gap:6px}.tpv-opening-context small{font-size:10px;color:var(--muted);letter-spacing:.06em}.tpv-opening-context strong{font-size:14px;overflow-wrap:anywhere}.tpv-opening form>label{max-width:310px}.tpv-opening form>button[type=submit]{min-height:46px;margin-top:18px}
