@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=b3e6ef4898fe028c2e22d6d67c380c3ac2d06c1f';
+import { moneyCents } from './utils.js?v=f9105defbd496dfa13012ec9139995100888d839';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -169,7 +169,6 @@ export function createStockIntakePanel({
           </table>
         </div>
       </div>
-      ${active.status === 'pending' && getStores().length ? `<div style="margin:12px 16px 0;padding:10px 12px;border:1px solid var(--line,#dbe4ef);border-radius:8px;background:var(--surface-container-low,#f8faf9)"><label style="display:grid;gap:6px;font-weight:600"><span>Confirma la tienda de destino (obligatorio)</span><select data-stock-confirm-store required><option value="">— Selecciona la tienda para confirmar —</option>${getStores().map(s => `<option value="${esc(s.id)}" ${confirmStoreId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label></div>` : ''}
       ${error ? `<p class="note bad" role="alert" style="margin:10px 16px 0">${esc(error)}</p>` : ''}
       <footer class="tpv-product-footer tpv-stock-receipt-actions">
         <div class="inline-actions">
