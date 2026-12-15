@@ -1,6 +1,6 @@
-import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS,validateProductFieldValue} from './productos-write-contract.js?v=a4bd20d94df340164e07ed18ad3106f6d5101501';
-import {centralDefaultCatalogue,centralProductRecord,centralCombinationRecord} from './central-product-adapter.js?v=a4bd20d94df340164e07ed18ad3106f6d5101501';
-import {savedWebsiteTranslations} from './website-localization.js?v=a4bd20d94df340164e07ed18ad3106f6d5101501';
+import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS,validateProductFieldValue} from './productos-write-contract.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
+import {centralDefaultCatalogue,centralProductRecord,centralCombinationRecord} from './central-product-adapter.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
+import {savedWebsiteTranslations} from './website-localization.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
 
 const clone=value=>structuredClone(value);
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);

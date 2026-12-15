@@ -3,9 +3,9 @@
  * never a browser-provided quote/profile/stock snapshot. A SHA-256 fingerprint
  * detects changed content; it is not authentication or a replacement for TLS/ACL.
  */
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=a4bd20d94df340164e07ed18ad3106f6d5101501';
-import {lineName} from '../line-name.js?v=a4bd20d94df340164e07ed18ad3106f6d5101501';
-import {nativeCents,nativeMicros} from './native-adapter.js?v=a4bd20d94df340164e07ed18ad3106f6d5101501';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
+import {lineName} from '../line-name.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const validUint=value=>Number.isSafeInteger(value)&&value>=0;
