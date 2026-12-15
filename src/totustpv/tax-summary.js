@@ -1,4 +1,4 @@
-import {moneyCents as money} from '../utils.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {moneyCents as money} from '../utils.js?v=a4bd20d94df340164e07ed18ad3106f6d5101501';
 const valid=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000000000;
 /** Presentation of sealed native totals. Never infer a tax rate from a current
  * product, sum rounded line taxes, or change the amount that will be charged. */

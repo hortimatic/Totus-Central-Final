@@ -114,6 +114,15 @@
 .tpv-history-thumb{width:28px;height:28px;object-fit:contain;border-radius:4px;border:1px solid var(--line,#e2e8f0);background:#fff;transition:transform .16s ease,box-shadow .16s ease;position:relative;z-index:1;transform-origin:left center}
 .tpv-history-thumb:hover{transform:scale(3.4);z-index:40;box-shadow:0 8px 24px rgba(15,23,42,.22)}
 .tpv-history-info-btn .tpv-history-view-hint{font-size:.78rem;color:var(--accent,#1773c9);font-weight:600;margin-top:2px}
+.totus-tpv .tpv-history>article.is-refunded{background:#f8fafc;border-color:#dbe3ec;border-left:3px solid #94a3b8}
+.totus-tpv .tpv-history>article.is-partial-refund{border-left:3px solid #f59e0b}
+.tpv-history-status-badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.02em;vertical-align:middle}
+.tpv-history-status-badge.is-refunded{background:#fee2e2;color:#b91c1c}
+.tpv-history-status-badge.is-partial-refund{background:#fef3c7;color:#b45309}
+.totus-tpv .tpv-history>article>strong.tpv-history-amount.is-refunded,.totus-tpv .tpv-history>article>strong.tpv-history-amount.is-partial-refund{display:grid;justify-items:end;gap:2px;line-height:1.15}
+.totus-tpv .tpv-history>article>strong.tpv-history-amount.is-refunded>span{color:#64748b}
+.totus-tpv .tpv-history>article>strong.tpv-history-amount>small{font-size:10px;font-weight:500;color:#64748b;letter-spacing:0}
+.totus-tpv .tpv-history>article>strong.tpv-history-amount>small s{opacity:.8}
 .tpv-ticket-line.is-exchange-return{background:#fff8f1}
 .tpv-ticket-line.is-exchange-return td{color:#9a3412}
 .tpv-exchange-badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:.72rem;font-weight:600;background:#ffedd5;color:#9a3412;margin-left:4px}
