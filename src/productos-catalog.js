@@ -1,8 +1,8 @@
-import {productDisplayId} from './record-identifiers.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {textValue,associationIds} from './productos-core.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {csvCell} from './utils.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {tableSortValue} from './table-sort.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {productDisplayId} from './record-identifiers.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {textValue,associationIds} from './productos-core.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {csvCell} from './utils.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {tableSortValue} from './table-sort.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
 const sortCollator=new Intl.Collator('es',{numeric:true,sensitivity:'base'});
 const cmpSort=(a,b,dir)=>{if(a===null||b===null)return a===b?0:a===null?1:-1;return (typeof a==='number'&&typeof b==='number'?a-b:sortCollator.compare(String(a),String(b)))*dir;};
 export const PRODUCT_COLUMNS=Object.freeze([
@@ -27,6 +27,8 @@ const firstImageEntryUrl=list=>{
  return null;
 };
 export function productPhoto(item,store){
+ const centralCover=item?.__central?firstImageEntryUrl(item.__native?.details?.images):null;
+ if(centralCover?.startsWith('data:image/'))return centralCover;
  const direct=validImageUrl(item?.image_url)||validImageUrl(item?.photo_url)||validImageUrl(item?.image_preview)||validImageUrl(item?.details?.imageUrls?.[0])||validImageUrl(item?.__native?.details?.imageUrls?.[0])||firstImageEntryUrl(item?.images)||firstImageEntryUrl(item?.details?.images)||firstImageEntryUrl(item?.__native?.details?.images);
  if(direct)return direct;
  if(item?.__central){if(!item.__sourceWebsite)return null;store=item.__sourceWebsite;}

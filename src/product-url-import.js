@@ -1,4 +1,4 @@
-import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
 
 const browserSuppliers={'vaperalia.es':'vaperalia','gardenseedstrading.com':'garden-seeds','distribucioneslk.com':'lion-king'};
 const MAX_BROWSER_READING_AGE=15*60*1000;
@@ -235,7 +235,8 @@ export async function importProductFromUrl(
     delegatedActorId = null,
     delegatedJobId = null,
     delegation = '',
-    saveDraft = null
+    saveDraft = null,
+    publishToWeb = false
   } = {}
 ) {
   const url = String(sourceUrl || '').trim();
@@ -265,12 +266,14 @@ export async function importProductFromUrl(
   if(saveDraft&&result?.plan){
     const source=new URL(result.product?.source_url||url);
     source.username='';source.password='';source.search='';source.hash='';
-    result.saved_draft=await saveImportedDraft(saveDraft,storeId,body.request_id,source.href,result);
+    const saved=await saveImportedProduct(saveDraft,storeId,body.request_id,source.href,result,publishToWeb);
+    if(publishToWeb)result.saved_publication=saved;
+    else result.saved_draft=saved;
   }
   return result;
 }
 
-async function saveImportedDraft(rpc,store,requestId,sourceUrl,result){
+async function saveImportedProduct(rpc,store,requestId,sourceUrl,result,publishToWeb){
   const {draft,fields={},plan,variant_image_traces:traces={}}=result;
   const cents=value=>Math.min(999999999,Math.max(0,Math.round((Number(value)||0)*100)));
   const images=[];
@@ -308,7 +311,8 @@ async function saveImportedDraft(rpc,store,requestId,sourceUrl,result){
     supplierObservation:{reference:result.product?.reference||null,publicPrice:result.product?.public_price??null,
       priceSource:result.product?.public_price_source||null,baseNet:result.product?.public_base_net??null,stock:result.product?.supplier_stock??null,
       combinationPhotos:result.product?.supplier_combination_photos||[],variationCoverage:result.product?.variation_coverage||null},
-    draftOnly:true,active:false,stock:0,unit:'unit',productType:variants.length?'variants':'simple',
+    draftOnly:!publishToWeb,...(publishToWeb?{publishDraft:true}:{}),
+    active:publishToWeb,stock:0,unit:'unit',productType:variants.length?'variants':'simple',
     priceCents:cents(plan.baseGross),taxBasisPoints:cents(plan.taxPct??21),
     basePriceNet:Number(plan.baseNet)||0,wholesalePrice:Number(plan.costNet)||0,
     brandId:fields.brandId?.value||'',supplierId:fields.supplierId?.value||'',
@@ -322,6 +326,7 @@ async function saveImportedDraft(rpc,store,requestId,sourceUrl,result){
     }))
   }});
   const record=await readSavedCentralProduct(rpc,store,saved);
+  if(publishToWeb)return {id:record.id,storeId:store,queued:saved.queued||0,warnings};
   const inactive=Array.isArray(record.catalogue)&&record.catalogue.length?record.catalogue.every(item=>item.active===false):(record.active??record.details?.active)===false;
   if(!inactive||!(record.is_draft===true||record.details?.draftOnly===true)||saved.queued!==0)
     throw Error('Central no confirmó el borrador inactivo sin envíos.');

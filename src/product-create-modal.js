@@ -1,10 +1,9 @@
-import {esc} from './utils.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {WEBSITE_CHOICES} from './website-registry.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {normalizeProductImage} from './productos-image-editor.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {validateProductDraft} from './product-import-validate.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=826df7b7a4af51f23833c52ad75d1b0cb501517e';
+import {esc} from './utils.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {WEBSITE_CHOICES} from './website-registry.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {normalizeProductImage} from './productos-image-editor.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=69892ae1a262aa80ffff7792e08949c496af054f';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -69,6 +68,7 @@ function mountOdooCard(container, options = {}) {
     readRemoteImage = null,
     startImport = false,
     startPrices = false,
+    startTab = '',
     initialImportUrl = '',
     onImportReview = null,
     catalogLookup = null,
@@ -168,14 +168,16 @@ function mountOdooCard(container, options = {}) {
     return [];
   };
 
+  const startsAsDraft = Boolean(initialProduct?.is_draft || initDetails.draftOnly || (!initialProduct && initialDraft));
   const state = {
-    tab: startImport && typeof importSupplierUrl === 'function' ? 'import' : startPrices ? 'prices' : 'general',
+    tab: startTab || (startImport && typeof importSupplierUrl === 'function' ? 'import' : startPrices ? 'prices' : 'general'),
     editingVariantIndex: null,
     busy: false,
+    syncDirection: '',
     importUrl: initialImportUrl || '',
     status: initialStatus,
     statusKind: initialStatusKind,
-    selectedStores: new Set(firstStore ? [firstStore] : []),
+    selectedStores: new Set(firstStore && !startsAsDraft ? [firstStore] : []),
     activeStoreTab: firstStore,
     initialStore: initialProduct?.id ? firstStore : '',
     variantIdByStore: {},
@@ -326,7 +328,7 @@ function mountOdooCard(container, options = {}) {
     redirectType: initDetails.redirectType || '404',
     redirectTargetId: String(initDetails.redirectTargetId || '0'),
     notes: initialProduct?.notes || '',
-    isDraft: Boolean(initialProduct?.is_draft || initDetails?.draftOnly),
+    isDraft: startsAsDraft,
     importHintCost: '',
     importHintImpacts: '',
     impactAttrGroup: '',
@@ -365,22 +367,24 @@ function mountOdooCard(container, options = {}) {
     ...Object.fromEntries(editableFields.map(key => [key, state[key]])),
     selectedStores: [...state.selectedStores]
   });
-  let originalDraft = isModal ? null : structuredClone(editableState());
+  let originalDraft = structuredClone(editableState());
+  const changedFields = () => Object.fromEntries(Object.entries(editableState())
+    .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(originalDraft[key])));
   if (!isModal) {
     if (inlineDraft) {
       for (const key of editableFields) if (Object.hasOwn(inlineDraft.fields, key)) state[key] = structuredClone(inlineDraft.fields[key]);
       const permitted = new Set(availableStores.map(item => item.key));
       if (inlineDraft.fields.selectedStores) {
         const selected = inlineDraft.fields.selectedStores.filter(key => permitted.has(key));
-        if (selected.length) state.selectedStores = new Set(selected);
+        if (selected.length || state.isDraft) state.selectedStores = new Set(selected);
       }
-      state.activeStoreTab = state.selectedStores.has(inlineDraft.store) ? inlineDraft.store : [...state.selectedStores][0];
+      state.activeStoreTab = state.selectedStores.has(inlineDraft.store) ? inlineDraft.store : [...state.selectedStores][0] || firstStore;
       if (!startPrices) state.tab = inlineDraft.tab;
       state.expectedRevisionByStore = {...state.expectedRevisionByStore, ...inlineDraft.expectedRevisionByStore};
       state.catalogueRevisionsByStore = structuredClone({...state.catalogueRevisionsByStore, ...inlineDraft.catalogueRevisionsByStore});
     }
     dialog.getProductDraft = () => {
-      const fields = Object.fromEntries(Object.entries(editableState()).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(originalDraft[key])));
+      const fields = changedFields();
       return Object.keys(fields).length ? structuredClone({
         fields, store: state.activeStoreTab, tab: state.tab,
         expectedRevisionByStore: state.expectedRevisionByStore, catalogueRevisionsByStore: state.catalogueRevisionsByStore
@@ -1005,9 +1009,7 @@ function mountOdooCard(container, options = {}) {
   }
 
   function renderGalleryTab() {
-    const ruleHint = state.variants.length
-      ? `Con variaciones: 1 imagen por variación (${state.images.length} / ${state.variants.length}).`
-      : `Sin variaciones: mínimo 2 y máximo 5 imágenes (${state.images.length} / 2–5).`;
+    const ruleHint = `${state.images.length} foto${state.images.length === 1 ? '' : 's'} en la galería.`;
     return `<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
       <label class="odoo-btn primary odoo-gallery-upload">
         + Subir imagen(es)
@@ -1127,7 +1129,9 @@ function mountOdooCard(container, options = {}) {
 
   function renderStoresTab() {
     const selectedList = [...state.selectedStores];
-    return `<p class="odoo-inline-note" style="margin-bottom:10px">Selecciona en qué tienda(s) o web(s) crear este producto. Si marcas varias webs, la <b>Referencia</b> y variaciones coinciden, pero debes diferenciar los textos y SEO por tienda para evitar penalizaciones de Google.</p>
+    return `<p class="odoo-inline-note" style="margin-bottom:10px">${state.isDraft
+      ? 'El borrador se guarda en Central. Elige una o varias tiendas cuando quieras publicarlo.'
+      : 'Selecciona en qué tiendas publicar este producto.'}</p>
     <div class="odoo-store-cards">
       ${availableStores.map(s => {
         const checked = state.selectedStores.has(s.key);
@@ -1180,7 +1184,16 @@ function mountOdooCard(container, options = {}) {
         </div>
         <div class="odoo-actions">
           ${onBack ? '<button type="button" class="odoo-btn" data-odoo-action="back">← Volver</button>' : ''}
-          ${initialProduct?.source_id && typeof onPullNow === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="pull-now" ${state.busy ? 'disabled' : ''} title="Sincronización bidireccional: trae los últimos cambios de PrestaShop y sincroniza Central ↔ PrestaShop">⇄ Sincronizar</button>` : ''}
+          ${initialProduct?.source_id && typeof onPullNow === 'function' ? `
+            <label class="odoo-sync-direction">
+              <span>Dirección de sincronización</span>
+              <select data-odoo-field="syncDirection" ${state.busy ? 'disabled' : ''}>
+                <option value="">Elige una dirección…</option>
+                <option value="pull" ${state.syncDirection === 'pull' ? 'selected' : ''}>PrestaShop → Totus Central</option>
+                ${typeof onPublish === 'function' ? `<option value="push" ${state.syncDirection === 'push' ? 'selected' : ''}>Totus Central → PrestaShop</option>` : ''}
+              </select>
+            </label>
+            <button type="button" class="odoo-btn" data-odoo-action="sync-direction" ${state.busy ? 'disabled' : ''}>Sincronizar</button>` : ''}
           ${initialProduct?.source_id && typeof onOpenShop === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="view-shop" ${state.busy ? 'disabled' : ''} title="Abrir ficha pública en la tienda web">Ver en tienda</button>` : ''}
           ${initialProduct?.source_id && typeof onOpenPrestashop === 'function' ? `<button type="button" class="odoo-btn" data-odoo-action="view-prestashop" ${state.busy ? 'disabled' : ''} title="Abrir ficha en el administrador de PrestaShop">Ver en PrestaShop</button>` : ''}
           <button type="button" class="odoo-btn primary" data-odoo-action="save-central" ${state.busy ? 'disabled' : ''}>Guardar en Central</button>
@@ -1195,6 +1208,7 @@ function mountOdooCard(container, options = {}) {
             <span class="odoo-title-label">Nombre del producto</span>
             <input class="odoo-title-input" data-odoo-field="name" value="${h(state.name)}" placeholder="Ej. Vaporesso XROS 6 1800mAh Kit Pod">
             <div class="odoo-quick-flags">
+              ${state.isDraft ? '<span class="odoo-badge">Borrador</span>' : ''}
               <label><input type="checkbox" data-odoo-check="active" ${state.active ? 'checked' : ''}> Activo / En línea</label>
               <label><input type="checkbox" data-odoo-check="availableForOrder" ${state.availableForOrder ? 'checked' : ''}> Puede ser comprado</label>
               <label><input type="checkbox" data-odoo-check="showPrice" ${state.showPrice ? 'checked' : ''}> Mostrar precio</label>
@@ -1221,22 +1235,18 @@ function mountOdooCard(container, options = {}) {
   const pendingProductSaves = new Map();
 
   async function saveToCentral({ publishDraft = false } = {}) {
-    if (!state.name.trim() || !state.reference.trim()) {
-      throw Error('Indica al menos el Nombre del producto y la Referencia interna (SKU).');
+    if (!state.name.trim()) {
+      throw Error('Indica el nombre del producto.');
     }
-    if (!state.selectedStores.size) {
-      throw Error('Selecciona al menos una tienda de destino.');
+    const destinations = state.isDraft && !publishDraft ? [firstStore].filter(Boolean) : [...state.selectedStores];
+    if (!destinations.length) {
+      if (publishDraft) state.tab = 'stores';
+      throw Error(publishDraft ? 'Elige una o varias tiendas para publicar.' : 'No hay un catálogo de Central disponible.');
     }
+    if (!state.reference.trim()) state.reference = 'TC-' + crypto.randomUUID().slice(0, 12).toUpperCase();
     for (const v of state.variants) resolveVariantImgIndex(v);
-    if (publishDraft && state.importApplied) {
-      const check = validateProductDraft(
-        { name: state.name, reference: state.reference, ean: state.productType === 'variants' ? '' : state.ean, metaTitle: state.metaTitle, metaDescription: state.metaDescription, slug: state.slug, description: state.description, descriptionShort: state.descriptionShort },
-        { variants: state.variants.filter(v => !v.id), existingReferences: initialProduct ? [] : state.importExistingRefs }
-      );
-      if (check.errors.length) throw Error('Antes de guardar: ' + check.errors.map(e => e.message).join(' '));
-    }
     const results = [];
-    for (const storeId of state.selectedStores) {
+    for (const storeId of destinations) {
       await loadStoreMeta(storeId);
       const sv = storeValues(storeId);
       const storeMeta = state.metaByStore.get(storeId) || { brands: [], suppliers: [], categories: [] };
@@ -1256,7 +1266,7 @@ function mountOdooCard(container, options = {}) {
           : '';
       }
       // Cada tienda tiene sus propios IDs de categoría, impuesto y combinación: nunca se reutilizan los de otra tienda.
-      const isActiveStore = storeId === state.activeStoreTab || state.selectedStores.size <= 1;
+      const isActiveStore = storeId === state.activeStoreTab;
       const mapByName = (rows, id) => {
         if (!id) return '';
         if (isActiveStore) return String(id);
@@ -1336,7 +1346,7 @@ function mountOdooCard(container, options = {}) {
         taxRulesGroupId: storeTaxGroupId,
         relatedProductIds: state.relatedProductIds,
         images: state.images.map(img => ({
-          ...(img.id ? { id: img.id } : {}),
+           ...(img.id && storeId === state.initialStore ? { id: img.id } : {}),
           url: img.url || (img.base64 ? `data:image/png;base64,${img.base64}` : ''),
           name: img.name || 'imagen.png',
           legend: (img.legend || '').slice(0, 128),
@@ -1367,7 +1377,7 @@ function mountOdooCard(container, options = {}) {
               .filter(v => v.id && v.imageIndex !== '' && state.images[Number(v.imageIndex)])
               .map(v => {
                 const im = state.images[Number(v.imageIndex)];
-                return [v.id, String(im.id || im.url || '')];
+                 return [v.id, String((storeId === state.initialStore && im.id) || im.url || '')];
               })
           ),
           ...Object.fromEntries(
@@ -1376,7 +1386,7 @@ function mountOdooCard(container, options = {}) {
               .filter(([v]) => v.imageIndex !== '' && state.images[Number(v.imageIndex)])
               .map(([v, refKey]) => {
                 const im = state.images[Number(v.imageIndex)];
-                return [refKey, String(im.id || im.url || '')];
+                 return [refKey, String((storeId === state.initialStore && im.id) || im.url || '')];
               })
           )
         },
@@ -1449,7 +1459,15 @@ function mountOdooCard(container, options = {}) {
     }
     const actionBtn = e.target.closest('[data-odoo-action]');
     if (actionBtn) {
-      const action = actionBtn.dataset.odooAction;
+      let action = actionBtn.dataset.odooAction;
+      if (action === 'sync-direction') {
+        if (state.busy) return;
+        if (!state.syncDirection) {
+          dialog.querySelector('[data-odoo-field="syncDirection"]')?.focus();
+          return;
+        }
+        action = state.syncDirection === 'pull' ? 'pull-now' : 'save-publish';
+      }
       if (action === 'search-related') { queueRelatedSearch(true); return; }
       if (action === 'close') {
         onClose?.();
@@ -1592,61 +1610,30 @@ function mountOdooCard(container, options = {}) {
         return;
       }
       if (action === 'pull-now' && typeof onPullNow === 'function') {
+        if (Object.keys(changedFields()).length) {
+          state.status = 'Guarda los cambios de la ficha antes de traer la versión de PrestaShop.';
+          state.statusKind = 'error';
+          render();
+          return;
+        }
         state.busy = true;
-        state.status = 'Sincronizando PrestaShop ↔ Central...';
+        state.status = 'Trayendo los datos de PrestaShop a Totus Central…';
         state.statusKind = '';
         render();
         try {
-          const pullStoreId = state.activeStoreTab || [...state.selectedStores][0] || defaultStore;
-          if (state.dirty) {
-            await saveToCentral();
+          const fresh = await onPullNow(firstStore, initialProduct.id);
+          if (fresh?.id !== initialProduct.id || fresh?.store_id !== firstStore) {
+            throw Error('Central no pudo recargar la misma ficha después de traer los datos.');
           }
-          const fresh = await onPullNow(pullStoreId, initialProduct.id);
-          if (fresh?.id) {
-            const fd = fresh.details || {};
-            Object.assign(initialProduct, fresh);
-            state.name = fresh.name || state.name;
-            state.reference = fresh.sku || state.reference;
-            if (fd.description !== undefined) state.description = fd.description || '';
-            if (fd.descriptionShort !== undefined) state.descriptionShort = fd.descriptionShort || '';
-            if (fd.metaTitle !== undefined) state.metaTitle = fd.metaTitle || '';
-            if (fd.metaDescription !== undefined) state.metaDescription = fd.metaDescription || '';
-            if (fd.metaKeywords !== undefined) state.metaKeywords = fd.metaKeywords || '';
-            if (Array.isArray(fd.images) || Array.isArray(fd.sourceData?.associations?.images)) {
-              state.images = resolveModalImages(fd, fresh.name || state.name, pullStoreId, fresh.source_website);
-            }
-            if (fd.variantImages && typeof fd.variantImages === 'object') state.variantImages = { ...fd.variantImages };
-            // Tras releer la ficha se conservan categoría principal, categorías y precio reales de la tienda.
-            if (fd.defaultCategory) state.defaultCategory = String(fd.defaultCategory);
-            if (Array.isArray(fd.categories) && fd.categories.length) state.categories = fd.categories.map(String);
-            if (fd.basePriceNet !== undefined && Number.isFinite(Number(fd.basePriceNet)) && Number(fd.basePriceNet) > 0) {
-              state.priceNet = Number(Number(fd.basePriceNet).toFixed(6));
-              state.priceGross = round2(grossFromNet(state.priceNet,toNum(state.taxPct)));
-            }
-            if (fd.taxRulesGroupId) state.taxGroupId = String(fd.taxRulesGroupId);
-            if (Array.isArray(fd.specificPrices)) state.specificPrices = fd.specificPrices.map(sp => ({ ...sp }));
-            // Tras Sincronizar se conserva (o se actualiza) todo lo demás: nunca se vacía Activo, Marca, Proveedor, peso ni medidas.
-            if (fresh.brand_id) state.brandId = String(fresh.brand_id);
-            if (fresh.supplier_id) state.supplierId = String(fresh.supplier_id);
-            if (fd.active !== undefined && fd.active !== null) state.active = fd.active !== false && String(fd.active) !== '0';
-            for (const k of ['weight', 'width', 'height', 'depth']) {
-              if (fd[k] !== undefined && fd[k] !== null && fd[k] !== '') state[k] = fd[k];
-            }
-            if (Array.isArray(fd.suppliers) && fd.suppliers.length) state.suppliers = fd.suppliers.map(s => ({ ...s }));
-            // La revisión esperada se renueva para que el siguiente guardado no falle con "La ficha ha cambiado".
-            if (fresh.updated_at) state.expectedRevisionByStore[pullStoreId] = fresh.updated_at;
-          }
-          if (typeof onPublish === 'function') {
-            const saved = await saveToCentral();
-            await onPublish(saved, state);
-            for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
-            if (!isModal) originalDraft = structuredClone(editableState());
-            await onSaved(saved);
-          }
-          state.status = 'Sincronización bidireccional completada (PrestaShop ↔ Central).';
-          state.statusKind = 'ok';
+          if (listeners.signal.aborted || !container.isConnected) return;
+          pendingImagesByProduct.delete(`${firstStore}|${fresh.id}`);
+          listeners.abort();
+          mountOdooCard(container, {
+            ...options, defaultStore: firstStore, initialProduct: fresh, inlineDraft: null,
+            startTab: state.tab, initialStatus: 'Datos traídos de PrestaShop a Totus Central.', initialStatusKind: 'ok'
+          });
         } catch (err) {
-          state.status = err?.message || 'No se pudo completar la sincronización bidireccional.';
+          state.status = err?.message || 'No se pudieron traer los cambios de PrestaShop.';
           state.statusKind = 'error';
         } finally {
           state.busy = false;
@@ -1695,8 +1682,8 @@ function mountOdooCard(container, options = {}) {
             b2bCookie: String(state.importB2bCookie || '').trim() || null
           };
           let creation=null;
-          const destinationIds=initialProduct?[state.activeStoreTab]:[...state.selectedStores];
-          if(!destinationIds.length)throw Error('Selecciona al menos una tienda de destino.');
+          const destinationIds=[state.activeStoreTab||firstStore].filter(Boolean);
+          if(!destinationIds.length)throw Error('No hay un catálogo de Central disponible.');
           const savedDrafts=[],errors=[];
           let res;
           for(const storeId of destinationIds){
@@ -1724,8 +1711,7 @@ function mountOdooCard(container, options = {}) {
           if(savedDrafts.length){
             const first=savedDrafts.find(item=>item.storeId===state.activeStoreTab)||savedDrafts[0];
             res=state.pendingUrlImport.results.get(first.storeId);
-            const names=savedDrafts.map(item=>availableStores.find(store=>store.key===item.storeId)?.label||item.storeId);
-            const message='Borrador inactivo guardado en Catálogo · '+names.join(', ')+'. '+errors.join(' ');
+            const message='Borrador guardado en Central. Elige el destino cuando quieras publicarlo. '+errors.join(' ');
             const fresh=await rpc('totus_central_product_detail',{p_store:first.storeId,p_product:first.id});
             if(fresh?.id!==first.id||fresh.store_id!==first.storeId)
               throw Error(message+' No se pudo reabrir el borrador guardado.');
@@ -2012,7 +1998,12 @@ function mountOdooCard(container, options = {}) {
         state.statusKind = '';
         render();
         try {
-          const saved = await saveToCentral({ publishDraft: isPublish });
+          // A second save of the same version can supersede an outgoing job
+          // whose before snapshot still contains the original web image.
+          const destinations = [...state.selectedStores].map(storeId => ({ storeId, id: state.productIdByStore[storeId] }));
+          const sendExisting = isPublish && initialProduct?.source_id && typeof onPublish === 'function' &&
+            destinations.length && destinations.every(item => item.id) && !Object.keys(changedFields()).length;
+          const saved = sendExisting ? destinations : await saveToCentral({ publishDraft: isPublish });
           if (isPublish) {
             state.isDraft = false;
             if (typeof onPublish === 'function') {
@@ -2020,7 +2011,7 @@ function mountOdooCard(container, options = {}) {
               for (const item of saved) pendingImagesByProduct.delete(`${item.storeId}|${item.id}`);
             }
           }
-          if (!isModal) originalDraft = structuredClone(editableState());
+          originalDraft = structuredClone(editableState());
           await onSaved(saved);
           if (state.importAppliedId && typeof rpc === 'function') {
             // Registro de lo que se guardó frente a lo propuesto (si la migración aún no existe, no pasa nada).
@@ -2029,7 +2020,9 @@ function mountOdooCard(container, options = {}) {
             state.importAppliedId = null;
           }
           const queuedTotal = saved.reduce((acc, r) => acc + (Number(r.res?.queued) || 0), 0);
-          state.status = queuedTotal > 0
+          state.status = isPublish && typeof onPublish === 'function'
+            ? 'Sincronización de Totus Central a PrestaShop completada.'
+            : queuedTotal > 0
             ? `Guardado y encolado para sincronizar con PrestaShop (${queuedTotal} envío/s).`
             : 'Guardado correctamente en Totus Central FINAL.';
           state.statusKind = 'ok';
@@ -2298,7 +2291,7 @@ function mountOdooCard(container, options = {}) {
       if (t.checked) {
         state.selectedStores.add(sid);
         await loadStoreMeta(sid);
-      } else if (state.selectedStores.size > 1) {
+      } else if (state.isDraft || state.selectedStores.size > 1) {
         state.selectedStores.delete(sid);
       }
       render();
