@@ -1,9 +1,9 @@
-import {esc} from './utils.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
-import {WEBSITE_CHOICES} from './website-registry.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
-import {normalizeProductImage} from './productos-image-editor.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=0244e4b7030ef7bd31c3f732a75f8f8df921d611';
+import {esc} from './utils.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
+import {WEBSITE_CHOICES} from './website-registry.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
+import {normalizeProductImage} from './productos-image-editor.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -2101,15 +2101,25 @@ function mountOdooCard(container, options = {}) {
           blob = await readRemoteImage(originalUrl);
         }
         const file = new File([blob], img.name || 'imagen.png', { type: blob.type });
-        const processed = await normalizeProductImage(file, { requireBackgroundRemoval: true });
-        if (listeners.signal.aborted || !state.images.includes(img) || img.url !== originalUrl) return;
-        const url = `data:image/png;base64,${processed.base64}`;
-        for (const variant of state.variants) {
-          if (variant.imageId === originalUrl) variant.imageId = url;
+        try {
+          const processed = await normalizeProductImage(file, { requireBackgroundRemoval: true });
+          if (listeners.signal.aborted || !state.images.includes(img) || img.url !== originalUrl) return;
+          const url = `data:image/png;base64,${processed.base64}`;
+          for (const variant of state.variants) {
+            if (variant.imageId === originalUrl) variant.imageId = url;
+          }
+          Object.assign(img, { url, base64: processed.base64, name: processed.name, pendingReplace: true });
+          state.status = 'Fondo eliminado. Guarda la ficha para aplicar el cambio.';
+          state.statusKind = 'ok';
+        } catch (bgErr) {
+          if (originalUrl.startsWith('data:image/png;base64,') && /fondo uniforme/i.test(String(bgErr?.message || ''))) {
+            img.pendingReplace = true;
+            state.status = 'La imagen ya tiene fondo transparente. Guarda o sincroniza para enviarla a PrestaShop.';
+            state.statusKind = 'ok';
+          } else {
+            throw bgErr;
+          }
         }
-        Object.assign(img, { url, base64: processed.base64, name: processed.name, pendingReplace: true });
-        state.status = 'Fondo eliminado. Guarda la ficha para aplicar el cambio.';
-        state.statusKind = 'ok';
       } catch (error) {
         state.status = error?.message || 'No se pudo quitar el fondo de la imagen.';
         state.statusKind = 'error';
