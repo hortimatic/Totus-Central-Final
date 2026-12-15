@@ -1,4 +1,4 @@
-import {monthRange} from './utils.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
+import {monthRange} from './utils.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
 const dateFilter=()=>({...monthRange(),store:'all',query:''});
 export const state=(globalThis.__totusCentralState??={
  session:null,user:null,route:'inicio',loading:false,

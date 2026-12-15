@@ -1,9 +1,9 @@
-import {esc} from './utils.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
-import {WEBSITE_CHOICES} from './website-registry.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
-import {normalizeProductImage} from './productos-image-editor.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=73afa5ac8e016bfc031b15b159e2efdfa9563e52';
+import {esc} from './utils.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {WEBSITE_CHOICES} from './website-registry.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {normalizeProductImage} from './productos-image-editor.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1474,6 +1474,9 @@ function mountOdooCard(container, options = {}) {
         const selectedDir = state.syncDirection || dialog.querySelector('[data-odoo-field="syncDirection"]')?.value || '';
         state.syncDirection = selectedDir;
         if (!selectedDir) {
+          state.status = 'Elige primero una dirección de sincronización.';
+          state.statusKind = 'error';
+          render();
           dialog.querySelector('[data-odoo-field="syncDirection"]')?.focus();
           return;
         }
