@@ -1,4 +1,4 @@
-import {esc} from './utils.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {esc} from './utils.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
 
 /** Aviso de colas atascadas. Lee public.totus_sync_health (solo lectura):
  * lista lo que lleva demasiado tiempo sin confirmarse entre Central y las webs

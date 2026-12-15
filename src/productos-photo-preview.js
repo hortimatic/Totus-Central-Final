@@ -1,4 +1,4 @@
-import {WEBSITE_CHOICES} from './website-registry.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {WEBSITE_CHOICES} from './website-registry.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
 const DATA_IMAGE_RE=/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i;
 export function previewImageSource(raw){
  const value=String(raw||'').trim();

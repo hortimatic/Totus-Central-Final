@@ -1,9 +1,9 @@
-import {esc} from './utils.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
-import {WEBSITE_CHOICES} from './website-registry.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
-import {normalizeProductImage} from './productos-image-editor.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=080b5781ddaf8fdf9ccef97a291d974b7e09d09d';
+import {esc} from './utils.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
+import {WEBSITE_CHOICES} from './website-registry.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
+import {normalizeProductImage} from './productos-image-editor.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1534,8 +1534,13 @@ function mountOdooCard(container, options = {}) {
       if (action === 'add-image-url') {
         const u = stripPrestashopWatermark(state.imageUrlDraft);
         if (u) {
-          state.images.push({ url: u, name: 'imagen.png', legend: state.name.slice(0, 128), isCover: state.images.length === 0 });
-          state.imageUrlDraft = '';
+          if (state.images.some(img => img.url === u || img.sourceUrl === u)) {
+            state.status = 'Esa imagen ya está en la galería.';
+            state.statusKind = '';
+          } else {
+            state.images.push({ url: u, name: 'imagen.png', legend: state.name.slice(0, 128), isCover: state.images.length === 0 });
+            state.imageUrlDraft = '';
+          }
         }
         render();
         return;
@@ -2352,10 +2357,16 @@ function mountOdooCard(container, options = {}) {
       for (const file of t.files) {
         try {
           const processed = await normalizeProductImage(file, { removeBackground: state.removeBackground });
+          const dataUrl = `data:image/png;base64,${processed.base64}`;
+          if (state.images.some(img => img.url === dataUrl || (img.base64 && img.base64 === processed.base64))) {
+            state.status = 'Esa imagen ya estaba en la galería.';
+            state.statusKind = '';
+            continue;
+          }
           const isCover = t.dataset.odooUpload === 'cover' || state.images.length === 0;
           if (isCover) state.images.forEach(img => { img.isCover = false; });
           state.images.unshift({
-            url: `data:image/png;base64,${processed.base64}`,
+            url: dataUrl,
             base64: processed.base64,
             name: processed.name,
             legend: state.name.slice(0, 128),
