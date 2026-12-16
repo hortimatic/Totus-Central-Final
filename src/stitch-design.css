@@ -24,8 +24,7 @@
  .app .sidebar .user-card span {font-size:10px;}
  .topbar {padding:8px 24px;min-height:56px;gap:12px;box-shadow:0 1px 4px #0b1c3005;background:var(--panel);}
  .topbar > div:has(#pageTitle) {display:flex;align-items:center;gap:8px;min-width:0;}
- #pageEyebrow {text-transform:none;letter-spacing:0;font-size:11px;font-weight:400;white-space:nowrap;}
- #pageEyebrow::after {content:'›';margin-left:8px;color:var(--muted);}
+ #pageEyebrow {display:none!important;}
  .topbar h1 {font-size:12px;font-weight:600;margin:0;letter-spacing:0;}
  .header-tools {gap:6px;}
  .header-clock {box-shadow:none;}

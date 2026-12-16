@@ -130,7 +130,7 @@
 .home-orders-table th:first-child{position:sticky;left:0;z-index:3;background:var(--panel,#fff)}
 .home-orders-table td:first-child{position:sticky;left:0;z-index:1;background:var(--panel,#fff)}
 .home-orders-table td:first-child .home-order-link{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.home-activity-margin-card{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:8px 12px;margin-bottom:10px;border:1px solid var(--line,#dce5ee);border-radius:var(--r,12px);background:color-mix(in srgb,var(--accent,#0284c7) 4%,var(--panel,#fff))}
+.home-activity-margin-card{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:8px 12px;margin-bottom:10px;border:1px solid var(--line,#dce5ee);border-radius:var(--r,12px);background:color-mix(in srgb,var(--accent,#0284c7) 4%,var(--panel,#fff))}
 .home-activity-margin-main{display:flex;flex-direction:column;gap:1px}
 .home-activity-margin-main small{font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--muted,#607187)}
 .home-activity-margin-main strong{font-size:20px;line-height:1.15;color:var(--ink,#172033)}
@@ -725,7 +725,7 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 #content .dashboard-page .home-widget-body>:is(.home-ps-content,.home-products-widget,.home-catalog-quality,.home-pending-expenses){flex:1 1 auto;display:flex;flex-direction:column}
 #content .dashboard-page .home-widget-actions,#content .dashboard-page .home-order-footer{margin-top:auto;padding-top:10px}
 #content .dashboard-page .home-ps-chart svg{max-height:220px}
-#content .dashboard-page .home-activity-chart svg{width:100%;height:auto;min-height:280px;max-height:360px!important}
+#content .dashboard-page .home-activity-chart svg{width:100%;height:auto;min-height:360px;max-height:460px!important}
 #content .dashboard-page .home-widget-frame[data-home-type="pricing.quick"][data-home-height-mode="auto"]>.home-widget-body{max-height:none!important;overflow:visible!important}
 .home-ps-shop-badge{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .home-ps-shop-badge>span{display:inline-flex;align-items:center;gap:6px;padding:0;background:transparent;border:0;font-size:12px;font-weight:700}
@@ -805,6 +805,8 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 #content .dashboard-page :is(.home-widget-body,.home-orders-scroll,.home-orders-cards){overscroll-behavior-y:auto!important}
 .home-th-sort{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .home-th-sort:hover{color:var(--accent,#257bb5)}
+#content .dashboard-page .home-orders-table{width:100%!important;min-width:0!important;table-layout:fixed}
+#content .dashboard-page .home-orders-table th,#content .dashboard-page .home-orders-table td{min-width:0!important;white-space:normal;overflow-wrap:anywhere}
 .home-orders-table th,.home-products-table th{position:relative;min-width:85px}
 
 /* Un cuadro de confirmaciÃ³n abierto desde el panel de Inicio (Aplicar o Retirar estilo) queda por encima del panel y se puede pulsar. */
