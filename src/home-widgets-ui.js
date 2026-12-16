@@ -1,15 +1,15 @@
-import {fieldHelp} from './components.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {productDisplayId} from './record-identifiers.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {inicio as renderHomeSources} from './pages/main.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {readPool} from './read-pool.js?v=68af14116f6dff68135b292532852f1b9901ca81';
+import {fieldHelp} from './components.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {productDisplayId} from './record-identifiers.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {inicio as renderHomeSources} from './pages/main.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {readPool} from './read-pool.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {nextOpeningSummary} from './home-openings-view.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {state,getFilters} from './state.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {esc,money} from './utils.js?v=68af14116f6dff68135b292532852f1b9901ca81';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {nextOpeningSummary} from './home-openings-view.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {state,getFilters} from './state.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {esc,money} from './utils.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -20,18 +20,18 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {storeConnection} from './prestashop-readonly.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {productPhoto} from './productos-catalog.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {centralProductRecord} from './central-product-adapter.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {openQuickTaskModal} from './tasks-ui.js?v=68af14116f6dff68135b292532852f1b9901ca81';
-import {archiveAccepted} from './historical-acceptance.js?v=68af14116f6dff68135b292532852f1b9901ca81';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {storeConnection} from './prestashop-readonly.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {productPhoto} from './productos-catalog.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {centralProductRecord} from './central-product-adapter.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {openQuickTaskModal} from './tasks-ui.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {archiveAccepted} from './historical-acceptance.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -873,7 +873,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const own=owner;try{
    const saved=await rpc('totus_home_dashboard',{p_action:'read',p_layout:null,p_expected_revision:null});
    if(!live()||owner!==own)return;
-   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');if(model.widgets.some(w=>w.type==='home.income')){let gainWidget=model.widgets.find(w=>w.type==='home.gain');if(!gainWidget){gainWidget=createDefault().widgets.find(w=>w.type==='home.gain');}else{model.widgets=model.widgets.filter(w=>w!==gainWidget);}if(gainWidget){const idx=model.widgets.findIndex(w=>w.type==='home.internal');model.widgets.splice(idx>=0?idx+1:model.widgets.length,0,gainWidget);}}model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
+   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');if(model.widgets.some(w=>w.type==='home.income')){let gainWidget=model.widgets.find(w=>w.type==='home.gain');if(!gainWidget){gainWidget=createDefault().widgets.find(w=>w.type==='home.gain');}else{model.widgets=model.widgets.filter(w=>w!==gainWidget);}if(gainWidget){gainWidget.filters={...(gainWidget.filters||{}),heightMode:'auto'};const idx=model.widgets.findIndex(w=>w.type==='home.internal');model.widgets.splice(idx>=0?idx+1:model.widgets.length,0,gainWidget);}}model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
    for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);
   }catch(error){if(live()){for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
  }

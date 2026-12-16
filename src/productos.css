@@ -1,8 +1,8 @@
-@import url("./productos-relations.css?v=68af14116f6dff68135b292532852f1b9901ca81");
-@import url("./productos-professional.css?v=68af14116f6dff68135b292532852f1b9901ca81");
-@import url("./productos-photo-preview.css?v=68af14116f6dff68135b292532852f1b9901ca81");
-@import url("./productos-stitch.css?v=68af14116f6dff68135b292532852f1b9901ca81");
-@import url("./product-categories.css?v=68af14116f6dff68135b292532852f1b9901ca81");
+@import url("./productos-relations.css?v=824230e6a9dec7fde7748b93b4a4cd5203435fda");
+@import url("./productos-professional.css?v=824230e6a9dec7fde7748b93b4a4cd5203435fda");
+@import url("./productos-photo-preview.css?v=824230e6a9dec7fde7748b93b4a4cd5203435fda");
+@import url("./productos-stitch.css?v=824230e6a9dec7fde7748b93b4a4cd5203435fda");
+@import url("./product-categories.css?v=824230e6a9dec7fde7748b93b4a4cd5203435fda");
 /* Legacy business controls retained until their individual Stitch mapping is verified. */
 .productos-page{min-width:0}
 .prd-shell{display:grid;gap:16px;min-width:0}
