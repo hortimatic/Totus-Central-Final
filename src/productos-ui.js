@@ -1,50 +1,50 @@
-import {tablePagination} from './table-pagination.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {money as formatEuro,moneyCents} from './utils.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productDisplayId} from './record-identifiers.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {openProductCreateModal,mountProductOdooInline} from './product-create-modal.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {saveCentralProduct} from './central-product-save.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {centralProductRecord} from './central-product-adapter.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {WEBSITE_CHOICES} from './website-registry.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createCentralProductEditorSession} from './central-product-editor-session.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createCentralProductSyncClient} from './central-product-sync-client.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createCentralProductSyncHistory} from './central-product-sync-history.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createCentralProductCopyUI} from './central-product-copy-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createCategoriesWorkspace} from './product-categories-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createDirectorySession} from './contact-directory-session.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createCentralAttributeSession} from './central-attribute-session.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createCatalogOfferBatch} from './catalog-offer-batch.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {openAttributeRecord} from './productos-attribute-editor.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createProductMovementsUI} from './productos-movements-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {normalizeProductImage} from './productos-image-editor.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productCategoryPicker,featureValueSelectors,attributeGroupSelectors} from './productos-relations-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {openTableViewProfiles} from './table-view-profiles.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createAttributesWorkspace} from './productos-attributes-workspace.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {openProductMasters} from './productos-masters-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {openProductQuickEdit} from './productos-quick-edit-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productBackofficeUrl,saveBackofficeLink,directBackofficeProductUrl,saveAdminBasePath} from './productos-backoffice.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {attachProductTableLayout} from './productos-table-layout.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {adaptProductTexts} from './productos-copy-text.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {showProductDialog} from './productos-dialogs.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {attachProductPhotoPreviews} from './productos-photo-preview.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {enhanceProductSelects} from './productos-controls.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createProductTableEditor} from './productos-table-editor.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {openCatalogPriceBatch} from './catalog-price-batch.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productGallery,moveProductPhoto,productGalleryDescription} from './productos-gallery.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productDraftFacts,productHasUnpublishedChanges} from './productos-drafts.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productCountryTaxRate,productDisplayAmounts,productPriceForMargin,productPurchaseAmounts} from './productos-tax.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {stitchHeader,stitchCatalog,stitchFiche,stitchCopy,stitchSaved,ensureStitchProductFonts} from './productos-stitch-view.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {PRODUCT_COLUMNS,DEFAULT_PRODUCT_COLUMNS,productColumns,productColumnWidths,moveProductColumn,catalogProductKey,productPhoto,filterProductCatalog,sortProductCatalog,productCatalogCsv} from './productos-catalog.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productStockSummary} from './product-stock-summary.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {readPool} from './read-pool.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {PRODUCT_STORES as REMOTE_PRODUCT_STORES,PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,productInputValue,associationIds,normalizedProduct,matchExactReference,buildProductPlan,bulkVariantSelection,productCopyRedirect,matchVariantInStore} from './productos-core.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {storeConnection} from './prestashop-readonly.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {createProductWizard} from './productos-create-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {esc,pct} from './utils.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {fieldHelp} from './components.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productDraftStore} from './productos-draft-store.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
-import {productPriceStudy} from './pricing-core.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {tablePagination} from './table-pagination.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {money as formatEuro,moneyCents} from './utils.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productDisplayId} from './record-identifiers.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {openProductCreateModal,mountProductOdooInline} from './product-create-modal.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {saveCentralProduct} from './central-product-save.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {centralProductRecord} from './central-product-adapter.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {WEBSITE_CHOICES} from './website-registry.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createCentralProductEditorSession} from './central-product-editor-session.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createCentralProductSyncClient} from './central-product-sync-client.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createCentralProductSyncHistory} from './central-product-sync-history.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createCentralProductCopyUI} from './central-product-copy-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createCategoriesWorkspace} from './product-categories-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createDirectorySession} from './contact-directory-session.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createCentralAttributeSession} from './central-attribute-session.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createCatalogOfferBatch} from './catalog-offer-batch.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {openAttributeRecord} from './productos-attribute-editor.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createProductMovementsUI} from './productos-movements-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {normalizeProductImage} from './productos-image-editor.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productCategoryPicker,featureValueSelectors,attributeGroupSelectors} from './productos-relations-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {openTableViewProfiles} from './table-view-profiles.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createAttributesWorkspace} from './productos-attributes-workspace.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {openProductMasters} from './productos-masters-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {openProductQuickEdit} from './productos-quick-edit-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productBackofficeUrl,saveBackofficeLink,directBackofficeProductUrl,saveAdminBasePath} from './productos-backoffice.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {attachProductTableLayout} from './productos-table-layout.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {adaptProductTexts} from './productos-copy-text.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {showProductDialog} from './productos-dialogs.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {attachProductPhotoPreviews} from './productos-photo-preview.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {enhanceProductSelects} from './productos-controls.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createProductTableEditor} from './productos-table-editor.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {openCatalogPriceBatch} from './catalog-price-batch.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productGallery,moveProductPhoto,productGalleryDescription} from './productos-gallery.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productDraftFacts,productHasUnpublishedChanges} from './productos-drafts.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productCountryTaxRate,productDisplayAmounts,productPriceForMargin,productPurchaseAmounts} from './productos-tax.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {stitchHeader,stitchCatalog,stitchFiche,stitchCopy,stitchSaved,ensureStitchProductFonts} from './productos-stitch-view.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {PRODUCT_COLUMNS,DEFAULT_PRODUCT_COLUMNS,productColumns,productColumnWidths,moveProductColumn,catalogProductKey,productPhoto,filterProductCatalog,sortProductCatalog,productCatalogCsv} from './productos-catalog.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productStockSummary} from './product-stock-summary.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {readPool} from './read-pool.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {PRODUCT_STORES as REMOTE_PRODUCT_STORES,PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,productInputValue,associationIds,normalizedProduct,matchExactReference,buildProductPlan,bulkVariantSelection,productCopyRedirect,matchVariantInStore} from './productos-core.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {storeConnection} from './prestashop-readonly.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {createProductWizard} from './productos-create-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {esc,pct} from './utils.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {fieldHelp} from './components.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productDraftStore} from './productos-draft-store.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productPriceStudy} from './pricing-core.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
 
 export const productosWorkspacePage=(workspace='products')=>'<div class="page productos-page"><section id="productosRoot" data-pr-workspace="'+workspace+'" aria-label="'+(workspace==='pricing'?'Precios y ofertas':'Gestión de productos')+'"><p role="status">Cargando Productos…</p></section></div>';
 const h=x=>esc(String(x??''));
@@ -540,7 +540,7 @@ export function createProductosUI({rpc,invoke,importSupplierUrl=null,readRemoteI
      if(current()&&epoch===gen&&Array.isArray(lookup?.items)){
       destCatalogByStore.set(dest,lookup.items.map(item=>({...item,__store:dest})));
      }else if(typeof centralData.catalogue==='function'){
-      const [{centralProductRecord},list]=await Promise.all([import('./central-product-adapter.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820'),centralData.catalogue(dest)]);
+      const [{centralProductRecord},list]=await Promise.all([import('./central-product-adapter.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8'),centralData.catalogue(dest)]);
       if(current()&&epoch===gen)destCatalogByStore.set(dest,list.map(p=>({...centralProductRecord(p),__store:dest})));
      }
     }
@@ -930,7 +930,7 @@ export function createProductosUI({rpc,invoke,importSupplierUrl=null,readRemoteI
    const others=PRODUCT_STORES.map(s=>s.key).filter(k=>k&&!activeShops.has(k));
    if(!others.length)return;
    void (async()=>{
-    const {centralProductRecord}=await import('./central-product-adapter.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820');
+    const {centralProductRecord}=await import('./central-product-adapter.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8');
     for(const shop of others){
      if(!current()||epoch!==generation)return;
      try{
@@ -951,7 +951,7 @@ export function createProductosUI({rpc,invoke,importSupplierUrl=null,readRemoteI
    const generation=epoch,shops=catalogScope==='both'?PRODUCT_STORES.map(s=>s.key).filter(Boolean):[catalogScope].filter(Boolean),nextRows=[],nextMeta=new Map(),nextStock=new Map();
    const auxiliaryKeys=[['categories','categories'],['tax_rule_groups','taxGroups'],['countries','countries'],['tax_rules','rules'],['taxes','taxes']];
    const [{centralProductRecord},...shopResults]=await Promise.all([
-    import('./central-product-adapter.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820'),
+    import('./central-product-adapter.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8'),
     ...shops.map(async shop=>{
      if(typeof centralData.workspaceMeta==='function'){
       const [native,metaRes]=await Promise.allSettled([centralData.catalogue(shop),centralData.workspaceMeta(shop)]);
