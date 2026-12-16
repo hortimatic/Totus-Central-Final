@@ -1,15 +1,15 @@
-import {fieldHelp} from './components.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {productDisplayId} from './record-identifiers.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {inicio as renderHomeSources} from './pages/main.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {readPool} from './read-pool.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
+import {fieldHelp} from './components.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {productDisplayId} from './record-identifiers.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {inicio as renderHomeSources} from './pages/main.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {readPool} from './read-pool.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {nextOpeningSummary} from './home-openings-view.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {state,getFilters} from './state.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {esc,money} from './utils.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {nextOpeningSummary} from './home-openings-view.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {state,getFilters} from './state.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {esc,money} from './utils.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -20,18 +20,18 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {storeConnection} from './prestashop-readonly.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {productPhoto} from './productos-catalog.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {centralProductRecord} from './central-product-adapter.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {openQuickTaskModal} from './tasks-ui.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
-import {archiveAccepted} from './historical-acceptance.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {storeConnection} from './prestashop-readonly.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {productPhoto} from './productos-catalog.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {centralProductRecord} from './central-product-adapter.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {openQuickTaskModal} from './tasks-ui.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
+import {archiveAccepted} from './historical-acceptance.js?v=f2935f0a6840c683a8a05d2a7c3715051f78aa0a';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -534,7 +534,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(alerts&&!widgets.some(w=>w.type==='home.alerts'))grid.parentElement.after(alerts);
   const KPI_GROUP_TYPES=new Set(['home.income','home.expenses','home.result','home.internal','home.gain']);
   let kpiStrip=null;
-  const flushKpi=()=>{if(kpiStrip){if(kpiStrip.children.length>=2)grid.append(kpiStrip);else while(kpiStrip.firstChild)grid.append(kpiStrip.firstChild);kpiStrip=null;}};
+  const flushKpi=()=>{if(kpiStrip){if(kpiStrip.children.length>=2){kpiStrip.style.setProperty('--kpi-cols',String(kpiStrip.children.length));grid.append(kpiStrip);}else while(kpiStrip.firstChild)grid.append(kpiStrip.firstChild);kpiStrip=null;}};
   for(const w of widgets){
    if(!KPI_GROUP_TYPES.has(w.type))flushKpi();
    const card=document.createElement('section');card.className='home-widget-frame card';card.dataset.homeWidget=w.id;card.dataset.homeType=w.type;
@@ -863,7 +863,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const own=owner;try{
    const saved=await rpc('totus_home_dashboard',{p_action:'read',p_layout:null,p_expected_revision:null});
    if(!live()||owner!==own)return;
-   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
+   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');if(model.widgets.some(w=>w.type==='home.income')&&!model.widgets.some(w=>w.type==='home.gain')){const defGain=createDefault().widgets.find(w=>w.type==='home.gain');if(defGain){const idx=model.widgets.findIndex(w=>w.type==='home.internal');model.widgets.splice(idx>=0?idx+1:model.widgets.length,0,defGain);}}model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
    for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);
   }catch(error){if(live()){for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
  }
