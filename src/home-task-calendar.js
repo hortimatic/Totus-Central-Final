@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=a3ea11965d4802fa50cd9ed169a571e861e7a87c';
-import {modal} from './components.js?v=a3ea11965d4802fa50cd9ed169a571e861e7a87c';
-import {state} from './state.js?v=a3ea11965d4802fa50cd9ed169a571e861e7a87c';
-import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=a3ea11965d4802fa50cd9ed169a571e861e7a87c';
-import {createDaySheetPanel} from './day-sheet-panel.js?v=a3ea11965d4802fa50cd9ed169a571e861e7a87c';
+import {esc} from './utils.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
+import {modal} from './components.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
+import {state} from './state.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
+import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
+import {createDaySheetPanel} from './day-sheet-panel.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
 
 const calArt=name=>new URL('../assets/mascots/davinia-inicio/'+name,import.meta.url).href;
 // Fechas verificadas (BOE, IGN, calendarios oficiales de organizadores 2026-2027)
@@ -39,29 +39,88 @@ const SPECIAL_EVENTS={
  '2027-12-25':{kind:'festivo',badge:'Festivo · BOE',title:'Navidad (Natividad del Señor)',source:'BOE',art:calArt('cal-navidad.png')}
 };
 
+const SKY_LOC_KEY='totus.sky_location.v1';
+const SKY_PRESETS=[
+ {name:'Madrid',latitude:40.4168,longitude:-3.7038},
+ {name:'Guadalajara',latitude:40.6332,longitude:-3.1669},
+ {name:'Alcalá de Henares',latitude:40.4820,longitude:-3.3600},
+ {name:'Barcelona',latitude:41.3874,longitude:2.1686},
+ {name:'Valencia',latitude:39.4699,longitude:-0.3763},
+ {name:'Sevilla',latitude:37.3891,longitude:-5.9845}
+];
+const skyCache={locKey:'',fetchedAt:0,loading:false,error:'',data:null,listeners:new Set()};
+function skyWmoLabel(code){
+ const c=Number(code);
+ if(c===0)return 'Despejado';
+ if(c===1)return 'Mayormente despejado';
+ if(c===2)return 'Nubes y claros';
+ if(c===3)return 'Nublado';
+ if(c===45||c===48)return 'Niebla';
+ if(c>=51&&c<=57)return 'Llovizna';
+ if((c>=61&&c<=67)||(c>=80&&c<=82))return 'Lluvia';
+ if((c>=71&&c<=77)||c===85||c===86)return 'Nieve';
+ if(c>=95)return 'Tormenta';
+ return 'Variable';
+}
 function skySeasonInfo(dateStr){
  const month=Number(String(dateStr||taskToday()).slice(5,7))||12;
- if(month===12||month<=2)return {season:'winter',label:'Invierno',condition:'Nubes y claros (ejemplo)',temp:'11 °C'};
- if(month>=3&&month<=5)return {season:'spring',label:'Primavera',condition:'Sol y brisa suave (ejemplo)',temp:'19 °C'};
- if(month>=6&&month<=8)return {season:'summer',label:'Verano',condition:'Despejado y cálido (ejemplo)',temp:'29 °C'};
- return {season:'autumn',label:'Otoño',condition:'Intervalos nubosos (ejemplo)',temp:'16 °C'};
+ if(month===12||month<=2)return {season:'winter',label:'Invierno'};
+ if(month>=3&&month<=5)return {season:'spring',label:'Primavera'};
+ if(month>=6&&month<=8)return {season:'summer',label:'Verano'};
+ return {season:'autumn',label:'Otoño'};
 }
-function skyLocality(){
- const stores=(state?.data?.stores||[]).filter(s=>s.active!==false);
- const first=stores.find(s=>s.city||s.locality||s.town);
- return first?.city||first?.locality||first?.town||'Madrid (tienda)';
+function skySavedLocation(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(SKY_LOC_KEY)||'null');
+  if(raw&&typeof raw.name==='string'&&Number.isFinite(Number(raw.latitude))&&Number.isFinite(Number(raw.longitude)))return {name:raw.name,latitude:Number(raw.latitude),longitude:Number(raw.longitude)};
+ }catch{}
+ return SKY_PRESETS[0];
+}
+function skySaveLocation(loc){
+ const clean={name:String(loc?.name||'Madrid').trim()||'Madrid',latitude:Number(loc?.latitude||40.4168),longitude:Number(loc?.longitude||-3.7038)};
+ try{localStorage.setItem(SKY_LOC_KEY,JSON.stringify(clean));}catch{}
+ skyCache.locKey='';skyCache.data=null;skyCache.error='';
+ return clean;
+}
+async function ensureSkyWeather(force=false){
+ const loc=skySavedLocation(),key=`${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)}`;
+ if(!force&&skyCache.locKey===key&&skyCache.data&&(Date.now()-skyCache.fetchedAt)<600000)return skyCache.data;
+ if(skyCache.loading&&skyCache.locKey===key)return skyCache.data;
+ skyCache.locKey=key;skyCache.loading=true;skyCache.error='';
+ for(const cb of skyCache.listeners)try{cb();}catch{}
+ try{
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(loc.latitude)}&longitude=${encodeURIComponent(loc.longitude)}&current=temperature_2m,weather_code,wind_speed_10m&timezone=Europe%2FMadrid`;
+  const res=await fetch(url,{signal:AbortSignal.timeout(8000)});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const json=await res.json();
+  const cur=json?.current;
+  if(!cur||!Number.isFinite(Number(cur.temperature_2m)))throw Error('Sin datos meteorológicos');
+  skyCache.data={temp:Number(cur.temperature_2m).toLocaleString('es-ES',{maximumFractionDigits:1})+' °C',condition:skyWmoLabel(cur.weather_code),wind:Number.isFinite(Number(cur.wind_speed_10m))?Math.round(Number(cur.wind_speed_10m))+' km/h':'—',time:String(cur.time||'').slice(11,16)||''};
+  skyCache.fetchedAt=Date.now();skyCache.error='';
+ }catch(e){
+  skyCache.error=e?.message||'Sin conexión meteorológica';
+ }finally{
+  skyCache.loading=false;
+  for(const cb of skyCache.listeners)try{cb();}catch{}
+ }
+ return skyCache.data;
 }
 function skyStripHtml(anchor){
- const info=skySeasonInfo(anchor),city=skyLocality();
- return `<button type="button" class="home-sky-strip" data-ht-action="sky" data-season="${info.season}" aria-label="El cielo de hoy en ${esc(city)} (datos de ejemplo, fuente no disponible). Pulsar para ver detalle">
+ const info=skySeasonInfo(anchor),loc=skySavedLocation();
+ const key=`${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)}`;
+ if(skyCache.locKey!==key&&!skyCache.loading)setTimeout(()=>void ensureSkyWeather(false),0);
+ const w=skyCache.locKey===key?skyCache.data:null;
+ const summary=w?`${info.label} · ${w.temp} · ${w.condition}`:skyCache.loading?`${info.label} · Consultando el tiempo en ${loc.name}…`:`${info.label} · Pulsa para elegir lugar`;
+ const badgeCls=w?'ok':'warn',badgeTxt=w?'En directo · Cambiar lugar':skyCache.loading?'Actualizando…':'Cambiar lugar';
+ return `<button type="button" class="home-sky-strip" data-ht-action="sky" data-season="${info.season}" aria-label="El cielo de hoy en ${esc(loc.name)}. Pulsar para ver el tiempo o cambiar de lugar">
   <span class="home-sky-visual" aria-hidden="true">
    <svg viewBox="0 0 44 24" class="home-sky-svg">
     <circle cx="13" cy="10" r="5" class="sky-sun"/>
     <path d="M16 17h14a4 4 0 0 0 .5-7.97A5.5 5.5 0 0 0 19.7 7.8 4.2 4.2 0 0 0 16 17Z" class="sky-cloud"/>
    </svg>
   </span>
-  <span class="home-sky-text"><strong>El cielo de hoy · ${esc(city)}</strong><small>${esc(info.label)} · ${esc(info.temp)} · ${esc(info.condition)}</small></span>
-  <span class="badge warn home-sky-status">Ejemplo · No disponible</span>
+  <span class="home-sky-text"><strong>El cielo de hoy · ${esc(loc.name)}</strong><small>${esc(summary)}</small></span>
+  <span class="badge ${badgeCls} home-sky-status">${esc(badgeTxt)}</span>
  </button>`;
 }
 
@@ -218,13 +277,54 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
  }
 
  const visible=()=>{if(document.visibilityState==='visible'&&host&&followToday&&anchor!==taskToday()){anchor=taskToday();void refresh(true);}};
+ const skyUpdate=()=>{if(host?.isConnected)render();};
  function mount(el){
-  dispose();host=el;if(owner!==actor()){owner=actor();anchor=taskToday();view='month';data=null;key='';selectedUser='';followToday=true;}
+  dispose();host=el;skyCache.listeners.add(skyUpdate);if(owner!==actor()){owner=actor();anchor=taskToday();view='month';data=null;key='';selectedUser='';followToday=true;}
   if(followToday)anchor=taskToday();document.addEventListener('visibilitychange',visible);
   host.onclick=e=>{
    const b=e.target.closest('[data-ht-action]');if(!b||b.disabled||!can())return;e.stopPropagation();
    const action=b.dataset.htAction;
-   if(action==='sky'){const info=skySeasonInfo(anchor),city=skyLocality();modal('El cielo de hoy · '+city,`<div class="home-sky-modal" data-season="${info.season}"><p><strong>Localidad configurada:</strong> ${esc(city)} (sin GPS).</p><p><strong>Estación:</strong> ${esc(info.label)} · <strong>Previsión de ejemplo:</strong> ${esc(info.condition)} (${esc(info.temp)}).</p><p class="note warn">Estado de la fuente meteorológica: <strong>No disponible</strong>. Se muestran datos de ejemplo hasta conectar una fuente oficial sin coste ni credenciales pendientes.</p></div>`,{small:true});return;}
+   if(action==='sky'){
+    const openSkyModal=()=>{
+     const info=skySeasonInfo(anchor),loc=skySavedLocation(),w=skyCache.data;
+     const body=`<div class="home-sky-modal" data-season="${info.season}">
+      <p><strong>Lugar actual:</strong> ${esc(loc.name)} <span class="small muted">(${loc.latitude.toFixed(2)}, ${loc.longitude.toFixed(2)})</span></p>
+      <p>${w?`<strong>Tiempo en directo:</strong> ${esc(w.temp)} · ${esc(w.condition)} · Viento ${esc(w.wind)}${w.time?' ('+esc(w.time)+')':''}`:skyCache.loading?'Consultando Open-Meteo…':'No se pudo obtener el tiempo actual ('+esc(skyCache.error||'sin conexión')+').'}</p>
+      <div class="home-sky-presets">${SKY_PRESETS.map((p,i)=>`<button type="button" class="btn secondary" data-sky-preset="${i}">${esc(p.name)}</button>`).join('')}</div>
+      <form class="home-sky-search" data-sky-form><input type="search" data-sky-query placeholder="Buscar ciudad o pueblo (ej. Toledo, Bilbao…)" maxlength="80"><button type="submit" class="btn primary">Buscar</button></form>
+      <div class="home-sky-results" data-sky-results></div>
+     </div>`;
+     const box=modal('El cielo de hoy · '+loc.name,body,{small:true});
+     const modalEl=box||document.querySelector('#modalHost .modal');
+     if(!modalEl)return;
+     modalEl.querySelectorAll('[data-sky-preset]').forEach(btn=>{
+      btn.onclick=async()=>{const p=SKY_PRESETS[Number(btn.dataset.skyPreset)];if(!p)return;skySaveLocation(p);await ensureSkyWeather(true);openSkyModal();render();};
+     });
+     const form=modalEl.querySelector('[data-sky-form]');
+     if(form){
+      form.onsubmit=async ev=>{
+       ev.preventDefault();
+       const q=form.querySelector('[data-sky-query]')?.value?.trim();
+       const out=modalEl.querySelector('[data-sky-results]');
+       if(!q||!out)return;
+       out.innerHTML='<p class="small muted">Buscando «'+esc(q)+'»…</p>';
+       try{
+        const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=6&language=es&format=json',{signal:AbortSignal.timeout(8000)});
+        const j=await r.json();
+        const places=Array.isArray(j?.results)?j.results:[];
+        if(!places.length){out.innerHTML='<p class="small muted">No se encontraron lugares con ese nombre.</p>';return;}
+        out.innerHTML=places.map((pl,idx)=>`<button type="button" class="btn secondary" data-sky-pick="${idx}">${esc(pl.name)}${pl.admin1?' · '+esc(pl.admin1):''}${pl.country_code?' ('+esc(pl.country_code)+')':''}</button>`).join('');
+        out.querySelectorAll('[data-sky-pick]').forEach(pb=>{
+         pb.onclick=async()=>{const pl=places[Number(pb.dataset.skyPick)];if(!pl)return;skySaveLocation({name:pl.name,latitude:pl.latitude,longitude:pl.longitude});await ensureSkyWeather(true);openSkyModal();render();};
+        });
+       }catch{out.innerHTML='<p class="small muted">No se pudo buscar el lugar ahora mismo.</p>';}
+      };
+     }
+    };
+    void ensureSkyWeather(false).then(()=>{if(host?.isConnected)render();});
+    openSkyModal();
+    return;
+   }
    if(action==='create'){if(onCreate&&canCreate())onCreate(anchor,()=>refresh(true));return;}
    if(action==='open'){onOpen(anchor);return;}
    if(action==='refresh'){void refresh(true);return;}
@@ -248,6 +348,6 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
   host.onchange=e=>{if(e.target.matches('[data-ht-user]')&&data?.can_select_users){selectedUser=e.target.value;render();return;}if(e.target.matches('[data-ht-view]')){if(['day','week','month','list'].includes(e.target.value)){view=e.target.value;void refresh();}return;}if(e.target.matches('[data-ht-state-filter]')){if(['all','pending','done'].includes(e.target.value)){stateFilter=e.target.value;render();}return;}if(e.target.matches('[data-ht-date]')){try{followToday=false;anchor=taskDate(e.target.value);void refresh();}catch{error='Fecha no válida.';render();}}};
   render();void refresh();
  }
- function dispose(){document.removeEventListener('visibilitychange',visible);generation++;sheet.close();if(host){host.onclick=null;host.onchange=null;host.onmouseover=null;host.onfocusin=null;host.onmouseleave=null;host.onfocusout=null;}host=null;busy=false;}
+ function dispose(){skyCache.listeners.delete(skyUpdate);document.removeEventListener('visibilitychange',visible);generation++;sheet.close();if(host){host.onclick=null;host.onchange=null;host.onmouseover=null;host.onfocusin=null;host.onmouseleave=null;host.onfocusout=null;}host=null;busy=false;}
  return {mount,dispose,reset(){dispose();data=null;key='';owner=null;}};
 }

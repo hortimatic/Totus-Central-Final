@@ -780,6 +780,11 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 .dashboard-page .activity-store-row>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.dashboard-page .activity-total-series>div{grid-template-columns:1fr 1fr}.dashboard-page .activity-store-row{grid-template-columns:minmax(0,1fr)}.dashboard-page .home-activity-margin{align-items:flex-start}.dashboard-page .home-activity-margin .kpi{display:grid;gap:4px}}
 @container activity-widget (min-width:1000px){.dashboard-page .activity-interactive>.activity-legend:has(.activity-total-series){grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.dashboard-page .activity-legend :is(.activity-total-series,.activity-store-series){align-self:stretch;box-sizing:border-box}}
+.home-sky-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.home-sky-search{display:flex;gap:8px;margin:8px 0}
+.home-sky-search input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px}
+.home-sky-results{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.home-sky-status.ok{background:#e9f8ef;color:var(--ok,#15803d)}
 .home-task-calendar{container:home-task / inline-size}
 .home-task-controls{display:grid;grid-template-columns:minmax(140px,1fr) minmax(140px,170px) auto auto;align-items:end;gap:10px}
 .home-task-controls label{display:grid;gap:3px;margin:0;min-width:0;font-size:11px;color:var(--muted,#64748b)}
