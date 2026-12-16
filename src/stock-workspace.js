@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
-import { createStockManagePanel } from './stock-manage-panel.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
-import {tablePagination} from './table-pagination.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
-import { moneyCents } from './utils.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=61e9f149664eb990458d1dea0918ada96576261c';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=61e9f149664eb990458d1dea0918ada96576261c';
+import { createStockManagePanel } from './stock-manage-panel.js?v=61e9f149664eb990458d1dea0918ada96576261c';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=61e9f149664eb990458d1dea0918ada96576261c';
+import {tablePagination} from './table-pagination.js?v=61e9f149664eb990458d1dea0918ada96576261c';
+import { moneyCents } from './utils.js?v=61e9f149664eb990458d1dea0918ada96576261c';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -44,10 +44,10 @@ export function createStockWorkspace({
   onOpenCotejo = null
 } = {}) {
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
-  let stores = [], selectedStoreId = '', storePicked = false, categories = [], products = [], totalProducts = 0;
+  let stores = [], selectedStoreId = '', categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
   let catalogueView = 'grid', includeDisabled = true, sortOrder = (() => { try { return storage?.getItem?.('totus_stock_sort') === 'stock' ? 'stock' : 'alpha'; } catch { return 'alpha'; } })(), mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
-  let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null, audioFeedback = null;
+  let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null, audioFeedback = null, nextBeepAt = 0;
   const SOUND_PATTERNS = {
     scanner: { label: 'Escáner súper (potente)', wave: 'square', notes: [1800] },
     claro: { label: 'Pitido claro', wave: 'sine', notes: [1050] },
@@ -94,36 +94,60 @@ export function createStockWorkspace({
       if (!Audio) return null;
       audioFeedback ??= new Audio();
       const ctx = audioFeedback;
+      if (ctx.state === 'running') return ctx;
       return ctx.resume().then(() => (ctx === audioFeedback && ctx.state === 'running' ? ctx : null)).catch(() => null);
     } catch { return null; }
   }
 
-  async function playStockBeep(preview = false) {
-    const prefs = readSoundPrefs();
-    if (!preview && !prefs.enabled) return;
-    if (!prefs.volume) return;
-    const ctx = await prepareAudio();
-    if (!ctx) return;
-    const pattern = SOUND_PATTERNS[prefs.tone] || SOUND_PATTERNS.scanner;
-    const peak = Math.max(0.12, Math.min(2.2, (prefs.volume / 100) * 1.8));
+  function scheduleTone(ctx, notes, wave, peak, dur = 0.075, gap = 0.095) {
     try {
       const out = ctx.destination;
-      pattern.notes.forEach((freq, idx) => {
+      const base = Math.max(ctx.currentTime + 0.002, nextBeepAt);
+      notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        const start = ctx.currentTime + 0.005 + idx * 0.145;
-        osc.type = pattern.wave;
+        const start = base + idx * gap;
+        osc.type = wave;
         osc.frequency.value = freq;
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.linearRampToValueAtTime(peak, start + 0.008);
-        gain.gain.setValueAtTime(peak, start + 0.105);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.135);
+        gain.gain.linearRampToValueAtTime(peak, start + 0.005);
+        gain.gain.setValueAtTime(peak, start + Math.max(0.015, dur - 0.02));
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
         osc.connect(gain);
         gain.connect(out);
         osc.start(start);
-        osc.stop(start + 0.14);
+        osc.stop(start + dur + 0.005);
       });
+      nextBeepAt = base + (notes.length - 1) * gap + dur + 0.015;
     } catch {}
+  }
+
+  function playStockBeep(preview = false) {
+    const prefs = readSoundPrefs();
+    if (!preview && !prefs.enabled) return;
+    if (!prefs.volume) return;
+    const pattern = SOUND_PATTERNS[prefs.tone] || SOUND_PATTERNS.scanner;
+    const peak = Math.max(0.12, Math.min(2.2, (prefs.volume / 100) * 1.8));
+    const maybeCtx = prepareAudio();
+    if (!maybeCtx) return;
+    if (typeof maybeCtx.then === 'function') {
+      void maybeCtx.then(ctx => { if (ctx) scheduleTone(ctx, pattern.notes, pattern.wave, peak); });
+    } else {
+      scheduleTone(maybeCtx, pattern.notes, pattern.wave, peak);
+    }
+  }
+
+  function playStockErrorBeep() {
+    const prefs = readSoundPrefs();
+    if (!prefs.enabled || !prefs.volume) return;
+    const peak = Math.max(0.1, Math.min(1.6, (prefs.volume / 100) * 1.2));
+    const maybeCtx = prepareAudio();
+    if (!maybeCtx) return;
+    if (typeof maybeCtx.then === 'function') {
+      void maybeCtx.then(ctx => { if (ctx) scheduleTone(ctx, [240, 200], 'sawtooth', peak, 0.08, 0.1); });
+    } else {
+      scheduleTone(maybeCtx, [240, 200], 'sawtooth', peak, 0.08, 0.1);
+    }
   }
 
   async function callStock(payload) {
@@ -174,7 +198,6 @@ export function createStockWorkspace({
     canEdit,
     canEditProduct: canEdit,
     canReadCost,
-    getStores: () => stores,
     saveProduct: saveStockProduct
       ? (product, edits, expected) => saveStockProduct({ storeId: selectedStoreId, productId: product.productId, variantId: product.variantId, edits, expected })
       : null,
@@ -215,229 +238,14 @@ export function createStockWorkspace({
     }
   });
 
-  const TRANSFER_LINKS_STORAGE_KEY = 'totus.stock.transfer_links.v1';
-  const transferResolvedMatches = new Map();
-  function hydrateTransferLinks() {
-    try {
-      const storeObj = storage || (typeof globalThis !== 'undefined' ? globalThis.localStorage : null);
-      const raw = JSON.parse(storeObj?.getItem?.(TRANSFER_LINKS_STORAGE_KEY) || '[]');
-      if (!Array.isArray(raw)) return;
-      for (const entry of raw) {
-        if (!entry?.originStoreId || !entry?.destId || !entry?.destItem) continue;
-        if (entry.originId) transferResolvedMatches.set(`${entry.originStoreId}|${entry.destId}|${entry.originId}`, entry.destItem);
-        if (entry.originNativeId) transferResolvedMatches.set(`${entry.originStoreId}|${entry.destId}|prod:${entry.originNativeId}`, entry.destItem);
-        if (entry.originProductId) transferResolvedMatches.set(`${entry.originStoreId}|${entry.destId}|uuid:${entry.originProductId}`, entry.destItem);
-      }
-    } catch {}
-  }
-  function persistTransferLink(originStoreId, destId, origin, destItem, manual = false) {
-    if (!originStoreId || !destId || !origin || !destItem) return;
-    transferResolvedMatches.set(`${originStoreId}|${destId}|${origin.id}`, destItem);
-    if (origin.nativeProductId) transferResolvedMatches.set(`${originStoreId}|${destId}|prod:${origin.nativeProductId}`, destItem);
-    if (origin.productId) transferResolvedMatches.set(`${originStoreId}|${destId}|uuid:${origin.productId}`, destItem);
-    try {
-      const storeObj = storage || (typeof globalThis !== 'undefined' ? globalThis.localStorage : null);
-      const prev = JSON.parse(storeObj?.getItem?.(TRANSFER_LINKS_STORAGE_KEY) || '[]');
-      const list = Array.isArray(prev) ? prev.filter(e => !(e?.originStoreId === originStoreId && e?.destId === destId && (e?.originId === origin.id || (origin.productId && e?.originProductId === origin.productId)))) : [];
-      list.unshift({
-        originStoreId,
-        destId,
-        originId: origin.id,
-        originNativeId: origin.nativeProductId || null,
-        originProductId: origin.productId || null,
-        destItem: {
-          id: destItem.id,
-          productId: destItem.productId || null,
-          variantId: destItem.variantId || null,
-          name: destItem.name || '',
-          reference: destItem.reference || '',
-          ean13: destItem.ean13 || ''
-        }
-      });
-      storeObj?.setItem?.(TRANSFER_LINKS_STORAGE_KEY, JSON.stringify(list.slice(0, 500)));
-    } catch {}
-    if (manual && origin.productId && destItem.productId) {
-      void callRpc('totus_store_product_link_save', {
-        p_source_store: originStoreId,
-        p_source_product: origin.productId,
-        p_target_store: destId,
-        p_target_product: destItem.productId,
-        p_unified_reference: destItem.reference || origin.reference || null
-      }).then(() => {
-        transferLinksCache.delete(originStoreId);
-        transferLinksCache.delete(destId);
-      }).catch(() => {});
-    }
-  }
-  hydrateTransferLinks();
-
   const transfer = createStockTransferPanel({
     canEdit,
     searchStore: (storeId, queryArgs = {}) => searchProducts({ ...queryArgs, storeId }),
     adjustStockSingle,
     createDestinationReceipt: (storeId, payload) => callStock({ action: 'stock-receipt-create', storeId, operationId: crypto.randomUUID(), payload: normalizeReceiptPayload(payload) }),
     advanceDestinationReceipt: (storeId, id) => callStock({ action: 'stock-receipt-step', storeId, operationId: id }),
-    onCopyProduct,
-    saveDestProduct: saveStockProduct
-      ? (storeId, product, edits, expected) => saveStockProduct({ storeId, productId: product.productId, variantId: product.variantId, edits, expected })
-      : null,
-    onResolved: (origin, destItem, destId, meta = {}) => {
-      persistTransferLink(selectedStoreId, destId, origin, destItem, Boolean(meta?.manual));
-    },
-    quickResolve: (origin, destId) => {
-      if (!origin || !destId || destId === selectedStoreId) return null;
-      const resolved = transferResolvedMatches.get(`${selectedStoreId}|${destId}|${origin.id}`)
-        || (origin.nativeProductId ? transferResolvedMatches.get(`${selectedStoreId}|${destId}|prod:${origin.nativeProductId}`) : null)
-        || (origin.productId ? transferResolvedMatches.get(`${selectedStoreId}|${destId}|uuid:${origin.productId}`) : null);
-      if (resolved) return { status: 'matched', item: resolved };
-      const destIdx = transferDestLookupCache.get(destId);
-      if (!destIdx) return null;
-      const links = transferLinksCache.get(selectedStoreId) || [];
-      let candidate = null;
-      if (origin.productId) {
-        for (const l of links) {
-          let targetId = null;
-          if (l.sourceStoreId === selectedStoreId && String(l.sourceProductId) === String(origin.productId) && l.targetStoreId === destId) targetId = l.targetProductId;
-          else if (l.targetStoreId === selectedStoreId && String(l.targetProductId) === String(origin.productId) && l.sourceStoreId === destId) targetId = l.sourceProductId;
-          if (targetId) {
-            candidate = destIdx.byId.get(String(targetId)) || null;
-            break;
-          }
-        }
-      }
-      if (!candidate) {
-        const ref = foldTransfer(origin.reference);
-        if (ref && destIdx.byRef.has(ref)) candidate = destIdx.byRef.get(ref);
-      }
-      if (!candidate) {
-        const ean = foldTransfer(origin.ean13);
-        if (ean && ean !== '0' && destIdx.byEan.has(ean)) candidate = destIdx.byEan.get(ean);
-      }
-      if (!candidate) {
-        const name = foldTransfer(origin.name);
-        if (name && destIdx.byName.has(name)) candidate = destIdx.byName.get(name);
-      }
-      if (!candidate) return { status: 'missing' };
-      return { status: 'checking', hintQuery: candidate.reference || candidate.ean13 || candidate.name || '' };
-    },
-    onLineUpdated: () => {
-      if (tab === 'transfer' && host?.isConnected) {
-        const active = document.activeElement;
-        if (!host.contains(active) || !active.matches('input,select,textarea')) render();
-      }
-    }
+    onCopyProduct
   });
-
-  const transferDestLookupCache = new Map();
-  const transferLinksCache = new Map();
-  const transferLookupLoading = new Map();
-  const transferFullOriginCache = new Map();
-  const transferFullOriginInFlight = new Map();
-  const foldTransfer = v => String(v || '').normalize('NFKC').trim().toLocaleLowerCase('es');
-
-  function readTransferFullSession(storeId) {
-    try {
-      const raw = globalThis.sessionStorage?.getItem?.(`totus_transfer_full_v1_${storeId}`);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.items) && parsed.items.length && Date.now() - (parsed.at || 0) < 300000) {
-        return { items: parsed.items, total: parsed.items.length };
-      }
-    } catch {}
-    return null;
-  }
-
-  function writeTransferFullSession(storeId, entry) {
-    try {
-      if (entry?.items?.length) {
-        globalThis.sessionStorage?.setItem?.(`totus_transfer_full_v1_${storeId}`, JSON.stringify({ at: Date.now(), items: entry.items }));
-      }
-    } catch {}
-  }
-
-  function ensureTransferDestIndex(originId, destId) {
-    if (!originId || !destId || originId === destId) return Promise.resolve();
-    const needDest = !transferDestLookupCache.has(destId);
-    const needLinks = !transferLinksCache.has(originId);
-    if (!needDest && !needLinks) return Promise.resolve();
-    const loadKey = `${originId}|${destId}`;
-    if (transferLookupLoading.has(loadKey)) return transferLookupLoading.get(loadKey);
-    const run = generation;
-    const promise = Promise.all([
-      needDest ? callRpc('totus_store_products_lookup', { p_store: destId }).catch(() => null) : Promise.resolve(null),
-      needLinks ? callRpc('totus_store_product_links_list', { p_store: originId }).catch(() => null) : Promise.resolve(null)
-    ]).then(([lookup, links]) => {
-      if (Array.isArray(lookup?.items)) {
-        const byId = new Map(), byRef = new Map(), byEan = new Map(), byName = new Map();
-        for (const item of lookup.items) {
-          byId.set(String(item.id), item);
-          const ref = foldTransfer(item.reference);
-          if (ref && !byRef.has(ref)) byRef.set(ref, item);
-          const ean = foldTransfer(item.ean13);
-          if (ean && ean !== '0' && !byEan.has(ean)) byEan.set(ean, item);
-          const name = foldTransfer(item.name);
-          if (name && !byName.has(name)) byName.set(name, item);
-        }
-        transferDestLookupCache.set(destId, { byId, byRef, byEan, byName });
-      }
-      if (Array.isArray(links)) {
-        transferLinksCache.set(originId, links);
-      }
-      if (run === generation && tab === 'transfer' && host?.isConnected) {
-        const active = document.activeElement;
-        if (!host.contains(active) || !active.matches('input,select,textarea')) render();
-      }
-    }).finally(() => {
-      transferLookupLoading.delete(loadKey);
-    });
-    transferLookupLoading.set(loadKey, promise);
-    return promise;
-  }
-
-  function transferDestMatchInfo(originProduct) {
-    const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
-    if (!destId || destId === selectedStoreId) return { state: 'missing', text: 'Sin destino', title: '' };
-    const destStoreName = stores.find(s => s.id === destId)?.name || 'destino';
-    const resolved = transferResolvedMatches.get(`${selectedStoreId}|${destId}|${originProduct.id}`)
-      || (originProduct.nativeProductId ? transferResolvedMatches.get(`${selectedStoreId}|${destId}|prod:${originProduct.nativeProductId}`) : null)
-      || (originProduct.productId ? transferResolvedMatches.get(`${selectedStoreId}|${destId}|uuid:${originProduct.productId}`) : null);
-    if (resolved) {
-      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName}: ${resolved.name || ''}` };
-    }
-    const destIdx = transferDestLookupCache.get(destId);
-    if (!destIdx) {
-      ensureTransferDestIndex(selectedStoreId, destId);
-      return { state: 'checking', text: 'Comprobando…', title: `Consultando catálogo de ${destStoreName}` };
-    }
-    const links = transferLinksCache.get(selectedStoreId) || [];
-    if (originProduct.productId) {
-      for (const l of links) {
-        let targetId = null;
-        if (l.sourceStoreId === selectedStoreId && String(l.sourceProductId) === String(originProduct.productId) && l.targetStoreId === destId) targetId = l.targetProductId;
-        else if (l.targetStoreId === selectedStoreId && String(l.targetProductId) === String(originProduct.productId) && l.sourceStoreId === destId) targetId = l.sourceProductId;
-        if (targetId) {
-          const item = destIdx.byId.get(String(targetId));
-          return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (vinculado): ${item?.name || targetId}` };
-        }
-      }
-    }
-    const ref = foldTransfer(originProduct.reference);
-    if (ref && destIdx.byRef.has(ref)) {
-      const item = destIdx.byRef.get(ref);
-      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (misma ref.): ${item.name || ref}` };
-    }
-    const ean = foldTransfer(originProduct.ean13);
-    if (ean && ean !== '0' && destIdx.byEan.has(ean)) {
-      const item = destIdx.byEan.get(ean);
-      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (mismo EAN): ${item.name || ean}` };
-    }
-    const name = foldTransfer(originProduct.name);
-    if (name && destIdx.byName.has(name)) {
-      const item = destIdx.byName.get(name);
-      return { state: 'matched', text: `En ${destStoreName}`, title: `Semejante en ${destStoreName} (mismo nombre): ${item.name}` };
-    }
-    return { state: 'missing', text: 'Sin semejante', title: `No existe en ${destStoreName}` };
-  }
 
   function inferVatRate(item) {
     const explicit = Number(item?.tax_rate ?? item?.vat_rate);
@@ -770,86 +578,7 @@ export function createStockWorkspace({
     return cached;
   }
 
-  async function loadTransferFullOrigin(cacheKey, storeId) {
-    if (transferFullOriginCache.has(cacheKey)) return transferFullOriginCache.get(cacheKey);
-    const isFullStore = cacheKey === `${storeId}:0:`;
-    if (isFullStore) {
-      const sess = readTransferFullSession(storeId);
-      if (sess) {
-        transferFullOriginCache.set(cacheKey, sess);
-        return sess;
-      }
-    }
-    if (transferFullOriginInFlight.has(cacheKey)) return transferFullOriginInFlight.get(cacheKey);
-    const run = generation;
-    const promise = (async () => {
-      const first = await searchProducts({ storeId, page: 0, pageSize: 50, inventoryOnly: true });
-      const total = Number(first?.total || 0);
-      const all = [...(first?.items || [])];
-      const totalPages = Math.ceil(total / 50);
-      for (let p = 1; p < totalPages; p += 16) {
-        if (run !== generation || selectedStoreId !== storeId) return null;
-        const batch = [];
-        for (let k = p; k < Math.min(p + 16, totalPages); k++) {
-          batch.push(searchProducts({ storeId, page: k, pageSize: 50, inventoryOnly: true }));
-        }
-        const results = await Promise.all(batch);
-        for (const r of results) if (r?.items?.length) all.push(...r.items);
-      }
-      if (run !== generation || selectedStoreId !== storeId) return null;
-      const entry = { items: all, total: all.length };
-      transferFullOriginCache.set(cacheKey, entry);
-      if (isFullStore) writeTransferFullSession(storeId, entry);
-      return entry;
-    })().finally(() => {
-      transferFullOriginInFlight.delete(cacheKey);
-    });
-    transferFullOriginInFlight.set(cacheKey, promise);
-    return promise;
-  }
-
   async function reloadCatalogue({ backgroundSort = false } = {}) {
-    if (tab === 'transfer' && (transfer.getDestFilter() || transfer.getOriginSort())) {
-      const size = Number(pageSize) || 20;
-      const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
-      const cacheKey = `${selectedStoreId}:${categoryId}:${search.trim()}`;
-      const [full] = await Promise.all([
-        loadTransferFullOrigin(cacheKey, selectedStoreId),
-        destId ? ensureTransferDestIndex(selectedStoreId, destId) : Promise.resolve()
-      ]);
-      if (full) {
-        const destFilter = transfer.getDestFilter();
-        const originSort = transfer.getOriginSort();
-        const needMatchState = Boolean(destFilter || originSort === 'missing_first' || originSort === 'matched_first');
-        const stateById = needMatchState ? new Map(full.items.map(p => [p.id, transferDestMatchInfo(p).state])) : null;
-        const filtered = destFilter
-          ? full.items.filter(p => stateById.get(p.id) === destFilter)
-          : [...full.items];
-        const rankMatch = state => (state === 'missing' ? 0 : state === 'checking' ? 1 : 2);
-        const sorted = !originSort ? filtered : [...filtered].sort((a, b) => {
-          if (originSort === 'missing_first' || originSort === 'matched_first') {
-            const diff = (rankMatch(stateById.get(a.id)) - rankMatch(stateById.get(b.id))) * (originSort === 'missing_first' ? 1 : -1);
-            if (diff !== 0) return diff;
-          } else if (originSort === 'stock_desc') {
-            const diff = (Number(b.stock) || 0) - (Number(a.stock) || 0);
-            if (diff !== 0) return diff;
-          } else if (originSort === 'stock_asc') {
-            const diff = (Number(a.stock) || 0) - (Number(b.stock) || 0);
-            if (diff !== 0) return diff;
-          } else if (originSort === 'newest') {
-            const diff = (Number(b.nativeProductId) || 0) - (Number(a.nativeProductId) || 0);
-            if (diff !== 0) return diff;
-          }
-          return catCollator.compare(a.name || '', b.name || '');
-        });
-        totalProducts = sorted.length;
-        const maxPage = Math.max(0, Math.ceil(totalProducts / size) - 1);
-        if (page > maxPage) page = maxPage;
-        products = sorted.slice(page * size, (page + 1) * size);
-        prefetchVisibleVariants(products);
-        return;
-      }
-    }
     if (sortOrder === 'stock' && tab === 'stock') {
       const size = Number(pageSize) || 20;
       const cacheKey = `${selectedStoreId}:${categoryId}:${search.trim()}:${includeDisabled ? 1 : 0}`;
@@ -865,9 +594,6 @@ export function createStockWorkspace({
         const fast = await searchProducts({ page: 0, pageSize: 50 });
         products = fast.items.slice().sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || '')).slice(0, size);
         totalProducts = fast.total;
-        if (products.length && !search.trim() && Number(categoryId) === 0) {
-          try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: products, total: totalProducts })); } catch {}
-        }
         prefetchVisibleVariants(products);
         const storeId = selectedStoreId, expectedKey = cacheKey, run = generation;
         void warmSortedStockCache(cacheKey, storeId, fast).then(done => {
@@ -896,16 +622,12 @@ export function createStockWorkspace({
     const res = await searchProducts();
     products = res.items;
     totalProducts = res.total;
-    if (res?.items?.length && page === 0 && !search.trim() && Number(categoryId) === 0 && tab === 'stock') {
-      try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: res.items, total: res.total })); } catch {}
-    }
     prefetchVisibleVariants(products);
   }
 
   function invalidateCatalogueCaches() {
     sortedStockCache.clear();
     cataloguePageCache.clear();
-    transferFullOriginCache.clear();
   }
 
   async function selectStore(nextId) {
@@ -945,32 +667,6 @@ export function createStockWorkspace({
     warmBarcodeIndex(selectedStoreId);
   }
 
-  function storeEntryScreenHtml() {
-    return `<section class="tpv-activation" aria-busy="${busy}">
-      <header class="tpv-entry-heading">
-        <div>
-          <span class="tpv-entry-eyebrow">GESTIÓN DE STOCK · ENTRADAS</span>
-          <h3>${busy ? 'Abriendo tienda…' : 'Elige la tienda de destino'}</h3>
-        </div>
-      </header>
-      <p class="small muted" style="margin:0 0 14px">Selecciona primero en qué tienda vas a introducir la mercancía. Así evitamos registrar stock en la tienda equivocada.</p>
-      <div class="tpv-entry-stores">${stores.map((s, idx) => `<article class="tpv-entry-store-card" data-store-tone="${idx % 2}">
-        <header>
-          <div>
-            <h4>${esc(s.name)}</h4>
-            <span class="tpv-entry-badge is-web">Web conectada</span>
-          </div>
-        </header>
-        <div class="tpv-entry-drawers">
-          <button type="button" class="btn primary tpv-entry-drawer-btn" data-stock-entry-store="${esc(s.id)}" ${busy ? 'disabled' : ''}>
-            <strong>Entrar en ${esc(s.name)}</strong>
-            <small>Registrar entradas de stock en esta tienda</small>
-          </button>
-        </div>
-      </article>`).join('')}</div>
-    </section>`;
-  }
-
   function storeSelectHtml(compact = false) {
     const idx = Math.max(0, stores.findIndex(s => s.id === selectedStoreId));
     return `<label class="tpv-stock-destination" data-store-tone="${idx % 2}">${compact ? '' : 'Tienda de destino'}<select data-stock-store aria-label="Tienda de destino" title="Tienda de destino">${stores.map(s =>
@@ -992,25 +688,18 @@ export function createStockWorkspace({
     });
   }
 
-  function catalogueOptionsHtml({ forTransfer = false } = {}) {
+  function catalogueControlsHtml() {
+    const selectedCategory = categories.find(c => c.id === categoryId);
+    const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     const view = `<label>Vista<select data-stock-view>${[['grid', 'Fotos'], ['compact', 'Compacta'], ['list', 'Lista']].map(([id, label]) => `<option value="${id}" ${id === catalogueView ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
-    const currentTransferSort = transfer.getOriginSort();
-    const sortCfg = forTransfer
-      ? `<label>Ordenar por<select data-transfer-origin-sort data-preserve-option-order>${[['', 'Alfabético (A–Z)'], ['missing_first', 'Sin semejante primero'], ['matched_first', 'En destino primero'], ['stock_desc', 'Primero con stock'], ['stock_asc', 'Sin stock primero'], ['newest', 'Último ingresado']].map(([id, label]) => `<option value="${id}" ${id === currentTransferSort ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
-      : `<label>Ordenar por<select data-stock-sort>${[['alpha', 'Alfabético (A-Z)'], ['stock', 'Primero con stock']].map(([id, label]) => `<option value="${id}" ${id === sortOrder ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
+    const sortCfg = `<label>Ordenar por<select data-stock-sort>${[['alpha', 'Alfabético (A-Z)'], ['stock', 'Primero con stock']].map(([id, label]) => `<option value="${id}" ${id === sortOrder ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
     const disabledCfg = `<label class="tpv-check" title="Reponer mercancía no activa estos artículos para la venta."><input type="checkbox" data-stock-disabled aria-describedby="stock-disabled-hint" ${includeDisabled ? 'checked' : ''} ${busy ? 'disabled' : ''}> Incluir artículos deshabilitados</label><span id="stock-disabled-hint" class="sr-only">Reponer mercancía no activa estos artículos para la venta.</span>`;
     const sp = readSoundPrefs();
     const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><div class="tpv-stock-sound-vol"><div class="tpv-stock-sound-vol-head"><span>Volumen</span><output data-stock-sound-vol-out>${sp.volume} %</output></div><input type="range" min="0" max="100" step="5" value="${sp.volume}" aria-label="Volumen del pitido" data-stock-sound-volume></div><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
-    return `<details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista, orden, deshabilitados y sonido">⚙</summary><div>${view}${sortCfg}${disabledCfg}${soundCfg}</div></details>`;
-  }
-
-  function catalogueControlsHtml({ forTransfer = false } = {}) {
-    const selectedCategory = categories.find(c => c.id === categoryId);
-    const parentCategory = categories.find(c => c.id === selectedCategory?.parentId);
     return `<div class="tpv-catalogue-controls tpv-controls-compact">
       <label class="tpv-inline-search"><span aria-hidden="true">⌕</span><input type="search" data-stock-search placeholder="Buscar o escanear EAN / ref." aria-label="Buscar o escanear artículo" value="${esc(search)}" autocomplete="off"></label>
       <label aria-label="Categoría"><select data-stock-category data-preserve-option-order aria-label="Categoría" ${categories.length && !busy ? '' : 'disabled'}><option value="0" data-cat-depth="0" data-cat-parent="0" data-cat-has-children="0" data-cat-name="Todas las categorías">Todas las categorías</option>${categories.map(c => `<option value="${c.id}" data-cat-depth="${c.depth || 0}" data-cat-parent="${c.parentId || 0}" data-cat-has-children="${c.hasChildren ? '1' : '0'}" data-cat-name="${esc(c.name)}" ${c.id === categoryId ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}</select></label>
-      ${catalogueOptionsHtml({ forTransfer })}
+      <details class="tpv-catalogue-options"><summary aria-label="Opciones del catálogo" title="Vista, orden, deshabilitados y sonido">⚙</summary><div>${view}${sortCfg}${disabledCfg}${soundCfg}</div></details>
       ${selectedCategory ? `<button type="button" class="btn secondary tpv-category-back" data-stock-parent-category="${parentCategory?.id || 0}" aria-label="← ${esc(parentCategory?.name || 'Todas las categorías')}" title="Volver a ${esc(parentCategory?.name || 'Todas las categorías')}">←</button>` : ''}
     </div>`;
   }
@@ -1174,7 +863,7 @@ export function createStockWorkspace({
     const noticeSlot = host.querySelector('.tpv-stock-header-notice');
     if (!panel) { render(); return; }
     if (includeHistory || typeof intake.rowsHtml !== 'function' || typeof intake.footerHtml !== 'function') {
-      panel.outerHTML = intake.html({ busy, error: failure });
+      panel.outerHTML = intake.html();
     } else {
       const escId = updatedProductId && typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
         ? CSS.escape(updatedProductId)
@@ -1193,7 +882,7 @@ export function createStockWorkspace({
           rowsBox.innerHTML = intake.rowsHtml();
           footerBox.innerHTML = intake.footerHtml();
         } else {
-          panel.outerHTML = intake.html({ busy, error: failure });
+          panel.outerHTML = intake.html();
         }
       }
     }
@@ -1208,7 +897,6 @@ export function createStockWorkspace({
 
   function render() {
     if (!host) return;
-    hideZoom();
     const searchInput = host.querySelector('[data-stock-search]');
     const focusState = searchInput && document.activeElement === searchInput;
     const searchSelStart = focusState ? searchInput.selectionStart : null;
@@ -1233,25 +921,18 @@ export function createStockWorkspace({
     } else if (!stores.length) {
       body = `<section class="tpv-activation" aria-busy="${busy}"><header class="tpv-entry-heading"><div><span class="tpv-entry-eyebrow">GESTIÓN DE STOCK</span><h3>${busy ? 'Cargando Stock…' : 'Stock'}</h3></div></header>${busy ? '<p class="tpv-entry-loading" role="status">Consultando tiendas y catálogo…</p>' : '<p class="note" role="status">No hay tiendas conectadas disponibles.</p>'}</section>`;
     } else if (tab === 'inventory') {
-      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, canCreate: canCreateProduct() && !!onNewProduct, gunMatches, optionsHtml: catalogueOptionsHtml() });
+      body = inventory.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct, canCreate: canCreateProduct() && !!onNewProduct, gunMatches });
     } else if (tab === 'manage') {
-      body = manage.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true), optionsHtml: catalogueOptionsHtml() });
+      body = manage.html(products, search, { storeSelectHtml: storeSelectHtml(true), categories, categoryId, pagerHtml: pagerHtml(true) });
     } else if (tab === 'transfer') {
-      const destId = transfer.getDestStoreId() || stores.find(s => s.id !== selectedStoreId)?.id || '';
-      if (destId) ensureTransferDestIndex(selectedStoreId, destId);
-      if (selectedStoreId) void loadTransferFullOrigin(`${selectedStoreId}:0:`, selectedStoreId).catch(() => null);
-      body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true), destMatchInfo: transferDestMatchInfo, serverPaged: !!(transfer.getDestFilter() || transfer.getOriginSort()), controlsHtml: catalogueControlsHtml({ forTransfer: true }), catalogueView });
-    } else if (tab === 'stock' && !storePicked) {
-      body = storeEntryScreenHtml();
+      body = transfer.html({ stores, originStoreId: selectedStoreId, products, search, categories, categoryId, pagerHtml: pagerHtml(true) });
     } else {
-      const activeStore = storeObj();
-      const storeIdx = Math.max(0, stores.findIndex(s => s.id === selectedStoreId));
       body = `<section class="card card-pad tpv-stock tpv-stock-screen tpv-stock-pane-${mobilePane}">
         <header class="tpv-screen-heading">
           <span>${storeIcon}</span>
-          <div><h3>Entrada · ${esc(activeStore?.name || 'Tienda')}</h3></div>
+          <div><h3>Entrada</h3></div>
           <div class="tpv-stock-header-notice">${status}</div>
-          <div class="tpv-stock-heading-actions"><span class="tpv-stock-destination" data-store-tone="${storeIdx % 2}" style="display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-weight:700">${esc(activeStore?.name || '')}</span><button type="button" class="btn secondary" data-stock-switch-store ${busy ? 'disabled' : ''}>Cambiar tienda</button>${canCreateProduct() && onNewProduct ? '<button type="button" class="btn primary tpv-stock-new-btn" data-stock-new-product title="Nuevo producto" aria-label="Nuevo producto">+ Nuevo</button>' : ''}</div>
+          <div class="tpv-stock-heading-actions">${storeSelectHtml()}${canCreateProduct() && onNewProduct ? '<button type="button" class="btn primary tpv-stock-new-btn" data-stock-new-product title="Nuevo producto" aria-label="Nuevo producto">+ Nuevo</button>' : ''}</div>
         </header>
         <div class="tpv-stock-switch" role="group" aria-label="Panel de entrada de mercancía">
           <button type="button" class="btn secondary" data-stock-pane="catalogue" aria-pressed="${mobilePane === 'catalogue'}">Productos</button>
@@ -1263,13 +944,13 @@ export function createStockWorkspace({
             <div class="tpv-product-list tpv-view-${catalogueView}">${products.map(catalogueCardHtml).join('') || '<p class="tpv-empty">No hay artículos con esa búsqueda.</p>'}</div>
             ${pagerHtml()}
           </section>
-          ${intake.html({ busy, error: failure })}
+          ${intake.html()}
         </div>
       </section>`;
     }
 
     host.innerHTML = `${nav}<div class="tpv-workarea" aria-busy="${busy}">${tab === 'stock' && stores.length ? '' : status}<div data-stock-body data-tpv-body>${body}</div></div>${variantsDialogHtml()}${infoDialogHtml()}`;
-    if (!lastWorkspaceHeight) sizeWorkspace();
+    sizeWorkspace();
     if (tab === 'inventory' && typeof requestAnimationFrame === 'function') {
       const dockTools = () => {
         const bar = host?.querySelector('.tpv-inventory-toolbar');
@@ -1447,6 +1128,7 @@ export function createStockWorkspace({
             search = '';
             page = 0;
             variantProduct = 0;
+            playStockErrorBeep();
             notice = `No existe ningún artículo con el código "${code}".`;
             render();
             if (!products.length) void reloadCatalogue().then(() => render()).catch(() => {});
@@ -1464,7 +1146,8 @@ export function createStockWorkspace({
     if (run === generation) host?.querySelector('[data-stock-search]')?.focus();
   }
 
-  async function onKeydown(event) {
+  function onKeydown(event) {
+    void prepareAudio();
     const isSearch = event.target.matches('[data-stock-search]');
     const isGun = event.target.matches('[data-stock-scan-gun]');
     if (event.key !== 'Enter' || (!isSearch && !isGun)) return;
@@ -1476,7 +1159,7 @@ export function createStockWorkspace({
     scanQueue.push(value);
     if (isSearch) search = '';
     event.target.value = '';
-    if (!busy && !scanning) await drainScans();
+    if (!scanning) return drainScans();
   }
 
   function onInput(event) {
@@ -1534,30 +1217,11 @@ export function createStockWorkspace({
     }
     if (t.matches('[data-mgr-mvt-query]')) {
       manage.setMovementQuery(t.value);
-      clearTimeout(searchTimer);
-      const rev = ++searchRevision;
-      searchTimer = setTimeout(() => { if (rev === searchRevision) render(); }, 150);
+      render();
       return;
     }
     if (t.matches('[data-transfer-qty]')) {
       transfer.setQuantity(t.dataset.transferQty, t.value);
-      const snap = transfer.snapshot();
-      const totalEl = host?.querySelector('.tpv-stock-total > span');
-      if (totalEl) totalEl.innerHTML = `<b>${snap.length}</b> artículos · <b>${snap.reduce((n, l) => n + (Number(l.quantity) || 0), 0)}</b> unidades`;
-      const row = snap.find(l => l.id === t.dataset.transferQty);
-      const decBtn = t.previousElementSibling;
-      if (decBtn && row) decBtn.disabled = Number(row.quantity) <= 1;
-      return;
-    }
-    if (t.matches('[data-transfer-manual-input]')) {
-      transfer.setManualQuery(t.value);
-      return;
-    }
-    if (t.matches('[data-transfer-dest-field]')) {
-      const lineId = t.dataset.transferLine;
-      transfer.setDestField(lineId, t.dataset.transferDestField, t.value);
-      const saveBtn = host?.querySelector(`[data-transfer-save-dest="${CSS?.escape ? CSS.escape(lineId) : lineId}"]`);
-      if (saveBtn) saveBtn.disabled = !transfer.hasDestChanges(transfer.snapshot().find(l => l.id === lineId));
       return;
     }
     if (intake.input(t)) return;
@@ -1607,16 +1271,6 @@ export function createStockWorkspace({
 
   async function onChange(event) {
     const t = event.target;
-    if (t.matches('[data-stock-confirm-store]')) {
-      intake.setConfirmStore?.(t.value);
-      if (failure) {
-        failure = '';
-        t.closest('dialog')?.querySelector('[role="alert"]')?.remove();
-        const noticeSlot = host?.querySelector('[data-stock-notice-slot]');
-        if (noticeSlot) noticeSlot.innerHTML = '';
-      }
-      return;
-    }
     if (t.matches('[data-stock-receipt-select-all]')) {
       intake.toggleAllReceipts?.(t.checked);
       renderIntakeOnly(null, { includeHistory: true });
@@ -1652,45 +1306,8 @@ export function createStockWorkspace({
     if (t.matches('[data-mgr-mvt-kind]')) { manage.setMovementFilter(t.value); render(); return; }
     if (t.matches('[data-transfer-dest]')) {
       transfer.setDestStore(t.value);
-      ensureTransferDestIndex(selectedStoreId, t.value);
-      if (transfer.getDestFilter() || transfer.getOriginSort()) {
-        page = 0;
-        void work(async () => {
-          await reloadCatalogue();
-          await transfer.recheckAll();
-        });
-        return;
-      }
       render();
       void transfer.recheckAll().then(render).catch(() => {});
-      return;
-    }
-    if (t.matches('[data-transfer-dest-filter]')) {
-      transfer.setDestFilter(t.value);
-      page = 0;
-      return work(() => reloadCatalogue());
-    }
-    if (t.matches('[data-transfer-origin-sort]')) {
-      transfer.setOriginSort(t.value);
-      page = 0;
-      return work(() => reloadCatalogue());
-    }
-    if (t.matches('[data-transfer-lines-sort]')) {
-      transfer.setLinesSort(t.value);
-      render();
-      return;
-    }
-    if (t.matches('[data-transfer-dest-field]')) {
-      const lineId = t.dataset.transferLine;
-      transfer.setDestField(lineId, t.dataset.transferDestField, t.value);
-      const line = transfer.snapshot().find(l => l.id === lineId);
-      if (line && transfer.hasDestChanges(line) && !line.syncBusy) {
-        return work(async () => {
-          await transfer.saveDestFields(lineId);
-          invalidateCatalogueCaches();
-          notice = 'Datos de destino sincronizados automáticamente con PrestaShop.';
-        });
-      }
       return;
     }
   }
@@ -1726,10 +1343,11 @@ export function createStockWorkspace({
       if (!v) return;
       if (tab === 'transfer') {
         btn.textContent = 'Añadido';
-        transfer.add(v);
-        void playStockBeep();
-        notice = 'Variante añadida a la transferencia.';
-        render();
+        await work(async () => {
+          await transfer.add(v);
+          void playStockBeep();
+          notice = 'Variante añadida a la transferencia.';
+        });
         return;
       }
       intake.add(v);
@@ -1777,68 +1395,21 @@ export function createStockWorkspace({
       const p = products.find(r => r.id === btn.dataset.transferPick);
       if (!p) return;
       if (p.chooseVariant) { openVariantsModal(p); return; }
-      transfer.add(p);
-      void playStockBeep();
-      notice = 'Artículo añadido a la transferencia.';
-      render();
-      return;
-    }
-    if (btn.dataset.stockQtyStep) {
-      intake.stepQuantity?.(btn.dataset.stockQtyId, btn.dataset.stockQtyStep, btn);
-      return;
-    }
-    if (btn.dataset.transferQtyStep) {
-      const lineId = btn.dataset.transferQtyLine;
-      const line = transfer.snapshot().find(l => l.id === lineId);
-      if (line) {
-        const next = Math.max(1, Math.min(10000, Number(line.quantity || 1) + Number(btn.dataset.transferQtyStep)));
-        transfer.setQuantity(lineId, next);
-        render();
-      }
-      return;
-    }
-    if (btn.dataset.transferRemove) { transfer.remove(btn.dataset.transferRemove); render(); return; }
-    if (btn.dataset.transferManualOpen) {
-      transfer.openManualSearch(btn.dataset.transferManualOpen);
-      render();
-      const input = host?.querySelector('[data-transfer-manual-input]');
-      if (input) input.focus();
-      return;
-    }
-    if (btn.hasAttribute('data-transfer-manual-close')) { transfer.closeManualSearch(); render(); return; }
-    if (btn.dataset.transferManualSearch) {
-      const input = host?.querySelector(`[data-transfer-manual-input="${btn.dataset.transferManualSearch}"]`);
-      return work(() => transfer.searchManual(input ? input.value : undefined));
-    }
-    if (btn.dataset.transferManualPick) {
-      transfer.selectManualMatch(btn.dataset.transferManualLine, btn.dataset.transferManualPick);
-      notice = 'Producto semejante vinculado en destino.';
-      render();
-      return;
-    }
-    if (btn.dataset.transferSaveDest) {
       return work(async () => {
-        await transfer.saveDestFields(btn.dataset.transferSaveDest);
-        invalidateCatalogueCaches();
-        notice = 'Datos de destino guardados y sincronizados.';
+        await transfer.add(p);
+        void playStockBeep();
+        notice = 'Artículo añadido a la transferencia.';
       });
     }
+    if (btn.dataset.transferRemove) { transfer.remove(btn.dataset.transferRemove); render(); return; }
     if (btn.hasAttribute('data-transfer-recheck')) return work(() => transfer.recheckAll());
     if (btn.dataset.transferCopy) {
       const line = transfer.snapshot().find(l => l.id === btn.dataset.transferCopy);
       if (!line || !onCopyProduct) return;
-      const destId = transfer.getDestStoreId();
       return work(() => onCopyProduct({
         storeId: selectedStoreId,
         productId: line.origin.productId,
-        targetStoreId: destId,
-        onAfterCopy: async () => {
-          transferDestLookupCache.delete(destId);
-          transferLinksCache.delete(selectedStoreId);
-          ensureTransferDestIndex(selectedStoreId, destId);
-          await transfer.recheckAll();
-          render();
-        }
+        targetStoreId: transfer.getDestStoreId()
       }));
     }
     if (btn.hasAttribute('data-transfer-execute')) {
@@ -1849,32 +1420,6 @@ export function createStockWorkspace({
         if (res?.originUpdates?.length) applyLocalStockUpdates(res.originUpdates);
         invalidateCatalogueCaches();
         notice = res?.summary || 'Transferencia completada.';
-      });
-    }
-    if (btn.dataset.stockEntryStore) {
-      const nextId = btn.dataset.stockEntryStore;
-      return work(async () => {
-        const changed = nextId !== selectedStoreId;
-        storePicked = true;
-        if (changed) {
-          await selectStore(nextId);
-        } else {
-          await Promise.all([
-            loadCategories(),
-            reloadCatalogue({ backgroundSort: true }),
-            intake.load()
-          ]);
-          warmBarcodeIndex(selectedStoreId);
-        }
-      });
-    }
-    if (btn.hasAttribute('data-stock-switch-store')) {
-      return work(async () => {
-        if (intake.hasDraft() && !await confirmAction('¿Descartar la entrada en curso y cambiar de tienda?')) return;
-        intake.reset();
-        storePicked = false;
-        notice = '';
-        failure = '';
       });
     }
     if (btn.hasAttribute('data-stock-close-receipt')) { intake.close(); render(); return; }
@@ -1907,9 +1452,7 @@ export function createStockWorkspace({
         } else if (tab === 'transfer') {
           await reloadCatalogue();
         } else {
-          if (storePicked && selectedStoreId) {
-            await Promise.all([intake.load(), reloadCatalogue()]);
-          }
+          await Promise.all([intake.load(), reloadCatalogue()]);
         }
       });
     }
@@ -1955,17 +1498,15 @@ export function createStockWorkspace({
         })();
       }
     });
-    if (btn.dataset.stockRun) {
-      return work(async () => {
-        const receipt = await intake.run(btn.dataset.stockRun);
-        const updates = (receipt?.lines || [])
-          .filter(l => l.status === 'verified' && Number.isFinite(Number(l.result?.after)))
-          .map(l => ({ id: `${l.productId}:${l.attributeId || 0}`, stock: Number(l.result.after) }));
-        applyLocalStockUpdates(updates);
-        void reloadCatalogue().catch(() => {});
-        notice = 'Entrada de mercancía verificada.';
-      });
-    }
+    if (btn.dataset.stockRun) return work(async () => {
+      const receipt = await intake.run(btn.dataset.stockRun);
+      const updates = (receipt?.lines || [])
+        .filter(l => l.status === 'verified' && Number.isFinite(Number(l.result?.after)))
+        .map(l => ({ id: `${l.productId}:${l.attributeId || 0}`, stock: Number(l.result.after) }));
+      applyLocalStockUpdates(updates);
+      void reloadCatalogue().catch(() => {});
+      notice = 'Entrada de mercancía verificada.';
+    });
     if (btn.dataset.stockRetryUncertain) return work(async () => {
       if (!await confirmAction('Se creará una entrada solo con las líneas pendientes de confirmar para aplicarlas en la tienda.')) return;
       const receipt = await intake.retryUncertain(btn.dataset.stockRetryUncertain);
@@ -2120,11 +1661,10 @@ export function createStockWorkspace({
     const card = event.target?.closest?.('.tpv-catalogue-card');
     const img = event.target?.closest?.('.tpv-inv-item img, .tpv-stock-line-item img')
       || (event.target?.closest?.('.tpv-catalogue-card .tpv-product') ? card?.querySelector?.('img') : null);
-    if (!img || !img.src || typeof document === 'undefined' || !document.body) { hideZoom(); return; }
+    if (!img || !img.src || typeof document === 'undefined' || !document.body) return;
     if (!zoomEl) {
       zoomEl = document.createElement('div');
       zoomEl.className = 'tpv-img-zoom-pop';
-      zoomEl.style.pointerEvents = 'none';
       zoomEl.innerHTML = '<img alt="" referrerpolicy="no-referrer">';
       document.body.append(zoomEl);
     }
@@ -2145,11 +1685,9 @@ export function createStockWorkspace({
     if (leaving && !leaving.contains?.(event.relatedTarget)) hideZoom();
   }
 
-  let lastWorkspaceHeight = '';
   function sizeWorkspace() {
     if (!host || typeof window === 'undefined' || typeof host.getBoundingClientRect !== 'function') return;
-    const next = Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px';
-    if (next !== lastWorkspaceHeight) { lastWorkspaceHeight = next; host.style.setProperty('--tpv-height', next); }
+    host.style.setProperty('--tpv-height', Math.max(360, window.innerHeight - Math.max(0, host.getBoundingClientRect().top) - 12) + 'px');
   }
 
   return {
@@ -2163,6 +1701,7 @@ export function createStockWorkspace({
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
         window.addEventListener('resize', sizeWorkspace);
       }
+      host.addEventListener('pointerdown', () => { void prepareAudio(); }, { passive: true });
       host.addEventListener('click', onClick);
       host.addEventListener('change', onChange);
       host.addEventListener('input', onInput);
@@ -2170,9 +1709,6 @@ export function createStockWorkspace({
       host.addEventListener('submit', onSubmit);
       host.addEventListener('pointerover', onPointerOver);
       host.addEventListener('pointerout', onPointerOut);
-      host.addEventListener('pointerleave', hideZoom);
-      host.addEventListener('pointerdown', hideZoom, true);
-      host.addEventListener('scroll', hideZoom, true);
       host.addEventListener('toggle', event => {
         if (event.target?.matches?.('.tpv-stock-history-details')) intake.setHistoryOpen?.(event.target.open);
       }, true);
@@ -2195,7 +1731,7 @@ export function createStockWorkspace({
               clearTimeout(searchTimer);
               searchRevision++;
               scanQueue.push(value);
-              if (!busy && !scanning) void drainScans();
+              if (!scanning) void drainScans();
             }
             return;
           }
@@ -2206,37 +1742,13 @@ export function createStockWorkspace({
           }
         }, scanAbort ? { signal: scanAbort.signal, capture: true } : { capture: true });
       }
-      storePicked = false;
-      let hydrated = false;
-      try {
-        const rawCtx = storage?.getItem?.('totus_stock_ctx_v1');
-        const parsedCtx = rawCtx ? JSON.parse(rawCtx) : null;
-        if (Array.isArray(parsedCtx?.stores) && parsedCtx.stores.length) {
-          stores = parsedCtx.stores;
-          if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) selectedStoreId = stores[0]?.id || '';
-          if (tab === 'stock' && !storePicked) {
-            hydrated = true;
-            render();
-          } else {
-            const rawP0 = selectedStoreId ? storage?.getItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`) : null;
-            const parsedP0 = rawP0 ? JSON.parse(rawP0) : null;
-            if (parsedP0 && Array.isArray(parsedP0.items) && parsedP0.items.length) {
-              products = parsedP0.items;
-              totalProducts = Number(parsedP0.total) || products.length;
-              hydrated = true;
-              render();
-            }
-          }
-        }
-      } catch {}
-      const syncInitial = async () => {
+      void work(async () => {
         const ctx = await callStock({ action: 'context' });
         stores = Array.isArray(ctx?.stores) ? ctx.stores : [];
-        try { storage?.setItem?.('totus_stock_ctx_v1', JSON.stringify({ at: Date.now(), stores })); } catch {}
         if (!selectedStoreId || !stores.some(s => s.id === selectedStoreId)) {
           selectedStoreId = stores[0]?.id || '';
         }
-        if (selectedStoreId && !(tab === 'stock' && !storePicked)) {
+        if (selectedStoreId) {
           if (tab === 'inventory') {
             const s = storeObj();
             if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
@@ -2247,14 +1759,10 @@ export function createStockWorkspace({
             tab === 'stock' ? intake.load() : Promise.resolve()
           ]);
         }
-      };
-      if (hydrated) void syncInitial().then(render).catch(() => {});
-      else void work(syncInitial);
+      });
     },
     dispose() {
       generation++;
-      storePicked = false;
-      lastWorkspaceHeight = '';
       clearTimeout(searchTimer);
       if (scanAbort) { scanAbort.abort(); scanAbort = null; }
       if (audioFeedback) { void audioFeedback.close?.().catch(() => {}); audioFeedback = null; }
