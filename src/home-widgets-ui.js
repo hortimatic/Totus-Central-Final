@@ -1,27 +1,27 @@
-import {fieldHelp,storeLogoHtml} from './components.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {productDisplayId} from './record-identifiers.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {inicio as renderHomeSources} from './pages/main.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {readPool} from './read-pool.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
+import {fieldHelp,storeLogoHtml} from './components.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {productDisplayId} from './record-identifiers.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {inicio as renderHomeSources} from './pages/main.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {readPool} from './read-pool.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {nextOpeningSummary} from './home-openings-view.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {state,getFilters} from './state.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {esc,money} from './utils.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {storeConnection} from './prestashop-readonly.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {productPhoto} from './productos-catalog.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {centralProductRecord} from './central-product-adapter.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {openQuickTaskModal} from './tasks-ui.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
-import {archiveAccepted} from './historical-acceptance.js?v=213abb047576f4c2d1c5db6cb7093a9cd8dfacef';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {nextOpeningSummary} from './home-openings-view.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {state,getFilters} from './state.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {esc,money} from './utils.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {storeConnection} from './prestashop-readonly.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {productPhoto} from './productos-catalog.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {centralProductRecord} from './central-product-adapter.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {openQuickTaskModal} from './tasks-ui.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
+import {archiveAccepted} from './historical-acceptance.js?v=7cb8ebe3dadf000a8c5e21cac9e31b1575500820';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -361,9 +361,9 @@ function psOrders(w,data){
  ];
  return `${periodControls(w)}<div class="home-order-toolbar home-orders-row2"><label class="home-order-search">Buscar <input type="search" data-home-filter="query" data-id="${esc(w.id)}" value="${esc(w.filters.query||'')}" placeholder="Ref., nombre o EAN" maxlength="80"></label><label>Estado <select data-home-filter="status" data-id="${esc(w.id)}"><option value="all">Todos</option><option value="valid" ${w.filters.status==='valid'?'selected':''}>Válidos</option><option value="invalid" ${w.filters.status==='invalid'?'selected':''}>No válidos</option></select></label><label>Pago <select data-home-filter="payment" data-id="${esc(w.id)}"><option value="all">Todos</option>${paymentOptions.map(p=>`<option value="${esc(p)}" ${w.filters.payment===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Ordenar <select data-home-filter="sort" data-id="${esc(w.id)}">${sortOptions.map(([val,lbl])=>`<option value="${val}" ${(w.filters.sort||'newest')===val?'selected':''}>${esc(lbl)}</option>`).join('')}</select></label><button type="button" data-home-command="fetch" data-id="${esc(w.id)}" class="btn secondary">Actualizar</button></div>
  ${errors.length?`<p class="home-error" role="alert">${esc(errors.join(' · '))}</p>`:''}${partial?'<p class="small muted">Consulta parcial o pendiente: el recuento no representa todas las ventas.</p>':''}
- <div class="home-orders-scroll" role="region" aria-label="Tabla de ventas de TotusTPV; desplazamiento horizontal y vertical" tabindex="0" data-home-orders-viewport="${esc(w.id)}"><table class="data-table home-orders-table" style="table-layout:fixed;width:100%"><colgroup>${activeCols.map(k=>`<col data-home-col="${esc(k)}" style="width:${((Number(colWidths[k])||defaultColW(k))/totalTableW*100).toFixed(2)}%">`).join('')}</colgroup><thead><tr>${activeCols.map(colHead).join('')}</tr></thead><tbody>${visible.map(row=>`<tr>${activeCols.map(key=>colCell(key,row)).join('')}</tr>`).join('')||`<tr><td colspan="${activeCols.length}">No hay pedidos para estos filtros.</td></tr>`}</tbody></table></div>
+ <div class="home-orders-box" data-home-orders-box="${esc(w.id)}"><div class="home-orders-scroll" role="region" aria-label="Tabla de ventas de TotusTPV; desplazamiento horizontal y vertical" tabindex="0" data-home-orders-viewport="${esc(w.id)}"><table class="data-table home-orders-table" style="table-layout:fixed;width:100%"><colgroup>${activeCols.map(k=>`<col data-home-col="${esc(k)}" style="width:${((Number(colWidths[k])||defaultColW(k))/totalTableW*100).toFixed(2)}%">`).join('')}</colgroup><thead><tr>${activeCols.map(colHead).join('')}</tr></thead><tbody>${visible.map(row=>`<tr>${activeCols.map(key=>colCell(key,row)).join('')}</tr>`).join('')||`<tr><td colspan="${activeCols.length}">No hay pedidos para estos filtros.</td></tr>`}</tbody></table></div><button type="button" class="home-orders-resizer" data-home-orders-resize="${esc(w.id)}" title="Arrastra para estirar la tabla hacia abajo o a los lados" aria-label="Estirar tabla">↘</button></div>
  <div class="home-orders-cards" role="list" aria-label="Pedidos en fichas adaptativas">${visible.map(compactOrderCard).join('')||'<p class="small muted">No hay pedidos para estos filtros.</p>'}</div>
- <div class="home-order-footer"><div class="home-order-footer-group"><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><div class="home-order-page-nav"><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''} aria-label="Página anterior">‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''} aria-label="Página siguiente">›</button></div></div><div class="home-order-footer-actions"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>`;
+ <div class="home-order-footer"><div class="home-order-footer-group"><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><div class="home-order-page-nav"><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''} aria-label="Página anterior">‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''} aria-label="Página siguiente">›</button></div></div><div class="home-order-footer-actions"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><label class="home-order-fit-label">Tabla <select data-home-order-fit="${esc(w.id)}" aria-label="Ajuste de tabla"><option value="auto">Ajustar al ancho</option><option value="scroll">Ancho cómodo (scroll)</option><option value="compact">Compacta</option><option value="reset">Restablecer tamaño</option></select></label><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>`;
 }
 const orderColumnLabels={order:'Pedido',reference:'Referencia',products:'Productos',customer:'Cliente',total:'Total',payment:'Pago',status:'Estado',date:'Fecha y hora',employee:'Atendido por',margin:'Margen €'};
 function selectedOrderColumns(w){const v=w.filters.columns;return Array.isArray(v)&&v.length>=2&&v.includes('order')?v:HOME_ORDER_COLUMNS.slice()}
@@ -396,18 +396,81 @@ function readOrderWidths(w){
  try{const saved=JSON.parse(localStorage.getItem(orderWidthKey(w))||'{}');for(const k of Object.keys(defaults))if(Number.isFinite(Number(saved[k]))&&Number(saved[k])>=65&&Number(saved[k])<=900)defaults[k]=Math.round(Number(saved[k]));}catch{}
  return defaults;
 }
-function configureOrderColumns(host,w){
- const visible=selectedOrderColumns(w),table=host.querySelector('.home-orders-table');
- if(!table)return;
- const widths=readOrderWidths(w);
+function orderBoxKey(w){return 'totus.home_orders_box.v1.'+w.id;}
+function readOrderBox(w){
+ try{
+  const raw=JSON.parse(localStorage.getItem(orderBoxKey(w))||'{}');
+  const fit=['auto','scroll','compact'].includes(raw?.fit)?raw.fit:'auto';
+  const heightPx=Number.isFinite(Number(raw?.heightPx))&&Number(raw.heightPx)>=180&&Number(raw.heightPx)<=1400?Math.round(Number(raw.heightPx)):null;
+  const widthPx=Number.isFinite(Number(raw?.widthPx))&&Number(raw.widthPx)>=360&&Number(raw.widthPx)<=2400?Math.round(Number(raw.widthPx)):null;
+  return {fit,heightPx,widthPx};
+ }catch{return {fit:'auto',heightPx:null,widthPx:null};}
+}
+function saveOrderBox(w,box){try{localStorage.setItem(orderBoxKey(w),JSON.stringify(box));}catch{}}
+function applyOrderBox(host,w){
+ const scroll=host.querySelector('.home-orders-scroll'),table=host.querySelector('.home-orders-table'),fitSel=host.querySelector('[data-home-order-fit]');
+ if(!scroll||!table)return;
+ const visible=selectedOrderColumns(w),widths=readOrderWidths(w),box=readOrderBox(w);
  const total=visible.reduce((sum,key)=>sum+widths[key],0)||1;
+ host.dataset.homeOrderFit=box.fit;
+ if(fitSel)fitSel.value=box.fit;
+ if(box.heightPx){scroll.style.setProperty('max-height',box.heightPx+'px','important');scroll.style.setProperty('height',box.heightPx+'px','important');}
+ else{scroll.style.removeProperty('max-height');scroll.style.removeProperty('height');}
  table.style.removeProperty('--home-orders-width');
- table.style.width='100%';
- table.querySelector('colgroup')?.remove();
- const group=document.createElement('colgroup');
- for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=((widths[key]/total)*100).toFixed(2)+'%';group.append(col);}
- table.prepend(group);
- // prestashopOrdersTable ya pinta <thead> y <tbody> en el orden exacto de selectedOrderColumns(w); no volver a permutar celdas aquí.
+ if(box.fit==='scroll'){
+  const wPx=Math.max(total,box.widthPx||total);
+  table.style.setProperty('width',wPx+'px','important');
+  table.querySelector('colgroup')?.remove();
+  const group=document.createElement('colgroup');
+  for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=widths[key]+'px';group.append(col);}
+  table.prepend(group);
+ }else{
+  if(box.widthPx){table.style.setProperty('width',box.widthPx+'px','important');}
+  else{table.style.setProperty('width','100%','important');}
+  table.querySelector('colgroup')?.remove();
+  const group=document.createElement('colgroup');
+  for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=((widths[key]/total)*100).toFixed(2)+'%';group.append(col);}
+  table.prepend(group);
+ }
+}
+function configureOrderColumns(host,w){
+ applyOrderBox(host,w);
+ const fitSel=host.querySelector('[data-home-order-fit]');
+ if(fitSel&&!fitSel.dataset.bound){
+  fitSel.dataset.bound='1';
+  fitSel.onchange=()=>{
+   const v=fitSel.value;
+   if(v==='reset'){saveOrderBox(w,{fit:'auto',heightPx:null,widthPx:null});applyOrderBox(host,w);return;}
+   const prev=readOrderBox(w);
+   saveOrderBox(w,{...prev,fit:v,widthPx:v==='auto'?null:prev.widthPx});
+   applyOrderBox(host,w);
+  };
+ }
+ const grip=host.querySelector('[data-home-orders-resize]');
+ if(grip&&!grip.dataset.bound){
+  grip.dataset.bound='1';
+  grip.onpointerdown=ev=>{
+   const scroll=host.querySelector('.home-orders-scroll'),table=host.querySelector('.home-orders-table');
+   if(!scroll||!table)return;
+   ev.preventDefault();ev.stopPropagation();
+   const startX=ev.clientX,startY=ev.clientY,startH=scroll.getBoundingClientRect().height,startW=table.getBoundingClientRect().width;
+   const onMove=m=>{
+    const nextH=Math.max(180,Math.min(1400,Math.round(startH+(m.clientY-startY))));
+    const nextW=Math.max(360,Math.min(2400,Math.round(startW+(m.clientX-startX))));
+    scroll.style.setProperty('max-height',nextH+'px','important');
+    scroll.style.setProperty('height',nextH+'px','important');
+    table.style.setProperty('width',nextW+'px','important');
+   };
+   const onUp=()=>{
+    window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);
+    const nextH=Math.round(scroll.getBoundingClientRect().height),nextW=Math.round(table.getBoundingClientRect().width);
+    const prev=readOrderBox(w);
+    saveOrderBox(w,{...prev,heightPx:nextH,widthPx:nextW});
+    applyOrderBox(host,w);
+   };
+   window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
+  };
+ }
 }
 export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=()=>{},onOpenProduct=null,onOpenTasks=()=>{},onOpenExpense=()=>{},onOpenCash=()=>{},confirm=async message=>window.confirm(message)}){
  const confirmDiscard=()=>confirm('Hay cambios del Inicio sin guardar. ¿Descartarlos?');
