@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=824230e6a9dec7fde7748b93b4a4cd5203435fda';
+import {websiteKey} from './website-registry.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
 // Public routes are Spanish paths. Internal permission/database IDs stay stable.
 export const MODULE_PATHS={totustpv:'tpv',stock:'stock',inicio:'inicio',ventas:'ventas',productos:'productos',clientes:'clientes',proveedores:'proveedores',marcas:'marcas',cajas:'cajas',gastos:'gastos',facturacion:'facturacion',documentos:'documentos',fiscalidad:'fiscalidad',informes:'informes',tareas:'tareas',equipo:'chat',administracion:'administracion',configuracion:'configuracion',automatizaciones:'automatizaciones',apis:'apis',zona_ia:'zona-ia',cotejos:'cotejos'};
 const moduleId=value=>Object.entries(MODULE_PATHS).find(([,path])=>path===value)?.[0]||value;

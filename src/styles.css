@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=824230e6a9dec7fde7748b93b4a4cd5203435fda');
-@import url('./totustpv/central-cash.css?v=824230e6a9dec7fde7748b93b4a4cd5203435fda');
+@import url('./totustpv/billing.css?v=76aacb7d214c7081410d8f89aab956bbbbbc3057');
+@import url('./totustpv/central-cash.css?v=76aacb7d214c7081410d8f89aab956bbbbbc3057');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -1049,4 +1049,13 @@ td .inline-actions,
 .ps-state-editor{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:8px}
 .ps-state-editor label{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:220px;flex:1 1 240px}
 .ps-state-editor .ps-daily-toggle{flex-direction:row;align-items:center;gap:6px;min-width:auto;flex:0 0 auto;padding-bottom:6px}
+
+/* Ventanas emergentes flotantes: sin fondo gris bloqueante, arrastrables y redimensionables */
+.modal-backdrop{background:transparent!important;backdrop-filter:none!important;pointer-events:none!important}
+.modal-backdrop>.modal{pointer-events:auto;position:relative;box-shadow:0 22px 60px rgba(15,23,42,.24),0 0 0 1px color-mix(in srgb,var(--accent,#2367d1) 24%,var(--line,#dbe4f0))}
+dialog::backdrop{background:transparent!important;backdrop-filter:none!important}
+.tc-float-head{cursor:grab;user-select:none;touch-action:none}
+.tc-float-head:active{cursor:grabbing}
+.tc-float-resize{position:absolute;right:4px;bottom:4px;z-index:5;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted,#64748b);cursor:nwse-resize;font-size:13px;line-height:1;display:grid;place-items:center;touch-action:none}
+.tc-float-resize:hover{color:var(--accent,#2367d1);background:color-mix(in srgb,var(--accent,#2367d1) 10%,transparent)}
 
