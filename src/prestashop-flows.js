@@ -1,5 +1,5 @@
-import {WEBSITE_CHOICES} from './website-registry.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {PRESTASHOP_QUERY_RECIPES} from './prestashop-queries.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
+import {WEBSITE_CHOICES} from './website-registry.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {PRESTASHOP_QUERY_RECIPES} from './prestashop-queries.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
 const date=s=>/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;
 export function validatePrestashopFlow(raw,stores=WEBSITE_CHOICES){
  const flow={id:String(raw.id||''),name:String(raw.name||'').trim(),store:raw.store,recipe:raw.recipe,period:raw.period,start:raw.start||'00:00',end:raw.end||'23:59'};

@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import { createStockManagePanel } from './stock-manage-panel.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {tablePagination} from './table-pagination.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import { moneyCents } from './utils.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import { createStockManagePanel } from './stock-manage-panel.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {tablePagination} from './table-pagination.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import { moneyCents } from './utils.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -2218,6 +2218,14 @@ export function createStockWorkspace({
       host.addEventListener('pointerleave', hideZoom);
       host.addEventListener('pointerdown', hideZoom, true);
       host.addEventListener('scroll', hideZoom, true);
+      host.addEventListener('error', event => {
+        const img = event.target;
+        if (img?.tagName !== 'IMG' || !img.closest?.('.tpv-product')) return;
+        const box = host.ownerDocument.createElement('div');
+        box.className = 'tpv-product-placeholder';
+        box.innerHTML = productIcon;
+        img.replaceWith(box);
+      }, true);
       host.addEventListener('toggle', event => {
         if (event.target?.matches?.('.tpv-stock-history-details')) intake.setHistoryOpen?.(event.target.open);
       }, true);

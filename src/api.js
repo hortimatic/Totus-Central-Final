@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {moduleReads} from './module-navigation.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {readProfileDirectory} from './profile-directory.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {documentMimeType} from './file-utils.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {state} from './state.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {timedStartup} from './startup-timing.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {setRolePermissions,canUser} from './permissions.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
+import {readAccountDocumentPage} from './account-document-page.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {moduleReads} from './module-navigation.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {readProfileDirectory} from './profile-directory.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {documentMimeType} from './file-utils.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {state} from './state.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {timedStartup} from './startup-timing.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {setRolePermissions,canUser} from './permissions.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
 export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -79,6 +79,10 @@ export async function rpc(name,args={}){
  for(let attempt=0;;attempt++){
   try{
    r=await sb.rpc(name,args);
+   if(r?.error&&attempt===0&&/permission denied for function|jwt expired/i.test(String(r.error.message||''))){
+    const ref=await sb.auth.refreshSession().catch(()=>null);
+    if(ref?.data?.session)continue;
+   }
    if(r?.error&&isRead&&attempt<2&&/failed to fetch|networkerror|load failed|fetch failed/i.test(String(r.error.message||''))){
     await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
     continue;

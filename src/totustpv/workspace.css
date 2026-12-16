@@ -537,3 +537,5 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
 }
 .totus-tpv .tpv-catalogue-controls .field{min-width:0;max-width:100%}
 .totus-tpv .tpv-catalogue-controls select{min-width:0;max-width:100%;width:100%}
+.totus-tpv .tpv-view-compact .tpv-product-placeholder{width:44px;height:44px;display:grid;place-items:center;flex-shrink:0}
+.totus-stock-module .tpv-catalogue-controls select{min-width:140px}
