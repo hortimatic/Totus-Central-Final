@@ -1,5 +1,5 @@
-@import url("./table-view-profiles.css?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327");
-@import url("./product-create-modal.css?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327");
+@import url("./table-view-profiles.css?v=9e666cb5b6c0b86f2bd9c943126522cc6a5a216b");
+@import url("./product-create-modal.css?v=9e666cb5b6c0b86f2bd9c943126522cc6a5a216b");
 /* Products V4: compact workspace hierarchy from the original Stitch delivery.
    Global appearance controls apply to the outer workspace; inner groups use dividers. */
 #productosRoot .prd-direct-save{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:var(--r,7px);background:var(--panel,#fff)}

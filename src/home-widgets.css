@@ -1831,8 +1831,8 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
  border-top:3px solid var(--widget-accent)!important;
 }
 #content .dashboard-page .home-widget-frame[data-widget-custom-accent="1"]>.home-widget-header{
- background:linear-gradient(180deg,color-mix(in srgb,var(--widget-accent) 16%,var(--panel,#fff)),color-mix(in srgb,var(--widget-accent) 5%,var(--panel,#fff)))!important;
- border-bottom-color:color-mix(in srgb,var(--widget-accent) 28%,var(--line,#e2e8f0))!important;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--widget-accent) 22%,var(--panel,#fff)),color-mix(in srgb,var(--widget-accent) 10%,var(--panel,#fff)))!important;
+ border-bottom-color:color-mix(in srgb,var(--widget-accent) 32%,var(--line,#e2e8f0))!important;
 }
 #content .dashboard-page .home-widget-frame[data-widget-custom-surface="1"]{
  background:linear-gradient(170deg,color-mix(in srgb,var(--widget-surface) 24%,var(--panel,#fff)),color-mix(in srgb,var(--widget-surface) 12%,var(--panel,#fff)))!important;
@@ -1878,7 +1878,7 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
  #content .dashboard-page .home-activity-filters .home-period-dates>button{flex:0 0 auto!important;white-space:nowrap!important;height:34px!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
 }
 #content .dashboard-page .home-widget-frame[data-widget-custom-gradient="1"]{background:var(--widget-surface)!important}
-#content .dashboard-page .home-widget-frame[data-widget-custom-gradient="1"]>.home-widget-header{background:transparent!important}
+#content .dashboard-page .home-widget-frame[data-widget-custom-gradient="1"]:not([data-widget-custom-accent="1"])>.home-widget-header{background:transparent!important}
 .home-gradient-custom{gap:4px}
 .home-gradient-custom input[type="color"]{width:20px;height:20px;padding:0;border:0;background:transparent;cursor:pointer}
 .home-editor-modal .modal-head,.home-editor-modal .home-library-heading{background:linear-gradient(135deg,color-mix(in srgb,var(--accent,#2367d1) 12%,var(--panel,#fff)),color-mix(in srgb,#06b6d4 8%,var(--panel,#fff)));border-bottom:1px solid color-mix(in srgb,var(--accent,#2367d1) 20%,var(--line,#dbe3ee))}
