@@ -1,4 +1,4 @@
-import {esc} from './utils.js?v=4d49ac45416963bbc584eb28831e7b496eb491ab';
+import {esc} from './utils.js?v=68af14116f6dff68135b292532852f1b9901ca81';
 
 export function tablePagination({label,classes='',controls='',position='',previous,next,compact=false}){
  const button=(name,arrow,{attributes,disabled,ariaLabel=name})=>

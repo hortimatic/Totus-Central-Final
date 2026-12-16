@@ -2,9 +2,9 @@
  * Quote and attributed inventory evidence are separate verified server adapters.
  * A raw quantity difference alone cannot attribute a concurrent stock movement.
  */
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=4d49ac45416963bbc584eb28831e7b496eb491ab';
-import {createNativeCartPreflight} from './cart-preflight.js?v=4d49ac45416963bbc584eb28831e7b496eb491ab';
-import {paymentSummary} from '../model.js?v=4d49ac45416963bbc584eb28831e7b496eb491ab';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=68af14116f6dff68135b292532852f1b9901ca81';
+import {createNativeCartPreflight} from './cart-preflight.js?v=68af14116f6dff68135b292532852f1b9901ca81';
+import {paymentSummary} from '../model.js?v=68af14116f6dff68135b292532852f1b9901ca81';
 const requireValue=(condition,code)=>{if(!condition)throw new Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const nativeId=value=>/^[1-9][0-9]*$/.test(String(value))&&positive(Number(value))?Number(value):null;
