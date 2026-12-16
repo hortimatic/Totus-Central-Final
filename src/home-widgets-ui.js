@@ -1,27 +1,37 @@
-import {fieldHelp,storeLogoHtml} from './components.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {productDisplayId} from './record-identifiers.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {inicio as renderHomeSources} from './pages/main.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {readPool} from './read-pool.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
+import {fieldHelp} from './components.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {productDisplayId} from './record-identifiers.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {inicio as renderHomeSources} from './pages/main.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {readPool} from './read-pool.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {nextOpeningSummary} from './home-openings-view.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {state,getFilters} from './state.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {esc,money} from './utils.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {storeConnection} from './prestashop-readonly.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {productPhoto} from './productos-catalog.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {centralProductRecord} from './central-product-adapter.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {openQuickTaskModal} from './tasks-ui.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {archiveAccepted} from './historical-acceptance.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {nextOpeningSummary} from './home-openings-view.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {state,getFilters} from './state.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {esc,money} from './utils.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
+function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
+ const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
+ const raw=String(name).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const url=(storeOrName&&typeof storeOrName==='object'&&typeof storeOrName.logo_url==='string'&&storeOrName.logo_url)||
+  (raw.includes('hortimatic')?assetUrl('assets/branding/hortimatic.png'):raw.includes('newoldsmok')?assetUrl('assets/branding/newoldsmok.png'):'');
+ const label=suffix?`${name} · ${suffix}`:name;
+ if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
+ return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
+}
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {storeConnection} from './prestashop-readonly.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {productPhoto} from './productos-catalog.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {centralProductRecord} from './central-product-adapter.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {openQuickTaskModal} from './tasks-ui.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {archiveAccepted} from './historical-acceptance.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -53,7 +63,7 @@ function periodControls(w){
  if(w.type==='home.activity'){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
   const nav='<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>';
-  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div></div>';
+  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div></div>';
  }
  const buttons=[['day','Día'],['week','Semana'],['month','Mes'],['custom','Personalizado']].map(([key,name])=>'<button type="button" data-home-command="period-'+key+'" data-id="'+esc(w.id)+'" aria-pressed="'+(key===period?'true':'false')+'">'+name+'</button>').join('');
  const metricPicker=w.type==='prestashop.summary'?'<label>Mostrar en la gráfica <select data-home-filter="chartMetric" data-id="'+esc(w.id)+'" aria-label="Métrica de la gráfica" title="Cambia las barras entre número de pedidos válidos e importe vendido por hora o día. No cambia las cifras del resumen."><option value="orders" '+(w.filters.chartMetric!=='sales'?'selected':'')+'>Número de pedidos</option><option value="sales" '+(w.filters.chartMetric==='sales'?'selected':'')+'>Importe vendido (€)</option></select></label>':w.type==='prestashop.top'?'<label>Vista <select data-home-filter="productView" data-id="'+esc(w.id)+'"><option value="table" '+(w.filters.productView!=='bars'?'selected':'')+'>Tabla</option><option value="bars" '+(w.filters.productView==='bars'?'selected':'')+'>Barras</option></select></label>':'';
@@ -64,7 +74,7 @@ function periodControls(w){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
   return '<div class="home-period-controls home-orders-row1" role="group" aria-label="Periodo y tienda de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
    '<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>'+
-   '<div class="home-period-dates">'+picker+'</div></div>';
+   '<div class="home-period-dates">'+picker+storePicker+'</div></div>';
  }
  return '<div class="home-period-controls" role="group" aria-label="Periodo de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
  (period!=='custom'?'<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(dates.from)+' — '+esc(dates.to)+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>':'')+
@@ -361,9 +371,9 @@ function psOrders(w,data){
  ];
  return `${periodControls(w)}<div class="home-order-toolbar home-orders-row2"><label class="home-order-search">Buscar <input type="search" data-home-filter="query" data-id="${esc(w.id)}" value="${esc(w.filters.query||'')}" placeholder="Ref., nombre o EAN" maxlength="80"></label><label>Estado <select data-home-filter="status" data-id="${esc(w.id)}"><option value="all">Todos</option><option value="valid" ${w.filters.status==='valid'?'selected':''}>Válidos</option><option value="invalid" ${w.filters.status==='invalid'?'selected':''}>No válidos</option></select></label><label>Pago <select data-home-filter="payment" data-id="${esc(w.id)}"><option value="all">Todos</option>${paymentOptions.map(p=>`<option value="${esc(p)}" ${w.filters.payment===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Ordenar <select data-home-filter="sort" data-id="${esc(w.id)}">${sortOptions.map(([val,lbl])=>`<option value="${val}" ${(w.filters.sort||'newest')===val?'selected':''}>${esc(lbl)}</option>`).join('')}</select></label><button type="button" data-home-command="fetch" data-id="${esc(w.id)}" class="btn secondary">Actualizar</button></div>
  ${errors.length?`<p class="home-error" role="alert">${esc(errors.join(' · '))}</p>`:''}${partial?'<p class="small muted">Consulta parcial o pendiente: el recuento no representa todas las ventas.</p>':''}
- <div class="home-orders-box" data-home-orders-box="${esc(w.id)}"><div class="home-orders-scroll" role="region" aria-label="Tabla de ventas de TotusTPV; desplazamiento horizontal y vertical" tabindex="0" data-home-orders-viewport="${esc(w.id)}"><table class="data-table home-orders-table" style="table-layout:fixed;width:100%"><colgroup>${activeCols.map(k=>`<col data-home-col="${esc(k)}" style="width:${((Number(colWidths[k])||defaultColW(k))/totalTableW*100).toFixed(2)}%">`).join('')}</colgroup><thead><tr>${activeCols.map(colHead).join('')}</tr></thead><tbody>${visible.map(row=>`<tr>${activeCols.map(key=>colCell(key,row)).join('')}</tr>`).join('')||`<tr><td colspan="${activeCols.length}">No hay pedidos para estos filtros.</td></tr>`}</tbody></table></div><button type="button" class="home-orders-resizer" data-home-orders-resize="${esc(w.id)}" title="Arrastra para estirar la tabla hacia abajo o a los lados" aria-label="Estirar tabla">↘</button></div>
+ <div class="home-orders-scroll" role="region" aria-label="Tabla de ventas de TotusTPV; desplazamiento horizontal y vertical" tabindex="0" data-home-orders-viewport="${esc(w.id)}"><table class="data-table home-orders-table" style="table-layout:fixed;width:max(100%,${totalTableW}px)"><colgroup>${activeCols.map(k=>`<col data-home-col="${esc(k)}" style="width:${Number(colWidths[k])||defaultColW(k)}px">`).join('')}</colgroup><thead><tr>${activeCols.map(colHead).join('')}</tr></thead><tbody>${visible.map(row=>`<tr>${activeCols.map(key=>colCell(key,row)).join('')}</tr>`).join('')||`<tr><td colspan="${activeCols.length}">No hay pedidos para estos filtros.</td></tr>`}</tbody></table></div>
  <div class="home-orders-cards" role="list" aria-label="Pedidos en fichas adaptativas">${visible.map(compactOrderCard).join('')||'<p class="small muted">No hay pedidos para estos filtros.</p>'}</div>
- <div class="home-order-footer"><div class="home-order-footer-group"><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><div class="home-order-page-nav"><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''} aria-label="Página anterior">‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''} aria-label="Página siguiente">›</button></div></div><div class="home-order-footer-actions"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><label class="home-order-fit-label">Tabla <select data-home-order-fit="${esc(w.id)}" aria-label="Ajuste de tabla"><option value="auto">Ajustar al ancho</option><option value="scroll">Ancho cómodo (scroll)</option><option value="compact">Compacta</option><option value="reset">Restablecer tamaño</option></select></label><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>`;
+ <div class="home-order-footer"><div class="home-order-footer-group"><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><div class="home-order-page-nav"><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''} aria-label="Página anterior">‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''} aria-label="Página siguiente">›</button></div></div><div class="home-order-footer-actions"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>`;
 }
 const orderColumnLabels={order:'Pedido',reference:'Referencia',products:'Productos',customer:'Cliente',total:'Total',payment:'Pago',status:'Estado',date:'Fecha y hora',employee:'Atendido por',margin:'Margen €'};
 function selectedOrderColumns(w){const v=w.filters.columns;return Array.isArray(v)&&v.length>=2&&v.includes('order')?v:HOME_ORDER_COLUMNS.slice()}
@@ -392,85 +402,20 @@ function prestashopInspector(w,columnQuery=''){
 }
 function orderWidthKey(w){return 'totus.home-orders.widths.v1:'+(state.user?.id||'anon')+':'+w.id;}
 function readOrderWidths(w){
- const defaults={order:105,reference:140,products:260,customer:145,total:105,payment:125,status:100,date:140,employee:155,margin:135};
+ const defaults={order:122,reference:145,products:300,customer:150,total:100,payment:130,status:100,date:155,employee:170,margin:115};
  try{const saved=JSON.parse(localStorage.getItem(orderWidthKey(w))||'{}');for(const k of Object.keys(defaults))if(Number.isFinite(Number(saved[k]))&&Number(saved[k])>=65&&Number(saved[k])<=900)defaults[k]=Math.round(Number(saved[k]));}catch{}
  return defaults;
 }
-function orderBoxKey(w){return 'totus.home_orders_box.v1.'+w.id;}
-function readOrderBox(w){
- try{
-  const raw=JSON.parse(localStorage.getItem(orderBoxKey(w))||'{}');
-  const fit=['auto','scroll','compact'].includes(raw?.fit)?raw.fit:'auto';
-  const heightPx=Number.isFinite(Number(raw?.heightPx))&&Number(raw.heightPx)>=180&&Number(raw.heightPx)<=1400?Math.round(Number(raw.heightPx)):null;
-  const widthPx=Number.isFinite(Number(raw?.widthPx))&&Number(raw.widthPx)>=360&&Number(raw.widthPx)<=2400?Math.round(Number(raw.widthPx)):null;
-  return {fit,heightPx,widthPx};
- }catch{return {fit:'auto',heightPx:null,widthPx:null};}
-}
-function saveOrderBox(w,box){try{localStorage.setItem(orderBoxKey(w),JSON.stringify(box));}catch{}}
-function applyOrderBox(host,w){
- const scroll=host.querySelector('.home-orders-scroll'),table=host.querySelector('.home-orders-table'),fitSel=host.querySelector('[data-home-order-fit]');
- if(!scroll||!table)return;
- const visible=selectedOrderColumns(w),widths=readOrderWidths(w),box=readOrderBox(w);
- const total=visible.reduce((sum,key)=>sum+widths[key],0)||1;
- host.dataset.homeOrderFit=box.fit;
- if(fitSel)fitSel.value=box.fit;
- if(box.heightPx){scroll.style.setProperty('max-height',box.heightPx+'px','important');scroll.style.setProperty('height',box.heightPx+'px','important');}
- else{scroll.style.removeProperty('max-height');scroll.style.removeProperty('height');}
- table.style.removeProperty('--home-orders-width');
- if(box.fit==='scroll'){
-  const wPx=Math.max(total,box.widthPx||total);
-  table.style.setProperty('width',wPx+'px','important');
-  table.querySelector('colgroup')?.remove();
-  const group=document.createElement('colgroup');
-  for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=widths[key]+'px';group.append(col);}
-  table.prepend(group);
- }else{
-  if(box.widthPx){table.style.setProperty('width',box.widthPx+'px','important');}
-  else{table.style.setProperty('width','100%','important');}
-  table.querySelector('colgroup')?.remove();
-  const group=document.createElement('colgroup');
-  for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=((widths[key]/total)*100).toFixed(2)+'%';group.append(col);}
-  table.prepend(group);
- }
-}
 function configureOrderColumns(host,w){
- applyOrderBox(host,w);
- const fitSel=host.querySelector('[data-home-order-fit]');
- if(fitSel&&!fitSel.dataset.bound){
-  fitSel.dataset.bound='1';
-  fitSel.onchange=()=>{
-   const v=fitSel.value;
-   if(v==='reset'){saveOrderBox(w,{fit:'auto',heightPx:null,widthPx:null});applyOrderBox(host,w);return;}
-   const prev=readOrderBox(w);
-   saveOrderBox(w,{...prev,fit:v,widthPx:v==='auto'?null:prev.widthPx});
-   applyOrderBox(host,w);
-  };
- }
- const grip=host.querySelector('[data-home-orders-resize]');
- if(grip&&!grip.dataset.bound){
-  grip.dataset.bound='1';
-  grip.onpointerdown=ev=>{
-   const scroll=host.querySelector('.home-orders-scroll'),table=host.querySelector('.home-orders-table');
-   if(!scroll||!table)return;
-   ev.preventDefault();ev.stopPropagation();
-   const startX=ev.clientX,startY=ev.clientY,startH=scroll.getBoundingClientRect().height,startW=table.getBoundingClientRect().width;
-   const onMove=m=>{
-    const nextH=Math.max(180,Math.min(1400,Math.round(startH+(m.clientY-startY))));
-    const nextW=Math.max(360,Math.min(2400,Math.round(startW+(m.clientX-startX))));
-    scroll.style.setProperty('max-height',nextH+'px','important');
-    scroll.style.setProperty('height',nextH+'px','important');
-    table.style.setProperty('width',nextW+'px','important');
-   };
-   const onUp=()=>{
-    window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',onUp);
-    const nextH=Math.round(scroll.getBoundingClientRect().height),nextW=Math.round(table.getBoundingClientRect().width);
-    const prev=readOrderBox(w);
-    saveOrderBox(w,{...prev,heightPx:nextH,widthPx:nextW});
-    applyOrderBox(host,w);
-   };
-   window.addEventListener('pointermove',onMove);window.addEventListener('pointerup',onUp);
-  };
- }
+ const visible=selectedOrderColumns(w),table=host.querySelector('.home-orders-table');
+ if(!table)return;
+ const widths=readOrderWidths(w);
+ table.style.setProperty('--home-orders-width',visible.reduce((sum,key)=>sum+widths[key],0)+'px');
+ table.querySelector('colgroup')?.remove();
+ const group=document.createElement('colgroup');
+ for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=widths[key]+'px';group.append(col);}
+ table.prepend(group);
+ // prestashopOrdersTable ya pinta <thead> y <tbody> en el orden exacto de selectedOrderColumns(w); no volver a permutar celdas aquí.
 }
 export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=()=>{},onOpenProduct=null,onOpenTasks=()=>{},onOpenExpense=()=>{},onOpenCash=()=>{},confirm=async message=>window.confirm(message)}){
  const confirmDiscard=()=>confirm('Hay cambios del Inicio sin guardar. ¿Descartarlos?');
@@ -491,7 +436,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  const find=id=>model?.widgets.find(w=>w.id===id);
  const hasLayoutChanges=()=>!!model&&!!original&&(JSON.stringify(model.widgets)!==JSON.stringify(original.widgets)||JSON.stringify(model.settings)!==JSON.stringify(original.settings));const changed=()=>edit&&hasLayoutChanges();
  function queryApplied(){if(!edit&&original)for(const current of model.widgets){const old=original.widgets.find(w=>w.id===current.id);if(old){old.scope=structuredClone(current.scope);old.filters=structuredClone(current.filters);}}}
- const clones=new Map(),scopedSources=new Map();
+ const clones=new Map(),scopedSources=new Map(),lastWidgetHtml=new Map();
  function sourcesForStore(id){
   if(!scopedSources.has(id)){
    const data=Object.fromEntries(Object.entries(state.data).map(([key,value])=>[key,Array.isArray(value)?value.filter(row=>!Object.hasOwn(row,'store_id')||row.store_id===id):value]));
@@ -532,9 +477,6 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  ];
  const WIDGET_MOTION_LABELS=[
   ['none','Sin animación'],['float','Flotar suave'],['bounce','Rebote alegre'],['wiggle','Saludo'],['pulse','Latido']
- ];
- const WIDGET_GRADIENT_PRESETS=[
-  ['linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%)','Cielo'],['linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%)','Menta'],['linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%)','Lavanda'],['linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%)','Ámbar'],['linear-gradient(135deg,#fdf2f8 0%,#fce7f3 100%)','Rosa'],['linear-gradient(135deg,#ecfeff 0%,#cffafe 100%)','Océano']
  ];
  const totusNumerusMarkup=w=>{
   const choice=w?.filters?.mascot||'auto';
@@ -601,19 +543,16 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
     const img=document.createElement('img');img.className='home-activity-store-logo';img.src=src;img.alt=rawName;img.title=rawName;img.loading='lazy';
     span.replaceChildren(img);
    });
-   try{
-    const savedSeries=JSON.parse(localStorage.getItem('totus.activity_series.v1.'+(state.user?.email||state.user?.id||'anon'))||'null');
-    if(savedSeries&&typeof savedSeries==='object'){
-     const interactive=body.querySelector('.activity-interactive');
-     interactive?.querySelectorAll('[data-activity-toggle]').forEach(cb=>{
-      const k=cb.dataset.activityToggle;
-      if(Object.prototype.hasOwnProperty.call(savedSeries,k)){
-       cb.checked=!!savedSeries[k];
-       interactive.querySelectorAll('[data-activity-series="'+CSS.escape(k)+'"]').forEach(line=>{line.style.display=cb.checked?'':'none';});
-      }
-     });
-    }
-   }catch{}
+  }
+  if(w.type==='cash.store'){
+   body.querySelectorAll('article,.store-status-card').forEach(card=>{
+    if(card.querySelector('.tc-store-logo'))return;
+    const heading=card.querySelector('h3,h4,strong,b');
+    if(!heading)return;
+    const rawName=heading.textContent.trim();
+    if(!/hortimatic|newoldsmok/i.test(rawName))return;
+    heading.innerHTML=storeLogoHtml(rawName,{size:'sm',showName:false});
+   });
   }
   if(w.type==='prestashop.summary'){
    const actions=body.querySelector('.home-widget-actions');
@@ -625,17 +564,17 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   }
  }
  function draw(){
-  if(!live())return;taskCalendar.dispose();grid.replaceChildren();
+  if(!live())return;taskCalendar.dispose();grid.replaceChildren();lastWidgetHtml.clear();
   const widgets=visibleOrder(),alerts=sources.get('alerts');
   if(alerts&&!widgets.some(w=>w.type==='home.alerts'))grid.parentElement.after(alerts);
   const KPI_GROUP_TYPES=new Set(['home.income','home.expenses','home.result','home.internal','home.gain']);
   let kpiStrip=null;
-  const flushKpi=()=>{if(kpiStrip){if(kpiStrip.children.length>=2)grid.append(kpiStrip);else while(kpiStrip.firstChild)grid.append(kpiStrip.firstChild);kpiStrip=null;}};
+  const flushKpi=()=>{if(kpiStrip){if(kpiStrip.children.length>=2){kpiStrip.style.setProperty('--kpi-cols',String(kpiStrip.children.length));grid.append(kpiStrip);}else while(kpiStrip.firstChild)grid.append(kpiStrip.firstChild);kpiStrip=null;}};
   for(const w of widgets){
    if(!KPI_GROUP_TYPES.has(w.type))flushKpi();
    const card=document.createElement('section');card.className='home-widget-frame card';card.dataset.homeWidget=w.id;card.dataset.homeType=w.type;
    if(w.filters.accentColor){card.dataset.widgetCustomAccent='1';card.style.setProperty('--widget-accent',w.filters.accentColor);card.style.setProperty('--accent',w.filters.accentColor);card.style.setProperty('--kpi-tone',w.filters.accentColor);}
-   if(w.filters.surfaceColor){card.dataset.widgetCustomSurface='1';card.style.setProperty('--widget-surface',w.filters.surfaceColor);if(String(w.filters.surfaceColor).startsWith('linear-gradient('))card.dataset.widgetCustomGradient='1';}
+   if(w.filters.surfaceColor){card.dataset.widgetCustomSurface='1';card.style.setProperty('--widget-surface',w.filters.surfaceColor);}
    card.dataset.homeHeightMode=w.filters.heightMode||'auto';for(const mode of ['desktop','tablet','mobile'])card.style.setProperty('--'+mode+'-height-px',(w.filters[mode+'HeightPx']||w.layout[mode].h*50)+'px');card.style.setProperty('--span',Math.min(12,w.layout.desktop.w));card.style.setProperty('--height',Math.max(2,w.layout.desktop.h));card.style.setProperty('--tablet-span',w.layout.tablet.w);card.style.setProperty('--tablet-height',w.layout.tablet.h);card.style.setProperty('--mobile-height',w.layout.mobile.h);
    if(edit&&selected===w.id)card.classList.add('home-widget-selected');
    const heading=document.createElement('header');heading.className='home-widget-header';
@@ -643,9 +582,10 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    heading.innerHTML=`<button class="home-move-handle" data-home-grip="${esc(w.id)}" ${edit?'draggable="true"':'disabled aria-hidden="true" tabindex="-1"'} aria-label="Mover ${esc(w.title)}" title="Arrastrar en modo edición">⠿</button><h3>${esc(w.title)}</h3>${headerMascot}<span class="home-widget-scope">${hasStore(w)?'<select aria-label="Tienda de '+esc(w.title)+'" data-home-filter="store" data-id="'+esc(w.id)+'" data-draft-ignore><option value="all" '+(safeStore(w.scope.store)==='all'?'selected':'')+'>Todas las tiendas</option>'+homeStores().map(s=>'<option value="'+esc(s.id)+'" '+(s.id===w.scope.store?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>':''}</span><button type="button" class="home-widget-more" title="Configurar tamaño, contenido y columnas" aria-label="Configurar ${esc(w.title)}" data-home-command="select" data-id="${esc(w.id)}">⋯</button>`;
    const body=document.createElement('div');body.className='home-widget-body';const content=freshWidget(w);
    if(typeof content==='string'){
+    lastWidgetHtml.set(w.id,content);
     body.innerHTML=content;
-    decorateWidgetBody(w,body);
    }else body.append(content);
+   decorateWidgetBody(w,body);
    // The quick price consultation is a saved record. Other widget fields filter the view.
    if(w.type!=='pricing.quick')body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
    if(['cash.openings','home.activity','home.alerts','pricing.quick','documents.latest','expenses.quarter','billing.pending','fiscal.forecast','reports.shortcut','system.status'].includes(w.type)){const inner=body.querySelector(':scope>h2,:scope>h3,:scope>:is(section,article,div)>:is(h2,h3),:scope>:is(section,article,div)>.section-head :is(h2,h3)');if(inner){if(/\b(?:[1-4]T|20\d{2})\b/.test(inner.textContent)){const period=document.createElement('small');period.className='tc-widget-period';period.textContent=inner.textContent;inner.replaceWith(period);}else inner.remove();body.setAttribute('aria-label',w.title);}}
@@ -671,6 +611,8 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  }
  function renderDrawer(){
   const drawer=root?.querySelector('[data-home-drawer]');if(!drawer)return;
+  drawer.hidden=!edit||panelView==='closed';
+  if(drawer.hidden){if(drawer.firstChild)drawer.replaceChildren();return;}
   // Keep the active property and scroll position when a change re-renders
   // the inspector. Users should not have to find their place after every edit.
   const previousView=drawer.dataset.activePanel;
@@ -684,8 +626,6 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const categories=[...new Set(available.map(def=>def.category))].sort((x,y)=>x.localeCompare(y,'es'));
   const activeCategory=categories.includes(drawer.dataset.category)?drawer.dataset.category:'all';
   const canvas=homeCanvasSettings(model.settings);
-  drawer.hidden=!edit||panelView==='closed';
-  if(drawer.hidden){drawer.replaceChildren();return;}
   const hiddenWidgets=model.widgets.filter(x=>x.hidden);
   drawer.innerHTML=`<div class="home-library-heading"><h3>Biblioteca de widgets</h3><button data-home-command="exit">✕</button></div><p class="small muted">Añade paneles por módulo y configura cada instancia. Los colores, bordes y efectos se heredan de Mi interfaz.</p><details class="home-board-settings" open><summary>⚙ Diseño general del tablero</summary><div class="home-board-settings-fields"><label>Separación entre widgets<select data-home-general="gap">${[['inherit','Heredar de Mi interfaz'],['8','Muy compacta · 8 px'],['12','Compacta · 12 px'],['16','Equilibrada · 16 px'],['20','Amplia · 20 px'],['24','Muy amplia · 24 px']].map(([value,label])=>`<option value="${value}" ${canvas.gap===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Anchura del tablero<select data-home-general="width">${[['fluid','Todo el espacio disponible'],['1440','Máximo 1440 px'],['1600','Máximo 1600 px'],['1920','Máximo 1920 px']].map(([value,label])=>`<option value="${value}" ${canvas.width===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Densidad interior<select data-home-general="density">${[['inherit','Heredar de Mi interfaz'],['compact','Compacta'],['comfortable','Cómoda']].map(([value,label])=>`<option value="${value}" ${canvas.density===value?'selected':''}>${label}</option>`).join('')}</select></label><label>Fondo de la zona<select data-home-general="background">${[['inherit','Mismo fondo que Inicio'],['soft','Zona suave, con separación visual']].map(([value,label])=>`<option value="${value}" ${canvas.background===value?'selected':''}>${label}</option>`).join('')}</select></label><p class="small muted">Se guarda para tu usuario; no cambia los colores ni las preferencias de tus compañeros.</p></div></details><label>Buscar widgets<input type="search" data-home-search placeholder="Buscar por módulo o nombre" value="${esc(drawer.dataset.search||'')}"></label><label>Módulo<select data-home-category><option value="all">Todos los módulos (${available.length})</option>${categories.map(category=>`<option value="${esc(category)}" ${activeCategory===category?'selected':''}>${esc(category)} (${available.filter(x=>x.category===category).length})</option>`).join('')}</select></label><div class="home-library-items">${available.filter(x=>(activeCategory==='all'||x.category===activeCategory)&&(x.title+' '+x.category).toLocaleLowerCase('es').includes(String(drawer.dataset.search||'').toLocaleLowerCase('es'))).map(x=>{const existing=nonClonable.has(x.type)?model.widgets.find(w=>w.type===x.type):null;return `<div class="home-library-item"><span><b>${esc(x.title)}</b><small>${esc(x.category)}</small></span>${existing?`<button type="button" aria-label="Configurar ${esc(x.title)}" data-home-command="select" data-id="${esc(existing.id)}" title="Ya está en tu diseño: pulsar para seleccionar y configurar">Ir</button>`:`<button type="button" aria-label="Añadir ${esc(x.title)}" data-home-command="add" data-type="${esc(x.type)}">＋</button>`}</div>`;}).join('')}</div>${hiddenWidgets.length?`<details class="home-hidden-widgets"><summary>Widgets ocultos (${hiddenWidgets.length})</summary>${hiddenWidgets.map(x=>`<div class="home-library-item"><b>${esc(x.title)}</b><button type="button" data-home-command="show" data-id="${esc(x.id)}">Mostrar</button></div>`).join('')}</details>`:''}${w?`<div class="home-widget-inspector"><h3>Configurar widget</h3><p class="small">${esc(w.title)}</p>${hasStore(w)?`<label>Tienda<select data-home-config="store" data-id="${esc(w.id)}"><option value="all" ${safeStore(w.scope.store)==='all'?'selected':''}>Todas las tiendas</option>${homeStores().map(s=>`<option value="${s.key}" ${s.key===w.scope.store?'selected':''}>${s.name}</option>`).join('')}</select></label>`:''}${['prestashop.summary','prestashop.orders','prestashop.top','home.gain','home.activity'].includes(w.type)?`<label>Desde<input type="date" data-home-config="from" data-id="${esc(w.id)}" value="${dateRange(w).from}"></label><label>Hasta<input type="date" data-home-config="to" data-id="${esc(w.id)}" value="${dateRange(w).to}"></label>`:''}${prestashopInspector(w,columnQueries.get(w.id)||'')}<label>Anchura de escritorio<select data-home-config="width" data-id="${esc(w.id)}">${allowedWidths(w).map(x=>`<option value="${x}" ${x===w.layout.desktop.w?'selected':''}>${x} / 12 columnas</option>`).join('')}</select></label><label>Altura de escritorio (px)<input type="number" min="100" max="2000" step="1" data-home-config="height" data-id="${esc(w.id)}" value="${w.filters.desktopHeightPx||Math.round(grid.querySelector('[data-home-widget="'+CSS.escape(w.id)+'"]')?.getBoundingClientRect().height||w.layout.desktop.h*50)}"></label><label>Anchura tablet<select data-home-config="tabletWidth" data-id="${esc(w.id)}">${[1,2,3,4,5,6].map(x=>`<option value="${x}" ${x===w.layout.tablet.w?'selected':''}>${x} / 6 columnas</option>`).join('')}</select></label><label>Altura tablet (px)<input type="number" min="100" max="2000" step="1" data-home-config="tabletHeight" data-id="${esc(w.id)}" value="${w.filters.tabletHeightPx||w.layout.tablet.h*50}"></label><label>Altura móvil (px)<input type="number" min="100" max="2000" step="1" data-home-config="mobileHeight" data-id="${esc(w.id)}" value="${w.filters.mobileHeightPx||w.layout.mobile.h*50}"></label><label>Mover a posición<select data-home-config="position" data-id="${esc(w.id)}">${model.widgets.map((v,i)=>`<option value="${i}" ${v.id===w.id?'selected':''}>${i+1}. ${esc(v.title)}</option>`).join('')}</select></label><div class="home-inspector-actions"><button data-home-command="up" data-id="${esc(w.id)}">↑ Subir</button><button data-home-command="down" data-id="${esc(w.id)}">↓ Bajar</button><button data-home-command="duplicate" data-id="${esc(w.id)}" ${nonClonable.has(w.type)?'disabled title="Formulario único: no se duplica"':''}>Duplicar</button><button data-home-command="hide" data-id="${esc(w.id)}">Ocultar</button><button data-home-command="remove" data-id="${esc(w.id)}">Quitar instancia</button></div></div>`:''}`;
   drawer.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
@@ -762,11 +702,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
     '<div class="home-appearance-block"><span class="home-appearance-label">Color del widget (pisa la interfaz general)</span><div class="home-color-swatches">'+
     WIDGET_COLOR_PRESETS.map(([hex,label])=>'<button type="button" class="home-color-swatch'+(curAccent===hex?' is-active':'')+'" data-home-command="widget-accent" data-id="'+esc(w.id)+'" data-color="'+esc(hex)+'" aria-pressed="'+(curAccent===hex)+'" title="'+esc(label)+'">'+(hex?'<i style="background:'+esc(hex)+'"></i>':'<span>↺</span>')+'<span>'+esc(label)+'</span></button>').join('')+
     '<label class="home-color-custom" title="Color personalizado"><input type="color" data-home-config="accentColor" data-id="'+esc(w.id)+'" value="'+esc(curAccent||'#2367d1')+'"><span>Elegir</span></label></div></div>'+
-    '<div class="home-appearance-block"><span class="home-appearance-label">Fondo de la tarjeta (color o degradado)</span><div class="home-color-swatches">'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Fondo de la tarjeta</span><div class="home-color-swatches">'+
     '<button type="button" class="home-color-swatch'+(!curSurface?' is-active':'')+'" data-home-command="widget-surface-reset" data-id="'+esc(w.id)+'" aria-pressed="'+(!curSurface)+'"><span>↺</span><span>Heredar</span></button>'+
-    WIDGET_GRADIENT_PRESETS.map(([grad,label])=>'<button type="button" class="home-color-swatch'+(curSurface===grad?' is-active':'')+'" data-home-command="widget-surface-preset" data-id="'+esc(w.id)+'" data-surface="'+esc(grad)+'" aria-pressed="'+(curSurface===grad)+'"><i style="background:'+esc(grad)+'"></i><span>'+esc(label)+'</span></button>').join('')+
-    '<label class="home-color-custom" title="Color de fondo sólido"><input type="color" data-home-config="surfaceColor" data-id="'+esc(w.id)+'" value="'+esc(curSurface&&!curSurface.startsWith('linear-gradient(')?curSurface:'#eff6ff')+'"><span>Sólido</span></label>'+
-    '<label class="home-color-custom home-gradient-custom" title="Degradado personalizado (2 colores)"><input type="color" data-home-grad-a data-id="'+esc(w.id)+'" value="#eff6ff"><input type="color" data-home-grad-b data-id="'+esc(w.id)+'" value="#dbeafe"><span>Degradado</span></label></div></div>'+
+    '<label class="home-color-custom" title="Color de fondo personalizado"><input type="color" data-home-config="surfaceColor" data-id="'+esc(w.id)+'" value="'+esc(curSurface||'#eff6ff')+'"><span>Color de fondo</span></label></div></div>'+
     '<div class="home-appearance-block"><span class="home-appearance-label">Mascota / muñequito</span><div class="home-mascot-picker">'+
     WIDGET_MASCOT_LABELS.map(([key,label])=>'<button type="button" class="home-mascot-option'+(curMascot===key?' is-active':'')+'" data-home-command="widget-mascot" data-id="'+esc(w.id)+'" data-mascot="'+esc(key)+'" aria-pressed="'+(curMascot===key)+'">'+(WIDGET_MASCOT_ART[key]?'<img src="'+esc(WIDGET_MASCOT_ART[key])+'" alt="" loading="lazy">':'<span class="home-mascot-none">'+(key==='auto'?'★':'—')+'</span>')+'<span>'+esc(label)+'</span></button>').join('')+
     '</div></div>'+
@@ -932,7 +870,6 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(action==='up'||action==='down'){mutate(m=>reorderHomeWidget(m,id,action));return}
   if(action==='widget-accent'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{accentColor:el.dataset.color||''}}));return}
   if(action==='widget-surface-reset'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{surfaceColor:''}}));return}
-  if(action==='widget-surface-preset'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{surfaceColor:el.dataset.surface||''}}));return}
   if(action==='widget-mascot'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{mascot:el.dataset.mascot||'auto'}}));return}
   if(action==='reset'){mutate(()=>{const d=createDefault();d.revision=original?.revision??null;return d;});status('Distribución inicial preparada. Puedes deshacerla o guardarla.');return}
   if(['period-day','period-week','period-month','period-custom','period-prev','period-next'].includes(action)){
@@ -988,7 +925,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const own=owner;try{
    const saved=await rpc('totus_home_dashboard',{p_action:'read',p_layout:null,p_expected_revision:null});
    if(!live()||owner!==own)return;
-   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');mergeLocalWidgetAppearance(own,model.widgets);model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
+   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');if(model.widgets.some(w=>w.type==='home.income')){let gainWidget=model.widgets.find(w=>w.type==='home.gain');if(!gainWidget){gainWidget=createDefault().widgets.find(w=>w.type==='home.gain');}else{model.widgets=model.widgets.filter(w=>w!==gainWidget);}if(gainWidget){gainWidget.filters={...(gainWidget.filters||{}),heightMode:'auto'};const idx=model.widgets.findIndex(w=>w.type==='home.internal');model.widgets.splice(idx>=0?idx+1:model.widgets.length,0,gainWidget);}}mergeLocalWidgetAppearance(own,model.widgets);model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
    else{mergeLocalWidgetAppearance(own,model.widgets);original=structuredClone(model);draw();}
    for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);
   }catch(error){if(live()){for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
@@ -1046,6 +983,8 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const active=body.contains(document.activeElement)?document.activeElement:null;
    if(active?.matches('input,select,textarea')){active.addEventListener('blur',()=>queueMicrotask(()=>{if(live())refreshShopWidgets();}),{once:true});continue;}
    const content=freshWidget(w);if(typeof content!=='string')continue;
+   if(lastWidgetHtml.get(w.id)===content)continue;
+   lastWidgetHtml.set(w.id,content);
    body.innerHTML=content;
    decorateWidgetBody(w,body);
    body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
@@ -1082,15 +1021,19 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   }
  }
  function readShopSales(shop,force=false){
-  if(force)salesByShop.delete(shop);
+  const sKey='totus.home-sales.v1:'+shop,storage=typeof localStorage!=='undefined'?localStorage:typeof sessionStorage!=='undefined'?sessionStorage:null;
+  if(force){salesByShop.delete(shop);if(storage)try{storage.removeItem(sKey);}catch{}}
   if(!salesByShop.has(shop)){
-   const task=(async()=>{
+   const fetchSales=async()=>{
     let result;
     try{result=await rpc('totus_central_sales_fast',{p_store:shop});}
     catch(err){if(!/does not exist|no existe|unknown rpc|not implemented|42883|PGRST202/i.test(String(err?.message||err||'')))throw err;result=await rpc('totus_local_store_workspace',{p_store:shop,p_kind:'sales',p_action:'list'});}
     if(result?.storeId!==shop||!Array.isArray(result.items))throw Error('La consulta de ventas no corresponde a la tienda seleccionada.');
+    if(storage)try{storage.setItem(sKey,JSON.stringify({at:Date.now(),items:result.items}));}catch{}
     return result.items;
-   })();
+   };
+   if(!force&&storage){try{const raw=storage.getItem(sKey);if(raw){const p=JSON.parse(raw);if(p&&typeof p.at==='number'&&(Date.now()-p.at)<24*60*60*1000&&Array.isArray(p.items)){salesByShop.set(shop,Promise.resolve(p.items));if((Date.now()-p.at)>30000)void fetchSales().then(items=>{salesByShop.set(shop,Promise.resolve(items));}).catch(()=>{});return salesByShop.get(shop);}}}catch{}}
+   const task=fetchSales();
    task.catch(()=>{if(salesByShop.get(shop)===task)salesByShop.delete(shop);});
    salesByShop.set(shop,task);
   }
@@ -1130,9 +1073,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
     ordersData.set(key,nativeHomeRead([summary],shop,range,sales,knownMedia));
     sessionCachedAt=Date.now();
     scheduleShopRefresh();
-    const recentOrders=[...(summary.orders||[])].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
-    const recentSales=[...sales].sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
-    const ids=[...new Set([...(summary.top||[]).map(p=>p.id),...recentOrders.flatMap(o=>(o.lines||[]).map(l=>l.productId)),...recentSales.flatMap(s=>(s.snapshot?.lines||[]).map(l=>l.productId))])].filter(id=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)).slice(0,600);
+    const ids=[...new Set([...(summary.top||[]).map(p=>p.id),...(summary.orders||[]).slice(0,25).flatMap(o=>(o.lines||[]).map(l=>l.productId)),...sales.slice(0,25).flatMap(s=>(s.snapshot?.lines||[]).map(l=>l.productId))])].filter(id=>/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id));
     if(ids.some(id=>!knownMedia.has(String(id)))){
      void readShopMedia(shop,ids,force).then(media=>{
       if(!live()||epoch!==token)return;
@@ -1155,6 +1096,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(!root||!owner||!can('inicio','view'))return;
   target.querySelectorAll('[data-local-store-workspace]').forEach(node=>node.remove());
   sources=collectExisting(root);for(const [type,id] of defaultSpecs)if(sources.has(id)&&!sources.has(type))sources.set(type,sources.get(id));const hero=root.querySelector('.dashboard-hero');const cashEntry=hero?.querySelector('[data-action="closing-new"]');if(cashEntry){cashEntry.removeAttribute('data-action');cashEntry.dataset.homeCommand='open-cash';cashEntry.textContent='Cajas del TPV';}
+  document.documentElement.style.setProperty('--topbar-h',(document.querySelector('.topbar')?.offsetHeight||64)+'px');
   const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Personalizar Inicio</strong><p>Organiza tus widgets y ajusta el tablero sin afectar al resto del equipo.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Tablero</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio"><span class="home-gear-glyph" aria-hidden="true">⚙</span><span>Personalizar</span></button></div>`;
   const shell=document.createElement('div');shell.className='home-widget-shell';grid=document.createElement('div');grid.className='home-widget-grid';const drawer=document.createElement('aside');drawer.className='home-widgets-drawer';drawer.dataset.homeDrawer='';drawer.hidden=true;shell.append(grid,drawer);
   hero?.after(toolbar,shell);if(!hero)root.append(toolbar,shell);
@@ -1230,7 +1172,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const container=e.target.closest?.('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
    if(container&&!container.contains(e.relatedTarget))hideChartTooltip(container);
   },true);
-  root.addEventListener('change',e=>{if(e.target.closest('[data-home-columns-popover]'))return;const el=e.target;if(el.hasAttribute('data-home-column-position')){const w=find(el.dataset.id),key=el.dataset.homeColumnPosition;if(!edit||!w||key==='order')return;const columns=selectedOrderColumns(w).slice(),index=columns.indexOf(key),dest=Math.max(1,Math.min(columns.length-1,Number(el.value)));if(index<1)return;columns.splice(index,1);columns.splice(dest,0,key);mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns}}));return;}if(el.hasAttribute('data-home-category')){root.querySelector('[data-home-drawer]').dataset.category=el.value;renderDrawer();return}if(el.hasAttribute('data-home-switch-widget')){if(!edit||!model.widgets.some(w=>w.id===el.value&&!w.hidden&&permitted(w,can)))return;selected=el.value;panelView='widget';draw();return}if(el.hasAttribute('data-home-general')){const key=el.dataset.homeGeneral;mutate(m=>({...m,settings:homeCanvasSettings({...m.settings,[key]:el.value})}));status('Diseño general actualizado. Guarda los cambios para conservarlo en tu cuenta.');return}if(el.hasAttribute('data-home-column')){const w=find(el.dataset.id),column=el.dataset.homeColumn;if(!w||w.type!=='prestashop.orders'||!HOME_ORDER_COLUMNS.includes(column)||column==='order')return;const current=selectedOrderColumns(w),next=el.checked?[...current,column]:current.filter(x=>x!==column);if(next.length<2){status('El widget necesita al menos dos columnas visibles.',true);draw();return}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns:next}}));return}if(el.hasAttribute('data-home-grad-a')||el.hasAttribute('data-home-grad-b')){const wrap=el.closest('.home-gradient-custom'),a=wrap?.querySelector('[data-home-grad-a]')?.value||'#eff6ff',b=wrap?.querySelector('[data-home-grad-b]')?.value||'#dbeafe',w=find(el.dataset.id);if(w)mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{surfaceColor:`linear-gradient(135deg,${a} 0%,${b} 100%)`}}));return}if(!el.dataset.homeConfig&&!el.dataset.homeFilter)return;const w=find(el.dataset.id);if(!w)return;
+  root.addEventListener('change',e=>{if(e.target.closest('[data-home-columns-popover]'))return;const el=e.target;if(el.hasAttribute('data-home-column-position')){const w=find(el.dataset.id),key=el.dataset.homeColumnPosition;if(!edit||!w||key==='order')return;const columns=selectedOrderColumns(w).slice(),index=columns.indexOf(key),dest=Math.max(1,Math.min(columns.length-1,Number(el.value)));if(index<1)return;columns.splice(index,1);columns.splice(dest,0,key);mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns}}));return;}if(el.hasAttribute('data-home-category')){root.querySelector('[data-home-drawer]').dataset.category=el.value;renderDrawer();return}if(el.hasAttribute('data-home-switch-widget')){if(!edit||!model.widgets.some(w=>w.id===el.value&&!w.hidden&&permitted(w,can)))return;selected=el.value;panelView='widget';draw();return}if(el.hasAttribute('data-home-general')){const key=el.dataset.homeGeneral;mutate(m=>({...m,settings:homeCanvasSettings({...m.settings,[key]:el.value})}));status('Diseño general actualizado. Guarda los cambios para conservarlo en tu cuenta.');return}if(el.hasAttribute('data-home-column')){const w=find(el.dataset.id),column=el.dataset.homeColumn;if(!w||w.type!=='prestashop.orders'||!HOME_ORDER_COLUMNS.includes(column)||column==='order')return;const current=selectedOrderColumns(w),next=el.checked?[...current,column]:current.filter(x=>x!==column);if(next.length<2){status('El widget necesita al menos dos columnas visibles.',true);draw();return}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns:next}}));return}if(!el.dataset.homeConfig&&!el.dataset.homeFilter)return;const w=find(el.dataset.id);if(!w)return;
    if(el.dataset.homeFilter){const key=el.dataset.homeFilter;let filters;
     if(key==='store'){
      model=setHomeWidgetConfig(model,w.id,{scope:{store:safeStore(el.value)},filters:{page:0}});

@@ -1,4 +1,4 @@
-import {interfaceIcon} from './interface-icons.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
+import {interfaceIcon} from './interface-icons.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
 const descriptions={totustpv:'Mostrador, tickets y caja de tu establecimiento.',inicio:'Tu actividad y el trabajo de hoy, en un mismo lugar.',pricing:'Productos, variantes, costes y precios de venta.',cajas:'Supervisión y consulta de los arqueos y cierres de caja de las tiendas.',gastos:'Facturas, pagos y control interno de tus tiendas.',facturacion:'Documentos de venta, clientes y seguimiento de cobros.',cotejos:'Documentos de pedidos y comprobación de la mercancía recibida.',tareas:'Organiza el trabajo por fecha, tienda y persona.',equipo:'Conversaciones, archivos y trabajo compartido con tu equipo.',documentos:'Todos los archivos de trabajo, ordenados y vinculados.',fiscalidad:'Previsión y seguimiento fiscal a partir de tus registros.',informes:'Consulta, contrasta y prepara la documentación del periodo.',administracion:'Usuarios, permisos y funcionamiento de Totus Central.',configuracion:'Personaliza tu espacio de trabajo y la pantalla de acceso.'};
 /** Presentation only. Existing nodes, event targets, forms and their state survive. */
 export function applyStitchLayout(root,route,title){
@@ -6,7 +6,7 @@ export function applyStitchLayout(root,route,title){
  root.dataset.module=route;
  const modLabel=route==='cotejos'?'Recepciones':(title||'Inicio');
  const eyebrow=document.getElementById('pageEyebrow');
- if(eyebrow){eyebrow.textContent='';eyebrow.hidden=true;}
+ if(eyebrow){eyebrow.innerHTML='<button type="button" class="topbar-crumb-btn" data-route="inicio" title="Ir a Inicio">Totus Central</button>';}
  const pageTitle=document.getElementById('pageTitle');
  if(pageTitle){pageTitle.innerHTML='<button type="button" class="topbar-crumb-current" data-route="'+route+'" title="Recargar '+modLabel+'"><span class="module-symbol topbar-module-symbol">'+interfaceIcon(route)+'</span><span>'+modLabel+'</span></button>';}
  let page=root.querySelector(':scope > .page');

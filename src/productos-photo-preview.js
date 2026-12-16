@@ -1,4 +1,4 @@
-import {WEBSITE_CHOICES} from './website-registry.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
+import {WEBSITE_CHOICES} from './website-registry.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
 const DATA_IMAGE_RE=/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i;
 export function previewImageSource(raw){
  const value=String(raw||'').trim();
@@ -22,13 +22,13 @@ export function attachProductPhotoPreviews(root){
  const show=(img,anchor)=>{
   const src=largeSource(img);if(!src)return;hide();current=anchor;
   preview=document.createElement('aside');preview.className='prd-photo-peek';preview.id='prd-photo-preview';preview.setAttribute('role','tooltip');
-  const photo=document.createElement('img'),caption=document.createElement('span');photo.src=src;photo.alt=img.alt||'Producto';photo.referrerPolicy='no-referrer';caption.textContent=img.alt||'Producto';preview.append(photo,caption);root.append(preview);anchor.setAttribute('aria-describedby',preview.id);
+  const photo=document.createElement('img'),caption=document.createElement('span');photo.src=src;photo.alt=img.alt||'Producto';caption.textContent=img.alt||'Producto';preview.append(photo,caption);root.append(preview);anchor.setAttribute('aria-describedby',preview.id);
   const r=anchor.getBoundingClientRect(),width=Math.min(280,innerWidth-24),height=Math.min(320,innerHeight-24);
   Object.assign(preview.style,{width:width+'px',maxHeight:height+'px',left:(r.right+12+width<=innerWidth-12?r.right+12:Math.max(12,r.left-width-12))+'px',top:Math.max(12,Math.min(r.top,innerHeight-height-12))+'px'});
  };
  const zoom=(img,anchor)=>{
   const src=largeSource(img);if(!src)return;hide();suppressFocus=true;dialog?.close();const modal=document.createElement('dialog');dialog=modal;dialog.className='prd-product-photo-dialog';dialog.setAttribute('aria-label',img.alt||'Imagen del producto');
-  const close=document.createElement('button'),photo=document.createElement('img');close.type='button';close.textContent='Cerrar imagen';photo.src=src;photo.alt=img.alt||'Producto';photo.referrerPolicy='no-referrer';dialog.append(close,photo);close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{modal.remove();if(dialog===modal)dialog=null;if(anchor.isConnected)anchor.focus({preventScroll:true});hide();queueMicrotask(()=>{suppressFocus=false;});},{once:true});dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});root.append(dialog);dialog.showModal();
+  const close=document.createElement('button'),photo=document.createElement('img'),caption=document.createElement('p');close.type='button';close.textContent='Cerrar imagen';photo.src=src;photo.alt=img.alt||'Producto';caption.textContent=photo.alt;dialog.append(close,photo,caption);close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{modal.remove();if(dialog===modal)dialog=null;if(anchor.isConnected)anchor.focus({preventScroll:true});hide();queueMicrotask(()=>{suppressFocus=false;});},{once:true});dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});root.append(dialog);dialog.showModal();
  };
  for(const img of root.querySelectorAll('.prd-thumb[src],.prd-picker-thumb[src],.prd-product-photo[src],.prd-variant-photo[src],.prd-photo-open img[src],.sticky-thumb-btn img[src],#sticky-main-img[src]')){
   const src=largeSource(img);if(!src)continue;

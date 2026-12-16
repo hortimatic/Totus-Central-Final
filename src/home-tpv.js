@@ -1,13 +1,17 @@
-import {saleDisplayReference} from './record-identifiers.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {esc,money} from './utils.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {expenseCostAmount} from './calculations.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {activityChartHtml} from './dashboard-activity.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {homeDateRange} from './home-period.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {fieldHelp} from './components.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
+import {saleDisplayReference} from './record-identifiers.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {esc,money} from './utils.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {expenseCostAmount} from './calculations.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {activityChartHtml} from './dashboard-activity.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {homeDateRange} from './home-period.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {fieldHelp} from './components.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
- const cache=new Map();
- return {async read(store,from,to,force=false){const key=store+'|'+from+'|'+to;if(force)cache.delete(key);if(!cache.has(key))cache.set(key,rpc('totus_home_tpv_summary',{p_store:store,p_from:from,p_to:to}).then(r=>{if(r?.storeId!==store||r.from!==from||r.to!==to||r.source!=='totustpv')throw Error('Respuesta de otra tienda.');return r;}).catch(e=>{cache.delete(key);throw e;}));return cache.get(key);},clear(){cache.clear();}};
+ const cache=new Map(),MAX_AGE=24*60*60*1000,REVALIDATE_MS=30*1000;
+ const storeObj=()=>typeof localStorage!=='undefined'?localStorage:typeof sessionStorage!=='undefined'?sessionStorage:null;
+ const readStore=key=>{const s=storeObj();if(!s)return null;try{const raw=s.getItem('totus.home-tpv.v2:'+key);if(!raw)return null;const p=JSON.parse(raw);return p&&typeof p.at==='number'&&(Date.now()-p.at)<MAX_AGE?p:null;}catch{return null;}};
+ const writeStore=(key,data)=>{const s=storeObj();if(!s)return;try{s.setItem('totus.home-tpv.v2:'+key,JSON.stringify({at:Date.now(),data}));}catch{}};
+ const fetchLive=(store,from,to,key)=>rpc('totus_home_tpv_summary',{p_store:store,p_from:from,p_to:to}).then(r=>{if(r?.storeId!==store||r.from!==from||r.to!==to||r.source!=='totustpv')throw Error('Respuesta de otra tienda.');writeStore(key,r);return r;});
+ return {async read(store,from,to,force=false){const key=store+'|'+from+'|'+to;if(force){cache.delete(key);const s=storeObj();if(s)try{s.removeItem('totus.home-tpv.v2:'+key);}catch{}}if(!cache.has(key)){const hit=!force?readStore(key):null;if(hit){cache.set(key,Promise.resolve(hit.data));if((Date.now()-hit.at)>REVALIDATE_MS)void fetchLive(store,from,to,key).then(r=>{cache.set(key,Promise.resolve(r));}).catch(()=>{});}else cache.set(key,fetchLive(store,from,to,key).catch(e=>{cache.delete(key);throw e;}));}return cache.get(key);},clear(){cache.clear();}};
 }
 const madrid=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
 /** Adapt the native store ledger to the existing dashboard view contract. */
@@ -81,7 +85,7 @@ export function nativeHomeActivity(w,data,expenses,stores=[]){
  }
  const storeBreakdown=stores.filter(s=>s.active!==false&&Object.hasOwn(data,s.id)).map(s=>{const sum=data[s.id].native;return '<div class="summary-row"><span>'+esc(s.name)+'</span><strong>'+esc(sum.marginComplete?money(sum.marginCents/100):'Faltan costes')+'</strong></div>';}).join('');
  const pct=value.sales>0&&value.marginComplete?Math.round((value.margin/(value.sales/1.21))*100)+' %':'';
- const marginCard='<div class="home-activity-margin-card"><div class="home-activity-margin-main"><small>GANANCIA ESTIMADA</small><strong>'+esc(value.marginComplete?money(value.margin/100):'Faltan costes')+'</strong><span>'+esc(value.range.from)+' — '+esc(value.range.to)+(pct?' · '+pct:'')+'</span></div><div class="home-activity-margin-stores">'+storeBreakdown+'</div></div>';
+ const marginCard='<div class="home-activity-margin-card"><div class="home-activity-margin-main"><small>GANANCIA ESTIMADA</small><strong>'+esc(value.marginComplete?money(value.margin/100):'Faltan costes')+'</strong><span>'+esc(value.range.from)+' — '+esc(value.range.to)+(pct?' · '+pct:'')+'</span></div><div class="home-activity-margin-stores">'+storeBreakdown+'</div><div class="home-activity-margin-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar</button></div></div>';
  return marginCard+activityChartHtml({points:[...map.values()],monthly,includeMargin:true},{comparisons}).replace(/<p class="small muted">[\s\S]*?<\/p>/,fieldHelp('Actividad de tus tiendas','Ventas confirmadas menos devoluciones y gastos registrados de la tienda y periodo seleccionados. La línea rosa representa la ganancia comercial sin impuestos menos coste de producto; no descuenta gastos generales.'));
 }
 export function homeTpvContent(w,read){

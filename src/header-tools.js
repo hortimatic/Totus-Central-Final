@@ -1,5 +1,6 @@
-import {createOnlineOrderBell} from './header-online-orders.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {esc} from './utils.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
+import {createOnlineOrderBell} from './header-online-orders.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {createSyncHealth} from './sync-health.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {esc} from './utils.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
 
 export function calendarDays(year,month){
  const first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7;
@@ -8,8 +9,9 @@ export function calendarDays(year,month){
 }
 
 /** Read-only header controls. Existing navigation handles drafts and permissions. */
-export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder=async()=>{},onChangeOrderState=null,now=()=>new Date()}){
- const onlineOrders=createOnlineOrderBell({rpc,actor,can,onNavigate,onOpenOrder,onChangeOrderState});
+export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder=async()=>{},now=()=>new Date()}){
+ const onlineOrders=createOnlineOrderBell({rpc,actor,can,onNavigate,onOpenOrder});
+ const syncHealth=createSyncHealth({rpc,actor,can});
  let host=null,clockTimer=null,taskTimer=null,owner='',generation=0,running=false,chat=0,tasks=null,todayRows=[];
  let month=now().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}).slice(0,7),taskError='';
  const today=()=>now().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
@@ -52,6 +54,7 @@ export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder
  function click(event){
   const b=event.target.closest('[data-header]');if(!b)return;
   const action=b.dataset.header;
+  if(!['clock-settings','calendar','prev','next','today','chat','tasks','day'].includes(action))return;
   if(action==='clock-settings'){close();Promise.resolve(onNavigate('configuracion','clock')).catch(()=>{});return;}
   if(action==='calendar'&&document.documentElement.dataset.clockAction==='tasks'){close();Promise.resolve(onNavigate('tareas',today())).catch(()=>{});return;}
   if(action==='calendar'){const panel=host.querySelector('[data-calendar]');panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)calendar();return;}
@@ -75,9 +78,10 @@ export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder
    host.querySelector('[data-header="calendar"]').setAttribute('aria-expanded','false');
    document.querySelector('.topbar').insertBefore(host,document.getElementById('topActions'));
    onlineOrders.start(host);
+    syncHealth.start(host);
    host.addEventListener('click',click);document.addEventListener('click',outside);document.addEventListener('keydown',key);document.addEventListener('visibilitychange',visible);
    tick();badges();check();clockTimer=setInterval(()=>{if(document.visibilityState==='visible')tick();},1000);taskTimer=setInterval(check,30000);
   },
-  stop(){onlineOrders.stop();generation++;running=false;clearInterval(clockTimer);clearInterval(taskTimer);clockTimer=taskTimer=null;host?.remove();host=null;owner='';chat=0;tasks=null;todayRows=[];taskError='';document.removeEventListener('click',outside);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visible);}
+  stop(){onlineOrders.stop();syncHealth.stop();generation++;running=false;clearInterval(clockTimer);clearInterval(taskTimer);clockTimer=taskTimer=null;host?.remove();host=null;owner='';chat=0;tasks=null;todayRows=[];taskError='';document.removeEventListener('click',outside);document.removeEventListener('keydown',key);document.removeEventListener('visibilitychange',visible);}
  };
 }

@@ -1,6 +1,6 @@
-import {captureFormDraft} from './form-drafts.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {interfaceIcon,metricIcon} from './interface-icons.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
-import {capitalize,esc,fmtDate,money,statusClass,storeDisplayName} from './utils.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
+import {captureFormDraft} from './form-drafts.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {interfaceIcon,metricIcon} from './interface-icons.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
+import {capitalize,esc,fmtDate,money,statusClass,storeDisplayName} from './utils.js?v=fa8487b6cbe9d37f4d0529db8648fcb39757741b';
 
 // Contextual help follows the viewport. A MutationObserver runs at the
 // open-attribute microtask, avoiding the delayed native <details> toggle event.
@@ -52,25 +52,6 @@ if(typeof document!=='undefined'&&!globalThis.__totusComponentsListeners&&(globa
 
 }
 
-export const STORE_BRAND_LOGOS=Object.freeze({
- hortimatic:'assets/branding/hortimatic.png',
- newoldsmok:'assets/branding/newoldsmok.png'
-});
-export function storeLogoUrl(storeOrName){
- if(storeOrName&&typeof storeOrName==='object'&&typeof storeOrName.logo_url==='string'&&storeOrName.logo_url)return storeOrName.logo_url;
- const raw=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'');
- const key=String(raw).toLowerCase().replace(/[^a-z0-9]/g,'');
- if(key.includes('hortimatic'))return STORE_BRAND_LOGOS.hortimatic;
- if(key.includes('newoldsmok'))return STORE_BRAND_LOGOS.newoldsmok;
- return '';
-}
-export function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
- const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
- const url=storeLogoUrl(storeOrName);
- const label=suffix?`${name} · ${suffix}`:name;
- if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
- return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
-}
 export function setHeader(eyebrow,title,actions=''){
  document.getElementById('pageEyebrow').textContent='Totus Central';
  document.getElementById('pageTitle').textContent=title||'';
