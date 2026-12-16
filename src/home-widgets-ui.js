@@ -1,15 +1,15 @@
-import {fieldHelp} from './components.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {productDisplayId} from './record-identifiers.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {inicio as renderHomeSources} from './pages/main.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {readPool} from './read-pool.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
+import {fieldHelp} from './components.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {productDisplayId} from './record-identifiers.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {inicio as renderHomeSources} from './pages/main.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {readPool} from './read-pool.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {nextOpeningSummary} from './home-openings-view.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {state,getFilters} from './state.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {esc,money} from './utils.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {nextOpeningSummary} from './home-openings-view.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {state,getFilters} from './state.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {esc,money} from './utils.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -20,18 +20,18 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {storeConnection} from './prestashop-readonly.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {productPhoto} from './productos-catalog.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {centralProductRecord} from './central-product-adapter.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {openQuickTaskModal} from './tasks-ui.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
-import {archiveAccepted} from './historical-acceptance.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {storeConnection} from './prestashop-readonly.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {productPhoto} from './productos-catalog.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {centralProductRecord} from './central-product-adapter.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {openQuickTaskModal} from './tasks-ui.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {archiveAccepted} from './historical-acceptance.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -293,7 +293,7 @@ function prestashopCatalogQuality(w,data,canOpen=false){
  }).join('')+'<div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="catalog-quality" data-id="'+esc(w.id)+'">Actualizar calidad</button><button type="button" class="btn secondary" data-route="productos">Abrir catálogo</button></div></div>';
 }
 
-function homeOrderProductImage(item){const image=String(item.image||'');let url;try{url=new URL(image);}catch{return '<span class="home-order-no-image" aria-label="Producto sin imagen">▧</span>';}return url.protocol==='https:'&&!url.username&&!url.password||/^data:image\/(png|jpeg|webp);base64,/i.test(image)?'<img class="home-order-product-image" src="'+esc(url.href)+'" alt="'+esc(item.name||'Producto')+'" referrerpolicy="no-referrer" loading="lazy" decoding="async">':'<span class="home-order-no-image" aria-label="Producto sin imagen">▧</span>';}
+function homeOrderProductImage(item){const image=String(item.image||'');let url;try{url=new URL(image);}catch{return '<span class="home-order-no-image" aria-hidden="true">▧</span>';}return url.protocol==='https:'&&!url.username&&!url.password||/^data:image\/(png|jpeg|webp);base64,/i.test(image)?'<img class="home-order-product-image" src="'+esc(url.href)+'" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="home-order-no-image" aria-hidden="true" hidden>▧</span>':'<span class="home-order-no-image" aria-hidden="true">▧</span>';}
 function compactOrderCard(row){
  const total=row._currency==='EUR'&&cents(row.total_paid_tax_incl)!==null?money(cents(row.total_paid_tax_incl)/100):'Moneda sin verificar';
  const products=Array.isArray(row._products)&&row._products.length?row._products.map(p=>'<span class="home-order-product-line">'+homeOrderProductImage(p)+'<span>'+esc(p.name)+' · '+esc(String(p.qty))+' uds</span></span>').join(''):'Consulta el pedido original para ver productos';
