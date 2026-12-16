@@ -1,27 +1,27 @@
-import {fieldHelp,storeLogoHtml} from './components.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {productDisplayId} from './record-identifiers.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {inicio as renderHomeSources} from './pages/main.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {readPool} from './read-pool.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {fieldHelp,storeLogoHtml} from './components.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {productDisplayId} from './record-identifiers.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {inicio as renderHomeSources} from './pages/main.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {readPool} from './read-pool.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {nextOpeningSummary} from './home-openings-view.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {state,getFilters} from './state.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {esc,money} from './utils.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {storeConnection} from './prestashop-readonly.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {productPhoto} from './productos-catalog.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {centralProductRecord} from './central-product-adapter.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {openQuickTaskModal} from './tasks-ui.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {archiveAccepted} from './historical-acceptance.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {nextOpeningSummary} from './home-openings-view.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {state,getFilters} from './state.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {esc,money} from './utils.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {storeConnection} from './prestashop-readonly.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {productPhoto} from './productos-catalog.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {centralProductRecord} from './central-product-adapter.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {openQuickTaskModal} from './tasks-ui.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {archiveAccepted} from './historical-acceptance.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -53,7 +53,7 @@ function periodControls(w){
  if(w.type==='home.activity'){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
   const nav='<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>';
-  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div></div>';
+  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div></div>';
  }
  const buttons=[['day','Día'],['week','Semana'],['month','Mes'],['custom','Personalizado']].map(([key,name])=>'<button type="button" data-home-command="period-'+key+'" data-id="'+esc(w.id)+'" aria-pressed="'+(key===period?'true':'false')+'">'+name+'</button>').join('');
  const metricPicker=w.type==='prestashop.summary'?'<label>Mostrar en la gráfica <select data-home-filter="chartMetric" data-id="'+esc(w.id)+'" aria-label="Métrica de la gráfica" title="Cambia las barras entre número de pedidos válidos e importe vendido por hora o día. No cambia las cifras del resumen."><option value="orders" '+(w.filters.chartMetric!=='sales'?'selected':'')+'>Número de pedidos</option><option value="sales" '+(w.filters.chartMetric==='sales'?'selected':'')+'>Importe vendido (€)</option></select></label>':w.type==='prestashop.top'?'<label>Vista <select data-home-filter="productView" data-id="'+esc(w.id)+'"><option value="table" '+(w.filters.productView!=='bars'?'selected':'')+'>Tabla</option><option value="bars" '+(w.filters.productView==='bars'?'selected':'')+'>Barras</option></select></label>':'';
@@ -64,7 +64,7 @@ function periodControls(w){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
   return '<div class="home-period-controls home-orders-row1" role="group" aria-label="Periodo y tienda de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
    '<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>'+
-   '<div class="home-period-dates">'+picker+storePicker+'</div></div>';
+   '<div class="home-period-dates">'+picker+'</div></div>';
  }
  return '<div class="home-period-controls" role="group" aria-label="Periodo de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
  (period!=='custom'?'<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(dates.from)+' — '+esc(dates.to)+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>':'')+
@@ -533,6 +533,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
  const WIDGET_MOTION_LABELS=[
   ['none','Sin animación'],['float','Flotar suave'],['bounce','Rebote alegre'],['wiggle','Saludo'],['pulse','Latido']
  ];
+ const WIDGET_GRADIENT_PRESETS=[
+  ['linear-gradient(135deg,#eff6ff 0%,#dbeafe 100%)','Cielo'],['linear-gradient(135deg,#ecfdf5 0%,#d1fae5 100%)','Menta'],['linear-gradient(135deg,#f5f3ff 0%,#ede9fe 100%)','Lavanda'],['linear-gradient(135deg,#fffbeb 0%,#fef3c7 100%)','Ámbar'],['linear-gradient(135deg,#fdf2f8 0%,#fce7f3 100%)','Rosa'],['linear-gradient(135deg,#ecfeff 0%,#cffafe 100%)','Océano']
+ ];
  const totusNumerusMarkup=w=>{
   const choice=w?.filters?.mascot||'auto';
   if(choice==='none')return '';
@@ -598,6 +601,19 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
     const img=document.createElement('img');img.className='home-activity-store-logo';img.src=src;img.alt=rawName;img.title=rawName;img.loading='lazy';
     span.replaceChildren(img);
    });
+   try{
+    const savedSeries=JSON.parse(localStorage.getItem('totus.activity_series.v1.'+(state.user?.email||state.user?.id||'anon'))||'null');
+    if(savedSeries&&typeof savedSeries==='object'){
+     const interactive=body.querySelector('.activity-interactive');
+     interactive?.querySelectorAll('[data-activity-toggle]').forEach(cb=>{
+      const k=cb.dataset.activityToggle;
+      if(Object.prototype.hasOwnProperty.call(savedSeries,k)){
+       cb.checked=!!savedSeries[k];
+       interactive.querySelectorAll('[data-activity-series="'+CSS.escape(k)+'"]').forEach(line=>{line.style.display=cb.checked?'':'none';});
+      }
+     });
+    }
+   }catch{}
   }
   if(w.type==='prestashop.summary'){
    const actions=body.querySelector('.home-widget-actions');
@@ -619,7 +635,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(!KPI_GROUP_TYPES.has(w.type))flushKpi();
    const card=document.createElement('section');card.className='home-widget-frame card';card.dataset.homeWidget=w.id;card.dataset.homeType=w.type;
    if(w.filters.accentColor){card.dataset.widgetCustomAccent='1';card.style.setProperty('--widget-accent',w.filters.accentColor);card.style.setProperty('--accent',w.filters.accentColor);card.style.setProperty('--kpi-tone',w.filters.accentColor);}
-   if(w.filters.surfaceColor){card.dataset.widgetCustomSurface='1';card.style.setProperty('--widget-surface',w.filters.surfaceColor);}
+   if(w.filters.surfaceColor){card.dataset.widgetCustomSurface='1';card.style.setProperty('--widget-surface',w.filters.surfaceColor);if(String(w.filters.surfaceColor).startsWith('linear-gradient('))card.dataset.widgetCustomGradient='1';}
    card.dataset.homeHeightMode=w.filters.heightMode||'auto';for(const mode of ['desktop','tablet','mobile'])card.style.setProperty('--'+mode+'-height-px',(w.filters[mode+'HeightPx']||w.layout[mode].h*50)+'px');card.style.setProperty('--span',Math.min(12,w.layout.desktop.w));card.style.setProperty('--height',Math.max(2,w.layout.desktop.h));card.style.setProperty('--tablet-span',w.layout.tablet.w);card.style.setProperty('--tablet-height',w.layout.tablet.h);card.style.setProperty('--mobile-height',w.layout.mobile.h);
    if(edit&&selected===w.id)card.classList.add('home-widget-selected');
    const heading=document.createElement('header');heading.className='home-widget-header';
@@ -746,9 +762,11 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
     '<div class="home-appearance-block"><span class="home-appearance-label">Color del widget (pisa la interfaz general)</span><div class="home-color-swatches">'+
     WIDGET_COLOR_PRESETS.map(([hex,label])=>'<button type="button" class="home-color-swatch'+(curAccent===hex?' is-active':'')+'" data-home-command="widget-accent" data-id="'+esc(w.id)+'" data-color="'+esc(hex)+'" aria-pressed="'+(curAccent===hex)+'" title="'+esc(label)+'">'+(hex?'<i style="background:'+esc(hex)+'"></i>':'<span>↺</span>')+'<span>'+esc(label)+'</span></button>').join('')+
     '<label class="home-color-custom" title="Color personalizado"><input type="color" data-home-config="accentColor" data-id="'+esc(w.id)+'" value="'+esc(curAccent||'#2367d1')+'"><span>Elegir</span></label></div></div>'+
-    '<div class="home-appearance-block"><span class="home-appearance-label">Fondo de la tarjeta</span><div class="home-color-swatches">'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Fondo de la tarjeta (color o degradado)</span><div class="home-color-swatches">'+
     '<button type="button" class="home-color-swatch'+(!curSurface?' is-active':'')+'" data-home-command="widget-surface-reset" data-id="'+esc(w.id)+'" aria-pressed="'+(!curSurface)+'"><span>↺</span><span>Heredar</span></button>'+
-    '<label class="home-color-custom" title="Color de fondo personalizado"><input type="color" data-home-config="surfaceColor" data-id="'+esc(w.id)+'" value="'+esc(curSurface||'#eff6ff')+'"><span>Color de fondo</span></label></div></div>'+
+    WIDGET_GRADIENT_PRESETS.map(([grad,label])=>'<button type="button" class="home-color-swatch'+(curSurface===grad?' is-active':'')+'" data-home-command="widget-surface-preset" data-id="'+esc(w.id)+'" data-surface="'+esc(grad)+'" aria-pressed="'+(curSurface===grad)+'"><i style="background:'+esc(grad)+'"></i><span>'+esc(label)+'</span></button>').join('')+
+    '<label class="home-color-custom" title="Color de fondo sólido"><input type="color" data-home-config="surfaceColor" data-id="'+esc(w.id)+'" value="'+esc(curSurface&&!curSurface.startsWith('linear-gradient(')?curSurface:'#eff6ff')+'"><span>Sólido</span></label>'+
+    '<label class="home-color-custom home-gradient-custom" title="Degradado personalizado (2 colores)"><input type="color" data-home-grad-a data-id="'+esc(w.id)+'" value="#eff6ff"><input type="color" data-home-grad-b data-id="'+esc(w.id)+'" value="#dbeafe"><span>Degradado</span></label></div></div>'+
     '<div class="home-appearance-block"><span class="home-appearance-label">Mascota / muñequito</span><div class="home-mascot-picker">'+
     WIDGET_MASCOT_LABELS.map(([key,label])=>'<button type="button" class="home-mascot-option'+(curMascot===key?' is-active':'')+'" data-home-command="widget-mascot" data-id="'+esc(w.id)+'" data-mascot="'+esc(key)+'" aria-pressed="'+(curMascot===key)+'">'+(WIDGET_MASCOT_ART[key]?'<img src="'+esc(WIDGET_MASCOT_ART[key])+'" alt="" loading="lazy">':'<span class="home-mascot-none">'+(key==='auto'?'★':'—')+'</span>')+'<span>'+esc(label)+'</span></button>').join('')+
     '</div></div>'+
@@ -914,6 +932,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(action==='up'||action==='down'){mutate(m=>reorderHomeWidget(m,id,action));return}
   if(action==='widget-accent'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{accentColor:el.dataset.color||''}}));return}
   if(action==='widget-surface-reset'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{surfaceColor:''}}));return}
+  if(action==='widget-surface-preset'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{surfaceColor:el.dataset.surface||''}}));return}
   if(action==='widget-mascot'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{mascot:el.dataset.mascot||'auto'}}));return}
   if(action==='reset'){mutate(()=>{const d=createDefault();d.revision=original?.revision??null;return d;});status('Distribución inicial preparada. Puedes deshacerla o guardarla.');return}
   if(['period-day','period-week','period-month','period-custom','period-prev','period-next'].includes(action)){
@@ -1209,7 +1228,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const container=e.target.closest?.('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
    if(container&&!container.contains(e.relatedTarget))hideChartTooltip(container);
   },true);
-  root.addEventListener('change',e=>{if(e.target.closest('[data-home-columns-popover]'))return;const el=e.target;if(el.hasAttribute('data-home-column-position')){const w=find(el.dataset.id),key=el.dataset.homeColumnPosition;if(!edit||!w||key==='order')return;const columns=selectedOrderColumns(w).slice(),index=columns.indexOf(key),dest=Math.max(1,Math.min(columns.length-1,Number(el.value)));if(index<1)return;columns.splice(index,1);columns.splice(dest,0,key);mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns}}));return;}if(el.hasAttribute('data-home-category')){root.querySelector('[data-home-drawer]').dataset.category=el.value;renderDrawer();return}if(el.hasAttribute('data-home-switch-widget')){if(!edit||!model.widgets.some(w=>w.id===el.value&&!w.hidden&&permitted(w,can)))return;selected=el.value;panelView='widget';draw();return}if(el.hasAttribute('data-home-general')){const key=el.dataset.homeGeneral;mutate(m=>({...m,settings:homeCanvasSettings({...m.settings,[key]:el.value})}));status('Diseño general actualizado. Guarda los cambios para conservarlo en tu cuenta.');return}if(el.hasAttribute('data-home-column')){const w=find(el.dataset.id),column=el.dataset.homeColumn;if(!w||w.type!=='prestashop.orders'||!HOME_ORDER_COLUMNS.includes(column)||column==='order')return;const current=selectedOrderColumns(w),next=el.checked?[...current,column]:current.filter(x=>x!==column);if(next.length<2){status('El widget necesita al menos dos columnas visibles.',true);draw();return}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns:next}}));return}if(!el.dataset.homeConfig&&!el.dataset.homeFilter)return;const w=find(el.dataset.id);if(!w)return;
+  root.addEventListener('change',e=>{if(e.target.closest('[data-home-columns-popover]'))return;const el=e.target;if(el.hasAttribute('data-home-column-position')){const w=find(el.dataset.id),key=el.dataset.homeColumnPosition;if(!edit||!w||key==='order')return;const columns=selectedOrderColumns(w).slice(),index=columns.indexOf(key),dest=Math.max(1,Math.min(columns.length-1,Number(el.value)));if(index<1)return;columns.splice(index,1);columns.splice(dest,0,key);mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns}}));return;}if(el.hasAttribute('data-home-category')){root.querySelector('[data-home-drawer]').dataset.category=el.value;renderDrawer();return}if(el.hasAttribute('data-home-switch-widget')){if(!edit||!model.widgets.some(w=>w.id===el.value&&!w.hidden&&permitted(w,can)))return;selected=el.value;panelView='widget';draw();return}if(el.hasAttribute('data-home-general')){const key=el.dataset.homeGeneral;mutate(m=>({...m,settings:homeCanvasSettings({...m.settings,[key]:el.value})}));status('Diseño general actualizado. Guarda los cambios para conservarlo en tu cuenta.');return}if(el.hasAttribute('data-home-column')){const w=find(el.dataset.id),column=el.dataset.homeColumn;if(!w||w.type!=='prestashop.orders'||!HOME_ORDER_COLUMNS.includes(column)||column==='order')return;const current=selectedOrderColumns(w),next=el.checked?[...current,column]:current.filter(x=>x!==column);if(next.length<2){status('El widget necesita al menos dos columnas visibles.',true);draw();return}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns:next}}));return}if(el.hasAttribute('data-home-grad-a')||el.hasAttribute('data-home-grad-b')){const wrap=el.closest('.home-gradient-custom'),a=wrap?.querySelector('[data-home-grad-a]')?.value||'#eff6ff',b=wrap?.querySelector('[data-home-grad-b]')?.value||'#dbeafe',w=find(el.dataset.id);if(w)mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{surfaceColor:`linear-gradient(135deg,${a} 0%,${b} 100%)`}}));return}if(!el.dataset.homeConfig&&!el.dataset.homeFilter)return;const w=find(el.dataset.id);if(!w)return;
    if(el.dataset.homeFilter){const key=el.dataset.homeFilter;let filters;
     if(key==='store'){
      model=setHomeWidgetConfig(model,w.id,{scope:{store:safeStore(el.value)},filters:{page:0}});

@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8');
-@import url('./totustpv/central-cash.css?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8');
+@import url('./totustpv/billing.css?v=fca68739bc87dad3d37dfaabc34359ce08517162');
+@import url('./totustpv/central-cash.css?v=fca68739bc87dad3d37dfaabc34359ce08517162');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -1071,4 +1071,30 @@ details.field-help>span[role="note"],.field-help>span[role="note"]{width:min(240
 .header-order-state-row,.header-order-card-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .header-order-state-row select{flex:1 1 160px;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;background:var(--panel,#fff);color:var(--ink,#172033);font:inherit}
 .header-order-state-row button,.header-order-card-actions button{white-space:nowrap}
+.tasks-dialog-body{overflow-x:hidden!important;overflow-y:auto!important;max-width:100%;box-sizing:border-box}
+.task-modal-form{display:grid;gap:14px;width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box}
+.task-modal-form>*,.task-modal-form fieldset,.task-modal-form .form-grid{min-width:0;max-width:100%;box-sizing:border-box}
+.task-modal-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.task-modal-form .form-grid>*{min-width:0}
+.task-modal-form input,.task-modal-form select,.task-modal-form textarea{min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:600px){.task-modal-form .form-grid{grid-template-columns:1fr}}
+.task-modal-form fieldset{border:1px solid var(--line,#dbe3ee);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--accent,#2367d1) 2.5%,var(--panel,#fff));min-width:0}
+.task-modal-form legend{padding:0 6px;font-size:12px;font-weight:750;color:var(--accent,#2367d1)}
+.tasks-quick-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:10px}
+.tasks-quick-row>span{font-size:11.5px;font-weight:700;color:var(--muted,#64748b);min-width:86px}
+.tasks-quick-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tasks-chip-btn{min-height:30px;padding:4px 11px;border-radius:999px;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);color:var(--ink,#132236);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s ease}
+.tasks-chip-btn.is-active,.tasks-chip-btn:hover{border-color:var(--accent,#2367d1);color:var(--accent,#2367d1);background:color-mix(in srgb,var(--accent,#2367d1) 12%,var(--panel,#fff))}
+.tasks-style-picker,.tasks-visual-group{display:grid;gap:10px;padding:10px 12px;border:1px solid var(--line,#dbe3ee);border-radius:10px;background:color-mix(in srgb,var(--accent,#2367d1) 3%,var(--panel,#fff))}
+.tasks-color-row,.tasks-robot-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tasks-color-row>span,.tasks-robot-row>span{font-size:12px;font-weight:700;min-width:64px;color:var(--muted,#64748b)}
+.tasks-color-opt,.tasks-robot-opt{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:4px;padding:6px 9px;border-radius:10px;border:1px solid var(--line,#dbe3ee);background:var(--panel,#fff);cursor:pointer;font-size:11px;font-weight:600}
+.tasks-color-opt:has(input:checked),.tasks-robot-opt:has(input:checked){border-color:var(--accent,#2367d1);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#2367d1) 22%,transparent);background:color-mix(in srgb,var(--accent,#2367d1) 7%,var(--panel,#fff))}
+.tasks-color-opt input,.tasks-robot-opt input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;margin:0}
+.tasks-color-opt i{width:18px;height:18px;border-radius:999px;display:block}
+.tasks-robot-opt img{width:28px;height:28px;object-fit:contain}
+.tasks-robot-none{width:28px;height:28px;display:grid;place-items:center;color:var(--muted,#64748b);font-weight:700}
+.task-modal-form [data-weekdays]{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0}
+.task-modal-form .task-check{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.task-modal-form footer{display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid var(--line,#e2e8f0)}
 

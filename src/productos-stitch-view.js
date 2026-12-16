@@ -1,15 +1,15 @@
-import {productDisplayId} from './record-identifiers.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {columnSettingsRow} from './column-settings.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {productGallery} from './productos-gallery.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {STITCH_VIEWS} from './productos-stitch-template.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {esc,pct} from './utils.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {fieldHelp} from './components.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
-import {tablePagination} from './table-pagination.js?v=ecb2a135c8e2d2683399fc4e9be4eaaf6845bcc8';
+import {productDisplayId} from './record-identifiers.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {columnSettingsRow} from './column-settings.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {PRODUCT_TABLE_FIELDS} from './productos-table-editor.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {productGallery} from './productos-gallery.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {STITCH_VIEWS} from './productos-stitch-template.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {STITCH_V4_HEADER} from './productos-stitch-v4-template.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {PRODUCT_COLUMNS,productPhoto,productWebUrl,productColumnHeading,productColumnDefaultWidth} from './productos-catalog.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {PRODUCT_SECTIONS,VARIANT_FIELDS,textValue,associationIds} from './productos-core.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {esc,pct} from './utils.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {fieldHelp} from './components.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
+import {tablePagination} from './table-pagination.js?v=fca68739bc87dad3d37dfaabc34359ce08517162';
 
 // Original Stitch nodes are cloned, rather than approximated with a second layout.
 // Demo handlers are removed by the extractor. All actions belong to Productos UI.

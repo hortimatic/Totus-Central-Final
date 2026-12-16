@@ -59,7 +59,8 @@ const safeFilters = x => {
     if(!Object.hasOwn(x,key))continue;
     if(key==='columnWidths'&&isObj(x[key])){const widths={};for(const [k,v]of Object.entries(x[key]))if(typeof k==='string'&&k.length<=40&&Number.isFinite(Number(v)))widths[k]=bounded(v,65,600,120);out.columnWidths=widths;}
     else if(['desktopHeightPx','tabletHeightPx','mobileHeightPx'].includes(key)){if(Number.isInteger(x[key])&&x[key]>=100&&x[key]<=2000)out[key]=x[key];}
-    else if(key==='accentColor'||key==='surfaceColor'){if(typeof x[key]==='string'&&/^#[0-9a-f]{6}$/i.test(x[key]))out[key]=x[key].toLowerCase();else if(x[key]==='')out[key]='';}
+    else if(key==='accentColor'){if(typeof x[key]==='string'&&/^#[0-9a-f]{6}$/i.test(x[key]))out[key]=x[key].toLowerCase();else if(x[key]==='')out[key]='';}
+    else if(key==='surfaceColor'){if(typeof x[key]==='string'&&(/^#[0-9a-f]{6}$/i.test(x[key])||/^linear-gradient\(\s*\d{1,3}deg\s*,\s*#[0-9a-f]{6}\s+\d{1,3}%\s*,\s*#[0-9a-f]{6}\s+\d{1,3}%\s*\)$/i.test(x[key])))out[key]=x[key].toLowerCase();else if(x[key]==='')out[key]='';}
     else if(key==='mascot')out.mascot=HOME_WIDGET_MASCOTS.includes(x[key])?x[key]:'auto';
     else if(key==='mascotMotion')out.mascotMotion=HOME_WIDGET_MOTIONS.includes(x[key])?x[key]:'none';
     else if(key==='heightMode')out.heightMode=x[key]==='manual'?'manual':'auto';

@@ -2,7 +2,7 @@ export const $=(s,r=document)=>r.querySelector(s);
 export const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 export const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
 export const n=v=>{let s=String(v??'').trim().replace(/\s/g,'');if(!s)return 0;if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else if(s.includes(',')){s=s.replace(',','.')}const x=Number(s);return Number.isFinite(x)?x:0};
-export const money=(v,options={})=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',...options}).format(n(v));
+export const money=(v,options={})=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',useGrouping:'always',...options}).format(n(v));
 export const moneyCents=(cents,options={})=>money((Number(cents)||0)/100,options);
 export const pct=v=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n(v))+' %';
 export const capitalize=v=>String(v??'').replace(/^\p{L}/u,c=>c.toLocaleUpperCase('es'));
