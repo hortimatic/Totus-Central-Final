@@ -1,4 +1,4 @@
-import {chatPreferences,isChatBuzz} from './chat-preferences.js?v=52eb408f8e63b02e1677f5ee5f3a5e3ccceb454f';
+import {chatPreferences,isChatBuzz} from './chat-preferences.js?v=8f831ee770346c6080155f29aba5c69b5fa6e036';
 // Browser-only delivery. No push subscription, API billing or local persistence.
 let audio;
 export async function prepareChatSound(){
