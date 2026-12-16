@@ -806,7 +806,10 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 .home-th-sort{background:none;border:0;padding:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .home-th-sort:hover{color:var(--accent,#257bb5)}
 #content .dashboard-page .home-orders-table{width:100%!important;min-width:0!important;table-layout:fixed}
-#content .dashboard-page .home-orders-table th,#content .dashboard-page .home-orders-table td{min-width:0!important;white-space:normal;overflow-wrap:anywhere}
+#content .dashboard-page .home-orders-table th{position:sticky;top:0;z-index:2;min-width:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--stitch-low,#edf4ff)}
+#content .dashboard-page .home-orders-table th:first-child{z-index:4;left:0}
+#content .dashboard-page .home-orders-table td{min-width:0!important;white-space:normal;overflow-wrap:break-word;word-break:normal}
+#content .dashboard-page .home-orders-table td:first-child .home-order-link{padding:4px 7px;font-size:11px;box-sizing:border-box}
 .home-orders-table th,.home-products-table th{position:relative;min-width:85px}
 
 /* Un cuadro de confirmaciÃ³n abierto desde el panel de Inicio (Aplicar o Retirar estilo) queda por encima del panel y se puede pulsar. */

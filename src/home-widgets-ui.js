@@ -1,27 +1,27 @@
-import {fieldHelp,storeLogoHtml} from './components.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {productDisplayId} from './record-identifiers.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {inicio as renderHomeSources} from './pages/main.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {readPool} from './read-pool.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
+import {fieldHelp,storeLogoHtml} from './components.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {productDisplayId} from './record-identifiers.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {inicio as renderHomeSources} from './pages/main.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {readPool} from './read-pool.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {nextOpeningSummary} from './home-openings-view.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {state,getFilters} from './state.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {esc,money} from './utils.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {storeConnection} from './prestashop-readonly.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {productPhoto} from './productos-catalog.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {centralProductRecord} from './central-product-adapter.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {openQuickTaskModal} from './tasks-ui.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
-import {archiveAccepted} from './historical-acceptance.js?v=b2f64986318b66d6be31595cc1f324a394a2ffba';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {nextOpeningSummary} from './home-openings-view.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {state,getFilters} from './state.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {esc,money} from './utils.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {storeConnection} from './prestashop-readonly.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {productPhoto} from './productos-catalog.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {centralProductRecord} from './central-product-adapter.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {openQuickTaskModal} from './tasks-ui.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
+import {archiveAccepted} from './historical-acceptance.js?v=924986aa3f6b594554b9383dfab9ba6908d5b8db';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -392,7 +392,7 @@ function prestashopInspector(w,columnQuery=''){
 }
 function orderWidthKey(w){return 'totus.home-orders.widths.v1:'+(state.user?.id||'anon')+':'+w.id;}
 function readOrderWidths(w){
- const defaults={order:122,reference:145,products:300,customer:150,total:100,payment:130,status:100,date:155,employee:170,margin:115};
+ const defaults={order:105,reference:140,products:260,customer:145,total:105,payment:125,status:100,date:140,employee:155,margin:135};
  try{const saved=JSON.parse(localStorage.getItem(orderWidthKey(w))||'{}');for(const k of Object.keys(defaults))if(Number.isFinite(Number(saved[k]))&&Number(saved[k])>=65&&Number(saved[k])<=900)defaults[k]=Math.round(Number(saved[k]));}catch{}
  return defaults;
 }
