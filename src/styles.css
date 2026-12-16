@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=76aacb7d214c7081410d8f89aab956bbbbbc3057');
-@import url('./totustpv/central-cash.css?v=76aacb7d214c7081410d8f89aab956bbbbbc3057');
+@import url('./totustpv/billing.css?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80');
+@import url('./totustpv/central-cash.css?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -1058,4 +1058,10 @@ dialog::backdrop{background:transparent!important;backdrop-filter:none!important
 .tc-float-head:active{cursor:grabbing}
 .tc-float-resize{position:absolute;right:4px;bottom:4px;z-index:5;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted,#64748b);cursor:nwse-resize;font-size:13px;line-height:1;display:grid;place-items:center;touch-action:none}
 .tc-float-resize:hover{color:var(--accent,#2367d1);background:color-mix(in srgb,var(--accent,#2367d1) 10%,transparent)}
+
+/* Cabecera de módulo idéntica en tamaño y dimensiones en toda la aplicación */
+#content .page>.module-heading{min-height:54px;padding:10px 16px;margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box}
+#content .page>.module-heading .module-identity{display:flex;align-items:center;gap:10px;min-width:0}
+#content .page>.module-heading .module-identity h2{margin:0;font-size:18px;line-height:1.25}
+#content .page>.module-heading .module-identity p{display:none}
 

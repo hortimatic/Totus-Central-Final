@@ -1,4 +1,4 @@
-import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
+import { createMovementReader, summarizeProductMovements, filterProductMovements } from './productos-movements.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

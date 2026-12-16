@@ -1,8 +1,8 @@
-import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
+import {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig,GEMINI_MODELS} from './ai-zone-config.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
 export {DEFAULT_AI_ZONE_CONFIG,normalizeAiZoneConfig};
-import {mountSupplierB2B} from './supplier-b2b-ui.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {esc,fmtDate,money} from './utils.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
+import {mountSupplierB2B} from './supplier-b2b-ui.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {esc,fmtDate,money} from './utils.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
 
 const CAPABILITY_ITEMS=[
  {key:'products',label:'Productos y búsqueda inteligente',desc:'Preparar fichas y consultar el catálogo desde la conversación.'},

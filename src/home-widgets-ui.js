@@ -1,15 +1,15 @@
-import {fieldHelp} from './components.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {productDisplayId} from './record-identifiers.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {inicio as renderHomeSources} from './pages/main.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {readPool} from './read-pool.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
+import {fieldHelp} from './components.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {productDisplayId} from './record-identifiers.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {inicio as renderHomeSources} from './pages/main.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {readPool} from './read-pool.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {nextOpeningSummary} from './home-openings-view.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {state,getFilters} from './state.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {esc,money} from './utils.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {nextOpeningSummary} from './home-openings-view.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {state,getFilters} from './state.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {esc,money} from './utils.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -20,18 +20,18 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {storeConnection} from './prestashop-readonly.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {productPhoto} from './productos-catalog.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {centralProductRecord} from './central-product-adapter.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {openQuickTaskModal} from './tasks-ui.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
-import {archiveAccepted} from './historical-acceptance.js?v=76aacb7d214c7081410d8f89aab956bbbbbc3057';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {storeConnection} from './prestashop-readonly.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {productPhoto} from './productos-catalog.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {centralProductRecord} from './central-product-adapter.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {openQuickTaskModal} from './tasks-ui.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {archiveAccepted} from './historical-acceptance.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -63,7 +63,7 @@ function periodControls(w){
  if(w.type==='home.activity'){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
   const nav='<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>';
-  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div><small class="home-period-mode">Periodo aplicado: '+esc(fmt(dates.from))+' a '+esc(fmt(dates.to))+' · Formato español DD/MM/AAAA</small></div>';
+  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div></div>';
  }
  const buttons=[['day','Día'],['week','Semana'],['month','Mes'],['custom','Personalizado']].map(([key,name])=>'<button type="button" data-home-command="period-'+key+'" data-id="'+esc(w.id)+'" aria-pressed="'+(key===period?'true':'false')+'">'+name+'</button>').join('');
  const metricPicker=w.type==='prestashop.summary'?'<label>Mostrar en la gráfica <select data-home-filter="chartMetric" data-id="'+esc(w.id)+'" aria-label="Métrica de la gráfica" title="Cambia las barras entre número de pedidos válidos e importe vendido por hora o día. No cambia las cifras del resumen."><option value="orders" '+(w.filters.chartMetric!=='sales'?'selected':'')+'>Número de pedidos</option><option value="sales" '+(w.filters.chartMetric==='sales'?'selected':'')+'>Importe vendido (€)</option></select></label>':w.type==='prestashop.top'?'<label>Vista <select data-home-filter="productView" data-id="'+esc(w.id)+'"><option value="table" '+(w.filters.productView!=='bars'?'selected':'')+'>Tabla</option><option value="bars" '+(w.filters.productView==='bars'?'selected':'')+'>Barras</option></select></label>':'';
@@ -74,12 +74,11 @@ function periodControls(w){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
   return '<div class="home-period-controls home-orders-row1" role="group" aria-label="Periodo y tienda de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
    '<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>'+
-   '<div class="home-period-dates">'+picker+storePicker+'</div>'+
-   (period!=='custom'?'<small class="home-period-mode">'+(w.filters.inheritPeriod!==false?'Periodo actual':'Fecha elegida')+'</small>':'')+'</div>';
+   '<div class="home-period-dates">'+picker+storePicker+'</div></div>';
  }
  return '<div class="home-period-controls" role="group" aria-label="Periodo de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
  (period!=='custom'?'<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(dates.from)+' — '+esc(dates.to)+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>':'')+
- '<div class="home-period-dates">'+picker+metricPicker+'</div>'+(period!=='custom'?'<small class="home-period-mode">'+(w.filters.inheritPeriod!==false?'Periodo actual · se actualiza con la fecha':'Fecha elegida · pulsa '+({day:'Día',week:'Semana',month:'Mes'}[period])+' para volver al periodo actual')+'</small>':'')+'</div>';
+ '<div class="home-period-dates">'+picker+metricPicker+'</div></div>';
 }
 
 const usesShopData=w=>w.type.startsWith('prestashop.')||['home.gain','home.activity','home.income','home.expenses','home.result','home.internal'].includes(w.type);
