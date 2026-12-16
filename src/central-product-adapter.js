@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=d018cec8ba71adcc4bdfe3d6affa5af2da93e626';
-import {createCentralStoreData} from './central-store-data.js?v=d018cec8ba71adcc4bdfe3d6affa5af2da93e626';
-import {savedWebsiteTranslations} from './website-localization.js?v=d018cec8ba71adcc4bdfe3d6affa5af2da93e626';
+import {productDisplayId} from './record-identifiers.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
+import {createCentralStoreData} from './central-store-data.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
+import {savedWebsiteTranslations} from './website-localization.js?v=40d85d482e5acc808066a9ebbae2d0e8debb58ec';
 
 const clone=value=>structuredClone(value);
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
