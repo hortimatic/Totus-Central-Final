@@ -1,26 +1,27 @@
-import {fieldHelp} from './components.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {productDisplayId} from './record-identifiers.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {inicio as renderHomeSources} from './pages/main.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {readPool} from './read-pool.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
+import {fieldHelp,storeLogoHtml} from './components.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {productDisplayId} from './record-identifiers.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {inicio as renderHomeSources} from './pages/main.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {readPool} from './read-pool.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {nextOpeningSummary} from './home-openings-view.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {state,getFilters} from './state.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {esc,money} from './utils.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {storeConnection} from './prestashop-readonly.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {productPhoto} from './productos-catalog.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {centralProductRecord} from './central-product-adapter.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
-import {archiveAccepted} from './historical-acceptance.js?v=4c472b41a7962b8e1531e093660b4b703893d2d5';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {nextOpeningSummary} from './home-openings-view.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {state,getFilters} from './state.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {esc,money} from './utils.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {storeConnection} from './prestashop-readonly.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {productPhoto} from './productos-catalog.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {centralProductRecord} from './central-product-adapter.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {openQuickTaskModal} from './tasks-ui.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
+import {archiveAccepted} from './historical-acceptance.js?v=d389ba1fce954f9fdebe1852f75c463e10d57bb3';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -51,13 +52,21 @@ function periodControls(w){
  const storePicker='<label>Tienda <select data-home-filter="store" data-id="'+esc(w.id)+'" aria-label="Tienda de consulta">'+allOption+storeOptions+'</select></label>';
  if(w.type==='home.activity'){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
-  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div><small class="home-period-mode">Periodo aplicado: '+esc(fmt(dates.from))+' a '+esc(fmt(dates.to))+' · Formato español DD/MM/AAAA</small></div>';
+  const nav='<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>';
+  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div><small class="home-period-mode">Periodo aplicado: '+esc(fmt(dates.from))+' a '+esc(fmt(dates.to))+' · Formato español DD/MM/AAAA</small></div>';
  }
  const buttons=[['day','Día'],['week','Semana'],['month','Mes'],['custom','Personalizado']].map(([key,name])=>'<button type="button" data-home-command="period-'+key+'" data-id="'+esc(w.id)+'" aria-pressed="'+(key===period?'true':'false')+'">'+name+'</button>').join('');
  const metricPicker=w.type==='prestashop.summary'?'<label>Mostrar en la gráfica <select data-home-filter="chartMetric" data-id="'+esc(w.id)+'" aria-label="Métrica de la gráfica" title="Cambia las barras entre número de pedidos válidos e importe vendido por hora o día. No cambia las cifras del resumen."><option value="orders" '+(w.filters.chartMetric!=='sales'?'selected':'')+'>Número de pedidos</option><option value="sales" '+(w.filters.chartMetric==='sales'?'selected':'')+'>Importe vendido (€)</option></select></label>':w.type==='prestashop.top'?'<label>Vista <select data-home-filter="productView" data-id="'+esc(w.id)+'"><option value="table" '+(w.filters.productView!=='bars'?'selected':'')+'>Tabla</option><option value="bars" '+(w.filters.productView==='bars'?'selected':'')+'>Barras</option></select></label>':'';
  const picker=period==='month'?'<label>Mes <input type="month" aria-label="Elegir mes" data-home-filter="periodMonth" data-id="'+esc(w.id)+'" value="'+esc(dates.to.slice(0,7))+'"></label>':
  period==='day'||period==='week'?'<label>Fecha <input type="date" aria-label="Elegir fecha" data-home-filter="periodDate" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>':
- '<label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>';
+ '<label>Desde <input type="date" aria-label="Fecha desde" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" aria-label="Fecha hasta" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>';
+ if(w.type==='prestashop.orders'){
+  const fmt=s=>s?s.split('-').reverse().join('/'):'';
+  return '<div class="home-period-controls home-orders-row1" role="group" aria-label="Periodo y tienda de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
+   '<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>'+
+   '<div class="home-period-dates">'+picker+storePicker+'</div>'+
+   (period!=='custom'?'<small class="home-period-mode">'+(w.filters.inheritPeriod!==false?'Periodo actual':'Fecha elegida')+'</small>':'')+'</div>';
+ }
  return '<div class="home-period-controls" role="group" aria-label="Periodo de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
  (period!=='custom'?'<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(dates.from)+' — '+esc(dates.to)+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>':'')+
  '<div class="home-period-dates">'+picker+metricPicker+'</div>'+(period!=='custom'?'<small class="home-period-mode">'+(w.filters.inheritPeriod!==false?'Periodo actual · se actualiza con la fecha':'Fecha elegida · pulsa '+({day:'Día',week:'Semana',month:'Mes'}[period])+' para volver al periodo actual')+'</small>':'')+'</div>';
@@ -109,7 +118,7 @@ function storeOpeningWidget(w){
  const complete=items.length>0&&items.every(x=>x.status==='verified');
  const known=items.reduce((sum,x)=>sum+(x.amount??0),0),missing=items.filter(x=>x.amount===null).length,stale=items.filter(x=>x.status==='stale').length;
  const title=complete?'Total confirmado para abrir '+money(known):'Sin total confirmado · importes conocidos '+money(known);
- return '<div class="home-store-opening"><div class="home-store-opening-heading"><div><strong>'+esc(name)+'</strong><small>Apertura prevista '+esc(snapshot.openingDate)+' · '+items.length+' cajones activos</small></div><b>'+esc(title)+'</b></div><div class="home-opening-grid">'+items.map(x=>'<div class="home-opening-drawer"><strong>'+esc(isAll&&x.storeName?x.storeName+' · '+x.drawerName:x.drawerName)+'</strong><b>'+(x.amount===null?'Por indicar':esc(money(x.amount)))+'</b><small>'+(x.status==='verified'?'Cierre del día acreditado':x.status==='stale'?'Saldo de cierre anterior, no confirmado':'Falta importe de cierre')+'</small><small>'+esc(x.closingDate||'Sin cierre acreditado')+'</small></div>').join('')+'</div>'+(complete?'':'<p class="small muted" role="status">'+missing+' sin importe · '+stale+' de cierre anterior. El total no se supone ni se completa con otras cajas.</p>')+'<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Abrir Cajas y cierres</button></div></div>';
+ return '<div class="home-store-opening"><div class="home-store-opening-heading"><div><strong>'+esc(name)+'</strong><small>Apertura prevista '+esc(snapshot.openingDate)+' · '+items.length+' cajones activos</small></div><b>'+esc(title)+'</b></div><div class="home-opening-grid">'+items.map(x=>'<div class="home-opening-drawer">'+storeLogoHtml(x.storeName||name,{size:'sm',suffix:x.drawerName})+'<b>'+(x.amount===null?'Por indicar':esc(money(x.amount)))+'</b><small>'+(x.status==='verified'?'Cierre del día acreditado':x.status==='stale'?'Saldo de cierre anterior, no confirmado':'Falta importe de cierre')+'</small><small>'+esc(x.closingDate||'Sin cierre acreditado')+'</small></div>').join('')+'</div>'+(complete?'':'<p class="small muted" role="status">'+missing+' sin importe · '+stale+' de cierre anterior. El total no se supone ni se completa con otras cajas.</p>')+'<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Abrir Cajas y cierres</button></div></div>';
 }
 function psPlaceholder(w){
  const shop=safeStore(w.scope.store);if(shop==='all'&&w.type==='prestashop.summary')return `<div class="home-ps-message">Selecciona una tienda para consultar su resumen.</div>`;
@@ -136,6 +145,20 @@ function orderStats(rows,currencies,complete){
  const ok=complete&&!unknownStatus&&valid.length===amountCents.length&&amountCents.every(Number.isSafeInteger);
  const total=ok?amountCents.reduce((a,b)=>a+b,0):null;
  return {count:valid.length,total:total===null?null:total/100,ticket:total===null||!valid.length?null:total/100/valid.length,complete:ok};
+}
+function smoothPsCurve(coords, minY, maxY){
+ if(!coords.length)return '';
+ if(coords.length===1)return `M${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)}`;
+ if(coords.length===2)return `M${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)} L${coords[1][0].toFixed(1)},${coords[1][1].toFixed(1)}`;
+ const clampY=v=>Math.max(minY,Math.min(maxY,v));
+ let d=`M${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)}`;
+ for(let i=0;i<coords.length-1;i++){
+  const p0=coords[Math.max(0,i-1)],p1=coords[i],p2=coords[i+1],p3=coords[Math.min(coords.length-1,i+2)];
+  const cp1x=p1[0]+(p2[0]-p0[0])/6,cp1y=clampY(p1[1]+(p2[1]-p0[1])/6);
+  const cp2x=p2[0]-(p3[0]-p1[0])/6,cp2y=clampY(p2[1]-(p3[1]-p1[1])/6);
+  d+=` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+ }
+ return d;
 }
 function prestashopChart(w,read){
  const requested=['hours','days','off'].includes(w.filters.chartMode)?w.filters.chartMode:'hours';
@@ -175,29 +198,59 @@ function prestashopChart(w,read){
  const values=keys.map(k=>bins.get(k)||0),max=Math.max(1,...values),total=values.reduce((sum,v)=>sum+v,0);
  const title=measured==='sales'?'Ventas válidas EUR':'Pedidos válidos';
  const typeLabel=group==='hours'?'horas':group==='days'?'días':group==='weeks'?'semanas':'meses';
- const series=keys.map((key,i)=>{
-  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
-  const showLabel=keys.length<=8||i%Math.ceil(keys.length/7)===0||i===keys.length-1;
-  const label=group==='hours'?key+'h':group==='months'?key.slice(5)+'/'+key.slice(2,4):key.slice(5);
-  const clickDate=group==='days'?key:group==='hours'&&from===to?from:null;
-  const click=clickDate?'<button type="button" class="home-chart-bar" style="height:'+Math.round(value/max*100)+'%" data-home-command="chart-slice" data-shop="'+esc(safeStore(w.scope.store))+'" data-date="'+esc(clickDate)+'" aria-label="'+esc('Abrir pedidos '+key+': '+tip)+'" title="'+esc(key+': '+tip)+'"></button>':
-   '<span class="home-chart-bar" style="height:'+Math.round(value/max*100)+'%" title="'+esc(key+': '+tip)+'"></span>';
-  return '<div class="home-chart-column"><div class="home-chart-track">'+click+'</div><small aria-hidden="true">'+(showLabel?esc(label):'')+'</small></div>';
+ const W=560,H=168,left=46,right=544,top=14,bottom=136;
+ const x=i=>left+(keys.length<=1?.5:i/(keys.length-1))*(right-left);
+ const y=v=>bottom-(v/max)*(bottom-top);
+ const coords=keys.map((_,i)=>[x(i),y(values[i])]);
+ const curve=smoothPsCurve(coords,top,bottom);
+ const area=coords.length>1?`${curve} L${coords.at(-1)[0].toFixed(1)},${bottom} L${coords[0][0].toFixed(1)},${bottom} Z`:'';
+ const gradId='psGrad-'+esc(String(w.id).replace(/[^-\w]/g,'_'));
+ const gridLines=[0,.5,1].map(ratio=>{
+  const py=bottom-ratio*(bottom-top),val=Math.round(max*ratio);
+  const txt=measured==='sales'?money(val/100):String(val);
+  return `<line x1="${left}" x2="${right}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--line,#e2e8f0)" stroke-dasharray="${ratio===0?'none':'3 3'}"/><text x="${left-6}" y="${(py+3).toFixed(1)}" text-anchor="end">${esc(txt)}</text>`;
  }).join('');
- return '<figure class="home-ps-chart" role="group" aria-label="'+esc(title+' por '+typeLabel+', desde '+from+' hasta '+to)+'"><figcaption><span>'+esc(title+' por '+typeLabel)+'</span><strong>'+esc(measured==='sales'?money(total/100):String(total))+'</strong></figcaption><div class="home-chart-plot"><div class="home-chart-columns">'+series+'</div></div>'+fieldHelp('Gráfica de ventas',(group==='hours'&&days>1?'Perfil por horas sumando todos los días del periodo. ':group==='hours'?'Ventas por hora del día elegido. ':'Ventas agrupadas por '+typeLabel+'. ')+((group==='days'||group==='hours'&&from===to)?'Selecciona una barra para filtrar las ventas de su fecha. ':'Las barras resumen el periodo; usa Ventas para consultar los detalles. '))+'</figure>';
+ const xLabels=keys.map((key,i)=>{
+  const showLabel=keys.length<=8||i%Math.ceil(keys.length/6)===0||i===keys.length-1;
+  if(!showLabel)return '';
+  const label=group==='hours'?key+'h':group==='months'?key.slice(5)+'/'+key.slice(2,4):key.slice(5);
+  return `<text x="${x(i).toFixed(1)}" y="156" text-anchor="${i===0?'start':i===keys.length-1?'end':'middle'}">${esc(label)}</text>`;
+ }).join('');
+ const points=keys.map((key,i)=>{
+  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
+  const label=group==='hours'?key+':00 h':group==='months'?key.slice(5)+'/'+key.slice(0,4):key.split('-').reverse().join('/');
+  const clickDate=group==='days'?key:group==='hours'&&from===to?from:null;
+  const px=x(i).toFixed(1),py=y(value).toFixed(1);
+  return `<circle class="ps-chart-point" data-point-index="${i}" cx="${px}" cy="${py}" r="${keys.length>24?2.5:3.5}" fill="var(--accent,#2367d1)" stroke="var(--panel,#fff)" stroke-width="1.5"><title>${esc(label+': '+tip)}</title></circle>`;
+ }).join('');
+ const hitBands=keys.map((key,i)=>{
+  const px=x(i),prevX=i>0?x(i-1):left,nextX=i<keys.length-1?x(i+1):right;
+  const bandStart=i===0?left:(prevX+px)/2,bandEnd=i===keys.length-1?right:(px+nextX)/2;
+  const clickDate=group==='days'?key:group==='hours'&&from===to?from:null;
+  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
+  const attrs=clickDate?` data-home-command="chart-slice" data-shop="${esc(safeStore(w.scope.store))}" data-date="${esc(clickDate)}" tabindex="0" role="button" aria-label="${esc('Abrir pedidos '+key+': '+tip)}"`:'';
+  return `<rect class="ps-hit-band" data-point-index="${i}" x="${bandStart.toFixed(1)}" y="${top}" width="${Math.max(6,bandEnd-bandStart).toFixed(1)}" height="${bottom-top}" fill="transparent"${attrs}/>`;
+ }).join('');
+ const payload=esc(JSON.stringify({title:measured==='sales'?'Ventas':'Pedidos',points:keys.map((key,i)=>{
+  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
+  const label=group==='hours'?key+':00 h':group==='months'?key.slice(5)+'/'+key.slice(0,4):key.split('-').reverse().join('/');
+  return {i,label,value:tip,xPct:(x(i)/W)*100,clickable:!!(group==='days'||(group==='hours'&&from===to))};
+ })}));
+ return '<figure class="home-ps-chart" data-ps-chart="'+payload+'" role="group" aria-label="'+esc(title+' por '+typeLabel+', desde '+from+' hasta '+to)+'"><figcaption><span>'+esc(title+' por '+typeLabel)+'</span><div class="home-ps-chart-head-right"><strong>'+esc(measured==='sales'?money(total/100):String(total))+'</strong>'+fieldHelp('Gráfica de ventas',(group==='hours'&&days>1?'Perfil por horas sumando todos los días del periodo. ':group==='hours'?'Ventas por hora del día elegido. ':'Ventas agrupadas por '+typeLabel+'. ')+((group==='days'||group==='hours'&&from===to)?'Pulsa un punto para filtrar las ventas de su fecha. ':'Los puntos resumen el periodo; usa Ventas para consultar los detalles. '))+'</div></figcaption><div class="home-chart-plot"><svg viewBox="0 0 '+W+' '+H+'" class="home-ps-svg"><defs><linearGradient id="'+gradId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent,#2367d1)" stop-opacity="0.22"/><stop offset="100%" stop-color="var(--accent,#2367d1)" stop-opacity="0.01"/></linearGradient></defs>'+gridLines+'<line class="ps-crosshair" x1="'+left+'" x2="'+left+'" y1="'+top+'" y2="'+bottom+'" hidden/>'+(area?'<path fill="url(#'+gradId+')" d="'+area+'"/>':'')+'<path fill="none" stroke="var(--accent,#2367d1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="'+curve+'"/>'+points+xLabels+hitBands+'</svg><div class="home-chart-tooltip" role="status" aria-live="polite" hidden></div></div></figure>';
 }
 function psSummary(w,data,catalog){
  const shop=safeStore(w.scope.store),r=data?.[shop]||nativeHomeRead(Object.values(data||{}),shop,dateRange(w));
- if(!r||r.error){const topLimit=[4,8,12].includes(Number(w.filters.topLimit))?Number(w.filters.topLimit):4;return '<div class="home-ps-content" aria-busy="'+!r+'">'+periodControls(w)+(w.filters.showMetrics!==false?'<div class="home-ps-metrics">'+['Ventas','Pedidos válidos','Ticket medio','Calidad del catálogo','Margen comercial'].map(label=>metric(label,'—')).join('')+'</div>':'')+'<p class="home-ps-message" role="'+(r?.error?'alert':'status')+'">'+esc(r?.error||'Consultando los datos de esta tienda…')+'</p><div class="home-ps-panels has-chart-and-top">'+(w.filters.chartMode!=='off'?'<div class="home-summary-chart-placeholder" aria-hidden="true"></div>':'')+(w.filters.showTop!==false?'<section class="home-ps-products"><h4>Productos más vendidos</h4><div style="min-height:'+topLimit*66+'px" aria-hidden="true"></div></section>':'')+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">'+(r?.error?'Reintentar':'Actualizar')+'</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';}
+ const storeObj=homeStores().find(s=>s.key===shop)||labelStore(shop);
+ if(!r||r.error){const topLimit=[4,8,12].includes(Number(w.filters.topLimit))?Number(w.filters.topLimit):4;return '<div class="home-ps-content" aria-busy="'+!r+'"><div class="home-ps-shop-badge">'+storeLogoHtml(storeObj,{size:'sm'})+'</div>'+periodControls(w)+(w.filters.showMetrics!==false?'<div class="home-ps-metrics">'+['Ventas','Pedidos válidos','Ticket medio','Margen comercial'].map(label=>metric(label,'—')).join('')+'</div>':'')+'<p class="home-ps-message" role="'+(r?.error?'alert':'status')+'">'+esc(r?.error||'Consultando los datos de esta tienda…')+'</p><div class="home-ps-panels has-chart-and-top">'+(w.filters.chartMode!=='off'?'<div class="home-summary-chart-placeholder" aria-hidden="true"></div>':'')+(w.filters.showTop!==false?'<section class="home-ps-products"><h4>Productos más vendidos</h4><div style="min-height:'+topLimit*66+'px" aria-hidden="true"></div></section>':'')+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">'+(r?.error?'Reintentar':'Actualizar')+'</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';}
  const {count,total,ticket,complete}=r.nativeStats||orderStats(r.rows,r.currencies,r.complete);
  const countText=complete?count:'Parcial: '+count;
  const showMetrics=w.filters.showMetrics!==false,showTop=w.filters.showTop!==false;
  const topLimit=[4,8,12].includes(Number(w.filters.topLimit))?Number(w.filters.topLimit):4;
- const metrics=showMetrics?'<div class="home-ps-metrics">'+metric('Ventas',complete?money(total):'Sin total fiable')+metric('Pedidos válidos',countText)+metric('Ticket medio',ticket!==null?money(ticket):'—')+'<div class="home-ps-metric"><small>Calidad del catálogo</small><strong>'+esc(catalog?(catalog.complete?'':'Parcial · ')+catalog.issues.filter(x=>x.issues.length).length+' avisos':'Sin consulta')+'</strong><button type="button" data-home-command="catalog-quality" data-id="'+esc(w.id)+'">'+(catalog?'Actualizar calidad':'Consultar calidad')+'</button></div>'+metric('Margen comercial',r.native?(r.native.marginComplete?money(r.native.marginCents/100):'Faltan costes'):marginText(r.rows,r.complete))+'</div>':'';
+ const metrics=showMetrics?'<div class="home-ps-metrics">'+metric('Ventas',complete?money(total):'Sin total fiable')+metric('Pedidos válidos',countText)+metric('Ticket medio',ticket!==null?money(ticket):'—')+metric('Margen comercial',r.native?(r.native.marginComplete?money(r.native.marginCents/100):'Faltan costes'):marginText(r.rows,r.complete))+'</div>':'';
  const chart=prestashopChart(w,r);
  const topItems=(r.top||[]).filter(p=>Number(p.qty)>0);
  const top=showTop?'<section class="home-ps-products"><h4>Productos más vendidos</h4>'+(topItems.length?'<ol class="home-ps-top">'+topItems.slice(0,topLimit).map(p=>'<li><span class="home-top-item">'+homeOrderProductImage(p)+'<span><span class="home-top-name" title="'+esc(p.name)+'">'+esc(p.name)+'</span><small>'+esc(p.reference||'Sin referencia')+'</small></span></span> <b>'+esc(String(p.qty))+' uds</b></li>').join('')+'</ol>':'<p class="small muted">Sin productos vendidos en este periodo.</p>')+'</section>':'';
- return '<div class="home-ps-content"><div class="home-ps-shop-badge"><span>'+esc(labelStore(shop))+'</span></div>'+periodControls(w)+metrics+(r.refreshing?'<p class="small muted" role="status">Actualizando…</p>':!r.complete?'<p class="small muted" role="status">Datos parciales: actualiza para completar la consulta.</p>':'')+'<div class="home-ps-panels '+(chart&&top?'has-chart-and-top':'')+'">'+chart+top+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';
+ return '<div class="home-ps-content"><div class="home-ps-shop-badge">'+storeLogoHtml(storeObj,{size:'sm'})+'</div>'+periodControls(w)+metrics+(r.refreshing?'<p class="small muted" role="status">Actualizando…</p>':!r.complete?'<p class="small muted" role="status">Datos parciales: actualiza para completar la consulta.</p>':'')+'<div class="home-ps-panels '+(chart&&top?'has-chart-and-top':'')+'">'+chart+top+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';
 }
 function prestashopProductsTable(w,data){
  const shop=safeStore(w.scope.store),shops=shop==='all'?homeStores().map(s=>s.key):[shop];
@@ -251,7 +304,12 @@ function psOrders(w,data){
  const paymentOptions=[...new Set(allRows.map(r=>String(r.payment||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
  const rows=allRows
  .filter(r=>w.filters.status==='valid'?String(r.valid)==='1':w.filters.status==='invalid'?String(r.valid)!=='1':true)
- .filter(r=>{const q=String(w.filters.query||'').toLocaleLowerCase('es').trim();return !q||String(r.id||'').includes(q)||String(r.reference||'').toLocaleLowerCase('es').includes(q)})
+ .filter(r=>{
+  const q=String(w.filters.query||'').toLocaleLowerCase('es').trim();
+  if(!q)return true;
+  if(String(r.id||'').toLocaleLowerCase('es').includes(q)||String(r.reference||'').toLocaleLowerCase('es').includes(q)||String(r.display_number||'').toLocaleLowerCase('es').includes(q)||String(r.ean13||'').toLocaleLowerCase('es').includes(q))return true;
+  return Array.isArray(r._products)&&r._products.some(p=>String(p.name||p.product_name||'').toLocaleLowerCase('es').includes(q)||String(p.reference||p.product_reference||'').toLocaleLowerCase('es').includes(q)||String(p.ean13||p.ean||'').toLocaleLowerCase('es').includes(q));
+ })
  .filter(r=>!w.filters.payment||w.filters.payment==='all'||String(r.payment||'').trim()===w.filters.payment)
  .sort((a,b)=>{
   const s=String(w.filters.sort||'newest');
@@ -260,6 +318,9 @@ function psOrders(w,data){
    if(k==='total')return ((cents(a.total_paid_tax_incl)||0)-(cents(b.total_paid_tax_incl)||0))*mul;
    if(k==='order')return String(a.display_number??a.reference??a.id).localeCompare(String(b.display_number??b.reference??b.id),'es',{numeric:true})*mul;
    if(k==='reference')return String(a.reference||'').localeCompare(String(b.reference||''),'es',{numeric:true})*mul;
+   if(k==='customer')return String(a.customer_name||'').localeCompare(String(b.customer_name||''),'es',{numeric:true})*mul;
+   if(k==='payment')return String(a.payment||'').localeCompare(String(b.payment||''),'es',{numeric:true})*mul;
+   if(k==='status')return (Number(String(a.valid)==='1')-Number(String(b.valid)==='1'))*mul;
    if(k==='margin')return (Number(a.margin_value??0)-Number(b.margin_value??0))*mul;
    return String(a.date_add||'').localeCompare(String(b.date_add||''))*mul;
   }
@@ -272,7 +333,7 @@ function psOrders(w,data){
  const activeCols=selectedOrderColumns(w),colWidths=w.filters.columnWidths||{};
  const defaultColW=key=>key==='products'?230:key==='date'?155:key==='order'?95:key==='status'?90:key==='total'||key==='margin'?100:125;
  const totalTableW=activeCols.reduce((sum,k)=>sum+(Number(colWidths[k])||defaultColW(k)),0);
- const colHead=key=>{const sortable=['order','reference','total','date','margin'].includes(key),cur=w.filters.sort===key+':asc'?'↑':w.filters.sort===key+':desc'?'↓':'';return `<th>${sortable?`<button type="button" class="home-th-sort" data-home-command="sort-column" data-home-sort-key="${key}" data-id="${esc(w.id)}" title="Ordenar por ${esc(orderColumnLabels[key])}">${esc(orderColumnLabels[key])} ${cur||'↕'}</button>`:`<span>${esc(orderColumnLabels[key])}</span>`}<span class="home-col-resizer" data-home-resize-col="${esc(key)}" data-id="${esc(w.id)}" title="Arrastra para ajustar el ancho"></span></th>`;};
+ const colHead=key=>{const sortable=['order','reference','customer','total','payment','status','date','margin'].includes(key),cur=w.filters.sort===key+':asc'?'↑':w.filters.sort===key+':desc'?'↓':'';return `<th>${sortable?`<button type="button" class="home-th-sort" data-home-command="sort-column" data-home-sort-key="${key}" data-id="${esc(w.id)}" title="Ordenar por ${esc(orderColumnLabels[key])}">${esc(orderColumnLabels[key])} ${cur||'↕'}</button>`:`<span>${esc(orderColumnLabels[key])}</span>`}<span class="home-col-resizer" data-home-resize-col="${esc(key)}" data-id="${esc(w.id)}" title="Arrastra para ajustar el ancho"></span></th>`;};
  const colCell=(key,row)=>{
   if(key==='order')return `<td><button type="button" class="home-order-link" data-home-command="open-order" data-shop="${esc(row._shop)}" data-order="${esc(String(row.id))}" data-date="${esc(String(row.date_add||'').slice(0,10))}">#${esc(row.display_number??row.reference)}</button></td>`;
   if(key==='reference')return `<td>${esc(row.reference||'—')}<small class="home-order-shop">${esc(labelStore(row._shop))}</small></td>`;
@@ -285,11 +346,25 @@ function psOrders(w,data){
   if(key==='employee')return `<td title="Empleado del registro inicial, cuando la tienda lo identifica.">${esc(sellerText(row))}</td>`;
   return `<td title="Ventas netas de producto menos coste de catálogo; excluye envío y embalaje. No es beneficio neto.">${esc(orderMarginText(row))}</td>`;
  };
- return `${periodControls(w)}<div class="home-order-toolbar"><label>Buscar <input type="search" data-home-filter="query" data-id="${esc(w.id)}" value="${esc(w.filters.query||'')}" placeholder="Nº o referencia" maxlength="80"></label><label>Estado <select data-home-filter="status" data-id="${esc(w.id)}"><option value="all">Todos</option><option value="valid" ${w.filters.status==='valid'?'selected':''}>Válidos</option><option value="invalid" ${w.filters.status==='invalid'?'selected':''}>No válidos</option></select></label><label>Pago <select data-home-filter="payment" data-id="${esc(w.id)}"><option value="all">Todos</option>${paymentOptions.map(p=>`<option value="${esc(p)}" ${w.filters.payment===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Orden <select data-home-filter="sort" data-id="${esc(w.id)}"><option value="newest">Más recientes</option><option value="oldest" ${w.filters.sort==='oldest'?'selected':''}>Más antiguos</option></select></label><button type="button" data-home-command="fetch" data-id="${esc(w.id)}" class="btn secondary">Actualizar</button><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button></div>
+ const sortOptions=[
+  ['newest','Fecha (más recientes)'],
+  ['oldest','Fecha (más antiguas)'],
+  ['total:desc','Total (mayor a menor)'],
+  ['total:asc','Total (menor a mayor)'],
+  ['margin:desc','Margen € (mayor a menor)'],
+  ['margin:asc','Margen € (menor a mayor)'],
+  ['order:asc','Pedido (A–Z / 0–9)'],
+  ['order:desc','Pedido (Z–A / 9–0)'],
+  ['reference:asc','Referencia (A–Z)'],
+  ['customer:asc','Cliente (A–Z)'],
+  ['payment:asc','Pago (A–Z)'],
+  ['status:desc','Estado (válidos primero)']
+ ];
+ return `${periodControls(w)}<div class="home-order-toolbar home-orders-row2"><label class="home-order-search">Buscar <input type="search" data-home-filter="query" data-id="${esc(w.id)}" value="${esc(w.filters.query||'')}" placeholder="Ref., nombre o EAN" maxlength="80"></label><label>Estado <select data-home-filter="status" data-id="${esc(w.id)}"><option value="all">Todos</option><option value="valid" ${w.filters.status==='valid'?'selected':''}>Válidos</option><option value="invalid" ${w.filters.status==='invalid'?'selected':''}>No válidos</option></select></label><label>Pago <select data-home-filter="payment" data-id="${esc(w.id)}"><option value="all">Todos</option>${paymentOptions.map(p=>`<option value="${esc(p)}" ${w.filters.payment===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Ordenar <select data-home-filter="sort" data-id="${esc(w.id)}">${sortOptions.map(([val,lbl])=>`<option value="${val}" ${(w.filters.sort||'newest')===val?'selected':''}>${esc(lbl)}</option>`).join('')}</select></label><button type="button" data-home-command="fetch" data-id="${esc(w.id)}" class="btn secondary">Actualizar</button></div>
  ${errors.length?`<p class="home-error" role="alert">${esc(errors.join(' · '))}</p>`:''}${partial?'<p class="small muted">Consulta parcial o pendiente: el recuento no representa todas las ventas.</p>':''}
  <div class="home-orders-scroll" role="region" aria-label="Tabla de ventas de TotusTPV; desplazamiento horizontal y vertical" tabindex="0" data-home-orders-viewport="${esc(w.id)}"><table class="data-table home-orders-table" style="table-layout:fixed;width:max(100%,${totalTableW}px)"><colgroup>${activeCols.map(k=>`<col data-home-col="${esc(k)}" style="width:${Number(colWidths[k])||defaultColW(k)}px">`).join('')}</colgroup><thead><tr>${activeCols.map(colHead).join('')}</tr></thead><tbody>${visible.map(row=>`<tr>${activeCols.map(key=>colCell(key,row)).join('')}</tr>`).join('')||`<tr><td colspan="${activeCols.length}">No hay pedidos para estos filtros.</td></tr>`}</tbody></table></div>
- <div class="home-orders-cards" role="list" aria-label="Pedidos en fichas adaptativas">${visible.map(compactOrderCard).join('')}</div>
- <div class="home-order-footer"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''}>‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''}>›</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div>`;
+ <div class="home-orders-cards" role="list" aria-label="Pedidos en fichas adaptativas">${visible.map(compactOrderCard).join('')||'<p class="small muted">No hay pedidos para estos filtros.</p>'}</div>
+ <div class="home-order-footer"><div class="home-order-footer-group"><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><div class="home-order-page-nav"><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''} aria-label="Página anterior">‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''} aria-label="Página siguiente">›</button></div></div><div class="home-order-footer-actions"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>`;
 }
 const orderColumnLabels={order:'Pedido',reference:'Referencia',products:'Productos',customer:'Cliente',total:'Total',payment:'Pago',status:'Estado',date:'Fecha y hora',employee:'Atendido por',margin:'Margen €'};
 function selectedOrderColumns(w){const v=w.filters.columns;return Array.isArray(v)&&v.length>=2&&v.includes('order')?v:HOME_ORDER_COLUMNS.slice()}
@@ -361,16 +436,25 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const shell=document.createElement('div');shell.innerHTML=renderHomeSources(data);scopedSources.set(id,collectExisting(shell));
   }return scopedSources.get(id);
  }
- const taskCalendar=createHomeTaskCalendar({rpc,actor:()=>state.user?.id,can:()=>can('tareas','view'),onOpen:onOpenTasks,onCreate:date=>onOpenTasks(date,{create:true}),canCreate:()=>can('tareas','create')});
+ const taskCalendar=createHomeTaskCalendar({rpc,actor:()=>state.user?.id,can:()=>can('tareas','view'),onOpen:onOpenTasks,onCreate:(date,done)=>openQuickTaskModal({rpc,actor:()=>state.user?.email||state.user?.id,stores:state.data.stores||[],people:(state.data.team||[]).filter(t=>t.active!==false).map(t=>({email:t.email,name:t.full_name||t.email})),date,onSaved:done}),canCreate:()=>can('tareas','create')});
  const status=(message,warning=false)=>{const el=root?.querySelector('[data-home-status]');if(el){el.textContent=message;el.classList.toggle('home-error',warning)}};
  const layoutKey=w=>[safeStore(w.scope.store),...Object.values(dateRange(w))].join('|');
  const dataFor=w=>Object.fromEntries(PRESTA_SHOPS(w).map(k=>[k,ordersData.get(k+'|'+Object.values(dateRange(w)).join('|'))]));
  const financialData=w=>Object.fromEntries(Object.entries(dataFor(w)).map(([shop,read])=>{const progress=readProgress.get(shop+'|'+Object.values(dateRange(w)).join('|'));return [shop,progress?{rows:[],...read,loading:true,progress}:read];}));
  function PRESTA_SHOPS(w){return safeStore(w.scope.store)==='all'?homeStores().map(x=>x.key):[safeStore(w.scope.store)]}
+ const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
+ const KPI_TOTUSNUMERUS_ART={
+  'home.income':assetUrl('assets/mascots/davinia-inicio/tn-income.png'),
+  'home.expenses':assetUrl('assets/mascots/davinia-inicio/tn-expenses.png'),
+  'home.result':assetUrl('assets/mascots/davinia-inicio/tn-result.png'),
+  'home.internal':assetUrl('assets/mascots/davinia-inicio/tn-internal.png'),
+  'home.gain':assetUrl('assets/mascots/davinia-inicio/tn-gain.png')
+ };
+ const totusNumerusMarkup=type=>KPI_TOTUSNUMERUS_ART[type]?`<img class="home-kpi-totusnumerus" src="${KPI_TOTUSNUMERUS_ART[type]}" alt="" loading="lazy">`:'';
  const freshWidget=(w)=>{
-  if(['home.income','home.expenses','home.result','home.internal'].includes(w.type))return nativeHomeFinance(w,dataFor(w),state.data.expenses);
+  if(['home.income','home.expenses','home.result','home.internal'].includes(w.type))return nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup(w.type);
   if(w.type==='home.activity')return periodControls(w)+nativeHomeActivity(w,dataFor(w),state.data.expenses,homeStores());
-  if(w.type==='home.gain')return (w.id==='gain-summary'?'':periodControls(w))+nativeHomeFinance(w,dataFor(w),state.data.expenses)+'<button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar margen</button>';
+  if(w.type==='home.gain')return (w.id==='gain-summary'?'':periodControls(w))+nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup('home.gain');
   if(w.type==='cash.openings')return storeOpeningWidget(w);
   if(w.type==='prestashop.summary'){
    const shops=PRESTA_SHOPS(w),loaded=shops.map(shop=>catalogData.get(shop)).filter(Boolean);
@@ -399,7 +483,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const closings=(state.data.closings||[]).filter(row=>(chosen==='all'||row.store_id===shop?.id)&&row.cash_withdrawals!==null&&row.cash_withdrawals!==undefined).sort((a,b)=>String(b.business_date||'').localeCompare(String(a.business_date||''))).slice(0,6);
    return `<p class="small muted">Retiradas anotadas en los cierres. No son otra venta ni un gasto deducible por sí mismas. No se reparten entre cajones sin origen comprobado.</p><div class="stack">${closings.map(row=>{const v=Number(row.cash_withdrawals),label=Number.isFinite(v)&&v>=0?money(v):'Importe no verificado';return `<div class="summary-row"><span>${esc(row.business_date||'Sin fecha')} · ${esc(state.data.stores.find(store=>store.id===row.store_id)?.name||'Tienda')}</span><strong>${esc(label)}</strong></div>`}).join('')||'<p class="small muted">No constan retiradas en los cierres cargados.</p>'}</div><button class="btn secondary" data-route="cajas">Abrir Cajas</button>`;
   }
-  if(w.type==='cash.history'){const chosen=safeStore(w.scope.store),shop=state.data.stores.find(store=>store.id===chosen);const rows=state.data.closings.filter(row=>chosen==='all'||row.store_id===shop?.id).sort((a,b)=>String(b.business_date).localeCompare(String(a.business_date))).slice(0,5);return `<div class="stack">${rows.map(row=>`<div class="summary-row"><span>${esc(row.business_date)} · ${esc(state.data.stores.find(s=>s.id===row.store_id)?.name||'Tienda')}</span><b>${row.status==='cerrado'?esc(row.status):'Pendiente'}</b></div>`).join('')||'<p>Sin cierres</p>'}</div><button class="btn secondary" data-route="cajas">Abrir Cajas</button>`}
+  if(w.type==='cash.history'){const chosen=safeStore(w.scope.store),shop=state.data.stores.find(store=>store.id===chosen);const allRows=state.data.closings.filter(row=>chosen==='all'||row.store_id===shop?.id).sort((a,b)=>String(b.business_date).localeCompare(String(a.business_date)));const rows=allRows.slice(0,4);return `<div class="home-cash-history-list">${rows.map(row=>{const st=state.data.stores.find(s=>s.id===row.store_id);const statusTxt=row.status==='cerrado'?'Cerrado':row.status==='aceptado'?'Aceptado':'Pendiente';const statusCls=row.status==='cerrado'||row.status==='aceptado'?'good':'warn';return `<div class="summary-row home-cash-history-row"><span class="home-cash-history-meta"><span class="date-display">${esc(String(row.business_date||'').split('-').reverse().join('/'))}</span>${storeLogoHtml(st||'Tienda',{size:'xs'})}</span><span class="badge ${statusCls}">${esc(statusTxt)}</span></div>`;}).join('')||'<p class="small muted">Sin cierres</p>'}</div>${allRows.length>rows.length?`<p class="small muted">Mostrando ${rows.length} de ${allRows.length} cierres.</p>`:''}<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Ver todos en Cajas</button></div>`}
   if(w.type==='home.shortcuts')return `<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Cajas</button><button class="btn secondary" data-route="gastos">Gastos</button><button class="btn secondary" data-route="facturacion">Facturación</button><button class="btn secondary" data-route="documentos">Documentos</button></div>`;
   const sourceMap=scopedSourceTypes.has(w.type)&&safeStore(w.scope.store)!=='all'?sourcesForStore(safeStore(w.scope.store)):sources;const source=sourceMap.get(w.id)||sourceMap.get(defaultSpecs.find(x=>x[0]===w.type)?.[1])||sourceMap.get(w.type);
   if(!source)return fallbackContent(w);
@@ -412,11 +496,37 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   return content;
  };
  function visibleOrder(){return model.widgets.filter(w=>!w.hidden&&(w.id==='tasks'&&sources.has('tasks')||permitted(w,can)))}
+ function decorateWidgetBody(w,body){
+  if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal'}
+  if(w.type==='home.activity'){
+   body.querySelectorAll('.home-activity-margin-stores .summary-row > span').forEach(span=>{
+    if(span.querySelector('.home-activity-store-logo'))return;
+    const rawName=span.textContent.trim();
+    const name=rawName.toLowerCase();
+    const src=name.includes('hortimatic')?assetUrl('assets/branding/hortimatic.png'):name.includes('newoldsmok')?assetUrl('assets/branding/newoldsmok.png'):'';
+    if(!src)return;
+    const img=document.createElement('img');img.className='home-activity-store-logo';img.src=src;img.alt=rawName;img.title=rawName;img.loading='lazy';
+    span.replaceChildren(img);
+   });
+  }
+  if(w.type==='prestashop.summary'){
+   const actions=body.querySelector('.home-widget-actions');
+   if(actions&&!actions.querySelector('[data-home-command="catalog-quality"]')){
+    const qBtn=document.createElement('button');qBtn.type='button';qBtn.className='btn secondary';
+    qBtn.dataset.homeCommand='catalog-quality';qBtn.dataset.id=w.id;qBtn.textContent='Consultar calidad';
+    actions.append(qBtn);
+   }
+  }
+ }
  function draw(){
   if(!live())return;taskCalendar.dispose();grid.replaceChildren();lastWidgetHtml.clear();
   const widgets=visibleOrder(),alerts=sources.get('alerts');
   if(alerts&&!widgets.some(w=>w.type==='home.alerts'))grid.parentElement.after(alerts);
+  const KPI_GROUP_TYPES=new Set(['home.income','home.expenses','home.result','home.internal','home.gain']);
+  let kpiStrip=null;
+  const flushKpi=()=>{if(kpiStrip){if(kpiStrip.children.length>=2)grid.append(kpiStrip);else while(kpiStrip.firstChild)grid.append(kpiStrip.firstChild);kpiStrip=null;}};
   for(const w of widgets){
+   if(!KPI_GROUP_TYPES.has(w.type))flushKpi();
    const card=document.createElement('section');card.className='home-widget-frame card';card.dataset.homeWidget=w.id;card.dataset.homeType=w.type;
    card.dataset.homeHeightMode=w.filters.heightMode||'auto';for(const mode of ['desktop','tablet','mobile'])card.style.setProperty('--'+mode+'-height-px',(w.filters[mode+'HeightPx']||w.layout[mode].h*50)+'px');card.style.setProperty('--span',Math.min(12,w.layout.desktop.w));card.style.setProperty('--height',Math.max(2,w.layout.desktop.h));card.style.setProperty('--tablet-span',w.layout.tablet.w);card.style.setProperty('--tablet-height',w.layout.tablet.h);card.style.setProperty('--mobile-height',w.layout.mobile.h);
    if(edit&&selected===w.id)card.classList.add('home-widget-selected');
@@ -426,14 +536,17 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(typeof content==='string'){
     lastWidgetHtml.set(w.id,content);
     body.innerHTML=content;
-    if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal'}
+    decorateWidgetBody(w,body);
    }else body.append(content);
    // The quick price consultation is a saved record. Other widget fields filter the view.
    if(w.type!=='pricing.quick')body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
    if(['cash.openings','home.activity','home.alerts','pricing.quick','documents.latest','expenses.quarter','billing.pending','fiscal.forecast','reports.shortcut','system.status'].includes(w.type)){const inner=body.querySelector(':scope>h2,:scope>h3,:scope>:is(section,article,div)>:is(h2,h3),:scope>:is(section,article,div)>.section-head :is(h2,h3)');if(inner){if(/\b(?:[1-4]T|20\d{2})\b/.test(inner.textContent)){const period=document.createElement('small');period.className='tc-widget-period';period.textContent=inner.textContent;inner.replaceWith(period);}else inner.remove();body.setAttribute('aria-label',w.title);}}
    if(edit){const arrows=document.createElement('span');arrows.className='home-widget-move-actions';arrows.innerHTML='<button type="button" data-home-command="up" data-id="'+esc(w.id)+'" aria-label="Subir '+esc(w.title)+'" '+(visibleOrder()[0]?.id===w.id?'disabled':'')+'>↑</button><button type="button" data-home-command="down" data-id="'+esc(w.id)+'" aria-label="Bajar '+esc(w.title)+'" '+(visibleOrder().at(-1)?.id===w.id?'disabled':'')+'>↓</button>';heading.append(arrows);}
-   card.append(heading,body);if(edit)card.insertAdjacentHTML('beforeend',`<button type="button" class="home-resize-handle" data-home-resize="${esc(w.id)}" aria-label="Estirar o encoger ${esc(w.title)}" title="Arrastrar la esquina para cambiar tamaño">↘</button>`);grid.append(card);const calendarHost=body.querySelector('[data-home-task-calendar]');if(calendarHost)taskCalendar.mount(calendarHost);
+   card.append(heading,body);if(edit)card.insertAdjacentHTML('beforeend',`<button type="button" class="home-resize-handle" data-home-resize="${esc(w.id)}" aria-label="Estirar o encoger ${esc(w.title)}" title="Arrastrar la esquina para cambiar tamaño">↘</button>`);
+   if(KPI_GROUP_TYPES.has(w.type)){if(!kpiStrip){kpiStrip=document.createElement('div');kpiStrip.className='home-financial-kpis';}kpiStrip.append(card);}else{grid.append(card);}
+   const calendarHost=body.querySelector('[data-home-task-calendar]');if(calendarHost)taskCalendar.mount(calendarHost);
   }
+  flushKpi();
   const undoButton=root.querySelector('[data-home-command="undo"]'),redoButton=root.querySelector('[data-home-command="redo"]');if(undoButton)undoButton.disabled=!undoStack.length;if(redoButton)redoButton.disabled=!redoStack.length;
   root.classList.toggle('home-edit-mode',edit);
   root.classList.toggle('home-widgets-dirty',changed());
@@ -444,7 +557,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   grid.style.setProperty('--home-card-padding',settings.density==='compact'?'9px':settings.density==='comfortable'?'18px':'var(--appearance-card-pad,12px)');
   root.dataset.homeCanvasBackground=settings.background;
   root.dataset.homeCanvasDensity=settings.density;
-  const toggle=root.querySelector('[data-home-command="edit"]');if(toggle){toggle.textContent=edit?'Cancelar edición':'⚙';toggle.setAttribute('aria-label',edit?'Cancelar edición':'Personalizar inicio');toggle.title=edit?'Cancelar edición':'Personalizar inicio';}
+  const toggle=root.querySelector('[data-home-command="edit"]');if(toggle){toggle.innerHTML=edit?'<span>Salir</span>':'<span class="home-gear-glyph" aria-hidden="true">⚙</span>';toggle.setAttribute('aria-label',edit?'Salir de edición':'Personalizar inicio');toggle.title=edit?'Salir de edición':'Personalizar inicio';}
   renderDrawer();
   financialObserver?.disconnect();const slot=grid.querySelector('[data-financial-margin]');if(slot){financialObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){financialObserver.disconnect();void fetchFor(financialWidget());}},{rootMargin:'100px'});financialObserver.observe(slot);}
  }
@@ -460,9 +573,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const focusAttr=['data-home-config','data-home-general','data-home-category','data-home-switch-widget','data-home-search']
    .find(key=>active?.hasAttribute(key));
   const focusValue=focusAttr?active.getAttribute(focusAttr):null;
-  const toolbar=root.querySelector('.home-dashboard-toolbar');
-  if(toolbar){const bottom=toolbar.getBoundingClientRect().bottom;const top=Math.min(Math.max(72,Math.ceil(bottom)+10),Math.max(72,window.innerHeight-200));root.style.setProperty('--home-editor-top',top+'px');}
-  const selectedCard=grid?.querySelector('[data-home-widget="'+CSS.escape(selected||'')+'"]'),selectedRect=selectedCard?.getBoundingClientRect();drawer.dataset.side=selectedRect&&selectedRect.left+selectedRect.width/2>innerWidth/2?'left':'right';drawer.style.setProperty('--home-editor-left',Math.max(12,grid?.getBoundingClientRect().left||12)+'px');
+  delete drawer.dataset.side;
   const w=find(selected),available=Object.values(HOME_WIDGET_CATALOG).filter(def=>permitted({type:def.type},can));
   const categories=[...new Set(available.map(def=>def.category))].sort((x,y)=>x.localeCompare(y,'es'));
   const activeCategory=categories.includes(drawer.dataset.category)?drawer.dataset.category:'all';
@@ -490,9 +601,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const inspector=drawer.querySelector('.home-widget-inspector');
   if(!head||!board||!items)return;
   const title=head.querySelector('h3'),close=head.querySelector('button');
-  head.classList.add('home-editor-panel-head');
+  head.classList.add('home-editor-panel-head','modal-head');
   if(title){title.textContent=panelView==='library'?'Añadir widgets':panelView==='board'?'Diseño general':panelView==='styles'?'Estilos compartidos':'Configurar widget';title.tabIndex=-1}
-  if(close){close.dataset.homeCommand='close-panel';close.setAttribute('aria-label','Cerrar inspector sin descartar cambios');close.title='Cerrar inspector';close.textContent='✕'}
+  if(close){close.classList.add('close-btn');close.dataset.homeCommand='close-panel';close.setAttribute('aria-label','Cerrar inspector sin descartar cambios');close.title='Cerrar inspector';close.textContent='×'}
   if(desc)desc.remove();
   const tabs=document.createElement('nav');
   tabs.className='home-editor-tabs';tabs.setAttribute('aria-label','Herramientas del Inicio');
@@ -549,15 +660,22 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   '<div class="home-style-list-heading"><strong>Estilos disponibles ('+styleItems.length+')</strong><button type="button" data-home-command="style-refresh">Actualizar</button></div>'+
   (stylesError?'<p class="home-error" role="alert">'+esc(stylesError)+'</p>':'')+
   (stylesBusy?'<p class="small muted" role="status">Consultando estilos…</p>':rows||'<p class="small muted">No hay estilos compartidos disponibles.</p>');
-  const body=document.createElement('div');body.className='home-editor-panel-body';
+  const body=document.createElement('div');body.className='home-editor-panel-body modal-body';
   body.append(library,widgetView,boardView,stylesView);
   for(const section of body.children)section.hidden=section.dataset.editorView!==panelView;
-  drawer.replaceChildren(head,tabs,body);standardizeColumnPanels(drawer);
+  const dialog=document.createElement('section');
+  dialog.className='modal home-editor-modal';
+  dialog.setAttribute('role','dialog');
+  dialog.setAttribute('aria-modal','true');
+  dialog.setAttribute('aria-label','Personalización del Inicio');
+  dialog.append(head,tabs,body);
   const inspectorActions=widgetView.querySelector('.home-inspector-actions');
   if(panelView==='widget'&&inspectorActions){
    const footer=document.createElement('div');footer.className='home-editor-footer';
-   footer.append(inspectorActions);drawer.append(footer);
+   footer.append(inspectorActions);dialog.append(footer);
   }
+  drawer.classList.add('modal-backdrop');
+  drawer.replaceChildren(dialog);standardizeColumnPanels(drawer);
   drawer.dataset.activePanel=panelView;
   drawer.setAttribute('aria-label','Personalización del Inicio');
   drawer.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
@@ -661,7 +779,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(saved){close();return;}
    paint();dialog.querySelector('[data-home-columns-status]').textContent=root.querySelector('[data-home-status]')?.textContent||'No se ha confirmado el guardado. Puedes volver a intentarlo.';
   });
-  dialog.addEventListener('toggle',e=>{if(e.newState==='closed'&&!saving)dialog.remove();});paint();root.append(dialog);dialog.showPopover();const rect=trigger.getBoundingClientRect();dialog.style.left=Math.max(12,Math.min(rect.left,innerWidth-dialog.offsetWidth-12))+'px';dialog.style.top=Math.max(12,Math.min(rect.bottom+6,innerHeight-dialog.offsetHeight-12))+'px';
+  dialog.addEventListener('toggle',e=>{if(e.newState==='closed'&&!saving)dialog.remove();});paint();root.append(dialog);dialog.showPopover();const rect=trigger.getBoundingClientRect(),popRect=dialog.getBoundingClientRect(),popW=popRect.width||320,popH=popRect.height||380;const left=Math.max(12,Math.min(rect.right-popW,innerWidth-popW-12));const top=rect.top-popH-8>=12?rect.top-popH-8:Math.max(12,Math.min(rect.bottom+6,innerHeight-popH-12));dialog.style.left=left+'px';dialog.style.top=top+'px';
  }
  const mutate=(fn,focusId=null)=>{if(!edit||busy)return;try{const next=fn(structuredClone(model));if(JSON.stringify(next.widgets)===JSON.stringify(model.widgets)&&JSON.stringify(next.settings)===JSON.stringify(model.settings))return;undoStack.push(structuredClone(model));if(undoStack.length>40)undoStack.shift();redoStack.length=0;model=next;selected=(focusId&&find(focusId)?.id)||find(selected)?.id||model.widgets.find(w=>!w.hidden)?.id||null;draw();status('Cambios pendientes de guardar.');}catch(error){status('No se pudo aplicar el cambio: '+String(error?.message||error),true)}};
  const moveTo=(id,index)=>mutate(m=>{const from=m.widgets.findIndex(w=>w.id===id);if(from<0||index<0||index>=m.widgets.length)return m;const [entry]=m.widgets.splice(from,1);m.widgets.splice(index,0,entry);m.widgets.forEach((w,i)=>{w.layout.desktop.y=i;w.layout.tablet.order=i;w.layout.mobile.order=i;});return m;},id);
@@ -687,7 +805,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(action==='show'){panelView='widget';mutate(m=>setHomeWidgetConfig(m,id,{hidden:false}),id);return}
   if(action==='remove'){mutate(m=>removeHomeWidget(m,id));status('Widget quitado del diseño. Deshacer lo recupera; no se borra ningún dato del módulo.');return}
   if(action==='up'||action==='down'){mutate(m=>reorderHomeWidget(m,id,action));return}
-  if(action==='reset'){mutate(()=>createDefault());status('Distribución inicial preparada. Puedes deshacerla o guardarla.');return}
+  if(action==='reset'){mutate(()=>{const d=createDefault();d.revision=original?.revision??null;return d;});status('Distribución inicial preparada. Puedes deshacerla o guardarla.');return}
   if(['period-day','period-week','period-month','period-custom','period-prev','period-next'].includes(action)){
    const w=find(id);if(!w||!usesShopData(w))return;
    const cmd=action.replace('period-',''),period=['prev','next'].includes(cmd)?(w.filters.period||'day'):cmd;
@@ -787,7 +905,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(lastWidgetHtml.get(w.id)===content)continue;
    lastWidgetHtml.set(w.id,content);
    body.innerHTML=content;
-   if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal';}
+   decorateWidgetBody(w,body);
    body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
   }
  }
@@ -897,12 +1015,82 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(!root||!owner||!can('inicio','view'))return;
   target.querySelectorAll('[data-local-store-workspace]').forEach(node=>node.remove());
   sources=collectExisting(root);for(const [type,id] of defaultSpecs)if(sources.has(id)&&!sources.has(type))sources.set(type,sources.get(id));const hero=root.querySelector('.dashboard-hero');const cashEntry=hero?.querySelector('[data-action="closing-new"]');if(cashEntry){cashEntry.removeAttribute('data-action');cashEntry.dataset.homeCommand='open-cash';cashEntry.textContent='Cajas del TPV';}
-  document.documentElement.style.setProperty('--topbar-h',(document.querySelector('.topbar')?.offsetHeight||64)+'px');const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Operativa de hoy · Inicio personalizado</strong><p>Organiza tus indicadores y consultas sin perder las funciones actuales.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir widgets</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Diseño general</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos compartidos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar cambios</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar diseño</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio">⚙</button></div>`;
+  document.documentElement.style.setProperty('--topbar-h',(document.querySelector('.topbar')?.offsetHeight||64)+'px');
+  const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Personalizar Inicio</strong><p>Organiza tus widgets y ajusta el tablero sin afectar al resto del equipo.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Tablero</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio"><span class="home-gear-glyph" aria-hidden="true">⚙</span><span>Personalizar</span></button></div>`;
   const shell=document.createElement('div');shell.className='home-widget-shell';grid=document.createElement('div');grid.className='home-widget-grid';const drawer=document.createElement('aside');drawer.className='home-widgets-drawer';drawer.dataset.homeDrawer='';drawer.hidden=true;shell.append(grid,drawer);
   hero?.after(toolbar,shell);if(!hero)root.append(toolbar,shell);
+  const syncStickyTop=()=>{
+   if(!root)return;
+   const topbar=document.querySelector('.topbar');
+   const tbPos=topbar?getComputedStyle(topbar).position:'static';
+   const h=(topbar&&(tbPos==='sticky'||tbPos==='fixed'))?Math.ceil(topbar.getBoundingClientRect().height):0;
+   root.style.setProperty('--home-sticky-top',(h+8)+'px');
+  };
+  syncStickyTop();
+  window.addEventListener('resize',syncStickyTop);
   model=sameIdentity&&cachedDashboard?structuredClone(cachedDashboard):createDefault();original=structuredClone(model);
   // Source nodes are moved, never reimplemented; original data-action handlers stay intact.
-  root.addEventListener('click',e=>{if(e.target.closest('[data-home-columns-popover]'))return;if(e.target.closest('.home-editor-advanced>summary'))advancedOpen=!advancedOpen;const el=e.target.closest('[data-home-command]');if(!el||!root.contains(el))return;e.preventDefault();e.stopPropagation();command(el.dataset.homeCommand,el.dataset.id,el)},true);
+  root.addEventListener('click',e=>{
+   if(e.target.matches('[data-home-drawer]')&&edit&&panelView!=='closed'){panelView='closed';renderDrawer();return;}
+   if(e.target.closest('[data-home-columns-popover]'))return;if(e.target.closest('.home-editor-advanced>summary'))advancedOpen=!advancedOpen;const el=e.target.closest('[data-home-command]');if(!el||!root.contains(el))return;e.preventDefault();e.stopPropagation();command(el.dataset.homeCommand,el.dataset.id,el)
+  },true);
+  const showChartTooltip=(container,index)=>{
+   const tip=container?.querySelector('.home-chart-tooltip');if(!tip)return;
+   const idx=Number(index);if(!Number.isInteger(idx)||idx<0)return;
+   if(container.hasAttribute('data-activity-chart')){
+    let data;try{data=JSON.parse(container.dataset.activityChart||'null');}catch{return;}
+    const pt=data?.points?.[idx];if(!pt)return;
+    const interactive=container.closest('.activity-interactive');
+    const visibleKeys=(data.series||[]).filter(s=>{
+     const cb=interactive?.querySelector(`[data-activity-toggle="${CSS.escape(s.key)}"]`);
+     return !cb||cb.checked;
+    });
+    const crosshair=container.querySelector('.activity-crosshair');
+    const xCoord=(pt.xPct/100)*900;
+    if(crosshair){crosshair.setAttribute('x1',xCoord.toFixed(1));crosshair.setAttribute('x2',xCoord.toFixed(1));crosshair.hidden=false;}
+    container.querySelectorAll('.activity-point.is-active').forEach(el=>el.classList.remove('is-active'));
+    container.querySelectorAll(`.activity-point[data-point-index="${idx}"]`).forEach(el=>el.classList.add('is-active'));
+    tip.innerHTML=`<div class="home-chart-tip-title">${esc(pt.label)}</div>`+visibleKeys.map(s=>`<div class="home-chart-tip-row"><i style="background:${esc(s.color)}"></i><span>${esc(s.label)}</span><b>${esc(pt.values[s.key]??'—')}</b></div>`).join('');
+    tip.hidden=false;
+    tip.style.left=Math.max(12,Math.min(88,pt.xPct))+'%';
+    tip.dataset.align=pt.xPct>68?'right':pt.xPct<32?'left':'center';
+    return;
+   }
+   const psFig=container.closest('.home-ps-chart[data-ps-chart]');
+   if(psFig){
+    let data;try{data=JSON.parse(psFig.dataset.psChart||'null');}catch{return;}
+    const pt=data?.points?.[idx];if(!pt)return;
+    const crosshair=psFig.querySelector('.ps-crosshair');
+    const xCoord=(pt.xPct/100)*560;
+    if(crosshair){crosshair.setAttribute('x1',xCoord.toFixed(1));crosshair.setAttribute('x2',xCoord.toFixed(1));crosshair.hidden=false;}
+    psFig.querySelectorAll('.ps-chart-point.is-active').forEach(el=>el.classList.remove('is-active'));
+    psFig.querySelectorAll(`.ps-chart-point[data-point-index="${idx}"]`).forEach(el=>el.classList.add('is-active'));
+    tip.innerHTML=`<div class="home-chart-tip-title">${esc(pt.label)}</div><div class="home-chart-tip-row"><i style="background:var(--accent,#2367d1)"></i><span>${esc(data.title||'Dato')}</span><b>${esc(pt.value)}</b></div>`+(pt.clickable?'<div class="home-chart-tip-hint">Pulsa para ver pedidos</div>':'');
+    tip.hidden=false;
+    tip.style.left=Math.max(14,Math.min(86,pt.xPct))+'%';
+    tip.dataset.align=pt.xPct>68?'right':pt.xPct<32?'left':'center';
+   }
+  };
+  const hideChartTooltip=container=>{
+   const tip=container?.querySelector('.home-chart-tooltip');if(tip)tip.hidden=true;
+   const cross=container?.querySelector('.activity-crosshair,.ps-crosshair');if(cross)cross.hidden=true;
+   container?.querySelectorAll('.is-active').forEach(el=>el.classList.remove('is-active'));
+  };
+  root.addEventListener('pointermove',e=>{
+   const band=e.target.closest('.activity-hit-band,.ps-hit-band,.activity-point,.ps-chart-point');
+   const container=e.target.closest('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
+   if(band&&container){showChartTooltip(container,band.dataset.pointIndex);return;}
+  },true);
+  root.addEventListener('pointerdown',e=>{
+   const band=e.target.closest('.activity-hit-band,.ps-hit-band,.activity-point,.ps-chart-point');
+   const container=e.target.closest('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
+   if(band&&container){showChartTooltip(container,band.dataset.pointIndex);return;}
+   root.querySelectorAll('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot').forEach(c=>{if(!c.contains(e.target))hideChartTooltip(c);});
+  },true);
+  root.addEventListener('pointerleave',e=>{
+   const container=e.target.closest?.('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
+   if(container&&!container.contains(e.relatedTarget))hideChartTooltip(container);
+  },true);
   root.addEventListener('change',e=>{if(e.target.closest('[data-home-columns-popover]'))return;const el=e.target;if(el.hasAttribute('data-home-column-position')){const w=find(el.dataset.id),key=el.dataset.homeColumnPosition;if(!edit||!w||key==='order')return;const columns=selectedOrderColumns(w).slice(),index=columns.indexOf(key),dest=Math.max(1,Math.min(columns.length-1,Number(el.value)));if(index<1)return;columns.splice(index,1);columns.splice(dest,0,key);mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns}}));return;}if(el.hasAttribute('data-home-category')){root.querySelector('[data-home-drawer]').dataset.category=el.value;renderDrawer();return}if(el.hasAttribute('data-home-switch-widget')){if(!edit||!model.widgets.some(w=>w.id===el.value&&!w.hidden&&permitted(w,can)))return;selected=el.value;panelView='widget';draw();return}if(el.hasAttribute('data-home-general')){const key=el.dataset.homeGeneral;mutate(m=>({...m,settings:homeCanvasSettings({...m.settings,[key]:el.value})}));status('Diseño general actualizado. Guarda los cambios para conservarlo en tu cuenta.');return}if(el.hasAttribute('data-home-column')){const w=find(el.dataset.id),column=el.dataset.homeColumn;if(!w||w.type!=='prestashop.orders'||!HOME_ORDER_COLUMNS.includes(column)||column==='order')return;const current=selectedOrderColumns(w),next=el.checked?[...current,column]:current.filter(x=>x!==column);if(next.length<2){status('El widget necesita al menos dos columnas visibles.',true);draw();return}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns:next}}));return}if(!el.dataset.homeConfig&&!el.dataset.homeFilter)return;const w=find(el.dataset.id);if(!w)return;
    if(el.dataset.homeFilter){const key=el.dataset.homeFilter;let filters;
     if(key==='store'){

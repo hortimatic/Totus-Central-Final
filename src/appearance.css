@@ -183,6 +183,21 @@ html[data-appearance=dark] :is(.field input,.field select,.field textarea,.form-
 html[data-appearance=dark] :is(.btn.secondary,.close-btn,.icon-btn){background:var(--panel);color:var(--ink);border-color:var(--line)}
 html[data-appearance=dark] :is(.note:not(.warn):not(.bad),.badge:not(.ok):not(.warn):not(.bad):not(.info)){background:var(--panel);color:var(--ink);border-color:var(--line)}
 html[data-appearance=dark] .summary-row{border-color:var(--line)}
+html[data-appearance=dark] #app .header-tools>button{background:var(--panel);color:var(--appearance-topbar-ink,var(--ink));border-color:var(--line)}
+html[data-appearance=dark] #app .header-tools>button:hover{background:var(--appearance-surface)}
+html[data-appearance=dark] #app .header-count{background:var(--appearance-surface);color:var(--ink)}
+html[data-appearance=dark] #app .header-count.has-alert{background:#2563eb;color:#fff}
+html[data-appearance=dark] #app .header-calendar{background:var(--appearance-modal-bg,var(--panel));color:var(--ink);border-color:var(--line)}
+html[data-appearance=dark] #app .header-calendar button:hover{background:rgba(59,130,246,.18)}
+html[data-appearance=dark] :is(.home-price-metrics>div,.report-shortcut){background:var(--appearance-surface);color:var(--ink);border-color:var(--line)}
+html[data-appearance=dark] .report-shortcut:hover{background:var(--panel);border-color:var(--appearance-accent)}
+html[data-appearance=dark] :is(.home-price-metrics b,.report-shortcut b){color:var(--ink)}
+html[data-appearance=dark] :is(.home-price-metrics span,.report-shortcut span,.report-shortcut small){color:var(--muted)}
+html[data-appearance=dark] .dashboard-alert{background:var(--appearance-surface);color:var(--ink);border-color:var(--line)}
+html[data-appearance=dark] .dashboard-alert.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.45);color:var(--ink)}
+html[data-appearance=dark] .dashboard-alert.bad{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.45);color:var(--ink)}
+html[data-appearance=dark] .dashboard-alert.info{background:rgba(59,130,246,.14);border-color:rgba(59,130,246,.45);color:var(--ink)}
+html[data-appearance=dark] .dashboard-alert small{color:var(--muted)}
 html[data-appearance] :is(.field input,.field select,.field textarea,.form-grid input,.form-grid select,.form-grid textarea):focus-visible{outline:2px solid var(--appearance-accent);outline-offset:1px}
 
 /* Scale the simulated sidebar to the configured width, without overflowing narrow previews. */
