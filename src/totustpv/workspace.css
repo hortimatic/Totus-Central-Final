@@ -1,4 +1,4 @@
-﻿/* TotusTPV uses Central's tokens, buttons, inputs and module tabs. */
+/* TotusTPV uses Central's tokens, buttons, inputs and module tabs. */
 .tpv-cash-counter{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.tpv-cash-counter>summary{cursor:pointer;font-weight:600}.tpv-cash-faces{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:12px 0}.totus-tpv .tpv-cash-face{display:grid;grid-template-columns:1fr 66px;gap:8px;align-items:center;padding:8px;background:var(--bg);border-radius:8px}.tpv-cash-face>span{font-variant-numeric:tabular-nums;white-space:nowrap}.totus-tpv .tpv-cash-face>input{width:66px;min-width:0;box-sizing:border-box;text-align:right}.tpv-cash-counter>output{display:block;padding-top:8px;font-weight:650;font-variant-numeric:tabular-nums}.tpv-cash-counter>p{margin:8px 0 0}.tpv-settings [data-tpv-cash-settings]{grid-template-columns:minmax(0,1fr)}
 .tpv-product-dialog{padding:0;width:min(960px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);border:1px solid var(--line);border-radius:var(--r,16px);background:var(--panel,#fff);color:var(--ink,#17212b);box-shadow:0 24px 100px #07152740;overflow:auto;overscroll-behavior:contain;box-sizing:border-box}
 .tpv-product-dialog::backdrop{background:#091a32a6;backdrop-filter:blur(4px)}
@@ -591,18 +591,18 @@ select[data-stock-category] option[data-cat-has-children="1"],select[data-stock-
 .tpv-payment-margin{display:flex;justify-content:space-between;align-items:center;margin:0;font-size:12px;color:var(--muted)}
 .tpv-payment-margin b{color:var(--ink);font-variant-numeric:tabular-nums}
 /* Maquetación limpia del diálogo Revisar y cobrar (central-checkout-panel) dentro de #modalHost. */
-.modal .tpv-payment{margin:0;padding:22px 24px;border-top:0;display:grid;gap:14px}
-.modal .tpv-payment>h4{margin:0;font-size:1.15rem}
-.modal .tpv-payment section[aria-label="Cliente del cobro"]{display:grid;gap:10px}
-.modal .tpv-payment [data-central-client-search]{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
-.modal .tpv-payment [data-central-client-search]>label{flex:1 1 220px}
-.modal .tpv-payment label{display:grid;gap:5px;font-size:.88rem;font-weight:600;color:var(--ink,#17212b);margin:0}
-.modal .tpv-payment label.tpv-check{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
-.modal .tpv-payment :is(input:not([type="checkbox"]),select){width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#cbd5e1);border-radius:8px;background:#fff;color:var(--ink,#17212b);font:inherit}
-.modal .tpv-payment fieldset{border:1px solid var(--line,#dbe5f0);border-radius:12px;padding:14px 16px;margin:0;display:grid;gap:12px;background:#f8fafc}
-.modal .tpv-payment fieldset>legend{font-weight:700;padding:0 6px;color:var(--ink,#17212b)}
-.modal .tpv-payment fieldset>button[type="submit"]{justify-self:start}
-.modal .tpv-payment>button[data-central-cancel]{justify-self:end}
+.tpv-payment[aria-label="Cobro de Central"]{margin:0;padding:22px 24px;border-top:0;display:grid;gap:14px}
+.tpv-payment[aria-label="Cobro de Central"]>h4{margin:0;font-size:1.15rem}
+.tpv-payment[aria-label="Cobro de Central"] section[aria-label="Cliente del cobro"]{display:grid;gap:10px}
+.tpv-payment[aria-label="Cobro de Central"] [data-central-client-search]{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.tpv-payment[aria-label="Cobro de Central"] [data-central-client-search]>label{flex:1 1 220px}
+.tpv-payment[aria-label="Cobro de Central"] label{display:grid;gap:5px;font-size:.88rem;font-weight:600;color:var(--ink,#17212b);margin:0}
+.tpv-payment[aria-label="Cobro de Central"] label.tpv-check{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer}
+.tpv-payment[aria-label="Cobro de Central"] :is(input:not([type="checkbox"]),select){width:100%;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#cbd5e1);border-radius:8px;background:#fff;color:var(--ink,#17212b);font:inherit}
+.tpv-payment[aria-label="Cobro de Central"] fieldset{border:1px solid var(--line,#dbe5f0);border-radius:12px;padding:14px 16px;margin:0;display:grid;gap:12px;background:#f8fafc}
+.tpv-payment[aria-label="Cobro de Central"] fieldset>legend{font-weight:700;padding:0 6px;color:var(--ink,#17212b)}
+.tpv-payment[aria-label="Cobro de Central"] fieldset>button[type="submit"]{justify-self:start}
+.tpv-payment[aria-label="Cobro de Central"]>button[data-central-cancel]{justify-self:end}
 .totus-stock-module .tpv-transfer-mini-btn{display:inline-flex;align-items:center;justify-content:center;height:24px!important;min-height:24px!important;max-height:24px!important;min-width:0!important;width:auto!important;padding:0 6px!important;margin:0!important;border:1px solid var(--line,#cbd5e1);border-radius:6px;background:var(--panel,#fff);color:var(--ink,#1e293b);font-size:10.5px!important;font-weight:600;line-height:1!important;white-space:nowrap;cursor:pointer;flex:0 0 auto;box-sizing:border-box}
 .totus-stock-module .tpv-transfer-mini-btn:hover:not(:disabled){background:#f1f5f9;border-color:#94a3b8}
 .totus-stock-module .tpv-transfer-mini-btn:disabled{opacity:.45;cursor:not-allowed}

@@ -1,5 +1,5 @@
-import {categoryCreationDraft} from '../../category-create-contract.js?v=2b9628146e41023166213635169ea8119cec0886';
-import {sha256Text} from '../../productos-write-contract.js?v=2b9628146e41023166213635169ea8119cec0886';
+import {categoryCreationDraft} from '../../category-create-contract.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
+import {sha256Text} from '../../productos-write-contract.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 export function catalogueIntakeView(row){return {id:row.id,kind:row.kind,name:row.payload.name,parentId:row.payload.parentId,status:row.status,
