@@ -1,15 +1,15 @@
-import {fieldHelp} from './components.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {productDisplayId} from './record-identifiers.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {inicio as renderHomeSources} from './pages/main.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {readPool} from './read-pool.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {fieldHelp} from './components.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {productDisplayId} from './record-identifiers.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {inicio as renderHomeSources} from './pages/main.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {readPool} from './read-pool.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {nextOpeningSummary} from './home-openings-view.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {state,getFilters} from './state.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {esc,money} from './utils.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {nextOpeningSummary} from './home-openings-view.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {state,getFilters} from './state.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {esc,money} from './utils.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -20,18 +20,18 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {storeConnection} from './prestashop-readonly.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {productPhoto} from './productos-catalog.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {centralProductRecord} from './central-product-adapter.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {openQuickTaskModal} from './tasks-ui.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
-import {archiveAccepted} from './historical-acceptance.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {storeConnection} from './prestashop-readonly.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {productPhoto} from './productos-catalog.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {centralProductRecord} from './central-product-adapter.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {openQuickTaskModal} from './tasks-ui.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {archiveAccepted} from './historical-acceptance.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -459,11 +459,37 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   'home.internal':assetUrl('assets/mascots/davinia-inicio/tn-internal.png'),
   'home.gain':assetUrl('assets/mascots/davinia-inicio/tn-gain.png')
  };
- const totusNumerusMarkup=type=>KPI_TOTUSNUMERUS_ART[type]?`<img class="home-kpi-totusnumerus" src="${KPI_TOTUSNUMERUS_ART[type]}" alt="" loading="lazy">`:'';
+ const WIDGET_MASCOT_ART={
+  totusnumerus:assetUrl('assets/mascots/davinia-tareas/totusnumerus.png'),
+  flujito:assetUrl('assets/mascots/davinia-tareas/flujito.png'),
+  pixelin:assetUrl('assets/mascots/davinia-tareas/pixelin.png'),
+  systotus:assetUrl('assets/mascots/davinia-tareas/systotus.png'),
+  webin:assetUrl('assets/mascots/davinia-tareas/webin.png'),
+  totusprime:assetUrl('assets/mascots/davinia-tareas/totusprime.png')
+ };
+ const WIDGET_MASCOT_LABELS=[
+  ['auto','Por defecto'],['none','Sin muñeco'],['totusnumerus','TotusNumerus'],['flujito','Flujito'],
+  ['pixelin','Pixelín'],['systotus','Systotus'],['webin','Webin'],['totusprime','TotusPrime']
+ ];
+ const WIDGET_COLOR_PRESETS=[
+  ['','Heredar'],['#2367d1','Azul'],['#10b981','Esmeralda'],['#f59e0b','Ámbar'],
+  ['#8b5cf6','Violeta'],['#ec4899','Rosa'],['#06b6d4','Cian'],['#ef4444','Rojo']
+ ];
+ const WIDGET_MOTION_LABELS=[
+  ['none','Sin animación'],['float','Flotar suave'],['bounce','Rebote alegre'],['wiggle','Saludo'],['pulse','Latido']
+ ];
+ const totusNumerusMarkup=w=>{
+  const choice=w?.filters?.mascot||'auto';
+  if(choice==='none')return '';
+  const src=choice==='auto'?KPI_TOTUSNUMERUS_ART[w?.type]:WIDGET_MASCOT_ART[choice];
+  if(!src)return '';
+  const motion=w?.filters?.mascotMotion||'none';
+  return `<img class="home-kpi-totusnumerus is-motion-${esc(motion)}" src="${esc(src)}" alt="" loading="lazy">`;
+ };
  const freshWidget=(w)=>{
-  if(['home.income','home.expenses','home.result','home.internal'].includes(w.type))return nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup(w.type);
+  if(['home.income','home.expenses','home.result','home.internal'].includes(w.type))return nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup(w);
   if(w.type==='home.activity')return periodControls(w)+nativeHomeActivity(w,dataFor(w),state.data.expenses,homeStores());
-  if(w.type==='home.gain')return nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup('home.gain');
+  if(w.type==='home.gain')return nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup(w);
   if(w.type==='cash.openings')return storeOpeningWidget(w);
   if(w.type==='prestashop.summary'){
    const shops=PRESTA_SHOPS(w),loaded=shops.map(shop=>catalogData.get(shop)).filter(Boolean);
@@ -547,10 +573,13 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   for(const w of widgets){
    if(!KPI_GROUP_TYPES.has(w.type))flushKpi();
    const card=document.createElement('section');card.className='home-widget-frame card';card.dataset.homeWidget=w.id;card.dataset.homeType=w.type;
+   if(w.filters.accentColor){card.dataset.widgetCustomAccent='1';card.style.setProperty('--widget-accent',w.filters.accentColor);card.style.setProperty('--accent',w.filters.accentColor);card.style.setProperty('--kpi-tone',w.filters.accentColor);}
+   if(w.filters.surfaceColor){card.dataset.widgetCustomSurface='1';card.style.setProperty('--widget-surface',w.filters.surfaceColor);}
    card.dataset.homeHeightMode=w.filters.heightMode||'auto';for(const mode of ['desktop','tablet','mobile'])card.style.setProperty('--'+mode+'-height-px',(w.filters[mode+'HeightPx']||w.layout[mode].h*50)+'px');card.style.setProperty('--span',Math.min(12,w.layout.desktop.w));card.style.setProperty('--height',Math.max(2,w.layout.desktop.h));card.style.setProperty('--tablet-span',w.layout.tablet.w);card.style.setProperty('--tablet-height',w.layout.tablet.h);card.style.setProperty('--mobile-height',w.layout.mobile.h);
    if(edit&&selected===w.id)card.classList.add('home-widget-selected');
    const heading=document.createElement('header');heading.className='home-widget-header';
-   heading.innerHTML=`<button class="home-move-handle" data-home-grip="${esc(w.id)}" ${edit?'draggable="true"':'disabled aria-hidden="true" tabindex="-1"'} aria-label="Mover ${esc(w.title)}" title="Arrastrar en modo edición">⠿</button><h3>${esc(w.title)}</h3><span class="home-widget-scope">${hasStore(w)?'<select aria-label="Tienda de '+esc(w.title)+'" data-home-filter="store" data-id="'+esc(w.id)+'" data-draft-ignore><option value="all" '+(safeStore(w.scope.store)==='all'?'selected':'')+'>Todas las tiendas</option>'+homeStores().map(s=>'<option value="'+esc(s.id)+'" '+(s.id===w.scope.store?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>':''}</span><button type="button" class="home-widget-more" title="Configurar tamaño, contenido y columnas" aria-label="Configurar ${esc(w.title)}" data-home-command="select" data-id="${esc(w.id)}">⋯</button>`;
+   const headerMascot=(!KPI_GROUP_TYPES.has(w.type)&&w.filters.mascot&&w.filters.mascot!=='auto'&&w.filters.mascot!=='none'&&WIDGET_MASCOT_ART[w.filters.mascot])?`<img class="home-widget-mascot is-motion-${esc(w.filters.mascotMotion||'none')}" src="${esc(WIDGET_MASCOT_ART[w.filters.mascot])}" alt="" loading="lazy">`:'';
+   heading.innerHTML=`<button class="home-move-handle" data-home-grip="${esc(w.id)}" ${edit?'draggable="true"':'disabled aria-hidden="true" tabindex="-1"'} aria-label="Mover ${esc(w.title)}" title="Arrastrar en modo edición">⠿</button><h3>${esc(w.title)}</h3>${headerMascot}<span class="home-widget-scope">${hasStore(w)?'<select aria-label="Tienda de '+esc(w.title)+'" data-home-filter="store" data-id="'+esc(w.id)+'" data-draft-ignore><option value="all" '+(safeStore(w.scope.store)==='all'?'selected':'')+'>Todas las tiendas</option>'+homeStores().map(s=>'<option value="'+esc(s.id)+'" '+(s.id===w.scope.store?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>':''}</span><button type="button" class="home-widget-more" title="Configurar tamaño, contenido y columnas" aria-label="Configurar ${esc(w.title)}" data-home-command="select" data-id="${esc(w.id)}">⋯</button>`;
    const body=document.createElement('div');body.className='home-widget-body';const content=freshWidget(w);
    if(typeof content==='string'){
     lastWidgetHtml.set(w.id,content);
@@ -667,7 +696,22 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    sizeFields.insertAdjacentHTML('afterbegin','<label>Comportamiento de altura<select data-home-config="heightMode" data-id="'+esc(w.id)+'"><option value="auto" '+(w.filters.heightMode!=='manual'?'selected':'')+'>Automática según contenido</option><option value="manual" '+(w.filters.heightMode==='manual'?'selected':'')+'>Fija, con desplazamiento interior</option></select></label>'+fieldHelp('Altura de los widgets','Automática conserva el contenido completo. Cambiar una altura activa el tamaño fijo. Puedes ajustarlo píxel a píxel y recorrer el contenido dentro del bloque. Escritorio, tablet y móvil conservan sus propios tamaños.'));
    layout.append(sizeFields);
    advanced.append(advancedFields);
-   widgetView.append(switcher,intro,presets,content,layout,advanced);
+   const appearance=document.createElement('details');appearance.className='home-editor-section';appearance.open=true;
+   const curAccent=w.filters.accentColor||'',curSurface=w.filters.surfaceColor||'',curMascot=w.filters.mascot||'auto',curMotion=w.filters.mascotMotion||'none';
+   appearance.innerHTML='<summary>Apariencia y mascota</summary><div class="home-widget-appearance-grid">'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Color del widget (pisa la interfaz general)</span><div class="home-color-swatches">'+
+    WIDGET_COLOR_PRESETS.map(([hex,label])=>'<button type="button" class="home-color-swatch'+(curAccent===hex?' is-active':'')+'" data-home-command="widget-accent" data-id="'+esc(w.id)+'" data-color="'+esc(hex)+'" aria-pressed="'+(curAccent===hex)+'" title="'+esc(label)+'">'+(hex?'<i style="background:'+esc(hex)+'"></i>':'<span>↺</span>')+'<span>'+esc(label)+'</span></button>').join('')+
+    '<label class="home-color-custom" title="Color personalizado"><input type="color" data-home-config="accentColor" data-id="'+esc(w.id)+'" value="'+esc(curAccent||'#2367d1')+'"><span>Elegir</span></label></div></div>'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Fondo de la tarjeta</span><div class="home-color-swatches">'+
+    '<button type="button" class="home-color-swatch'+(!curSurface?' is-active':'')+'" data-home-command="widget-surface-reset" data-id="'+esc(w.id)+'" aria-pressed="'+(!curSurface)+'"><span>↺</span><span>Heredar</span></button>'+
+    '<label class="home-color-custom" title="Color de fondo personalizado"><input type="color" data-home-config="surfaceColor" data-id="'+esc(w.id)+'" value="'+esc(curSurface||'#eff6ff')+'"><span>Color de fondo</span></label></div></div>'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Mascota / muñequito</span><div class="home-mascot-picker">'+
+    WIDGET_MASCOT_LABELS.map(([key,label])=>'<button type="button" class="home-mascot-option'+(curMascot===key?' is-active':'')+'" data-home-command="widget-mascot" data-id="'+esc(w.id)+'" data-mascot="'+esc(key)+'" aria-pressed="'+(curMascot===key)+'">'+(WIDGET_MASCOT_ART[key]?'<img src="'+esc(WIDGET_MASCOT_ART[key])+'" alt="" loading="lazy">':'<span class="home-mascot-none">'+(key==='auto'?'★':'—')+'</span>')+'<span>'+esc(label)+'</span></button>').join('')+
+    '</div></div>'+
+    '<div class="home-appearance-block"><label>Animación de la mascota<select data-home-config="mascotMotion" data-id="'+esc(w.id)+'">'+
+    WIDGET_MOTION_LABELS.map(([key,label])=>'<option value="'+esc(key)+'" '+(curMotion===key?'selected':'')+'>'+esc(label)+'</option>').join('')+
+    '</select></label></div></div>';
+   widgetView.append(switcher,intro,presets,appearance,content,layout,advanced);
    if(actions)widgetView.append(actions);
   }else widgetView.innerHTML='<div class="home-panel-intro"><strong>Selecciona un widget</strong><p>Pulsa el menú de una tarjeta para configurar sus opciones y tamaño.</p><button class="btn secondary" type="button" data-home-command="panel-library">Añadir widgets</button></div>';
   const stylesView=document.createElement('section');stylesView.className='home-editor-view';stylesView.dataset.editorView='styles';
@@ -824,6 +868,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(action==='show'){panelView='widget';mutate(m=>setHomeWidgetConfig(m,id,{hidden:false}),id);return}
   if(action==='remove'){mutate(m=>removeHomeWidget(m,id));status('Widget quitado del diseño. Deshacer lo recupera; no se borra ningún dato del módulo.');return}
   if(action==='up'||action==='down'){mutate(m=>reorderHomeWidget(m,id,action));return}
+  if(action==='widget-accent'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{accentColor:el.dataset.color||''}}));return}
+  if(action==='widget-surface-reset'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{surfaceColor:''}}));return}
+  if(action==='widget-mascot'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{mascot:el.dataset.mascot||'auto'}}));return}
   if(action==='reset'){mutate(()=>{const d=createDefault();d.revision=original?.revision??null;return d;});status('Distribución inicial preparada. Puedes deshacerla o guardarla.');return}
   if(['period-day','period-week','period-month','period-custom','period-prev','period-next'].includes(action)){
    const w=find(id);if(!w||!usesShopData(w))return;
@@ -1127,7 +1174,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const key=el.dataset.homeConfig;
    if(key==='store'){mutate(m=>setHomeWidgetConfig(m,w.id,{scope:{store:safeStore(el.value)},filters:{page:0}}));void fetchFor(find(w.id));}
    if(key==='from'||key==='to'){mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{[key]:el.value,page:0}}));if(dateRange(find(w.id)).from<=dateRange(find(w.id)).to)void fetchFor(find(w.id));}
-   if(['chartMode','chartMetric','productView','topLimit','showMetrics','showTop','tableDensity'].includes(key)){const value=key==='topLimit'?Number(el.value):['showMetrics','showTop'].includes(key)?el.value==='yes':el.value;mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{[key]:value}}));return}
+   if(['chartMode','chartMetric','productView','topLimit','showMetrics','showTop','tableDensity','accentColor','surfaceColor','mascotMotion'].includes(key)){const value=key==='topLimit'?Number(el.value):['showMetrics','showTop'].includes(key)?el.value==='yes':el.value;mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{[key]:value}}));return}
    if(key==='width')mutate(m=>setHomeWidgetConfig(m,w.id,{layout:{desktop:{w:Number(el.value)}}}));
    if(key==='heightMode')mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{heightMode:el.value==='manual'?'manual':'auto'}}));
    if(key==='height'){const pixels=Number(el.value);if(!Number.isInteger(pixels)||pixels<100||pixels>2000){status('La altura debe estar entre 100 y 2000 píxeles.',true);return;}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{heightMode:'manual',desktopHeightPx:pixels},layout:{desktop:{h:Math.max(2,Math.min(12,Math.round(pixels/50)))}}}));}

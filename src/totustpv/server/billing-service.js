@@ -1,4 +1,4 @@
-import {signatureDocumentBlob} from '../signature-document.js?v=b208ca4c23838e4b1e495123a53fc4c7e2c5bd80';
+import {signatureDocumentBlob} from '../signature-document.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
 const need=(ok,code)=>{if(!ok)throw Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const text=(value,max)=>typeof value==='string'&&Array.from(value).length<=max&&!/[\x00-\x1f\x7f]/.test(value);
