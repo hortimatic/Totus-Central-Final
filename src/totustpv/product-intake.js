@@ -1,10 +1,10 @@
-import {money as formatMoney} from '../utils.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
-import {productIntakeDraft,productIntakeTaxPrice} from './product-intake-contract.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
-import {categoryCreationDraft} from '../category-create-contract.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
-import {normalizeProductImage} from '../productos-image-editor.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
-import {productCountryTaxRate,productDisplayAmounts} from '../productos-tax.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
-import {directoryText} from '../contact-directory-core.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
-import {enhanceSearchableSelects} from '../productos-controls.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {money as formatMoney} from '../utils.js?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327';
+import {productIntakeDraft,productIntakeTaxPrice} from './product-intake-contract.js?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327';
+import {categoryCreationDraft} from '../category-create-contract.js?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327';
+import {normalizeProductImage} from '../productos-image-editor.js?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327';
+import {productCountryTaxRate,productDisplayAmounts} from '../productos-tax.js?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327';
+import {directoryText} from '../contact-directory-core.js?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327';
+import {enhanceSearchableSelects} from '../productos-controls.js?v=ef41e72d69a5c5f4f2e26d642eade9384c1ad327';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statuses={ready:'Lista para continuar',processing:'Comprobando resultado',attention:'Necesita comprobar el resultado',completed:'Alta terminada',cancelled:'Cancelada'};
 const categoryStatus=status=>status==='completed'?'Categoría creada':statuses[status]||status;
