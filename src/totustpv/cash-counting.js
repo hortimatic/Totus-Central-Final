@@ -1,5 +1,5 @@
-import {moneyCents as money} from '../utils.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
-import {enhanceSearchableSelects} from '../productos-controls.js?v=87b7bf9199bbbc4e724f6b6489f48dab29a84a48';
+import {moneyCents as money} from '../utils.js?v=1c8938738f1c9d12174dc5cbae7a4babf73c34b4';
+import {enhanceSearchableSelects} from '../productos-controls.js?v=1c8938738f1c9d12174dc5cbae7a4babf73c34b4';
 export const EURO_CASH_FACES=Object.freeze([50000,20000,10000,5000,2000,1000,500,200,100,50,20,10,5,2,1]);
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const allowed=new Set(EURO_CASH_FACES);

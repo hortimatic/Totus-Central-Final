@@ -58,6 +58,8 @@
 @media(max-width:1400px){.home-widget-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.home-widget-frame{grid-column:span min(6,var(--span,6))}.home-edit-mode .home-widget-grid{background-size:calc(100%/6) 100%}}
 @media(max-width:960px){.home-edit-mode .home-widget-shell{grid-template-columns:minmax(0,1fr)}.home-dashboard-toolbar{align-items:flex-start}.home-toolbar-actions{justify-content:flex-end}}
 @media(max-width:600px){.home-widget-grid{grid-template-columns:minmax(0,1fr);gap:12px}.home-widget-frame{grid-column:1/-1}.home-dashboard-toolbar{flex-direction:column;align-items:stretch;padding:12px}.home-toolbar-actions{justify-content:flex-start}.home-widget-header h3{font-size:13px}.home-widget-body{padding:var(--home-card-padding,10px)}.home-ps-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.home-ps-panels{grid-template-columns:1fr}.home-orders-scroll{max-height:360px}.home-opening-summary{align-items:flex-start;flex-direction:column}}
+#content .dashboard-page .home-widget-frame:has(.field-help[open]),
+#content .dashboard-page .home-widget-frame:has(.field-help[open])>.home-widget-body{overflow:visible!important;z-index:40}
 @media(prefers-reduced-motion:reduce){.home-widget-frame{transition:none}}
 
 /* Resizing remains a deliberate edit-only action. The grid does not overlap cards. */
@@ -142,6 +144,8 @@
 @media(max-width:720px){.home-activity-margin-card{grid-template-columns:1fr}}
 .home-orders-table tbody tr:hover td{background:color-mix(in srgb,var(--accent,#2367d1) 5%,var(--panel,#fff))}
 @media(max-width:540px){.home-ps-panels{grid-template-columns:minmax(0,1fr)}.home-chart-columns{min-width:0}.home-ps-chart{padding:10px}}
+#content .dashboard-page .home-widget-frame:has(.field-help[open]),
+#content .dashboard-page .home-widget-frame:has(.field-help[open])>.home-widget-body{overflow:visible!important;z-index:40}
 @media(prefers-reduced-motion:reduce){.home-chart-column .home-chart-bar{transition:none}}
 
 /* Density belongs to each orders widget; it never changes another table or Mi interfaz. */
@@ -328,6 +332,8 @@
  .dashboard-page .home-widget-frame{grid-column:1/-1}
  .dashboard-page .home-widget-grid{grid-template-columns:minmax(0,1fr)}
 }
+#content .dashboard-page .home-widget-frame:has(.field-help[open]),
+#content .dashboard-page .home-widget-frame:has(.field-help[open])>.home-widget-body{overflow:visible!important;z-index:40}
 @media(prefers-reduced-motion:reduce){.dashboard-page .home-widget-frame{transition:none}}
 
 /* Stitch: editor resize controls a minimum useful height, never crops data. */
@@ -637,6 +643,9 @@
 .dashboard-page .home-ps-content>.home-widget-actions{margin-top:auto;padding-top:12px}
 .dashboard-page .home-ps-content>p{min-height:2.6em}
 .dashboard-page .home-ps-products{height:312px;min-height:312px;max-height:312px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+.dashboard-page .home-ps-panels.has-chart-and-top .home-ps-chart{height:312px;min-height:312px;max-height:312px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between}
+.dashboard-page .home-ps-panels.has-chart-and-top .home-chart-plot{flex:1;min-height:0;justify-content:center}
+.dashboard-page .home-ps-panels.has-chart-and-top .home-ps-svg{max-height:230px;width:100%;height:100%}
 .dashboard-page .home-ps-top{flex:1;min-height:0;overflow-y:auto}
 .dashboard-page .home-ps-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .dashboard-page .home-ps-metric{min-height:86px;box-sizing:border-box}
@@ -1494,6 +1503,8 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
 #content .dashboard-page .home-sky-text strong{font-size:12px;line-height:1.25}
 #content .dashboard-page .home-sky-text small{font-size:11px;color:var(--muted,#64748b);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #content .dashboard-page .home-sky-status{flex:none;font-size:10.5px}
+#content .dashboard-page .home-widget-frame:has(.field-help[open]),
+#content .dashboard-page .home-widget-frame:has(.field-help[open])>.home-widget-body{overflow:visible!important;z-index:40}
 @media(prefers-reduced-motion:reduce){
  #content .dashboard-page .home-sky-strip,
  #content .dashboard-page .home-gear-glyph{transition:none!important;transform:none!important}
@@ -1754,6 +1765,8 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
  border-color:color-mix(in srgb,var(--accent,#3b82f6) 26%,var(--line,#24344d));
  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 16px rgba(0,0,0,.34);
 }
+#content .dashboard-page .home-widget-frame:has(.field-help[open]),
+#content .dashboard-page .home-widget-frame:has(.field-help[open])>.home-widget-body{overflow:visible!important;z-index:40}
 @media(prefers-reduced-motion:reduce){
  #content .dashboard-page .home-widget-frame,#content .dashboard-page .dashboard-alert{transition:none!important;transform:none!important}
 }
@@ -1811,6 +1824,8 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
 .is-motion-bounce{animation:home-mascot-bounce 1.8s ease-in-out infinite}
 .is-motion-wiggle{animation:home-mascot-wiggle 2.2s ease-in-out infinite;transform-origin:bottom center}
 .is-motion-pulse{animation:home-mascot-pulse 2.4s ease-in-out infinite}
+#content .dashboard-page .home-widget-frame:has(.field-help[open]),
+#content .dashboard-page .home-widget-frame:has(.field-help[open])>.home-widget-body{overflow:visible!important;z-index:40}
 @media(prefers-reduced-motion:reduce){
  .is-motion-float,.is-motion-bounce,.is-motion-wiggle,.is-motion-pulse{animation:none!important}
 }
