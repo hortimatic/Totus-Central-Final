@@ -1,4 +1,4 @@
-import {creditSettings,paymentFees} from './credit-commercial.js?v=48b0375b36d13ba0d2fb2cf3430fd7f28042175e';
+import {creditSettings,paymentFees} from './credit-commercial.js?v=346e0e0c8fe87bdf4dee0e3500b40b3f18a0f79c';
 const names={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 const decimal=(value,max,label)=>{if(!/^\d+(?:[.,]\d{1,2})?$/.test(value))throw Error('Revisa '+label+'.');const [whole,fraction='']=value.replace(',','.').split('.');const result=Number(whole)*100+Number(fraction.padEnd(2,'0'));if(!Number.isSafeInteger(result)||result>max)throw Error('Revisa '+label+'.');return result;};
 export function commercialFromForm(form){const f=new FormData(form);return {credit:creditSettings({enabled:f.get('creditEnabled')==='on',allowPartial:f.get('creditPartial')==='on',dueDays:Number(f.get('creditDays'))}),fees:paymentFees(Object.fromEntries(Object.keys(names).map(id=>[id,{enabled:f.get('feeEnabled:'+id)==='on',fixedCents:decimal(String(f.get('feeFixed:'+id)),999999999,'el recargo fijo'),basisPoints:decimal(String(f.get('feeRate:'+id)),10000,'el porcentaje')}])))};}
