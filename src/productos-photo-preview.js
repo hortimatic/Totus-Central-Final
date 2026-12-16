@@ -1,9 +1,23 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
+import {WEBSITE_CHOICES} from './website-registry.js?v=03c81844a07e1e0718a66dc0a2c6510aa1df1dbc';
+const DATA_IMAGE_RE=/^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=\s]+$/i;
+export function previewImageSource(raw){
+ const value=String(raw||'').trim();
+ if(!value)return null;
+ if(DATA_IMAGE_RE.test(value))return value;
+ try{
+  const url=new URL(value,typeof location!=='undefined'?location.href:'https://totus.invalid');
+  if(url.protocol!=='https:'&&url.protocol!=='http:')return null;
+  if(WEBSITE_CHOICES.some(s=>{try{return new URL(s.origin).hostname===url.hostname;}catch{return false;}})&&/^\/\d+-[a-z_]+\/product\.jpg$/.test(url.pathname)){
+   url.pathname=url.pathname.replace(/-home_default\//,'-large_default/');
+  }
+  return url.href;
+ }catch{return null;}
+}
 // Product photos stay recognizable in the grid, with one preview per workspace.
 export function attachProductPhotoPreviews(root){
  let preview=null,current=null,dialog=null,suppressFocus=false;
  const controller=new AbortController(),signal=controller.signal;
- const largeSource=img=>{try{const url=new URL(img.currentSrc||img.src);if(!WEBSITE_CHOICES.some(s=>new URL(s.origin).hostname===url.hostname)||!/^\/\d+-[a-z_]+\/product\.jpg$/.test(url.pathname))return null;url.pathname=url.pathname.replace(/-home_default\//,'-large_default/');return url.href;}catch{return null;}};
+ const largeSource=img=>previewImageSource(img?.currentSrc||img?.getAttribute('src')||img?.src);
  const hide=()=>{preview?.remove();preview=null;current?.removeAttribute('aria-describedby');current=null;};
  const show=(img,anchor)=>{
   const src=largeSource(img);if(!src)return;hide();current=anchor;
@@ -16,10 +30,11 @@ export function attachProductPhotoPreviews(root){
   const src=largeSource(img);if(!src)return;hide();suppressFocus=true;dialog?.close();const modal=document.createElement('dialog');dialog=modal;dialog.className='prd-product-photo-dialog';dialog.setAttribute('aria-label',img.alt||'Imagen del producto');
   const close=document.createElement('button'),photo=document.createElement('img');close.type='button';close.textContent='Cerrar imagen';photo.src=src;photo.alt=img.alt||'Producto';photo.referrerPolicy='no-referrer';dialog.append(close,photo);close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{modal.remove();if(dialog===modal)dialog=null;if(anchor.isConnected)anchor.focus({preventScroll:true});hide();queueMicrotask(()=>{suppressFocus=false;});},{once:true});dialog.addEventListener('click',event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});root.append(dialog);dialog.showModal();
  };
- for(const img of root.querySelectorAll('.prd-thumb[src],.prd-product-photo[src],.prd-variant-photo[src],.prd-photo-open img[src],.sticky-thumb-btn img[src],#sticky-main-img[src]')){
-  if(!largeSource(img))continue;
+ for(const img of root.querySelectorAll('.prd-thumb[src],.prd-picker-thumb[src],.prd-product-photo[src],.prd-variant-photo[src],.prd-photo-open img[src],.sticky-thumb-btn img[src],#sticky-main-img[src]')){
+  const src=largeSource(img);if(!src)continue;
   let anchor=img.closest('button,[role="button"]');
-  if(!anchor){anchor=document.createElement('button');anchor.type='button';anchor.className='prd-photo-trigger';anchor.dataset.prPhotoPreview=largeSource(img);anchor.setAttribute('aria-label','Ampliar imagen de '+(img.alt||'producto'));img.before(anchor);anchor.append(img);anchor.addEventListener('click',()=>zoom(img,anchor),{signal});}
+  if(!anchor){anchor=document.createElement('button');anchor.type='button';anchor.className='prd-photo-trigger';img.before(anchor);anchor.append(img);}
+  if(anchor.classList.contains('prd-photo-trigger')){anchor.dataset.prPhotoPreview=src;anchor.setAttribute('aria-label','Ampliar imagen de '+(img.alt||'producto'));anchor.addEventListener('click',()=>zoom(img,anchor),{signal});}
   anchor.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch')show(img,anchor);},{signal});anchor.addEventListener('pointerleave',hide,{signal});anchor.addEventListener('focus',()=>{if(!suppressFocus)show(img,anchor);},{signal});anchor.addEventListener('blur',hide,{signal});
  }
  root.addEventListener('prd-dialog-close',hide,{signal});document.addEventListener('keydown',event=>{if(event.key==='Escape')hide();},{signal});document.addEventListener('scroll',hide,{signal,capture:true});window.addEventListener('resize',hide,{signal});

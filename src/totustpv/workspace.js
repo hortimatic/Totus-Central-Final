@@ -3248,7 +3248,7 @@ if(target.dataset.tpvReturn)return work(async()=>{if(!session||!canSell())throw 
   const card=event.target?.closest?.('.tpv-catalogue-card');
   const img=event.target?.closest?.('.tpv-line-thumb')||(event.target?.closest?.('.tpv-catalogue-card .tpv-product')?card?.querySelector?.('img'):null);
   if(!img||!img.src||typeof document==='undefined'||!document.body)return;
-  if(!zoomEl){zoomEl=document.createElement('div');zoomEl.className='tpv-img-zoom-pop';zoomEl.innerHTML='<img alt="" referrerpolicy="no-referrer">';document.body.append(zoomEl);}
+  if(!zoomEl){zoomEl=document.createElement('div');zoomEl.className='tpv-img-zoom-pop';zoomEl.hidden=true;zoomEl.style.pointerEvents='none';zoomEl.innerHTML='<img alt="" referrerpolicy="no-referrer">';zoomEl.querySelector('img')?.addEventListener('error',hideZoom);document.body.append(zoomEl);}
   const preview=zoomEl.querySelector('img');if(preview)preview.src=img.src;
   const anchor=card?card.getBoundingClientRect():img.getBoundingClientRect(),size=260,rightSpace=window.innerWidth-anchor.right-16;
   zoomEl.style.left=(rightSpace>=size?anchor.right+14:Math.max(12,anchor.left-size-14))+'px';
