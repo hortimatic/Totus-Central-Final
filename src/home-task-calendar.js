@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=c2b628b504f4b344ec21a949d9c0decbdff4a7de';
-import {modal} from './components.js?v=c2b628b504f4b344ec21a949d9c0decbdff4a7de';
-import {state} from './state.js?v=c2b628b504f4b344ec21a949d9c0decbdff4a7de';
-import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=c2b628b504f4b344ec21a949d9c0decbdff4a7de';
-import {createDaySheetPanel} from './day-sheet-panel.js?v=c2b628b504f4b344ec21a949d9c0decbdff4a7de';
+import {esc} from './utils.js?v=b1dcbf36809a3603b984940ae1011190f7477052';
+import {modal} from './components.js?v=b1dcbf36809a3603b984940ae1011190f7477052';
+import {state} from './state.js?v=b1dcbf36809a3603b984940ae1011190f7477052';
+import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=b1dcbf36809a3603b984940ae1011190f7477052';
+import {createDaySheetPanel} from './day-sheet-panel.js?v=b1dcbf36809a3603b984940ae1011190f7477052';
 
 const calArt=name=>new URL('../assets/mascots/davinia-inicio/'+name,import.meta.url).href;
 // Fechas verificadas (BOE, IGN, calendarios oficiales de organizadores 2026-2027)
