@@ -725,7 +725,7 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 #content .dashboard-page .home-widget-body>:is(.home-ps-content,.home-products-widget,.home-catalog-quality,.home-pending-expenses){flex:1 1 auto;display:flex;flex-direction:column}
 #content .dashboard-page .home-widget-actions,#content .dashboard-page .home-order-footer{margin-top:auto;padding-top:10px}
 #content .dashboard-page .home-ps-chart svg{max-height:220px}
-#content .dashboard-page .home-activity-chart svg{width:100%;height:auto;min-height:360px;max-height:460px!important}
+#content .dashboard-page .home-activity-chart svg{width:100%;height:auto;min-height:400px;max-height:560px!important}
 #content .dashboard-page .home-widget-frame[data-home-type="pricing.quick"][data-home-height-mode="auto"]>.home-widget-body{max-height:none!important;overflow:visible!important}
 .home-ps-shop-badge{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .home-ps-shop-badge>span{display:inline-flex;align-items:center;gap:6px;padding:0;background:transparent;border:0;font-size:12px;font-weight:700}
@@ -1121,10 +1121,15 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
  display:block;
  overflow:visible;
 }
-#content .dashboard-page .home-ps-svg text,
+#content .dashboard-page .home-ps-svg text{
+ font-size:11.5px;
+ font-weight:600;
+ fill:var(--ink,#334155);
+}
 #content .dashboard-page .activity-chart svg text{
- font-size:11px;
- fill:var(--muted,#64748b);
+ font-size:13.5px;
+ font-weight:600;
+ fill:var(--ink,#334155);
 }
 #content .dashboard-page .activity-crosshair,
 #content .dashboard-page .ps-crosshair{
