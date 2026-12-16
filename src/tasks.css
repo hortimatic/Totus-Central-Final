@@ -44,3 +44,28 @@
 .tasks-calendar-controls>.field-help{align-self:end;margin:0 0 8px}
 @container tasks (max-width:900px){.tasks-calendar-controls{grid-template-columns:1fr minmax(140px,170px) auto}.tasks-file-actions{grid-column:1/-1;justify-content:flex-start!important}.tasks-toolbar .tasks-period-title{order:0;flex-basis:auto}}
 @container tasks (max-width:480px){.tasks-toolbar{grid-template-columns:1fr;gap:10px}.tasks-toolbar .tasks-period-title{grid-row:1;text-align:left}.tasks-calendar-controls{grid-template-columns:1fr auto;gap:10px}.tasks-view-switch{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(4,1fr)}.tasks-toolbar .tasks-file-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.tasks-toolbar .btn{font-size:12px;padding:6px}.tasks-calendar-controls>.field-help{grid-column:2;grid-row:2}}
+.task-chip.has-custom-color{border-left:4px solid var(--task-accent,var(--accent,#2563eb));background:color-mix(in srgb,var(--task-accent,var(--accent,#2563eb)) 7%,var(--panel,#fff))}
+.task-mascot{width:24px;height:24px;object-fit:contain;float:right;margin:0 0 2px 6px;transition:transform .2s ease}
+@media(prefers-reduced-motion:no-preference){.task-chip:hover .task-mascot{transform:translateY(-2px) rotate(-6deg) scale(1.12)}}
+.tasks-style-picker{display:grid;gap:10px;padding:10px 12px;border:1px solid var(--line,#dbe3ee);border-radius:10px;background:color-mix(in srgb,var(--accent,#2563eb) 3%,var(--panel,#fff))}
+.tasks-color-row,.tasks-robot-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tasks-color-row>span,.tasks-robot-row>span{font-size:12px;font-weight:700;min-width:54px;color:var(--muted,#64748b)}
+.tasks-color-opt,.tasks-robot-opt{display:inline-flex;flex-direction:column;align-items:center;gap:3px;padding:5px 7px;border-radius:8px;border:1px solid var(--line,#dbe3ee);background:var(--panel,#fff);cursor:pointer;font-size:10.5px}
+.tasks-color-opt:has(input:checked),.tasks-robot-opt:has(input:checked){border-color:var(--accent,#2563eb);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#2563eb) 22%,transparent)}
+.tasks-color-opt input,.tasks-robot-opt input{position:absolute;opacity:0;pointer-events:none}
+.tasks-color-opt i{width:18px;height:18px;border-radius:999px;display:block}
+.tasks-robot-opt img{width:30px;height:30px;object-fit:contain;transition:transform .18s ease}
+.tasks-robot-opt:hover img{transform:scale(1.12) rotate(-4deg)}
+.tasks-robot-none{width:30px;height:30px;display:grid;place-items:center;color:var(--muted,#64748b);font-weight:700}
+.tasks-form{display:grid;gap:14px}
+.tasks-dialog fieldset{display:grid;gap:12px;margin:0}
+.tasks-dialog fieldset legend{padding:0 6px;font-size:12px;font-weight:700;color:var(--muted,#64748b)}
+.tasks-dialog .tasks-color-opt,.tasks-dialog .tasks-robot-opt{margin-bottom:0;transition:border-color .15s ease,background-color .15s ease,transform .15s ease}
+.tasks-dialog .tasks-color-opt:hover,.tasks-dialog .tasks-robot-opt:hover{border-color:color-mix(in srgb,var(--accent,#2563eb) 45%,var(--line,#dbe3ee));background:color-mix(in srgb,var(--accent,#2563eb) 4%,var(--panel,#fff))}
+.tasks-quick-row{display:grid;gap:6px}
+.tasks-quick-row>span{font-size:12px;font-weight:700;color:var(--muted,#64748b)}
+.tasks-quick-chips{display:flex;flex-wrap:wrap;gap:8px}
+.tasks-chip-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:6px 13px;border:1px solid var(--line,#cbd5e1);border-radius:999px;background:var(--panel,#fff);color:var(--ink,#1e293b);font:inherit;font-size:12.5px;font-weight:600;line-height:1.1;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.tasks-chip-btn:hover{border-color:var(--accent,#2563eb);background:color-mix(in srgb,var(--accent,#2563eb) 8%,var(--panel,#fff));color:var(--accent,#2563eb)}
+.tasks-chip-btn.is-active{border-color:var(--accent,#2563eb);background:var(--accent,#2563eb);color:#fff;box-shadow:0 2px 8px color-mix(in srgb,var(--accent,#2563eb) 28%,transparent)}
+.tasks-chip-btn:focus-visible{outline:2px solid var(--accent,#2563eb);outline-offset:2px}

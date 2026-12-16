@@ -1,26 +1,37 @@
-import {fieldHelp} from './components.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {productDisplayId} from './record-identifiers.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {inicio as renderHomeSources} from './pages/main.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {readPool} from './read-pool.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
+import {fieldHelp} from './components.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {productDisplayId} from './record-identifiers.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {inicio as renderHomeSources} from './pages/main.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {readPool} from './read-pool.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {nextOpeningSummary} from './home-openings-view.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {state,getFilters} from './state.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {esc,money} from './utils.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {storeConnection} from './prestashop-readonly.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {productPhoto} from './productos-catalog.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {centralProductRecord} from './central-product-adapter.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {createHomeTaskCalendar} from './home-task-calendar.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
-import {archiveAccepted} from './historical-acceptance.js?v=efd4830ff25c669eecc71e0d9ba283bb63263569';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {nextOpeningSummary} from './home-openings-view.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {state,getFilters} from './state.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {esc,money} from './utils.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
+function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
+ const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
+ const raw=String(name).toLowerCase().replace(/[^a-z0-9]/g,'');
+ const url=(storeOrName&&typeof storeOrName==='object'&&typeof storeOrName.logo_url==='string'&&storeOrName.logo_url)||
+  (raw.includes('hortimatic')?assetUrl('assets/branding/hortimatic.png'):raw.includes('newoldsmok')?assetUrl('assets/branding/newoldsmok.png'):'');
+ const label=suffix?`${name} · ${suffix}`:name;
+ if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
+ return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
+}
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {storeConnection} from './prestashop-readonly.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {productPhoto} from './productos-catalog.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {centralProductRecord} from './central-product-adapter.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {createHomeTaskCalendar} from './home-task-calendar.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {openQuickTaskModal} from './tasks-ui.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import {archiveAccepted} from './historical-acceptance.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -51,16 +62,23 @@ function periodControls(w){
  const storePicker='<label>Tienda <select data-home-filter="store" data-id="'+esc(w.id)+'" aria-label="Tienda de consulta">'+allOption+storeOptions+'</select></label>';
  if(w.type==='home.activity'){
   const fmt=s=>s?s.split('-').reverse().join('/'):'';
-  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div><small class="home-period-mode">Periodo aplicado: '+esc(fmt(dates.from))+' a '+esc(fmt(dates.to))+' · Formato español DD/MM/AAAA</small></div>';
+  const nav='<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>';
+  return '<div class="home-period-controls home-activity-filters" role="group" aria-label="Filtros de '+esc(w.title)+'"><div class="home-period-dates"><label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>'+storePicker+nav+'<button type="button" class="btn primary" data-home-command="fetch" data-id="'+esc(w.id)+'">Aplicar</button><button type="button" class="btn secondary" data-home-command="period-month" data-id="'+esc(w.id)+'">Este mes</button><button type="button" class="btn secondary" data-home-command="period-week" data-id="'+esc(w.id)+'">7 días</button></div></div>';
  }
  const buttons=[['day','Día'],['week','Semana'],['month','Mes'],['custom','Personalizado']].map(([key,name])=>'<button type="button" data-home-command="period-'+key+'" data-id="'+esc(w.id)+'" aria-pressed="'+(key===period?'true':'false')+'">'+name+'</button>').join('');
  const metricPicker=w.type==='prestashop.summary'?'<label>Mostrar en la gráfica <select data-home-filter="chartMetric" data-id="'+esc(w.id)+'" aria-label="Métrica de la gráfica" title="Cambia las barras entre número de pedidos válidos e importe vendido por hora o día. No cambia las cifras del resumen."><option value="orders" '+(w.filters.chartMetric!=='sales'?'selected':'')+'>Número de pedidos</option><option value="sales" '+(w.filters.chartMetric==='sales'?'selected':'')+'>Importe vendido (€)</option></select></label>':w.type==='prestashop.top'?'<label>Vista <select data-home-filter="productView" data-id="'+esc(w.id)+'"><option value="table" '+(w.filters.productView!=='bars'?'selected':'')+'>Tabla</option><option value="bars" '+(w.filters.productView==='bars'?'selected':'')+'>Barras</option></select></label>':'';
  const picker=period==='month'?'<label>Mes <input type="month" aria-label="Elegir mes" data-home-filter="periodMonth" data-id="'+esc(w.id)+'" value="'+esc(dates.to.slice(0,7))+'"></label>':
  period==='day'||period==='week'?'<label>Fecha <input type="date" aria-label="Elegir fecha" data-home-filter="periodDate" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>':
- '<label>Desde <input type="date" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>';
+ '<label>Desde <input type="date" aria-label="Fecha desde" data-home-filter="from" data-id="'+esc(w.id)+'" value="'+esc(dates.from)+'"></label><label>Hasta <input type="date" aria-label="Fecha hasta" data-home-filter="to" data-id="'+esc(w.id)+'" value="'+esc(dates.to)+'"></label>';
+ if(w.type==='prestashop.orders'){
+  const fmt=s=>s?s.split('-').reverse().join('/'):'';
+  return '<div class="home-period-controls home-orders-row1" role="group" aria-label="Periodo y tienda de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
+   '<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(fmt(dates.from))+' — '+esc(fmt(dates.to))+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>'+
+   '<div class="home-period-dates">'+picker+storePicker+'</div></div>';
+ }
  return '<div class="home-period-controls" role="group" aria-label="Periodo de '+esc(w.title)+'"><div class="home-period-presets" aria-label="Seleccionar periodo">'+buttons+'</div>'+
  (period!=='custom'?'<div class="home-period-nav"><button type="button" data-home-command="period-prev" data-id="'+esc(w.id)+'" aria-label="Periodo anterior">‹</button><small>'+esc(dates.from)+' — '+esc(dates.to)+'</small><button type="button" data-home-command="period-next" data-id="'+esc(w.id)+'" aria-label="Periodo siguiente">›</button></div>':'')+
- '<div class="home-period-dates">'+picker+metricPicker+'</div>'+(period!=='custom'?'<small class="home-period-mode">'+(w.filters.inheritPeriod!==false?'Periodo actual · se actualiza con la fecha':'Fecha elegida · pulsa '+({day:'Día',week:'Semana',month:'Mes'}[period])+' para volver al periodo actual')+'</small>':'')+'</div>';
+ '<div class="home-period-dates">'+picker+metricPicker+'</div></div>';
 }
 
 const usesShopData=w=>w.type.startsWith('prestashop.')||['home.gain','home.activity','home.income','home.expenses','home.result','home.internal'].includes(w.type);
@@ -109,7 +127,7 @@ function storeOpeningWidget(w){
  const complete=items.length>0&&items.every(x=>x.status==='verified');
  const known=items.reduce((sum,x)=>sum+(x.amount??0),0),missing=items.filter(x=>x.amount===null).length,stale=items.filter(x=>x.status==='stale').length;
  const title=complete?'Total confirmado para abrir '+money(known):'Sin total confirmado · importes conocidos '+money(known);
- return '<div class="home-store-opening"><div class="home-store-opening-heading"><div><strong>'+esc(name)+'</strong><small>Apertura prevista '+esc(snapshot.openingDate)+' · '+items.length+' cajones activos</small></div><b>'+esc(title)+'</b></div><div class="home-opening-grid">'+items.map(x=>'<div class="home-opening-drawer"><strong>'+esc(isAll&&x.storeName?x.storeName+' · '+x.drawerName:x.drawerName)+'</strong><b>'+(x.amount===null?'Por indicar':esc(money(x.amount)))+'</b><small>'+(x.status==='verified'?'Cierre del día acreditado':x.status==='stale'?'Saldo de cierre anterior, no confirmado':'Falta importe de cierre')+'</small><small>'+esc(x.closingDate||'Sin cierre acreditado')+'</small></div>').join('')+'</div>'+(complete?'':'<p class="small muted" role="status">'+missing+' sin importe · '+stale+' de cierre anterior. El total no se supone ni se completa con otras cajas.</p>')+'<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Abrir Cajas y cierres</button></div></div>';
+ return '<div class="home-store-opening"><div class="home-store-opening-heading"><div><strong>'+esc(name)+'</strong><small>Apertura prevista '+esc(snapshot.openingDate)+' · '+items.length+' cajones activos</small></div><b>'+esc(title)+'</b></div><div class="home-opening-grid">'+items.map(x=>'<div class="home-opening-drawer">'+storeLogoHtml(x.storeName||name,{size:'sm',suffix:x.drawerName})+'<b>'+(x.amount===null?'Por indicar':esc(money(x.amount)))+'</b><small>'+(x.status==='verified'?'Cierre del día acreditado':x.status==='stale'?'Saldo de cierre anterior, no confirmado':'Falta importe de cierre')+'</small><small>'+esc(x.closingDate||'Sin cierre acreditado')+'</small></div>').join('')+'</div>'+(complete?'':'<p class="small muted" role="status">'+missing+' sin importe · '+stale+' de cierre anterior. El total no se supone ni se completa con otras cajas.</p>')+'<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Abrir Cajas y cierres</button></div></div>';
 }
 function psPlaceholder(w){
  const shop=safeStore(w.scope.store);if(shop==='all'&&w.type==='prestashop.summary')return `<div class="home-ps-message">Selecciona una tienda para consultar su resumen.</div>`;
@@ -136,6 +154,20 @@ function orderStats(rows,currencies,complete){
  const ok=complete&&!unknownStatus&&valid.length===amountCents.length&&amountCents.every(Number.isSafeInteger);
  const total=ok?amountCents.reduce((a,b)=>a+b,0):null;
  return {count:valid.length,total:total===null?null:total/100,ticket:total===null||!valid.length?null:total/100/valid.length,complete:ok};
+}
+function smoothPsCurve(coords, minY, maxY){
+ if(!coords.length)return '';
+ if(coords.length===1)return `M${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)}`;
+ if(coords.length===2)return `M${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)} L${coords[1][0].toFixed(1)},${coords[1][1].toFixed(1)}`;
+ const clampY=v=>Math.max(minY,Math.min(maxY,v));
+ let d=`M${coords[0][0].toFixed(1)},${coords[0][1].toFixed(1)}`;
+ for(let i=0;i<coords.length-1;i++){
+  const p0=coords[Math.max(0,i-1)],p1=coords[i],p2=coords[i+1],p3=coords[Math.min(coords.length-1,i+2)];
+  const cp1x=p1[0]+(p2[0]-p0[0])/6,cp1y=clampY(p1[1]+(p2[1]-p0[1])/6);
+  const cp2x=p2[0]-(p3[0]-p1[0])/6,cp2y=clampY(p2[1]-(p3[1]-p1[1])/6);
+  d+=` C${cp1x.toFixed(1)},${cp1y.toFixed(1)} ${cp2x.toFixed(1)},${cp2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+ }
+ return d;
 }
 function prestashopChart(w,read){
  const requested=['hours','days','off'].includes(w.filters.chartMode)?w.filters.chartMode:'hours';
@@ -175,29 +207,59 @@ function prestashopChart(w,read){
  const values=keys.map(k=>bins.get(k)||0),max=Math.max(1,...values),total=values.reduce((sum,v)=>sum+v,0);
  const title=measured==='sales'?'Ventas válidas EUR':'Pedidos válidos';
  const typeLabel=group==='hours'?'horas':group==='days'?'días':group==='weeks'?'semanas':'meses';
- const series=keys.map((key,i)=>{
-  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
-  const showLabel=keys.length<=8||i%Math.ceil(keys.length/7)===0||i===keys.length-1;
-  const label=group==='hours'?key+'h':group==='months'?key.slice(5)+'/'+key.slice(2,4):key.slice(5);
-  const clickDate=group==='days'?key:group==='hours'&&from===to?from:null;
-  const click=clickDate?'<button type="button" class="home-chart-bar" style="height:'+Math.round(value/max*100)+'%" data-home-command="chart-slice" data-shop="'+esc(safeStore(w.scope.store))+'" data-date="'+esc(clickDate)+'" aria-label="'+esc('Abrir pedidos '+key+': '+tip)+'" title="'+esc(key+': '+tip)+'"></button>':
-   '<span class="home-chart-bar" style="height:'+Math.round(value/max*100)+'%" title="'+esc(key+': '+tip)+'"></span>';
-  return '<div class="home-chart-column"><div class="home-chart-track">'+click+'</div><small aria-hidden="true">'+(showLabel?esc(label):'')+'</small></div>';
+ const W=560,H=168,left=46,right=544,top=14,bottom=136;
+ const x=i=>left+(keys.length<=1?.5:i/(keys.length-1))*(right-left);
+ const y=v=>bottom-(v/max)*(bottom-top);
+ const coords=keys.map((_,i)=>[x(i),y(values[i])]);
+ const curve=smoothPsCurve(coords,top,bottom);
+ const area=coords.length>1?`${curve} L${coords.at(-1)[0].toFixed(1)},${bottom} L${coords[0][0].toFixed(1)},${bottom} Z`:'';
+ const gradId='psGrad-'+esc(String(w.id).replace(/[^-\w]/g,'_'));
+ const gridLines=[0,.5,1].map(ratio=>{
+  const py=bottom-ratio*(bottom-top),val=Math.round(max*ratio);
+  const txt=measured==='sales'?money(val/100):String(val);
+  return `<line x1="${left}" x2="${right}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="var(--line,#e2e8f0)" stroke-dasharray="${ratio===0?'none':'3 3'}"/><text x="${left-6}" y="${(py+3).toFixed(1)}" text-anchor="end">${esc(txt)}</text>`;
  }).join('');
- return '<figure class="home-ps-chart" role="group" aria-label="'+esc(title+' por '+typeLabel+', desde '+from+' hasta '+to)+'"><figcaption><span>'+esc(title+' por '+typeLabel)+'</span><strong>'+esc(measured==='sales'?money(total/100):String(total))+'</strong></figcaption><div class="home-chart-plot"><div class="home-chart-columns">'+series+'</div></div>'+fieldHelp('Gráfica de ventas',(group==='hours'&&days>1?'Perfil por horas sumando todos los días del periodo. ':group==='hours'?'Ventas por hora del día elegido. ':'Ventas agrupadas por '+typeLabel+'. ')+((group==='days'||group==='hours'&&from===to)?'Selecciona una barra para filtrar las ventas de su fecha. ':'Las barras resumen el periodo; usa Ventas para consultar los detalles. '))+'</figure>';
+ const xLabels=keys.map((key,i)=>{
+  const showLabel=keys.length<=8||i%Math.ceil(keys.length/6)===0||i===keys.length-1;
+  if(!showLabel)return '';
+  const label=group==='hours'?key+'h':group==='months'?key.slice(5)+'/'+key.slice(2,4):key.slice(5);
+  return `<text x="${x(i).toFixed(1)}" y="156" text-anchor="${i===0?'start':i===keys.length-1?'end':'middle'}">${esc(label)}</text>`;
+ }).join('');
+ const points=keys.map((key,i)=>{
+  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
+  const label=group==='hours'?key+':00 h':group==='months'?key.slice(5)+'/'+key.slice(0,4):key.split('-').reverse().join('/');
+  const clickDate=group==='days'?key:group==='hours'&&from===to?from:null;
+  const px=x(i).toFixed(1),py=y(value).toFixed(1);
+  return `<circle class="ps-chart-point" data-point-index="${i}" cx="${px}" cy="${py}" r="${keys.length>24?2.5:3.5}" fill="var(--accent,#2367d1)" stroke="var(--panel,#fff)" stroke-width="1.5"><title>${esc(label+': '+tip)}</title></circle>`;
+ }).join('');
+ const hitBands=keys.map((key,i)=>{
+  const px=x(i),prevX=i>0?x(i-1):left,nextX=i<keys.length-1?x(i+1):right;
+  const bandStart=i===0?left:(prevX+px)/2,bandEnd=i===keys.length-1?right:(px+nextX)/2;
+  const clickDate=group==='days'?key:group==='hours'&&from===to?from:null;
+  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
+  const attrs=clickDate?` data-home-command="chart-slice" data-shop="${esc(safeStore(w.scope.store))}" data-date="${esc(clickDate)}" tabindex="0" role="button" aria-label="${esc('Abrir pedidos '+key+': '+tip)}"`:'';
+  return `<rect class="ps-hit-band" data-point-index="${i}" x="${bandStart.toFixed(1)}" y="${top}" width="${Math.max(6,bandEnd-bandStart).toFixed(1)}" height="${bottom-top}" fill="transparent"${attrs}/>`;
+ }).join('');
+ const payload=esc(JSON.stringify({title:measured==='sales'?'Ventas':'Pedidos',points:keys.map((key,i)=>{
+  const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
+  const label=group==='hours'?key+':00 h':group==='months'?key.slice(5)+'/'+key.slice(0,4):key.split('-').reverse().join('/');
+  return {i,label,value:tip,xPct:(x(i)/W)*100,clickable:!!(group==='days'||(group==='hours'&&from===to))};
+ })}));
+ return '<figure class="home-ps-chart" data-ps-chart="'+payload+'" role="group" aria-label="'+esc(title+' por '+typeLabel+', desde '+from+' hasta '+to)+'"><figcaption><span>'+esc(title+' por '+typeLabel)+'</span><div class="home-ps-chart-head-right"><strong>'+esc(measured==='sales'?money(total/100):String(total))+'</strong>'+fieldHelp('Gráfica de ventas',(group==='hours'&&days>1?'Perfil por horas sumando todos los días del periodo. ':group==='hours'?'Ventas por hora del día elegido. ':'Ventas agrupadas por '+typeLabel+'. ')+((group==='days'||group==='hours'&&from===to)?'Pulsa un punto para filtrar las ventas de su fecha. ':'Los puntos resumen el periodo; usa Ventas para consultar los detalles. '))+'</div></figcaption><div class="home-chart-plot"><svg viewBox="0 0 '+W+' '+H+'" class="home-ps-svg"><defs><linearGradient id="'+gradId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent,#2367d1)" stop-opacity="0.22"/><stop offset="100%" stop-color="var(--accent,#2367d1)" stop-opacity="0.01"/></linearGradient></defs>'+gridLines+'<line class="ps-crosshair" x1="'+left+'" x2="'+left+'" y1="'+top+'" y2="'+bottom+'" hidden/>'+(area?'<path fill="url(#'+gradId+')" d="'+area+'"/>':'')+'<path fill="none" stroke="var(--accent,#2367d1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="'+curve+'"/>'+points+xLabels+hitBands+'</svg><div class="home-chart-tooltip" role="status" aria-live="polite" hidden></div></div></figure>';
 }
 function psSummary(w,data,catalog){
  const shop=safeStore(w.scope.store),r=data?.[shop]||nativeHomeRead(Object.values(data||{}),shop,dateRange(w));
- if(!r||r.error){const topLimit=[4,8,12].includes(Number(w.filters.topLimit))?Number(w.filters.topLimit):4;return '<div class="home-ps-content" aria-busy="'+!r+'">'+periodControls(w)+(w.filters.showMetrics!==false?'<div class="home-ps-metrics">'+['Ventas','Pedidos válidos','Ticket medio','Calidad del catálogo','Margen comercial'].map(label=>metric(label,'—')).join('')+'</div>':'')+'<p class="home-ps-message" role="'+(r?.error?'alert':'status')+'">'+esc(r?.error||'Consultando los datos de esta tienda…')+'</p><div class="home-ps-panels has-chart-and-top">'+(w.filters.chartMode!=='off'?'<div class="home-summary-chart-placeholder" aria-hidden="true"></div>':'')+(w.filters.showTop!==false?'<section class="home-ps-products"><h4>Productos más vendidos</h4><div style="min-height:'+topLimit*66+'px" aria-hidden="true"></div></section>':'')+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">'+(r?.error?'Reintentar':'Actualizar')+'</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';}
+ const storeObj=homeStores().find(s=>s.key===shop)||labelStore(shop);
+ if(!r||r.error){const topLimit=[4,8,12].includes(Number(w.filters.topLimit))?Number(w.filters.topLimit):4;return '<div class="home-ps-content" aria-busy="'+!r+'"><div class="home-ps-shop-badge">'+storeLogoHtml(storeObj,{size:'sm'})+'</div>'+periodControls(w)+(w.filters.showMetrics!==false?'<div class="home-ps-metrics">'+['Ventas','Pedidos válidos','Ticket medio','Margen comercial'].map(label=>metric(label,'—')).join('')+'</div>':'')+'<p class="home-ps-message" role="'+(r?.error?'alert':'status')+'">'+esc(r?.error||'Consultando los datos de esta tienda…')+'</p><div class="home-ps-panels has-chart-and-top">'+(w.filters.chartMode!=='off'?'<div class="home-summary-chart-placeholder" aria-hidden="true"></div>':'')+(w.filters.showTop!==false?'<section class="home-ps-products"><h4>Productos más vendidos</h4><div style="min-height:'+topLimit*66+'px" aria-hidden="true"></div></section>':'')+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">'+(r?.error?'Reintentar':'Actualizar')+'</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';}
  const {count,total,ticket,complete}=r.nativeStats||orderStats(r.rows,r.currencies,r.complete);
  const countText=complete?count:'Parcial: '+count;
  const showMetrics=w.filters.showMetrics!==false,showTop=w.filters.showTop!==false;
  const topLimit=[4,8,12].includes(Number(w.filters.topLimit))?Number(w.filters.topLimit):4;
- const metrics=showMetrics?'<div class="home-ps-metrics">'+metric('Ventas',complete?money(total):'Sin total fiable')+metric('Pedidos válidos',countText)+metric('Ticket medio',ticket!==null?money(ticket):'—')+'<div class="home-ps-metric"><small>Calidad del catálogo</small><strong>'+esc(catalog?(catalog.complete?'':'Parcial · ')+catalog.issues.filter(x=>x.issues.length).length+' avisos':'Sin consulta')+'</strong><button type="button" data-home-command="catalog-quality" data-id="'+esc(w.id)+'">'+(catalog?'Actualizar calidad':'Consultar calidad')+'</button></div>'+metric('Margen comercial',r.native?(r.native.marginComplete?money(r.native.marginCents/100):'Faltan costes'):marginText(r.rows,r.complete))+'</div>':'';
+ const metrics=showMetrics?'<div class="home-ps-metrics">'+metric('Ventas',complete?money(total):'Sin total fiable')+metric('Pedidos válidos',countText)+metric('Ticket medio',ticket!==null?money(ticket):'—')+metric('Margen comercial',r.native?(r.native.marginComplete?money(r.native.marginCents/100):'Faltan costes'):marginText(r.rows,r.complete))+'</div>':'';
  const chart=prestashopChart(w,r);
  const topItems=(r.top||[]).filter(p=>Number(p.qty)>0);
  const top=showTop?'<section class="home-ps-products"><h4>Productos más vendidos</h4>'+(topItems.length?'<ol class="home-ps-top">'+topItems.slice(0,topLimit).map(p=>'<li><span class="home-top-item">'+homeOrderProductImage(p)+'<span><span class="home-top-name" title="'+esc(p.name)+'">'+esc(p.name)+'</span><small>'+esc(p.reference||'Sin referencia')+'</small></span></span> <b>'+esc(String(p.qty))+' uds</b></li>').join('')+'</ol>':'<p class="small muted">Sin productos vendidos en este periodo.</p>')+'</section>':'';
- return '<div class="home-ps-content"><div class="home-ps-shop-badge"><span>'+esc(labelStore(shop))+'</span></div>'+periodControls(w)+metrics+(r.refreshing?'<p class="small muted" role="status">Actualizando…</p>':!r.complete?'<p class="small muted" role="status">Datos parciales: actualiza para completar la consulta.</p>':'')+'<div class="home-ps-panels '+(chart&&top?'has-chart-and-top':'')+'">'+chart+top+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';
+ return '<div class="home-ps-content"><div class="home-ps-shop-badge">'+storeLogoHtml(storeObj,{size:'sm'})+'</div>'+periodControls(w)+metrics+(r.refreshing?'<p class="small muted" role="status">Actualizando…</p>':!r.complete?'<p class="small muted" role="status">Datos parciales: actualiza para completar la consulta.</p>':'')+'<div class="home-ps-panels '+(chart&&top?'has-chart-and-top':'')+'">'+chart+top+'</div><div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar</button><button type="button" class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>';
 }
 function prestashopProductsTable(w,data){
  const shop=safeStore(w.scope.store),shops=shop==='all'?homeStores().map(s=>s.key):[shop];
@@ -231,7 +293,7 @@ function prestashopCatalogQuality(w,data,canOpen=false){
  }).join('')+'<div class="home-widget-actions"><button type="button" class="btn secondary" data-home-command="catalog-quality" data-id="'+esc(w.id)+'">Actualizar calidad</button><button type="button" class="btn secondary" data-route="productos">Abrir catálogo</button></div></div>';
 }
 
-function homeOrderProductImage(item){const image=String(item.image||'');let url;try{url=new URL(image);}catch{return '<span class="home-order-no-image" aria-label="Producto sin imagen">▧</span>';}return url.protocol==='https:'&&!url.username&&!url.password||/^data:image\/(png|jpeg|webp);base64,/i.test(image)?'<img class="home-order-product-image" src="'+esc(url.href)+'" alt="'+esc(item.name||'Producto')+'" referrerpolicy="no-referrer" loading="lazy" decoding="async">':'<span class="home-order-no-image" aria-label="Producto sin imagen">▧</span>';}
+function homeOrderProductImage(item){const image=String(item.image||'');let url;try{url=new URL(image);}catch{return '<span class="home-order-no-image" aria-hidden="true">▧</span>';}return url.protocol==='https:'&&!url.username&&!url.password||/^data:image\/(png|jpeg|webp);base64,/i.test(image)?'<img class="home-order-product-image" src="'+esc(url.href)+'" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="home-order-no-image" aria-hidden="true" hidden>▧</span>':'<span class="home-order-no-image" aria-hidden="true">▧</span>';}
 function compactOrderCard(row){
  const total=row._currency==='EUR'&&cents(row.total_paid_tax_incl)!==null?money(cents(row.total_paid_tax_incl)/100):'Moneda sin verificar';
  const products=Array.isArray(row._products)&&row._products.length?row._products.map(p=>'<span class="home-order-product-line">'+homeOrderProductImage(p)+'<span>'+esc(p.name)+' · '+esc(String(p.qty))+' uds</span></span>').join(''):'Consulta el pedido original para ver productos';
@@ -251,7 +313,12 @@ function psOrders(w,data){
  const paymentOptions=[...new Set(allRows.map(r=>String(r.payment||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
  const rows=allRows
  .filter(r=>w.filters.status==='valid'?String(r.valid)==='1':w.filters.status==='invalid'?String(r.valid)!=='1':true)
- .filter(r=>{const q=String(w.filters.query||'').toLocaleLowerCase('es').trim();return !q||String(r.id||'').includes(q)||String(r.reference||'').toLocaleLowerCase('es').includes(q)})
+ .filter(r=>{
+  const q=String(w.filters.query||'').toLocaleLowerCase('es').trim();
+  if(!q)return true;
+  if(String(r.id||'').toLocaleLowerCase('es').includes(q)||String(r.reference||'').toLocaleLowerCase('es').includes(q)||String(r.display_number||'').toLocaleLowerCase('es').includes(q)||String(r.ean13||'').toLocaleLowerCase('es').includes(q))return true;
+  return Array.isArray(r._products)&&r._products.some(p=>String(p.name||p.product_name||'').toLocaleLowerCase('es').includes(q)||String(p.reference||p.product_reference||'').toLocaleLowerCase('es').includes(q)||String(p.ean13||p.ean||'').toLocaleLowerCase('es').includes(q));
+ })
  .filter(r=>!w.filters.payment||w.filters.payment==='all'||String(r.payment||'').trim()===w.filters.payment)
  .sort((a,b)=>{
   const s=String(w.filters.sort||'newest');
@@ -260,6 +327,9 @@ function psOrders(w,data){
    if(k==='total')return ((cents(a.total_paid_tax_incl)||0)-(cents(b.total_paid_tax_incl)||0))*mul;
    if(k==='order')return String(a.display_number??a.reference??a.id).localeCompare(String(b.display_number??b.reference??b.id),'es',{numeric:true})*mul;
    if(k==='reference')return String(a.reference||'').localeCompare(String(b.reference||''),'es',{numeric:true})*mul;
+   if(k==='customer')return String(a.customer_name||'').localeCompare(String(b.customer_name||''),'es',{numeric:true})*mul;
+   if(k==='payment')return String(a.payment||'').localeCompare(String(b.payment||''),'es',{numeric:true})*mul;
+   if(k==='status')return (Number(String(a.valid)==='1')-Number(String(b.valid)==='1'))*mul;
    if(k==='margin')return (Number(a.margin_value??0)-Number(b.margin_value??0))*mul;
    return String(a.date_add||'').localeCompare(String(b.date_add||''))*mul;
   }
@@ -272,7 +342,7 @@ function psOrders(w,data){
  const activeCols=selectedOrderColumns(w),colWidths=w.filters.columnWidths||{};
  const defaultColW=key=>key==='products'?230:key==='date'?155:key==='order'?95:key==='status'?90:key==='total'||key==='margin'?100:125;
  const totalTableW=activeCols.reduce((sum,k)=>sum+(Number(colWidths[k])||defaultColW(k)),0);
- const colHead=key=>{const sortable=['order','reference','total','date','margin'].includes(key),cur=w.filters.sort===key+':asc'?'↑':w.filters.sort===key+':desc'?'↓':'';return `<th>${sortable?`<button type="button" class="home-th-sort" data-home-command="sort-column" data-home-sort-key="${key}" data-id="${esc(w.id)}" title="Ordenar por ${esc(orderColumnLabels[key])}">${esc(orderColumnLabels[key])} ${cur||'↕'}</button>`:`<span>${esc(orderColumnLabels[key])}</span>`}<span class="home-col-resizer" data-home-resize-col="${esc(key)}" data-id="${esc(w.id)}" title="Arrastra para ajustar el ancho"></span></th>`;};
+ const colHead=key=>{const sortable=['order','reference','customer','total','payment','status','date','margin'].includes(key),cur=w.filters.sort===key+':asc'?'↑':w.filters.sort===key+':desc'?'↓':'';return `<th>${sortable?`<button type="button" class="home-th-sort" data-home-command="sort-column" data-home-sort-key="${key}" data-id="${esc(w.id)}" title="Ordenar por ${esc(orderColumnLabels[key])}">${esc(orderColumnLabels[key])} ${cur||'↕'}</button>`:`<span>${esc(orderColumnLabels[key])}</span>`}<span class="home-col-resizer" data-home-resize-col="${esc(key)}" data-id="${esc(w.id)}" title="Arrastra para ajustar el ancho"></span></th>`;};
  const colCell=(key,row)=>{
   if(key==='order')return `<td><button type="button" class="home-order-link" data-home-command="open-order" data-shop="${esc(row._shop)}" data-order="${esc(String(row.id))}" data-date="${esc(String(row.date_add||'').slice(0,10))}">#${esc(row.display_number??row.reference)}</button></td>`;
   if(key==='reference')return `<td>${esc(row.reference||'—')}<small class="home-order-shop">${esc(labelStore(row._shop))}</small></td>`;
@@ -285,11 +355,25 @@ function psOrders(w,data){
   if(key==='employee')return `<td title="Empleado del registro inicial, cuando la tienda lo identifica.">${esc(sellerText(row))}</td>`;
   return `<td title="Ventas netas de producto menos coste de catálogo; excluye envío y embalaje. No es beneficio neto.">${esc(orderMarginText(row))}</td>`;
  };
- return `${periodControls(w)}<div class="home-order-toolbar"><label>Buscar <input type="search" data-home-filter="query" data-id="${esc(w.id)}" value="${esc(w.filters.query||'')}" placeholder="Nº o referencia" maxlength="80"></label><label>Estado <select data-home-filter="status" data-id="${esc(w.id)}"><option value="all">Todos</option><option value="valid" ${w.filters.status==='valid'?'selected':''}>Válidos</option><option value="invalid" ${w.filters.status==='invalid'?'selected':''}>No válidos</option></select></label><label>Pago <select data-home-filter="payment" data-id="${esc(w.id)}"><option value="all">Todos</option>${paymentOptions.map(p=>`<option value="${esc(p)}" ${w.filters.payment===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Orden <select data-home-filter="sort" data-id="${esc(w.id)}"><option value="newest">Más recientes</option><option value="oldest" ${w.filters.sort==='oldest'?'selected':''}>Más antiguos</option></select></label><button type="button" data-home-command="fetch" data-id="${esc(w.id)}" class="btn secondary">Actualizar</button><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button></div>
+ const sortOptions=[
+  ['newest','Fecha (más recientes)'],
+  ['oldest','Fecha (más antiguas)'],
+  ['total:desc','Total (mayor a menor)'],
+  ['total:asc','Total (menor a mayor)'],
+  ['margin:desc','Margen € (mayor a menor)'],
+  ['margin:asc','Margen € (menor a mayor)'],
+  ['order:asc','Pedido (A–Z / 0–9)'],
+  ['order:desc','Pedido (Z–A / 9–0)'],
+  ['reference:asc','Referencia (A–Z)'],
+  ['customer:asc','Cliente (A–Z)'],
+  ['payment:asc','Pago (A–Z)'],
+  ['status:desc','Estado (válidos primero)']
+ ];
+ return `${periodControls(w)}<div class="home-order-toolbar home-orders-row2"><label class="home-order-search">Buscar <input type="search" data-home-filter="query" data-id="${esc(w.id)}" value="${esc(w.filters.query||'')}" placeholder="Ref., nombre o EAN" maxlength="80"></label><label>Estado <select data-home-filter="status" data-id="${esc(w.id)}"><option value="all">Todos</option><option value="valid" ${w.filters.status==='valid'?'selected':''}>Válidos</option><option value="invalid" ${w.filters.status==='invalid'?'selected':''}>No válidos</option></select></label><label>Pago <select data-home-filter="payment" data-id="${esc(w.id)}"><option value="all">Todos</option>${paymentOptions.map(p=>`<option value="${esc(p)}" ${w.filters.payment===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label><label>Ordenar <select data-home-filter="sort" data-id="${esc(w.id)}">${sortOptions.map(([val,lbl])=>`<option value="${val}" ${(w.filters.sort||'newest')===val?'selected':''}>${esc(lbl)}</option>`).join('')}</select></label><button type="button" data-home-command="fetch" data-id="${esc(w.id)}" class="btn secondary">Actualizar</button></div>
  ${errors.length?`<p class="home-error" role="alert">${esc(errors.join(' · '))}</p>`:''}${partial?'<p class="small muted">Consulta parcial o pendiente: el recuento no representa todas las ventas.</p>':''}
- <div class="home-orders-scroll" role="region" aria-label="Tabla de ventas de TotusTPV; desplazamiento horizontal y vertical" tabindex="0" data-home-orders-viewport="${esc(w.id)}"><table class="data-table home-orders-table" style="table-layout:fixed;width:max(100%,${totalTableW}px)"><colgroup>${activeCols.map(k=>`<col data-home-col="${esc(k)}" style="width:${Number(colWidths[k])||defaultColW(k)}px">`).join('')}</colgroup><thead><tr>${activeCols.map(colHead).join('')}</tr></thead><tbody>${visible.map(row=>`<tr>${activeCols.map(key=>colCell(key,row)).join('')}</tr>`).join('')||`<tr><td colspan="${activeCols.length}">No hay pedidos para estos filtros.</td></tr>`}</tbody></table></div>
- <div class="home-orders-cards" role="list" aria-label="Pedidos en fichas adaptativas">${visible.map(compactOrderCard).join('')}</div>
- <div class="home-order-footer"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''}>‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''}>›</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div>`;
+ <div class="home-orders-table-stage"><div class="home-orders-scroll" role="region" aria-label="Tabla de ventas de TotusTPV; desplazamiento horizontal y vertical" tabindex="0" data-home-orders-viewport="${esc(w.id)}"><table class="data-table home-orders-table" style="table-layout:fixed;width:max(100%,${totalTableW}px)"><colgroup>${activeCols.map(k=>`<col data-home-col="${esc(k)}" style="width:${Number(colWidths[k])||defaultColW(k)}px">`).join('')}</colgroup><thead><tr>${activeCols.map(colHead).join('')}</tr></thead><tbody>${visible.map(row=>`<tr>${activeCols.map(key=>colCell(key,row)).join('')}</tr>`).join('')||`<tr><td colspan="${activeCols.length}">No hay pedidos para estos filtros.</td></tr>`}</tbody></table></div><button type="button" class="home-orders-table-resizer" data-home-resize-table="${esc(w.id)}" title="Arrastra para ajustar el ancho de la tabla al contenedor (doble clic para ajustar al 100%)" aria-label="Estirar o encoger tabla de ventas">⋮</button></div>
+ <div class="home-orders-cards" role="list" aria-label="Pedidos en fichas adaptativas">${visible.map(compactOrderCard).join('')||'<p class="small muted">No hay pedidos para estos filtros.</p>'}</div>
+ <div class="home-order-footer"><div class="home-order-footer-group"><label>Filas <select data-home-filter="pageSize" data-id="${esc(w.id)}">${[10,15,20].map(n=>`<option value="${n}" ${pageSize===n?'selected':''}>${n}</option>`).join('')}</select></label><label>Página <input class="home-page-select" type="number" min="1" max="${pages}" step="1" inputmode="numeric" aria-label="Ir a página de pedidos" data-home-filter="page" data-id="${esc(w.id)}" value="${page+1}"></label><span>de ${pages}${partial?' · parcial':''}</span><div class="home-order-page-nav"><button type="button" data-home-command="prev-page" data-id="${esc(w.id)}" ${page===0?'disabled':''} aria-label="Página anterior">‹</button><button type="button" data-home-command="next-page" data-id="${esc(w.id)}" ${page>=pages-1?'disabled':''} aria-label="Página siguiente">›</button></div></div><div class="home-order-footer-actions"><span class="home-order-scroll-actions" aria-label="Recorrer columnas de pedidos"><button type="button" data-home-command="scroll-left" data-id="${esc(w.id)}" aria-label="Columnas anteriores">←</button><button type="button" data-home-command="scroll-right" data-id="${esc(w.id)}" aria-label="Columnas siguientes">→</button></span><button type="button" class="btn secondary" data-home-command="order-columns" data-id="${esc(w.id)}">⚙ Columnas</button><button class="btn secondary" data-route="ventas">Abrir Ventas</button></div></div>`;
 }
 const orderColumnLabels={order:'Pedido',reference:'Referencia',products:'Productos',customer:'Cliente',total:'Total',payment:'Pago',status:'Estado',date:'Fecha y hora',employee:'Atendido por',margin:'Margen €'};
 function selectedOrderColumns(w){const v=w.filters.columns;return Array.isArray(v)&&v.length>=2&&v.includes('order')?v:HOME_ORDER_COLUMNS.slice()}
@@ -319,14 +403,16 @@ function prestashopInspector(w,columnQuery=''){
 function orderWidthKey(w){return 'totus.home-orders.widths.v1:'+(state.user?.id||'anon')+':'+w.id;}
 function readOrderWidths(w){
  const defaults={order:122,reference:145,products:300,customer:150,total:100,payment:130,status:100,date:155,employee:170,margin:115};
- try{const saved=JSON.parse(localStorage.getItem(orderWidthKey(w))||'{}');for(const k of Object.keys(defaults))if(Number.isFinite(Number(saved[k]))&&Number(saved[k])>=65&&Number(saved[k])<=900)defaults[k]=Math.round(Number(saved[k]));}catch{}
+ try{const saved=JSON.parse(localStorage.getItem(orderWidthKey(w))||'{}');for(const k of Object.keys(defaults))if(Number.isFinite(Number(saved[k]))&&Number(saved[k])>=40&&Number(saved[k])<=900)defaults[k]=Math.round(Number(saved[k]));}catch{}
  return defaults;
 }
 function configureOrderColumns(host,w){
  const visible=selectedOrderColumns(w),table=host.querySelector('.home-orders-table');
  if(!table)return;
  const widths=readOrderWidths(w);
- table.style.setProperty('--home-orders-width',visible.reduce((sum,key)=>sum+widths[key],0)+'px');
+ const totalW=visible.reduce((sum,key)=>sum+widths[key],0);
+ table.style.setProperty('--home-orders-width',totalW+'px');
+ table.style.width=totalW+'px';
  table.querySelector('colgroup')?.remove();
  const group=document.createElement('colgroup');
  for(const key of visible){const col=document.createElement('col');col.dataset.homeCol=key;col.style.width=widths[key]+'px';group.append(col);}
@@ -361,16 +447,51 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const shell=document.createElement('div');shell.innerHTML=renderHomeSources(data);scopedSources.set(id,collectExisting(shell));
   }return scopedSources.get(id);
  }
- const taskCalendar=createHomeTaskCalendar({rpc,actor:()=>state.user?.id,can:()=>can('tareas','view'),onOpen:onOpenTasks,onCreate:date=>onOpenTasks(date,{create:true}),canCreate:()=>can('tareas','create')});
+ const taskCalendar=createHomeTaskCalendar({rpc,actor:()=>state.user?.id,can:()=>can('tareas','view'),onOpen:onOpenTasks,onCreate:(date,done)=>openQuickTaskModal({rpc,actor:()=>state.user?.email||state.user?.id,stores:state.data.stores||[],people:(state.data.team||[]).filter(t=>t.active!==false).map(t=>({email:t.email,name:t.full_name||t.email})),date,onSaved:done}),canCreate:()=>can('tareas','create')});
  const status=(message,warning=false)=>{const el=root?.querySelector('[data-home-status]');if(el){el.textContent=message;el.classList.toggle('home-error',warning)}};
  const layoutKey=w=>[safeStore(w.scope.store),...Object.values(dateRange(w))].join('|');
  const dataFor=w=>Object.fromEntries(PRESTA_SHOPS(w).map(k=>[k,ordersData.get(k+'|'+Object.values(dateRange(w)).join('|'))]));
  const financialData=w=>Object.fromEntries(Object.entries(dataFor(w)).map(([shop,read])=>{const progress=readProgress.get(shop+'|'+Object.values(dateRange(w)).join('|'));return [shop,progress?{rows:[],...read,loading:true,progress}:read];}));
  function PRESTA_SHOPS(w){return safeStore(w.scope.store)==='all'?homeStores().map(x=>x.key):[safeStore(w.scope.store)]}
+ const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
+ const KPI_TOTUSNUMERUS_ART={
+  'home.income':assetUrl('assets/mascots/davinia-inicio/tn-income.png'),
+  'home.expenses':assetUrl('assets/mascots/davinia-inicio/tn-expenses.png'),
+  'home.result':assetUrl('assets/mascots/davinia-inicio/tn-result.png'),
+  'home.internal':assetUrl('assets/mascots/davinia-inicio/tn-internal.png'),
+  'home.gain':assetUrl('assets/mascots/davinia-inicio/tn-gain.png')
+ };
+ const WIDGET_MASCOT_ART={
+  totusnumerus:assetUrl('assets/mascots/davinia-tareas/totusnumerus.png'),
+  flujito:assetUrl('assets/mascots/davinia-tareas/flujito.png'),
+  pixelin:assetUrl('assets/mascots/davinia-tareas/pixelin.png'),
+  systotus:assetUrl('assets/mascots/davinia-tareas/systotus.png'),
+  webin:assetUrl('assets/mascots/davinia-tareas/webin.png'),
+  totusprime:assetUrl('assets/mascots/davinia-tareas/totusprime.png')
+ };
+ const WIDGET_MASCOT_LABELS=[
+  ['auto','Por defecto'],['none','Sin muñeco'],['totusnumerus','TotusNumerus'],['flujito','Flujito'],
+  ['pixelin','Pixelín'],['systotus','Systotus'],['webin','Webin'],['totusprime','TotusPrime']
+ ];
+ const WIDGET_COLOR_PRESETS=[
+  ['','Heredar'],['#2367d1','Azul'],['#10b981','Esmeralda'],['#f59e0b','Ámbar'],
+  ['#8b5cf6','Violeta'],['#ec4899','Rosa'],['#06b6d4','Cian'],['#ef4444','Rojo']
+ ];
+ const WIDGET_MOTION_LABELS=[
+  ['none','Sin animación'],['float','Flotar suave'],['bounce','Rebote alegre'],['wiggle','Saludo'],['pulse','Latido']
+ ];
+ const totusNumerusMarkup=w=>{
+  const choice=w?.filters?.mascot||'auto';
+  if(choice==='none')return '';
+  const src=choice==='auto'?KPI_TOTUSNUMERUS_ART[w?.type]:WIDGET_MASCOT_ART[choice];
+  if(!src)return '';
+  const motion=w?.filters?.mascotMotion||'none';
+  return `<img class="home-kpi-totusnumerus is-motion-${esc(motion)}" src="${esc(src)}" alt="" loading="lazy">`;
+ };
  const freshWidget=(w)=>{
-  if(['home.income','home.expenses','home.result','home.internal'].includes(w.type))return nativeHomeFinance(w,dataFor(w),state.data.expenses);
+  if(['home.income','home.expenses','home.result','home.internal'].includes(w.type))return nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup(w);
   if(w.type==='home.activity')return periodControls(w)+nativeHomeActivity(w,dataFor(w),state.data.expenses,homeStores());
-  if(w.type==='home.gain')return (w.id==='gain-summary'?'':periodControls(w))+nativeHomeFinance(w,dataFor(w),state.data.expenses)+'<button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar margen</button>';
+  if(w.type==='home.gain')return nativeHomeFinance(w,dataFor(w),state.data.expenses)+totusNumerusMarkup(w);
   if(w.type==='cash.openings')return storeOpeningWidget(w);
   if(w.type==='prestashop.summary'){
    const shops=PRESTA_SHOPS(w),loaded=shops.map(shop=>catalogData.get(shop)).filter(Boolean);
@@ -399,7 +520,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const closings=(state.data.closings||[]).filter(row=>(chosen==='all'||row.store_id===shop?.id)&&row.cash_withdrawals!==null&&row.cash_withdrawals!==undefined).sort((a,b)=>String(b.business_date||'').localeCompare(String(a.business_date||''))).slice(0,6);
    return `<p class="small muted">Retiradas anotadas en los cierres. No son otra venta ni un gasto deducible por sí mismas. No se reparten entre cajones sin origen comprobado.</p><div class="stack">${closings.map(row=>{const v=Number(row.cash_withdrawals),label=Number.isFinite(v)&&v>=0?money(v):'Importe no verificado';return `<div class="summary-row"><span>${esc(row.business_date||'Sin fecha')} · ${esc(state.data.stores.find(store=>store.id===row.store_id)?.name||'Tienda')}</span><strong>${esc(label)}</strong></div>`}).join('')||'<p class="small muted">No constan retiradas en los cierres cargados.</p>'}</div><button class="btn secondary" data-route="cajas">Abrir Cajas</button>`;
   }
-  if(w.type==='cash.history'){const chosen=safeStore(w.scope.store),shop=state.data.stores.find(store=>store.id===chosen);const rows=state.data.closings.filter(row=>chosen==='all'||row.store_id===shop?.id).sort((a,b)=>String(b.business_date).localeCompare(String(a.business_date))).slice(0,5);return `<div class="stack">${rows.map(row=>`<div class="summary-row"><span>${esc(row.business_date)} · ${esc(state.data.stores.find(s=>s.id===row.store_id)?.name||'Tienda')}</span><b>${row.status==='cerrado'?esc(row.status):'Pendiente'}</b></div>`).join('')||'<p>Sin cierres</p>'}</div><button class="btn secondary" data-route="cajas">Abrir Cajas</button>`}
+  if(w.type==='cash.history'){const chosen=safeStore(w.scope.store),shop=state.data.stores.find(store=>store.id===chosen);const allRows=state.data.closings.filter(row=>chosen==='all'||row.store_id===shop?.id).sort((a,b)=>String(b.business_date).localeCompare(String(a.business_date)));const rows=allRows.slice(0,4);return `<div class="home-cash-history-list">${rows.map(row=>{const st=state.data.stores.find(s=>s.id===row.store_id);const statusTxt=row.status==='cerrado'?'Cerrado':row.status==='aceptado'?'Aceptado':'Pendiente';const statusCls=row.status==='cerrado'||row.status==='aceptado'?'good':'warn';return `<div class="summary-row home-cash-history-row"><span class="home-cash-history-meta"><span class="date-display">${esc(String(row.business_date||'').split('-').reverse().join('/'))}</span>${storeLogoHtml(st||'Tienda',{size:'xs'})}</span><span class="badge ${statusCls}">${esc(statusTxt)}</span></div>`;}).join('')||'<p class="small muted">Sin cierres</p>'}</div>${allRows.length>rows.length?`<p class="small muted">Mostrando ${rows.length} de ${allRows.length} cierres.</p>`:''}<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Ver todos en Cajas</button></div>`}
   if(w.type==='home.shortcuts')return `<div class="home-widget-actions"><button class="btn secondary" data-route="cajas">Cajas</button><button class="btn secondary" data-route="gastos">Gastos</button><button class="btn secondary" data-route="facturacion">Facturación</button><button class="btn secondary" data-route="documentos">Documentos</button></div>`;
   const sourceMap=scopedSourceTypes.has(w.type)&&safeStore(w.scope.store)!=='all'?sourcesForStore(safeStore(w.scope.store)):sources;const source=sourceMap.get(w.id)||sourceMap.get(defaultSpecs.find(x=>x[0]===w.type)?.[1])||sourceMap.get(w.type);
   if(!source)return fallbackContent(w);
@@ -412,28 +533,70 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   return content;
  };
  function visibleOrder(){return model.widgets.filter(w=>!w.hidden&&(w.id==='tasks'&&sources.has('tasks')||permitted(w,can)))}
+ function decorateWidgetBody(w,body){
+  if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal'}
+  if(w.type==='home.activity'){
+   body.querySelectorAll('.home-activity-margin-stores .summary-row > span').forEach(span=>{
+    if(span.querySelector('.home-activity-store-logo'))return;
+    const rawName=span.textContent.trim();
+    const name=rawName.toLowerCase();
+    const src=name.includes('hortimatic')?assetUrl('assets/branding/hortimatic.png'):name.includes('newoldsmok')?assetUrl('assets/branding/newoldsmok.png'):'';
+    if(!src)return;
+    const img=document.createElement('img');img.className='home-activity-store-logo';img.src=src;img.alt=rawName;img.title=rawName;img.loading='lazy';
+    span.replaceChildren(img);
+   });
+  }
+  if(w.type==='cash.store'){
+   body.querySelectorAll('article,.store-status-card').forEach(card=>{
+    if(card.querySelector('.tc-store-logo'))return;
+    const heading=card.querySelector('h3,h4,strong,b');
+    if(!heading)return;
+    const rawName=heading.textContent.trim();
+    if(!/hortimatic|newoldsmok/i.test(rawName))return;
+    heading.innerHTML=storeLogoHtml(rawName,{size:'sm',showName:false});
+   });
+  }
+  if(w.type==='prestashop.summary'){
+   const actions=body.querySelector('.home-widget-actions');
+   if(actions&&!actions.querySelector('[data-home-command="catalog-quality"]')){
+    const qBtn=document.createElement('button');qBtn.type='button';qBtn.className='btn secondary';
+    qBtn.dataset.homeCommand='catalog-quality';qBtn.dataset.id=w.id;qBtn.textContent='Consultar calidad';
+    actions.append(qBtn);
+   }
+  }
+ }
  function draw(){
   if(!live())return;taskCalendar.dispose();grid.replaceChildren();lastWidgetHtml.clear();
   const widgets=visibleOrder(),alerts=sources.get('alerts');
   if(alerts&&!widgets.some(w=>w.type==='home.alerts'))grid.parentElement.after(alerts);
+  const KPI_GROUP_TYPES=new Set(['home.income','home.expenses','home.result','home.internal','home.gain']);
+  let kpiStrip=null;
+  const flushKpi=()=>{if(kpiStrip){if(kpiStrip.children.length>=2){kpiStrip.style.setProperty('--kpi-cols',String(kpiStrip.children.length));grid.append(kpiStrip);}else while(kpiStrip.firstChild)grid.append(kpiStrip.firstChild);kpiStrip=null;}};
   for(const w of widgets){
+   if(!KPI_GROUP_TYPES.has(w.type))flushKpi();
    const card=document.createElement('section');card.className='home-widget-frame card';card.dataset.homeWidget=w.id;card.dataset.homeType=w.type;
+   if(w.filters.accentColor){card.dataset.widgetCustomAccent='1';card.style.setProperty('--widget-accent',w.filters.accentColor);card.style.setProperty('--accent',w.filters.accentColor);card.style.setProperty('--kpi-tone',w.filters.accentColor);}
+   if(w.filters.surfaceColor){card.dataset.widgetCustomSurface='1';card.style.setProperty('--widget-surface',w.filters.surfaceColor);}
    card.dataset.homeHeightMode=w.filters.heightMode||'auto';for(const mode of ['desktop','tablet','mobile'])card.style.setProperty('--'+mode+'-height-px',(w.filters[mode+'HeightPx']||w.layout[mode].h*50)+'px');card.style.setProperty('--span',Math.min(12,w.layout.desktop.w));card.style.setProperty('--height',Math.max(2,w.layout.desktop.h));card.style.setProperty('--tablet-span',w.layout.tablet.w);card.style.setProperty('--tablet-height',w.layout.tablet.h);card.style.setProperty('--mobile-height',w.layout.mobile.h);
    if(edit&&selected===w.id)card.classList.add('home-widget-selected');
    const heading=document.createElement('header');heading.className='home-widget-header';
-   heading.innerHTML=`<button class="home-move-handle" data-home-grip="${esc(w.id)}" ${edit?'draggable="true"':'disabled aria-hidden="true" tabindex="-1"'} aria-label="Mover ${esc(w.title)}" title="Arrastrar en modo edición">⠿</button><h3>${esc(w.title)}</h3><span class="home-widget-scope">${hasStore(w)?'<select aria-label="Tienda de '+esc(w.title)+'" data-home-filter="store" data-id="'+esc(w.id)+'" data-draft-ignore><option value="all" '+(safeStore(w.scope.store)==='all'?'selected':'')+'>Todas las tiendas</option>'+homeStores().map(s=>'<option value="'+esc(s.id)+'" '+(s.id===w.scope.store?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>':''}</span><button type="button" class="home-widget-more" title="Configurar tamaño, contenido y columnas" aria-label="Configurar ${esc(w.title)}" data-home-command="select" data-id="${esc(w.id)}">⋯</button>`;
+   const headerMascot=(!KPI_GROUP_TYPES.has(w.type)&&w.filters.mascot&&w.filters.mascot!=='auto'&&w.filters.mascot!=='none'&&WIDGET_MASCOT_ART[w.filters.mascot])?`<img class="home-widget-mascot is-motion-${esc(w.filters.mascotMotion||'none')}" src="${esc(WIDGET_MASCOT_ART[w.filters.mascot])}" alt="" loading="lazy">`:'';
+   heading.innerHTML=`<button class="home-move-handle" data-home-grip="${esc(w.id)}" ${edit?'draggable="true"':'disabled aria-hidden="true" tabindex="-1"'} aria-label="Mover ${esc(w.title)}" title="Arrastrar en modo edición">⠿</button><h3>${esc(w.title)}</h3>${headerMascot}<span class="home-widget-scope">${hasStore(w)?'<select aria-label="Tienda de '+esc(w.title)+'" data-home-filter="store" data-id="'+esc(w.id)+'" data-draft-ignore><option value="all" '+(safeStore(w.scope.store)==='all'?'selected':'')+'>Todas las tiendas</option>'+homeStores().map(s=>'<option value="'+esc(s.id)+'" '+(s.id===w.scope.store?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select>':''}</span><button type="button" class="home-widget-more" title="Configurar tamaño, contenido y columnas" aria-label="Configurar ${esc(w.title)}" data-home-command="select" data-id="${esc(w.id)}">⋯</button>`;
    const body=document.createElement('div');body.className='home-widget-body';const content=freshWidget(w);
    if(typeof content==='string'){
     lastWidgetHtml.set(w.id,content);
     body.innerHTML=content;
-    if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal'}
    }else body.append(content);
+   decorateWidgetBody(w,body);
    // The quick price consultation is a saved record. Other widget fields filter the view.
    if(w.type!=='pricing.quick')body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
    if(['cash.openings','home.activity','home.alerts','pricing.quick','documents.latest','expenses.quarter','billing.pending','fiscal.forecast','reports.shortcut','system.status'].includes(w.type)){const inner=body.querySelector(':scope>h2,:scope>h3,:scope>:is(section,article,div)>:is(h2,h3),:scope>:is(section,article,div)>.section-head :is(h2,h3)');if(inner){if(/\b(?:[1-4]T|20\d{2})\b/.test(inner.textContent)){const period=document.createElement('small');period.className='tc-widget-period';period.textContent=inner.textContent;inner.replaceWith(period);}else inner.remove();body.setAttribute('aria-label',w.title);}}
    if(edit){const arrows=document.createElement('span');arrows.className='home-widget-move-actions';arrows.innerHTML='<button type="button" data-home-command="up" data-id="'+esc(w.id)+'" aria-label="Subir '+esc(w.title)+'" '+(visibleOrder()[0]?.id===w.id?'disabled':'')+'>↑</button><button type="button" data-home-command="down" data-id="'+esc(w.id)+'" aria-label="Bajar '+esc(w.title)+'" '+(visibleOrder().at(-1)?.id===w.id?'disabled':'')+'>↓</button>';heading.append(arrows);}
-   card.append(heading,body);if(edit)card.insertAdjacentHTML('beforeend',`<button type="button" class="home-resize-handle" data-home-resize="${esc(w.id)}" aria-label="Estirar o encoger ${esc(w.title)}" title="Arrastrar la esquina para cambiar tamaño">↘</button>`);grid.append(card);const calendarHost=body.querySelector('[data-home-task-calendar]');if(calendarHost)taskCalendar.mount(calendarHost);
+   card.append(heading,body);if(edit)card.insertAdjacentHTML('beforeend',`<button type="button" class="home-resize-handle" data-home-resize="${esc(w.id)}" aria-label="Estirar o encoger ${esc(w.title)}" title="Arrastrar la esquina para cambiar tamaño">↘</button>`);
+   if(KPI_GROUP_TYPES.has(w.type)){if(!kpiStrip){kpiStrip=document.createElement('div');kpiStrip.className='home-financial-kpis';}kpiStrip.append(card);}else{grid.append(card);}
+   const calendarHost=body.querySelector('[data-home-task-calendar]');if(calendarHost)taskCalendar.mount(calendarHost);
   }
+  flushKpi();
   const undoButton=root.querySelector('[data-home-command="undo"]'),redoButton=root.querySelector('[data-home-command="redo"]');if(undoButton)undoButton.disabled=!undoStack.length;if(redoButton)redoButton.disabled=!redoStack.length;
   root.classList.toggle('home-edit-mode',edit);
   root.classList.toggle('home-widgets-dirty',changed());
@@ -444,7 +607,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   grid.style.setProperty('--home-card-padding',settings.density==='compact'?'9px':settings.density==='comfortable'?'18px':'var(--appearance-card-pad,12px)');
   root.dataset.homeCanvasBackground=settings.background;
   root.dataset.homeCanvasDensity=settings.density;
-  const toggle=root.querySelector('[data-home-command="edit"]');if(toggle){toggle.textContent=edit?'Cancelar edición':'⚙';toggle.setAttribute('aria-label',edit?'Cancelar edición':'Personalizar inicio');toggle.title=edit?'Cancelar edición':'Personalizar inicio';}
+  const toggle=root.querySelector('[data-home-command="edit"]');if(toggle){toggle.innerHTML=edit?'<span>Salir</span>':'<span class="home-gear-glyph" aria-hidden="true">⚙</span>';toggle.setAttribute('aria-label',edit?'Salir de edición':'Personalizar inicio');toggle.title=edit?'Salir de edición':'Personalizar inicio';}
   renderDrawer();
   financialObserver?.disconnect();const slot=grid.querySelector('[data-financial-margin]');if(slot){financialObserver=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){financialObserver.disconnect();void fetchFor(financialWidget());}},{rootMargin:'100px'});financialObserver.observe(slot);}
  }
@@ -460,9 +623,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const focusAttr=['data-home-config','data-home-general','data-home-category','data-home-switch-widget','data-home-search']
    .find(key=>active?.hasAttribute(key));
   const focusValue=focusAttr?active.getAttribute(focusAttr):null;
-  const toolbar=root.querySelector('.home-dashboard-toolbar');
-  if(toolbar){const bottom=toolbar.getBoundingClientRect().bottom;const top=Math.min(Math.max(72,Math.ceil(bottom)+10),Math.max(72,window.innerHeight-200));root.style.setProperty('--home-editor-top',top+'px');}
-  const selectedCard=grid?.querySelector('[data-home-widget="'+CSS.escape(selected||'')+'"]'),selectedRect=selectedCard?.getBoundingClientRect();drawer.dataset.side=selectedRect&&selectedRect.left+selectedRect.width/2>innerWidth/2?'left':'right';drawer.style.setProperty('--home-editor-left',Math.max(12,grid?.getBoundingClientRect().left||12)+'px');
+  delete drawer.dataset.side;
   const w=find(selected),available=Object.values(HOME_WIDGET_CATALOG).filter(def=>permitted({type:def.type},can));
   const categories=[...new Set(available.map(def=>def.category))].sort((x,y)=>x.localeCompare(y,'es'));
   const activeCategory=categories.includes(drawer.dataset.category)?drawer.dataset.category:'all';
@@ -490,9 +651,9 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   const inspector=drawer.querySelector('.home-widget-inspector');
   if(!head||!board||!items)return;
   const title=head.querySelector('h3'),close=head.querySelector('button');
-  head.classList.add('home-editor-panel-head');
+  head.classList.add('home-editor-panel-head','modal-head');
   if(title){title.textContent=panelView==='library'?'Añadir widgets':panelView==='board'?'Diseño general':panelView==='styles'?'Estilos compartidos':'Configurar widget';title.tabIndex=-1}
-  if(close){close.dataset.homeCommand='close-panel';close.setAttribute('aria-label','Cerrar inspector sin descartar cambios');close.title='Cerrar inspector';close.textContent='✕'}
+  if(close){close.classList.add('close-btn');close.dataset.homeCommand='close-panel';close.setAttribute('aria-label','Cerrar inspector sin descartar cambios');close.title='Cerrar inspector';close.textContent='×'}
   if(desc)desc.remove();
   const tabs=document.createElement('nav');
   tabs.className='home-editor-tabs';tabs.setAttribute('aria-label','Herramientas del Inicio');
@@ -537,7 +698,22 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    sizeFields.insertAdjacentHTML('afterbegin','<label>Comportamiento de altura<select data-home-config="heightMode" data-id="'+esc(w.id)+'"><option value="auto" '+(w.filters.heightMode!=='manual'?'selected':'')+'>Automática según contenido</option><option value="manual" '+(w.filters.heightMode==='manual'?'selected':'')+'>Fija, con desplazamiento interior</option></select></label>'+fieldHelp('Altura de los widgets','Automática conserva el contenido completo. Cambiar una altura activa el tamaño fijo. Puedes ajustarlo píxel a píxel y recorrer el contenido dentro del bloque. Escritorio, tablet y móvil conservan sus propios tamaños.'));
    layout.append(sizeFields);
    advanced.append(advancedFields);
-   widgetView.append(switcher,intro,presets,content,layout,advanced);
+   const appearance=document.createElement('details');appearance.className='home-editor-section';appearance.open=true;
+   const curAccent=w.filters.accentColor||'',curSurface=w.filters.surfaceColor||'',curMascot=w.filters.mascot||'auto',curMotion=w.filters.mascotMotion||'none';
+   appearance.innerHTML='<summary>Apariencia y mascota</summary><div class="home-widget-appearance-grid">'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Color del widget (pisa la interfaz general)</span><div class="home-color-swatches">'+
+    WIDGET_COLOR_PRESETS.map(([hex,label])=>'<button type="button" class="home-color-swatch'+(curAccent===hex?' is-active':'')+'" data-home-command="widget-accent" data-id="'+esc(w.id)+'" data-color="'+esc(hex)+'" aria-pressed="'+(curAccent===hex)+'" title="'+esc(label)+'">'+(hex?'<i style="background:'+esc(hex)+'"></i>':'<span>↺</span>')+'<span>'+esc(label)+'</span></button>').join('')+
+    '<label class="home-color-custom" title="Color personalizado"><input type="color" data-home-config="accentColor" data-id="'+esc(w.id)+'" value="'+esc(curAccent||'#2367d1')+'"><span>Elegir</span></label></div></div>'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Fondo de la tarjeta</span><div class="home-color-swatches">'+
+    '<button type="button" class="home-color-swatch'+(!curSurface?' is-active':'')+'" data-home-command="widget-surface-reset" data-id="'+esc(w.id)+'" aria-pressed="'+(!curSurface)+'"><span>↺</span><span>Heredar</span></button>'+
+    '<label class="home-color-custom" title="Color de fondo personalizado"><input type="color" data-home-config="surfaceColor" data-id="'+esc(w.id)+'" value="'+esc(curSurface||'#eff6ff')+'"><span>Color de fondo</span></label></div></div>'+
+    '<div class="home-appearance-block"><span class="home-appearance-label">Mascota / muñequito</span><div class="home-mascot-picker">'+
+    WIDGET_MASCOT_LABELS.map(([key,label])=>'<button type="button" class="home-mascot-option'+(curMascot===key?' is-active':'')+'" data-home-command="widget-mascot" data-id="'+esc(w.id)+'" data-mascot="'+esc(key)+'" aria-pressed="'+(curMascot===key)+'">'+(WIDGET_MASCOT_ART[key]?'<img src="'+esc(WIDGET_MASCOT_ART[key])+'" alt="" loading="lazy">':'<span class="home-mascot-none">'+(key==='auto'?'★':'—')+'</span>')+'<span>'+esc(label)+'</span></button>').join('')+
+    '</div></div>'+
+    '<div class="home-appearance-block"><label>Animación de la mascota<select data-home-config="mascotMotion" data-id="'+esc(w.id)+'">'+
+    WIDGET_MOTION_LABELS.map(([key,label])=>'<option value="'+esc(key)+'" '+(curMotion===key?'selected':'')+'>'+esc(label)+'</option>').join('')+
+    '</select></label></div></div>';
+   widgetView.append(switcher,intro,presets,appearance,content,layout,advanced);
    if(actions)widgetView.append(actions);
   }else widgetView.innerHTML='<div class="home-panel-intro"><strong>Selecciona un widget</strong><p>Pulsa el menú de una tarjeta para configurar sus opciones y tamaño.</p><button class="btn secondary" type="button" data-home-command="panel-library">Añadir widgets</button></div>';
   const stylesView=document.createElement('section');stylesView.className='home-editor-view';stylesView.dataset.editorView='styles';
@@ -549,15 +725,22 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   '<div class="home-style-list-heading"><strong>Estilos disponibles ('+styleItems.length+')</strong><button type="button" data-home-command="style-refresh">Actualizar</button></div>'+
   (stylesError?'<p class="home-error" role="alert">'+esc(stylesError)+'</p>':'')+
   (stylesBusy?'<p class="small muted" role="status">Consultando estilos…</p>':rows||'<p class="small muted">No hay estilos compartidos disponibles.</p>');
-  const body=document.createElement('div');body.className='home-editor-panel-body';
+  const body=document.createElement('div');body.className='home-editor-panel-body modal-body';
   body.append(library,widgetView,boardView,stylesView);
   for(const section of body.children)section.hidden=section.dataset.editorView!==panelView;
-  drawer.replaceChildren(head,tabs,body);standardizeColumnPanels(drawer);
+  const dialog=document.createElement('section');
+  dialog.className='modal home-editor-modal';
+  dialog.setAttribute('role','dialog');
+  dialog.setAttribute('aria-modal','true');
+  dialog.setAttribute('aria-label','Personalización del Inicio');
+  dialog.append(head,tabs,body);
   const inspectorActions=widgetView.querySelector('.home-inspector-actions');
   if(panelView==='widget'&&inspectorActions){
    const footer=document.createElement('div');footer.className='home-editor-footer';
-   footer.append(inspectorActions);drawer.append(footer);
+   footer.append(inspectorActions);dialog.append(footer);
   }
+  drawer.classList.add('modal-backdrop');
+  drawer.replaceChildren(dialog);standardizeColumnPanels(drawer);
   drawer.dataset.activePanel=panelView;
   drawer.setAttribute('aria-label','Personalización del Inicio');
   drawer.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
@@ -609,8 +792,11 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(!live()||session!==owner||epoch!==token)return;
    if(result?.id!==id)throw Error('La plantilla recibida no coincide con la seleccionada.');
    const next=readHomeDashboard(result.layout);
+   undoStack.push(structuredClone(model));if(undoStack.length>40)undoStack.shift();redoStack.length=0;
    model={...next,revision:model.revision};selected=null;panelView='closed';
-   draw();status('Estilo «'+String(result.name||'compartido').slice(0,60)+'» aplicado de forma provisional. Guarda para conservarlo o cancela para recuperar tu Inicio.');
+   draw();
+   for(const w of model.widgets){if(w.hidden)continue;if(w.type==='prestashop.quality')void fetchCatalog(w);else if(usesShopData(w))void fetchFor(w);}
+   status('Estilo «'+String(result.name||'compartido').slice(0,60)+'» aplicado de forma provisional. Guarda para conservarlo o cancela para recuperar tu Inicio.');
   }catch(error){if(live())status('No se pudo aplicar el estilo: '+String(error?.message||error).slice(0,180),true)}
   finally{if(live()&&session===owner&&epoch===token){stylesBusy=false;if(panelView==='styles')renderDrawer()}}
  }
@@ -661,7 +847,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(saved){close();return;}
    paint();dialog.querySelector('[data-home-columns-status]').textContent=root.querySelector('[data-home-status]')?.textContent||'No se ha confirmado el guardado. Puedes volver a intentarlo.';
   });
-  dialog.addEventListener('toggle',e=>{if(e.newState==='closed'&&!saving)dialog.remove();});paint();root.append(dialog);dialog.showPopover();const rect=trigger.getBoundingClientRect();dialog.style.left=Math.max(12,Math.min(rect.left,innerWidth-dialog.offsetWidth-12))+'px';dialog.style.top=Math.max(12,Math.min(rect.bottom+6,innerHeight-dialog.offsetHeight-12))+'px';
+  dialog.addEventListener('toggle',e=>{if(e.newState==='closed'&&!saving)dialog.remove();});paint();root.append(dialog);dialog.showPopover();const rect=trigger.getBoundingClientRect(),popRect=dialog.getBoundingClientRect(),popW=popRect.width||320,popH=popRect.height||380;const left=Math.max(12,Math.min(rect.right-popW,innerWidth-popW-12));const top=rect.top-popH-8>=12?rect.top-popH-8:Math.max(12,Math.min(rect.bottom+6,innerHeight-popH-12));dialog.style.left=left+'px';dialog.style.top=top+'px';
  }
  const mutate=(fn,focusId=null)=>{if(!edit||busy)return;try{const next=fn(structuredClone(model));if(JSON.stringify(next.widgets)===JSON.stringify(model.widgets)&&JSON.stringify(next.settings)===JSON.stringify(model.settings))return;undoStack.push(structuredClone(model));if(undoStack.length>40)undoStack.shift();redoStack.length=0;model=next;selected=(focusId&&find(focusId)?.id)||find(selected)?.id||model.widgets.find(w=>!w.hidden)?.id||null;draw();status('Cambios pendientes de guardar.');}catch(error){status('No se pudo aplicar el cambio: '+String(error?.message||error),true)}};
  const moveTo=(id,index)=>mutate(m=>{const from=m.widgets.findIndex(w=>w.id===id);if(from<0||index<0||index>=m.widgets.length)return m;const [entry]=m.widgets.splice(from,1);m.widgets.splice(index,0,entry);m.widgets.forEach((w,i)=>{w.layout.desktop.y=i;w.layout.tablet.order=i;w.layout.mobile.order=i;});return m;},id);
@@ -687,7 +873,10 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(action==='show'){panelView='widget';mutate(m=>setHomeWidgetConfig(m,id,{hidden:false}),id);return}
   if(action==='remove'){mutate(m=>removeHomeWidget(m,id));status('Widget quitado del diseño. Deshacer lo recupera; no se borra ningún dato del módulo.');return}
   if(action==='up'||action==='down'){mutate(m=>reorderHomeWidget(m,id,action));return}
-  if(action==='reset'){mutate(()=>createDefault());status('Distribución inicial preparada. Puedes deshacerla o guardarla.');return}
+  if(action==='widget-accent'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{accentColor:el.dataset.color||''}}));return}
+  if(action==='widget-surface-reset'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{surfaceColor:''}}));return}
+  if(action==='widget-mascot'){mutate(m=>setHomeWidgetConfig(m,id,{filters:{mascot:el.dataset.mascot||'auto'}}));return}
+  if(action==='reset'){mutate(()=>{const d=createDefault();d.revision=original?.revision??null;return d;});status('Distribución inicial preparada. Puedes deshacerla o guardarla.');return}
   if(['period-day','period-week','period-month','period-custom','period-prev','period-next'].includes(action)){
    const w=find(id);if(!w||!usesShopData(w))return;
    const cmd=action.replace('period-',''),period=['prev','next'].includes(cmd)?(w.filters.period||'day'):cmd;
@@ -731,18 +920,32 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(action==='scroll-left'||action==='scroll-right'){const viewport=root.querySelector(`[data-home-orders-viewport="${CSS.escape(id)}"]`);viewport?.scrollBy({left:action==='scroll-left'?-300:300,behavior:'smooth'});return}
   if(action==='save'||action==='columns-save')void save();
  }
+ const APPEARANCE_KEYS=['accentColor','surfaceColor','mascot','mascotMotion'];
+ const widgetAppearanceStorageKey=who=>'totus.home_widget_appearance.v1.'+String(who||'default');
+ const readLocalWidgetAppearance=who=>{try{return JSON.parse(localStorage.getItem(widgetAppearanceStorageKey(who))||'{}')||{};}catch{return {};}};
+ const writeLocalWidgetAppearance=(who,widgets)=>{try{const map={};for(const w of widgets||[]){const entry={};for(const k of APPEARANCE_KEYS)if(w?.filters?.[k])entry[k]=w.filters[k];if(Object.keys(entry).length)map[w.id]=entry;}localStorage.setItem(widgetAppearanceStorageKey(who),JSON.stringify(map));}catch{}};
+ const mergeLocalWidgetAppearance=(who,widgets)=>{const map=readLocalWidgetAppearance(who);for(const w of widgets||[]){const saved=map[w.id];if(saved&&typeof saved==='object')w.filters={...(w.filters||{}),...saved};}};
+ const stripWidgetAppearance=widgets=>(widgets||[]).map(w=>{const next=structuredClone(w);if(next.filters){for(const k of APPEARANCE_KEYS)delete next.filters[k];}return next;});
  async function load(){
   const own=owner;try{
    const saved=await rpc('totus_home_dashboard',{p_action:'read',p_layout:null,p_expected_revision:null});
    if(!live()||owner!==own)return;
-   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
+   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');if(model.widgets.some(w=>w.type==='home.income')){let gainWidget=model.widgets.find(w=>w.type==='home.gain');if(!gainWidget){gainWidget=createDefault().widgets.find(w=>w.type==='home.gain');}else{model.widgets=model.widgets.filter(w=>w!==gainWidget);}if(gainWidget){gainWidget.filters={...(gainWidget.filters||{}),heightMode:'auto'};const idx=model.widgets.findIndex(w=>w.type==='home.internal');model.widgets.splice(idx>=0?idx+1:model.widgets.length,0,gainWidget);}}mergeLocalWidgetAppearance(own,model.widgets);model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(model);draw();}
+   else{mergeLocalWidgetAppearance(own,model.widgets);original=structuredClone(model);draw();}
    for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);
   }catch(error){if(live()){for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
  }
  async function save(keepEditorOpen=false,allowOutsideEdit=false){if(busy||!live()||!model)return false;
   if(!(allowOutsideEdit?hasLayoutChanges():changed())){if(!keepEditorOpen){edit=false;selected=null;panelView='closed';draw();}status('No hay cambios del Inicio pendientes de guardar.');return true}
+  const own=owner,expected=Number(model.revision||0),snapshot={schemaVersion:1,settings:structuredClone(model.settings),widgets:stripWidgetAppearance(model.widgets)};
+  const onlyAppearanceChanged=JSON.stringify(snapshot.widgets)===JSON.stringify(stripWidgetAppearance(original?.widgets))&&JSON.stringify(snapshot.settings)===JSON.stringify(original?.settings);
+  if(onlyAppearanceChanged){
+   writeLocalWidgetAppearance(own,model.widgets);
+   original=structuredClone(model);cachedDashboard=structuredClone(model);
+   undoStack.length=0;redoStack.length=0;edit=keepEditorOpen;if(!keepEditorOpen){selected=null;panelView='closed'}draw();
+   status('Tu Inicio se ha guardado y verificado en tu cuenta.');notify('Inicio personalizado guardado.');return true;
+  }
   if(!remoteReady){status('No se puede guardar: no se ha confirmado el acceso a las preferencias de esta cuenta. Revisa su perfil y permisos en Administración.',true);return false}
-  const own=owner,expected=Number(model.revision||0),snapshot={schemaVersion:1,settings:structuredClone(model.settings),widgets:structuredClone(model.widgets)};
   busy=true;
   try{
    const result=await rpc('totus_home_dashboard',{p_action:'save',p_layout:snapshot,p_expected_revision:expected});
@@ -753,10 +956,11 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const persisted=readHomeDashboard(checked?.layout);
    const normalizedSnapshot=readHomeDashboard(snapshot);
    if(Number(checked.revision)!==Number(result.revision)||JSON.stringify(persisted.widgets)!==JSON.stringify(normalizedSnapshot.widgets)||JSON.stringify(persisted.settings)!==JSON.stringify(normalizedSnapshot.settings))throw Error('La relectura no coincide con el diseño guardado.');
+   writeLocalWidgetAppearance(own,model.widgets);
    model.revision=String(checked.revision);
-   original={...structuredClone(snapshot),revision:model.revision};
+   original={...structuredClone(model),revision:model.revision};
    cachedDashboard=structuredClone(original);
-   if(JSON.stringify(model.widgets)!==JSON.stringify(snapshot.widgets)||JSON.stringify(model.settings)!==JSON.stringify(snapshot.settings)){
+   if(JSON.stringify(stripWidgetAppearance(model.widgets))!==JSON.stringify(snapshot.widgets)||JSON.stringify(model.settings)!==JSON.stringify(snapshot.settings)){
     status('Se verificó el guardado anterior, pero hay cambios nuevos pendientes de guardar.',true);
     return false;
    }
@@ -787,7 +991,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    if(lastWidgetHtml.get(w.id)===content)continue;
    lastWidgetHtml.set(w.id,content);
    body.innerHTML=content;
-   if(w.type==='prestashop.orders'){configureOrderColumns(body,w);body.dataset.homeTableDensity=w.filters.tableDensity||'normal';}
+   decorateWidgetBody(w,body);
    body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
   }
  }
@@ -897,12 +1101,82 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
   if(!root||!owner||!can('inicio','view'))return;
   target.querySelectorAll('[data-local-store-workspace]').forEach(node=>node.remove());
   sources=collectExisting(root);for(const [type,id] of defaultSpecs)if(sources.has(id)&&!sources.has(type))sources.set(type,sources.get(id));const hero=root.querySelector('.dashboard-hero');const cashEntry=hero?.querySelector('[data-action="closing-new"]');if(cashEntry){cashEntry.removeAttribute('data-action');cashEntry.dataset.homeCommand='open-cash';cashEntry.textContent='Cajas del TPV';}
-  document.documentElement.style.setProperty('--topbar-h',(document.querySelector('.topbar')?.offsetHeight||64)+'px');const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Operativa de hoy · Inicio personalizado</strong><p>Organiza tus indicadores y consultas sin perder las funciones actuales.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir widgets</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Diseño general</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos compartidos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar cambios</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar diseño</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio">⚙</button></div>`;
+  document.documentElement.style.setProperty('--topbar-h',(document.querySelector('.topbar')?.offsetHeight||64)+'px');
+  const toolbar=document.createElement('div');toolbar.className='home-dashboard-toolbar';toolbar.innerHTML=`<div class="home-toolbar-description"><strong>Personalizar Inicio</strong><p>Organiza tus widgets y ajusta el tablero sin afectar al resto del equipo.</p><small data-home-status role="status" aria-live="polite"></small></div><div class="home-toolbar-actions"><button class="btn secondary home-edit-tool" data-home-command="panel-library">＋ Añadir</button><button class="btn secondary home-edit-tool" data-home-command="panel-board">⚙ Tablero</button><button class="btn secondary home-edit-tool" data-home-command="panel-styles">☆ Estilos</button><button class="btn secondary home-edit-tool" data-home-command="undo" disabled>Deshacer</button><button class="btn secondary home-edit-tool" data-home-command="redo" disabled>Rehacer</button><button class="btn primary home-edit-tool" data-home-command="save">Guardar</button><button class="btn secondary home-edit-tool" data-home-command="reset">Restaurar</button><button class="btn secondary home-settings-button" data-home-command="edit" aria-label="Personalizar inicio" title="Personalizar inicio"><span class="home-gear-glyph" aria-hidden="true">⚙</span><span>Personalizar</span></button></div>`;
   const shell=document.createElement('div');shell.className='home-widget-shell';grid=document.createElement('div');grid.className='home-widget-grid';const drawer=document.createElement('aside');drawer.className='home-widgets-drawer';drawer.dataset.homeDrawer='';drawer.hidden=true;shell.append(grid,drawer);
   hero?.after(toolbar,shell);if(!hero)root.append(toolbar,shell);
+  const syncStickyTop=()=>{
+   if(!root)return;
+   const topbar=document.querySelector('.topbar');
+   const tbPos=topbar?getComputedStyle(topbar).position:'static';
+   const h=(topbar&&(tbPos==='sticky'||tbPos==='fixed'))?Math.ceil(topbar.getBoundingClientRect().height):0;
+   root.style.setProperty('--home-sticky-top',(h+8)+'px');
+  };
+  syncStickyTop();
+  window.addEventListener('resize',syncStickyTop);
   model=sameIdentity&&cachedDashboard?structuredClone(cachedDashboard):createDefault();original=structuredClone(model);
   // Source nodes are moved, never reimplemented; original data-action handlers stay intact.
-  root.addEventListener('click',e=>{if(e.target.closest('[data-home-columns-popover]'))return;if(e.target.closest('.home-editor-advanced>summary'))advancedOpen=!advancedOpen;const el=e.target.closest('[data-home-command]');if(!el||!root.contains(el))return;e.preventDefault();e.stopPropagation();command(el.dataset.homeCommand,el.dataset.id,el)},true);
+  root.addEventListener('click',e=>{
+   if(e.target.matches('[data-home-drawer]')&&edit&&panelView!=='closed'){panelView='closed';renderDrawer();return;}
+   if(e.target.closest('[data-home-columns-popover]'))return;if(e.target.closest('.home-editor-advanced>summary'))advancedOpen=!advancedOpen;const el=e.target.closest('[data-home-command]');if(!el||!root.contains(el))return;e.preventDefault();e.stopPropagation();command(el.dataset.homeCommand,el.dataset.id,el)
+  },true);
+  const showChartTooltip=(container,index)=>{
+   const tip=container?.querySelector('.home-chart-tooltip');if(!tip)return;
+   const idx=Number(index);if(!Number.isInteger(idx)||idx<0)return;
+   if(container.hasAttribute('data-activity-chart')){
+    let data;try{data=JSON.parse(container.dataset.activityChart||'null');}catch{return;}
+    const pt=data?.points?.[idx];if(!pt)return;
+    const interactive=container.closest('.activity-interactive');
+    const visibleKeys=(data.series||[]).filter(s=>{
+     const cb=interactive?.querySelector(`[data-activity-toggle="${CSS.escape(s.key)}"]`);
+     return !cb||cb.checked;
+    });
+    const crosshair=container.querySelector('.activity-crosshair');
+    const xCoord=(pt.xPct/100)*900;
+    if(crosshair){crosshair.setAttribute('x1',xCoord.toFixed(1));crosshair.setAttribute('x2',xCoord.toFixed(1));crosshair.hidden=false;}
+    container.querySelectorAll('.activity-point.is-active').forEach(el=>el.classList.remove('is-active'));
+    container.querySelectorAll(`.activity-point[data-point-index="${idx}"]`).forEach(el=>el.classList.add('is-active'));
+    tip.innerHTML=`<div class="home-chart-tip-title">${esc(pt.label)}</div>`+visibleKeys.map(s=>`<div class="home-chart-tip-row"><i style="background:${esc(s.color)}"></i><span>${esc(s.label)}</span><b>${esc(pt.values[s.key]??'—')}</b></div>`).join('');
+    tip.hidden=false;
+    tip.style.left=Math.max(12,Math.min(88,pt.xPct))+'%';
+    tip.dataset.align=pt.xPct>68?'right':pt.xPct<32?'left':'center';
+    return;
+   }
+   const psFig=container.closest('.home-ps-chart[data-ps-chart]');
+   if(psFig){
+    let data;try{data=JSON.parse(psFig.dataset.psChart||'null');}catch{return;}
+    const pt=data?.points?.[idx];if(!pt)return;
+    const crosshair=psFig.querySelector('.ps-crosshair');
+    const xCoord=(pt.xPct/100)*560;
+    if(crosshair){crosshair.setAttribute('x1',xCoord.toFixed(1));crosshair.setAttribute('x2',xCoord.toFixed(1));crosshair.hidden=false;}
+    psFig.querySelectorAll('.ps-chart-point.is-active').forEach(el=>el.classList.remove('is-active'));
+    psFig.querySelectorAll(`.ps-chart-point[data-point-index="${idx}"]`).forEach(el=>el.classList.add('is-active'));
+    tip.innerHTML=`<div class="home-chart-tip-title">${esc(pt.label)}</div><div class="home-chart-tip-row"><i style="background:var(--accent,#2367d1)"></i><span>${esc(data.title||'Dato')}</span><b>${esc(pt.value)}</b></div>`+(pt.clickable?'<div class="home-chart-tip-hint">Pulsa para ver pedidos</div>':'');
+    tip.hidden=false;
+    tip.style.left=Math.max(14,Math.min(86,pt.xPct))+'%';
+    tip.dataset.align=pt.xPct>68?'right':pt.xPct<32?'left':'center';
+   }
+  };
+  const hideChartTooltip=container=>{
+   const tip=container?.querySelector('.home-chart-tooltip');if(tip)tip.hidden=true;
+   const cross=container?.querySelector('.activity-crosshair,.ps-crosshair');if(cross)cross.hidden=true;
+   container?.querySelectorAll('.is-active').forEach(el=>el.classList.remove('is-active'));
+  };
+  root.addEventListener('pointermove',e=>{
+   const band=e.target.closest('.activity-hit-band,.ps-hit-band,.activity-point,.ps-chart-point');
+   const container=e.target.closest('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
+   if(band&&container){showChartTooltip(container,band.dataset.pointIndex);return;}
+  },true);
+  root.addEventListener('pointerdown',e=>{
+   const band=e.target.closest('.activity-hit-band,.ps-hit-band,.activity-point,.ps-chart-point');
+   const container=e.target.closest('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
+   if(band&&container){showChartTooltip(container,band.dataset.pointIndex);return;}
+   root.querySelectorAll('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot').forEach(c=>{if(!c.contains(e.target))hideChartTooltip(c);});
+  },true);
+  root.addEventListener('pointerleave',e=>{
+   const container=e.target.closest?.('.activity-chart[data-activity-chart],.home-ps-chart[data-ps-chart] .home-chart-plot');
+   if(container&&!container.contains(e.relatedTarget))hideChartTooltip(container);
+  },true);
   root.addEventListener('change',e=>{if(e.target.closest('[data-home-columns-popover]'))return;const el=e.target;if(el.hasAttribute('data-home-column-position')){const w=find(el.dataset.id),key=el.dataset.homeColumnPosition;if(!edit||!w||key==='order')return;const columns=selectedOrderColumns(w).slice(),index=columns.indexOf(key),dest=Math.max(1,Math.min(columns.length-1,Number(el.value)));if(index<1)return;columns.splice(index,1);columns.splice(dest,0,key);mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns}}));return;}if(el.hasAttribute('data-home-category')){root.querySelector('[data-home-drawer]').dataset.category=el.value;renderDrawer();return}if(el.hasAttribute('data-home-switch-widget')){if(!edit||!model.widgets.some(w=>w.id===el.value&&!w.hidden&&permitted(w,can)))return;selected=el.value;panelView='widget';draw();return}if(el.hasAttribute('data-home-general')){const key=el.dataset.homeGeneral;mutate(m=>({...m,settings:homeCanvasSettings({...m.settings,[key]:el.value})}));status('Diseño general actualizado. Guarda los cambios para conservarlo en tu cuenta.');return}if(el.hasAttribute('data-home-column')){const w=find(el.dataset.id),column=el.dataset.homeColumn;if(!w||w.type!=='prestashop.orders'||!HOME_ORDER_COLUMNS.includes(column)||column==='order')return;const current=selectedOrderColumns(w),next=el.checked?[...current,column]:current.filter(x=>x!==column);if(next.length<2){status('El widget necesita al menos dos columnas visibles.',true);draw();return}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{columns:next}}));return}if(!el.dataset.homeConfig&&!el.dataset.homeFilter)return;const w=find(el.dataset.id);if(!w)return;
    if(el.dataset.homeFilter){const key=el.dataset.homeFilter;let filters;
     if(key==='store'){
@@ -920,7 +1194,7 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    const key=el.dataset.homeConfig;
    if(key==='store'){mutate(m=>setHomeWidgetConfig(m,w.id,{scope:{store:safeStore(el.value)},filters:{page:0}}));void fetchFor(find(w.id));}
    if(key==='from'||key==='to'){mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{[key]:el.value,page:0}}));if(dateRange(find(w.id)).from<=dateRange(find(w.id)).to)void fetchFor(find(w.id));}
-   if(['chartMode','chartMetric','productView','topLimit','showMetrics','showTop','tableDensity'].includes(key)){const value=key==='topLimit'?Number(el.value):['showMetrics','showTop'].includes(key)?el.value==='yes':el.value;mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{[key]:value}}));return}
+   if(['chartMode','chartMetric','productView','topLimit','showMetrics','showTop','tableDensity','accentColor','surfaceColor','mascotMotion'].includes(key)){const value=key==='topLimit'?Number(el.value):['showMetrics','showTop'].includes(key)?el.value==='yes':el.value;mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{[key]:value}}));return}
    if(key==='width')mutate(m=>setHomeWidgetConfig(m,w.id,{layout:{desktop:{w:Number(el.value)}}}));
    if(key==='heightMode')mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{heightMode:el.value==='manual'?'manual':'auto'}}));
    if(key==='height'){const pixels=Number(el.value);if(!Number.isInteger(pixels)||pixels<100||pixels>2000){status('La altura debe estar entre 100 y 2000 píxeles.',true);return;}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{heightMode:'manual',desktopHeightPx:pixels},layout:{desktop:{h:Math.max(2,Math.min(12,Math.round(pixels/50)))}}}));}
@@ -1003,8 +1277,50 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    d.target=card?.dataset.homeWidget!==d.source?card?.dataset.homeWidget:null;
    if(d.target)card.classList.add('home-widget-drop-target');
   },true);
-  let activeColResize=null;
+  let activeColResize=null,activeTableResize=null;
+  const applyScaledTableWidth=(table,colEls,colKeys,startWidths,startTableW,targetW)=>{
+   const minTotal=Math.max(280,colKeys.length*40);
+   const clampedTarget=Math.max(minTotal,Math.min(2400,Math.round(targetW)));
+   const ratio=startTableW>0?clampedTarget/startTableW:1;
+   let sum=0;
+   const nextWidths={};
+   colKeys.forEach((key,i)=>{
+    const w=Math.max(40,Math.min(900,Math.round(startWidths[i]*ratio)));
+    nextWidths[key]=w;sum+=w;
+    if(colEls[i])colEls[i].style.width=w+'px';
+   });
+   table.style.width=sum+'px';
+   table.style.setProperty('--home-orders-width',sum+'px');
+   return nextWidths;
+  };
+  root.addEventListener('dblclick',e=>{
+   const tableResizer=e.target.closest('[data-home-resize-table]');
+   if(!tableResizer)return;
+   const stage=tableResizer.closest('.home-orders-table-stage'),viewport=stage?.querySelector('[data-home-orders-viewport]'),table=viewport?.querySelector('.home-orders-table'),w=find(tableResizer.dataset.homeResizeTable);
+   if(!viewport||!table||!w)return;
+   e.preventDefault();e.stopPropagation();
+   const colEls=[...table.querySelectorAll('col[data-home-col]')],colKeys=colEls.map(c=>c.dataset.homeCol);
+   const startWidths=colEls.map(c=>parseFloat(c.style.width)||c.getBoundingClientRect().width||100);
+   const startTableW=startWidths.reduce((a,b)=>a+b,0)||table.getBoundingClientRect().width;
+   const targetW=Math.max(280,Math.floor(viewport.clientWidth)-2);
+   const nextWidths=applyScaledTableWidth(table,colEls,colKeys,startWidths,startTableW,targetW);
+   const widths=readOrderWidths(w);Object.assign(widths,nextWidths);
+   try{localStorage.setItem(orderWidthKey(w),JSON.stringify(widths));}catch{}
+  },true);
   root.addEventListener('pointerdown',e=>{
+   const tableResizer=e.target.closest('[data-home-resize-table]');
+   if(tableResizer&&e.button===0){
+    const stage=tableResizer.closest('.home-orders-table-stage'),viewport=stage?.querySelector('[data-home-orders-viewport]'),table=viewport?.querySelector('.home-orders-table'),wid=tableResizer.dataset.homeResizeTable;
+    if(!viewport||!table)return;
+    const colEls=[...table.querySelectorAll('col[data-home-col]')],colKeys=colEls.map(c=>c.dataset.homeCol);
+    const startWidths=colEls.map(c=>parseFloat(c.style.width)||c.getBoundingClientRect().width||100);
+    const startTableW=startWidths.reduce((a,b)=>a+b,0)||table.getBoundingClientRect().width;
+    e.preventDefault();e.stopPropagation();
+    activeTableResize={pointerId:e.pointerId,resizer:tableResizer,table,wid,colEls,colKeys,startWidths,startTableW,startX:e.clientX,lastWidths:null};
+    root.classList.add('home-pointer-editing');
+    try{tableResizer.setPointerCapture(e.pointerId)}catch{}
+    return;
+   }
    const resizer=e.target.closest('[data-home-resize-col]');
    if(!resizer||e.button!==0)return;
    const table=resizer.closest('table'),colKey=resizer.dataset.homeResizeCol,wid=resizer.dataset.id,colEl=table?.querySelector(`col[data-home-col="${CSS.escape(colKey)}"]`),th=resizer.closest('th');
@@ -1015,14 +1331,30 @@ export function createHomeWidgetsUI({rpc,invoke,can,notify=()=>{},onOpenOrders=(
    try{resizer.setPointerCapture(e.pointerId)}catch{}
   },true);
   root.addEventListener('pointermove',e=>{
+   const tr=activeTableResize;
+   if(tr&&e.pointerId===tr.pointerId){
+    e.preventDefault();
+    tr.lastWidths=applyScaledTableWidth(tr.table,tr.colEls,tr.colKeys,tr.startWidths,tr.startTableW,tr.startTableW+(e.clientX-tr.startX));
+    return;
+   }
    const c=activeColResize;if(!c||e.pointerId!==c.pointerId)return;
    e.preventDefault();
-   const nextW=Math.max(65,Math.min(600,Math.round(c.startW+(e.clientX-c.startX))));
+   const nextW=Math.max(40,Math.min(600,Math.round(c.startW+(e.clientX-c.startX))));
    c.currentW=nextW;
    c.colEl.style.width=nextW+'px';
-   c.table.style.width=`max(100%,${Math.max(200,Math.round(c.startTableW+(nextW-c.startW)))}px)`;
+   const nextTableW=Math.max(200,Math.round(c.startTableW+(nextW-c.startW)));
+   c.table.style.width=nextTableW+'px';
+   c.table.style.setProperty('--home-orders-width',nextTableW+'px');
   },true);
   root.addEventListener('pointerup',e=>{
+   const tr=activeTableResize;
+   if(tr&&e.pointerId===tr.pointerId){
+    activeTableResize=null;root.classList.remove('home-pointer-editing');
+    try{tr.resizer.releasePointerCapture(e.pointerId)}catch{}
+    const w=find(tr.wid);
+    if(w&&tr.lastWidths){const widths=readOrderWidths(w);Object.assign(widths,tr.lastWidths);try{localStorage.setItem(orderWidthKey(w),JSON.stringify(widths));}catch{}}
+    return;
+   }
    const c=activeColResize;
    if(c&&e.pointerId===c.pointerId){
     activeColResize=null;root.classList.remove('home-pointer-editing');
