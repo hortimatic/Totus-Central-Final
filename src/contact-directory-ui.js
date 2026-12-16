@@ -1,17 +1,17 @@
-import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {openContactAddresses} from './contact-address-ui.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {esc,csv,download} from './utils.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {createDirectorySession} from './contact-directory-session.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {attachProductTableLayout} from './productos-table-layout.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {openTableViewProfiles} from './table-view-profiles.js?v=61e9f149664eb990458d1dea0918ada96576261c';
-import {tablePagination} from './table-pagination.js?v=61e9f149664eb990458d1dea0918ada96576261c';
+import {chooseCentralStore,rememberCentralStore} from './central-store-data.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {CENTRAL_DIRECTORY_KINDS,centralDirectoryRow,completeConnectedCustomers} from './central-directory-data.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {readDirectorySnapshot,readCombinedCustomers} from './directory-snapshot.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {openContactAddresses} from './contact-address-ui.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {readDirectoryCustomerSales} from './contact-directory-sales.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {esc,csv,download} from './utils.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {createDirectorySession} from './contact-directory-session.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {DIRECTORY_LABELS as labels,DIRECTORY_COLUMNS,DIRECTORY_RESOURCES,directoryLayout,directoryPage,directoryText,directoryFields,directoryDiff} from './contact-directory-core.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {attachProductTableLayout} from './productos-table-layout.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {showProductDialog,confirmProductDialog} from './productos-dialogs.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {openTableViewProfiles} from './table-view-profiles.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
+import {tablePagination} from './table-pagination.js?v=7bf28fa2ac2dfc83a93ffd16330724e8319de8f9';
 
 export function directoryLogoUrl({kind,row,origin=''}){
  if(!['marcas','proveedores'].includes(kind)||!origin)return '';
