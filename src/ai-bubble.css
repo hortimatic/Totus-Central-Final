@@ -338,6 +338,7 @@
 
 
 body:has(dialog[open]) .totus-ai-bubble-root [data-bubble-fab]{visibility:hidden}
+body:has(.tpv-desk) .totus-ai-bubble-root,body:has(.totus-stock-module) .totus-ai-bubble-root{display:none!important}
 body.menu-open .totus-ai-bubble-root{visibility:hidden}
 @media (max-width:640px) {
  .totus-ai-bubble-fab{--ai-mascot-size:64px;cursor:pointer;touch-action:manipulation}

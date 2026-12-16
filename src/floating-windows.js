@@ -117,7 +117,7 @@ export function initFloatingWindows() {
   });
 
   const scan = () => {
-    document.querySelectorAll('#modalHost .modal, dialog[open], .home-widgets-drawer:not([hidden]) .home-editor-modal').forEach((el) => {
+    document.querySelectorAll('#modalHost .modal, dialog[open]:not(.tpv-payment-dialog):not(.tpv-product-dialog):not(.tpv-stock-copy-modal):not(.prd-product-photo-dialog):not(.tpv-payment-edit-dialog), .home-widgets-drawer:not([hidden]) .home-editor-modal').forEach((el) => {
       if (el.tagName === 'DIALOG') {
         const inner = el.querySelector('.home-editor-modal, .modal') || el;
         attachFloatingWindow(inner);

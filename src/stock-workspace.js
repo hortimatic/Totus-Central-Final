@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=bb1ace0fba1f0d62ce7cd7e53fea62fbf9616d56';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=bb1ace0fba1f0d62ce7cd7e53fea62fbf9616d56';
-import { createStockManagePanel } from './stock-manage-panel.js?v=bb1ace0fba1f0d62ce7cd7e53fea62fbf9616d56';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=bb1ace0fba1f0d62ce7cd7e53fea62fbf9616d56';
-import {tablePagination} from './table-pagination.js?v=bb1ace0fba1f0d62ce7cd7e53fea62fbf9616d56';
-import { moneyCents } from './utils.js?v=bb1ace0fba1f0d62ce7cd7e53fea62fbf9616d56';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import { createStockManagePanel } from './stock-manage-panel.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import {tablePagination} from './table-pagination.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import { moneyCents } from './utils.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -2124,8 +2124,10 @@ export function createStockWorkspace({
     if (!zoomEl) {
       zoomEl = document.createElement('div');
       zoomEl.className = 'tpv-img-zoom-pop';
+      zoomEl.hidden = true;
       zoomEl.style.pointerEvents = 'none';
       zoomEl.innerHTML = '<img alt="" referrerpolicy="no-referrer">';
+      zoomEl.querySelector('img')?.addEventListener('error', hideZoom);
       document.body.append(zoomEl);
     }
     const preview = zoomEl.querySelector('img');
@@ -2173,10 +2175,40 @@ export function createStockWorkspace({
       host.addEventListener('pointerleave', hideZoom);
       host.addEventListener('pointerdown', hideZoom, true);
       host.addEventListener('scroll', hideZoom, true);
+      scanAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      host.addEventListener('error', event => {
+        const img = event.target;
+        if (img?.tagName !== 'IMG') return;
+        const alt = img.dataset?.fallbackSrc;
+        if (alt) {
+          img.removeAttribute('data-fallback-src');
+          img.src = alt;
+          return;
+        }
+        const doc = host?.ownerDocument;
+        if (!doc) return;
+        if (img.closest?.('.tpv-product')) {
+          const box = doc.createElement('div');
+          box.className = 'tpv-product-placeholder';
+          box.innerHTML = productIcon;
+          img.replaceWith(box);
+        } else if (img.closest?.('.tpv-stock-line-item, .tpv-inv-item')) {
+          const box = doc.createElement('span');
+          box.className = 'tpv-stock-line-placeholder';
+          box.innerHTML = productIcon;
+          img.replaceWith(box);
+        } else if (img.closest?.('.tpv-item-info-content')) {
+          const box = doc.createElement('div');
+          box.className = 'tpv-item-info-image';
+          box.innerHTML = productIcon;
+          img.replaceWith(box);
+        } else if (img.closest?.('.tpv-stock-item')) {
+          img.remove();
+        }
+      }, scanAbort ? { capture: true, signal: scanAbort.signal } : true);
       host.addEventListener('toggle', event => {
         if (event.target?.matches?.('.tpv-stock-history-details')) intake.setHistoryOpen?.(event.target.open);
       }, true);
-      scanAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
       let scanBuffer = '', lastScanKeyAt = 0;
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
         document.addEventListener('keydown', event => {
