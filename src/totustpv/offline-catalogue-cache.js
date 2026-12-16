@@ -1,4 +1,4 @@
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=db9b28e624f86e09da6f64e8b8f8b7aca6ce34e7';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=6d43e9da1060b5ac071a78ba2e15e9eb5d7fc855';
 /** Read-only catalogue snapshots. These are not payable quotes or permissions.
  * Separate database from the delivery journal: cache replacement cannot erase sales.
  */

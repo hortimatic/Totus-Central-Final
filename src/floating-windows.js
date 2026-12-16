@@ -93,6 +93,17 @@ function attachFloatingWindow(win) {
     });
     win.append(grip);
   }
+
+  if (win.matches('.tpv-stock-variants-dialog, .tpv-product-dialog')) {
+    win.addEventListener('click', (e) => {
+      if (e.target !== win) return;
+      const r = win.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+      const closeBtn = win.querySelector('[data-stock-close-variants], [data-tpv-close-variants], .close-btn');
+      if (closeBtn) closeBtn.click();
+      else if (typeof win.close === 'function') win.close();
+    });
+  }
 }
 
 let initialized = false;
