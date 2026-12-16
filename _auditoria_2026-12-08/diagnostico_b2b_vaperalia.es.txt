@@ -1,0 +1,13 @@
+{
+  "steps": [
+    {
+      "step": "login_get",
+      "status": 404,
+      "path": "/iniciar-sesion"
+    }
+  ],
+  "form": null,
+  "errorText": null,
+  "cookieNames": [],
+  "err": null
+}

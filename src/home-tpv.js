@@ -1,9 +1,9 @@
-import {saleDisplayReference} from './record-identifiers.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {esc,money} from './utils.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {expenseCostAmount} from './calculations.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {activityChartHtml} from './dashboard-activity.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {homeDateRange} from './home-period.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {fieldHelp} from './components.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import {saleDisplayReference} from './record-identifiers.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {esc,money} from './utils.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {expenseCostAmount} from './calculations.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {activityChartHtml} from './dashboard-activity.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {homeDateRange} from './home-period.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {fieldHelp} from './components.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map(),MAX_AGE=24*60*60*1000,REVALIDATE_MS=30*1000;
@@ -31,7 +31,7 @@ export function nativeHomeRead(reads,shop,range,sales=[],media=new Map()){
     const methods=[...new Set((sale.payments||[]).map(p=>({cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'}[p.method]||p.method)))];
     const row={id:sale.id,reference:saleDisplayReference(sale),display_number:sale.display_number,date_add:date,valid:'1',id_currency:'EUR',currency_code:'EUR',total_paid_tax_incl:(sale.total_cents/100).toFixed(2),payment:methods.join(' + ')||(sale.on_credit?'Crédito':'Sin cobro'),customer_name:snapshot.customerName||'',employee_name:snapshot.operatorName||'',margin_value:null,current_state:'Confirmada'};
     rows.push(row);chartRows.push(row);
-    detail.set(String(sale.id),snapshot.lines.map((l,i)=>({id:sale.id+':'+i,id_order:sale.id,product_id:l.productId,product_attribute_id:l.variantId||'0',name:l.name,product_name:l.name,qty:l.qty,product_quantity:l.qty,image:l.imageUrl||l.image||media.get(String(l.productId))||'',reference:l.reference||'',product_reference:l.reference||'',ean13:l.ean13||l.ean||'',total_price_tax_incl:(l.totalCents/100).toFixed(2),total_price_tax_excl:(l.netCents/100).toFixed(2)})));
+    detail.set(String(sale.id),snapshot.lines.map((l,i)=>({id:sale.id+':'+i,id_order:sale.id,product_id:l.productId,product_attribute_id:l.variantId||'0',name:l.name,product_name:l.name,qty:l.qty,product_quantity:l.qty,image:l.imageUrl||l.image||media.get(String(l.productId))||'',reference:l.reference||'',product_reference:l.reference||'',total_price_tax_incl:(l.totalCents/100).toFixed(2),total_price_tax_excl:(l.netCents/100).toFixed(2)})));
    }
    for(const refund of sale.refunds||[]){const d=madrid(refund.created_at);if(refund.status==='confirmed'&&d.slice(0,10)>=range.from&&d.slice(0,10)<=range.to)chartRows.push({id:'refund-'+refund.id,date_add:d,valid:'1',id_currency:'EUR',total_paid_tax_incl:(-refund.total_cents/100).toFixed(2)});}
   }
@@ -45,7 +45,7 @@ export function nativeHomeRead(reads,shop,range,sales=[],media=new Map()){
  const seenIds=new Set(rows.map(r=>String(r.id)));
  for(const extra of summaryOrders)if(!seenIds.has(String(extra.id))){rows.push(extra);chartRows.push(extra);seenIds.add(String(extra.id));}
  const total=(native.salesCents-native.refundCents)/100;
- const topMap=new Map();for(const p of native.top){const k=String(p.id||p.reference||p.name);const prev=topMap.get(k);const qty=Number(p.quantity??p.qty??0);if(prev)prev.qty+=qty;else topMap.set(k,{name:p.name,qty,reference:p.reference||'',productId:p.id,attributeId:'0',image:p.imageUrl||p.image||media.get(String(p.id))||''});}
+ const topMap=new Map();for(const p of native.top){const k=String(p.id||p.reference||p.name);const prev=topMap.get(k);if(prev)prev.qty+=Number(p.quantity||0);else topMap.set(k,{name:p.name,qty:Number(p.quantity||0),reference:p.reference||'',productId:p.id,attributeId:'0',image:media.get(String(p.id))||''});}
  const topSorted=[...topMap.values()].sort((a,b)=>b.qty-a.qty);
  return {shop,rows,chartRows,currencies:new Map([['EUR','EUR']]),detailsByOrder:detail,complete:true,native,nativeStats:{count:native.saleCount,total,ticket:native.saleCount?native.salesCents/100/native.saleCount:null,complete:true},top:topSorted,totalUnits:topSorted.reduce((n,p)=>n+p.qty,0),...range,checked:new Date().toLocaleString('es-ES')};
 }
@@ -60,7 +60,7 @@ function nativeFinance(w,data,expenses){
 }
 export function nativeHomeFinance(w,data,expenses){
  const value=nativeFinance(w,data,expenses);if(value.pending)return '<p role="status">Consultando TotusTPV…</p>';if(value.error)return '<p role="alert">'+esc(value.error)+'</p>';
- const gain=w.type==='home.gain',labels={'home.income':'Ingresos del periodo','home.expenses':'Gastos contables','home.result':'Ingresos menos gastos','home.internal':'Gastos internos','home.gain':'Ganancias'},amount={'home.income':value.sales,'home.expenses':value.fiscal,'home.result':value.sales-value.fiscal,'home.internal':value.internal,'home.gain':value.margin}[w.type];
+ const gain=w.type==='home.gain',labels={'home.income':'Ingresos del periodo','home.expenses':'Gastos contables','home.result':'Ingresos menos gastos','home.internal':'Gastos internos','home.gain':'Ganancia de las ventas'},amount={'home.income':value.sales,'home.expenses':value.fiscal,'home.result':value.sales-value.fiscal,'home.internal':value.internal,'home.gain':value.margin}[w.type];
  const explanations={
   'home.income':'Total de ventas confirmadas de TotusTPV, con impuestos, menos devoluciones confirmadas en este periodo. No descuenta gastos ni costes de los productos. No equivale al efectivo disponible en caja.',
   'home.expenses':'Suma de los gastos contables registrados según la fecha del gasto. Excluye los marcados como internos. No depende de si ya están pagados y no representa el coste de los productos vendidos.',

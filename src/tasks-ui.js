@@ -1,72 +1,10 @@
-import {capitalize,storeDisplayName} from './utils.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {fieldHelp} from './components.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import {capitalize,storeDisplayName} from './utils.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {fieldHelp} from './components.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,label,selected)=>'<option value="'+esc(v)+'" '+(String(v??'')===String(selected??'')?'selected':'')+'>'+esc(label)+'</option>';
 const taskButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-task="'+action+'" '+attrs+'>'+esc(label)+'</button>';
 const display=d=>new Date(d+'T12:00:00Z').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-const TASK_COLORS=[['','Por defecto'],['#2563eb','Azul'],['#0d9488','Esmeralda'],['#d97706','Ámbar'],['#7c3aed','Violeta'],['#db2777','Rosa']];
-const TASK_ROBOTS=[['','Sin muñeco'],['totusnumerus.png','TotusNumerus'],['flujito.png','Flujito'],['pixelin.png','Pixelín'],['systotus.png','Systotus'],['webin.png','Webin'],['totusprime.png','TotusPrime']];
-const taskRobotUrl=file=>file?new URL('../assets/mascots/davinia-tareas/'+file,import.meta.url).href:'';
-const TASK_STYLE_KEY='totus.task_style.v1';
-function loadTaskStyles(){try{return JSON.parse(localStorage.getItem(TASK_STYLE_KEY)||'{}');}catch{return {};}}
-function saveTaskStyle(id,style){if(!id)return;try{const m=loadTaskStyles();if(!style?.color&&!style?.robot)delete m[id];else m[id]=style;localStorage.setItem(TASK_STYLE_KEY,JSON.stringify(m));}catch{}}
-
-function quickDateOptions(base){
- const add=n=>addTaskDays(base,n);
- const d=new Date(base+'T12:00:00Z'),dow=d.getUTCDay();
- const nextMon=add(dow===1?7:(8-dow)%7);
- return [[base,'Hoy'],[add(1),'Mañana'],[nextMon,'Próx. lunes'],[add(7),'+1 semana']];
-}
-const QUICK_TIMES=[['09:00','09:00'],['11:00','11:00'],['13:00','13:00'],['17:00','17:00'],['20:00','20:00'],['','Sin hora']];
-
-export function openQuickTaskModal({rpc,actor,stores=[],people=[],date=null,onSaved=()=>{}}){
- const start=date||taskToday(),client_id=crypto.randomUUID(),assigned=actor()||'';
- const qDates=quickDateOptions(taskToday());
- const stylePickerHtml=`<fieldset class="tasks-style-picker"><legend>Toque visual de la tarea</legend>
-  <div class="tasks-color-row" role="radiogroup" aria-label="Color de la tarea"><span>Color</span>${TASK_COLORS.map(([hex,label])=>`<label class="tasks-color-opt"><input type="radio" name="task_color" value="${esc(hex)}" ${hex===''?'checked':''}><i style="background:${hex||'var(--accent,#2563eb)'}"></i><small>${esc(label)}</small></label>`).join('')}</div>
-  <div class="tasks-robot-row" role="radiogroup" aria-label="Muñeco de la tarea"><span>Muñeco</span>${TASK_ROBOTS.map(([file,label])=>`<label class="tasks-robot-opt"><input type="radio" name="task_robot" value="${esc(file)}" ${file===''?'checked':''}>${file?`<img src="${esc(taskRobotUrl(file))}" alt="${esc(label)}">`:'<span class="tasks-robot-none">—</span>'}<small>${esc(label)}</small></label>`).join('')}</div>
- </fieldset>`;
- const dlg=document.createElement('dialog');
- dlg.className='tasks-dialog';
- dlg.innerHTML='<form><header><h2>Nueva tarea</h2>'+taskButton('Cerrar','close')+'</header><div class="tasks-dialog-body"><div class="tasks-form"><label>Título<input name="title" maxlength="160" required placeholder="¿Qué hay que hacer?"></label><label>Descripción<textarea name="description" maxlength="12000" rows="3" placeholder="Detalles o notas opcionales"></textarea></label>'+stylePickerHtml+
- '<fieldset data-series><legend>Fecha, horario y equipo</legend><div class="tasks-quick-row"><span>Fecha rápida</span><div class="tasks-quick-chips">'+qDates.map(([val,lbl])=>`<button type="button" class="tasks-chip-btn ${val===start?'is-active':''}" data-quick-date="${val}">${esc(lbl)}</button>`).join('')+'</div></div><div class="tasks-quick-row"><span>Hora rápida</span><div class="tasks-quick-chips">'+QUICK_TIMES.map(([val,lbl])=>`<button type="button" class="tasks-chip-btn" data-quick-time="${val}">${esc(lbl)}</button>`).join('')+'</div></div><div class="form-grid"><label>Primera fecha<input name="starts_on" type="date" required value="'+start+'"></label><label>Hora (Madrid)<input name="starts_time" type="time" value=""></label><label>Tienda<select name="store_id">'+opt('','General','')+stores.map(s=>opt(s.id,s.name,'')).join('')+'</select></label><label>Responsable<select name="assigned_email">'+opt('','Sin asignar',assigned)+people.map(p=>opt(p.email,p.name,assigned)).join('')+'</select></label><label>Prioridad<select name="priority">'+Object.entries(TASK_PRIORITIES).map(([k,v])=>opt(k,v,'normal')).join('')+'</select></label><label>Repetir<select name="repeat_kind">'+[['once','Una sola vez'],['daily','Diaria'],['weekly','Semanal'],['monthly','Mensual']].map(([k,v])=>opt(k,v,'once')).join('')+'</select></label><label>Cada cuántos<input name="repeat_every" type="number" min="1" max="365" value="1"></label><label>Último día (opcional)<input name="ends_on" type="date" value=""></label></div><div data-weekdays>'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'].map((d,i)=>'<label class="task-check"><input type="checkbox" name="weekday" value="'+i+'" '+(new Date(start+'T12:00Z').getUTCDay()===i?'checked':'')+'>'+d+'</label>').join('')+'</div><label>Pasos de comprobación (uno por línea)<textarea name="checklist" rows="3"></textarea></label></fieldset></div><p role="alert" data-error hidden></p></div><footer>'+taskButton('Cancelar','close')+'<button class="btn primary" type="submit">Guardar</button></footer></form>';
- document.body.append(dlg);
- dlg.showModal();
- const formEl=dlg.querySelector('form');
- const wd=formEl.querySelector('[data-weekdays]'),rep=formEl.querySelector('[name="repeat_kind"]');
- const syncWd=()=>{if(wd&&rep)wd.hidden=rep.value!=='weekly';};
- syncWd();
- formEl.addEventListener('change',syncWd);
- dlg.querySelectorAll('[data-task="close"]').forEach(b=>b.onclick=()=>{dlg.close();dlg.remove();});
- dlg.addEventListener('cancel',e=>{e.preventDefault();dlg.close();dlg.remove();});
- formEl.addEventListener('click',e=>{
-  const db=e.target.closest('[data-quick-date]');
-  if(db){const inp=formEl.querySelector('[name="starts_on"]');if(inp)inp.value=db.dataset.quickDate;formEl.querySelectorAll('[data-quick-date]').forEach(x=>x.classList.toggle('is-active',x===db));return;}
-  const tb=e.target.closest('[data-quick-time]');
-  if(tb){const inp=formEl.querySelector('[name="starts_time"]');if(inp)inp.value=tb.dataset.quickTime;formEl.querySelectorAll('[data-quick-time]').forEach(x=>x.classList.toggle('is-active',x===tb));}
- });
- formEl.onsubmit=async e=>{
-  e.preventDefault();
-  const submitBtn=formEl.querySelector('[type="submit"]'),errBox=dlg.querySelector('[data-error]');
-  if(submitBtn)submitBtn.disabled=true;
-  if(errBox)errBox.hidden=true;
-  try{
-   const v=Object.fromEntries(new FormData(formEl));
-   v.weekdays=[...formEl.querySelectorAll('[name="weekday"]:checked')].map(x=>Number(x.value));
-   const chosenStyle={color:v.task_color||'',robot:v.task_robot||''};
-   const input=taskInput(v);
-   const res=await runTaskCommand(rpc,'save',{client_id,task_id:null,occurrence_version:null,task_version:null,scheduled_on:null,scope:'future',source_message_id:null,task:input});
-   saveTaskStyle(res?.task_id||res?.id||client_id,chosenStyle);
-   dlg.close();dlg.remove();
-   await onSaved();
-  }catch(err){
-   if(errBox){errBox.textContent=err?.message||String(err);errBox.hidden=false;}
-   if(submitBtn)submitBtn.disabled=false;
-  }
- };
-}
-
 /** Operational controller. No accounting mutations or browser persistence. */
 export function createTasks({rpc,actor,can=()=>true,onError=()=>{},onSource=()=>{},confirm=async()=>false}){
  const btn=(label,action,attrs='',kind='secondary')=>{const permission=['new','day-new'].includes(action)?'create':['archive','restore','delete','deleted','delete-archived','recover-deleted'].includes(action)?'delete':action==='edit'?'edit':'view';return can(permission)?taskButton(label,action,attrs,kind):'';};
@@ -88,10 +26,7 @@ export function createTasks({rpc,actor,can=()=>true,onError=()=>{},onSource=()=>
  async function command(action,payload){const permission=action==='archive'?'delete':action==='save'&&!payload.task_id?'create':'edit';if(!can(permission))throw new Error('No tienes permiso para esta acción en Tareas.');return runTaskCommand(rpc,action,payload);}
  function card(r){
   const overdue=r.scheduled_on<taskToday()&&!['done','cancelled'].includes(r.state);
-  const st=loadTaskStyles()[String(r.task_id||'')]||{};
-  const styleAttr=st.color?` style="--task-accent:${esc(st.color)}"`:'';
-  const mascot=st.robot?`<img class="task-mascot" src="${esc(taskRobotUrl(st.robot))}" alt="" loading="lazy">`:'';
-  return '<button type="button" class="task-chip '+esc(r.state)+(overdue?' overdue':'')+(st.color?' has-custom-color':'')+'"'+styleAttr+' data-task="detail" data-id="'+esc(r.task_id)+'" data-date="'+r.scheduled_on+'">'+mascot+'<strong>'+esc(r.title)+'</strong><small>'+esc(store(r.store_id))+' · '+esc(person(r.assigned_email))+'</small><span>'+esc(TASK_STATES[r.state])+(overdue?' · Vencida':'')+(r.priority==='high'?' · Prioridad alta':'')+'</span></button>';
+  return '<button type="button" class="task-chip '+esc(r.state)+(overdue?' overdue':'')+'" data-task="detail" data-id="'+esc(r.task_id)+'" data-date="'+r.scheduled_on+'"><strong>'+esc(r.title)+'</strong><small>'+esc(store(r.store_id))+' · '+esc(person(r.assigned_email))+'</small><span>'+esc(TASK_STATES[r.state])+(overdue?' · Vencida':'')+(r.priority==='high'?' · Prioridad alta':'')+'</span></button>';
  }
  function paint(){
   if(!host)return;const rows=visible().slice().sort((a,b)=>a.scheduled_on.localeCompare(b.scheduled_on)||(a.priority==='high'?-1:0)-(b.priority==='high'?-1:0)||a.title.localeCompare(b.title,'es')),range=taskRange(anchor,view);const overdue=rows.filter(r=>r.scheduled_on<taskToday()&&!['done','cancelled'].includes(r.state)).length;
@@ -104,24 +39,11 @@ export function createTasks({rpc,actor,can=()=>true,onError=()=>{},onSource=()=>
  function edit(r=null,source=null,date=null,assignedEmail=actor()){
   if(!can(r?'edit':'create'))throw new Error('No tienes permiso para crear o editar tareas.');
   const start=r?.scheduled_on||date||taskToday(),task=r||{},isNew=!r,client_id=crypto.randomUUID(),assigned=r?(r.assigned_email||''):assignedEmail;
-  const curStyle=loadTaskStyles()[String(r?.task_id||'')]||{};
-  const qDates=quickDateOptions(taskToday());
-  const stylePickerHtml=`<fieldset class="tasks-style-picker"><legend>Toque visual de la tarea</legend>
-   <div class="tasks-color-row" role="radiogroup" aria-label="Color de la tarea"><span>Color</span>${TASK_COLORS.map(([hex,label])=>`<label class="tasks-color-opt"><input type="radio" name="task_color" value="${esc(hex)}" ${(curStyle.color||'')===hex?'checked':''}><i style="background:${hex||'var(--accent,#2563eb)'}"></i><small>${esc(label)}</small></label>`).join('')}</div>
-   <div class="tasks-robot-row" role="radiogroup" aria-label="Muñeco de la tarea"><span>Muñeco</span>${TASK_ROBOTS.map(([file,label])=>`<label class="tasks-robot-opt"><input type="radio" name="task_robot" value="${esc(file)}" ${(curStyle.robot||'')===file?'checked':''}>${file?`<img src="${esc(taskRobotUrl(file))}" alt="${esc(label)}">`:'<span class="tasks-robot-none">—</span>'}<small>${esc(label)}</small></label>`).join('')}</div>
-  </fieldset>`;
-  modal(isNew?'Nueva tarea':'Editar tarea','<div class="tasks-form"><label>Título<input name="title" maxlength="160" required value="'+esc(task.title||source?.body?.slice(0,160)||'')+'"></label><label>Descripción<textarea name="description" maxlength="12000" rows="4">'+esc(task.description||source?.body||'')+'</textarea></label>'+stylePickerHtml+
+  modal(isNew?'Nueva tarea':'Editar tarea','<div class="tasks-form"><label>Título<input name="title" maxlength="160" required value="'+esc(task.title||source?.body?.slice(0,160)||'')+'"></label><label>Descripción<textarea name="description" maxlength="12000" rows="4">'+esc(task.description||source?.body||'')+'</textarea></label>'+
   (!isNew?'<label>Aplicar cambios<select name="scope"><option value="one">Solo esta ocasión (título y descripción)</option><option value="future">Esta y las siguientes</option></select></label>':'')+
-  '<fieldset data-series><legend>Organización y repetición</legend><p class="small muted" data-scope-note'+(isNew?' hidden':'')+'>Para cambiar estos campos elige «Esta y las siguientes». El historial anterior se conserva.</p>'+(isNew?'<div class="tasks-quick-row"><span>Fecha rápida</span><div class="tasks-quick-chips">'+qDates.map(([val,lbl])=>`<button type="button" class="tasks-chip-btn ${val===start?'is-active':''}" data-quick-date="${val}">${esc(lbl)}</button>`).join('')+'</div></div>':'')+'<div class="tasks-quick-row"><span>Hora rápida</span><div class="tasks-quick-chips">'+QUICK_TIMES.map(([val,lbl])=>`<button type="button" class="tasks-chip-btn ${(task.starts_time||'')===val&&val!==''?'is-active':''}" data-quick-time="${val}">${esc(lbl)}</button>`).join('')+'</div></div><div class="form-grid"><label>Tienda<select name="store_id">'+opt('','General',task.store_id||source?.store_id)+data.stores.map(s=>opt(s.id,s.name,task.store_id||source?.store_id)).join('')+'</select></label><label>Responsable<select name="assigned_email">'+opt('','Sin asignar',assigned)+data.people.map(p=>opt(p.email,p.name,assigned)).join('')+'</select></label><label>Prioridad<select name="priority">'+Object.entries(TASK_PRIORITIES).map(([k,v])=>opt(k,v,task.priority||'normal')).join('')+'</select></label><label>Primera fecha<input name="starts_on" type="date" required '+(isNew?'':'readonly')+' value="'+start+'"></label><label>Hora (Madrid)<input name="starts_time" type="time" value="'+esc(task.starts_time||'')+'"></label><label>Repetir<select name="repeat_kind">'+[['once','Una sola vez'],['daily','Diaria'],['weekly','Semanal'],['monthly','Mensual']].map(([k,v])=>opt(k,v,task.repeat_kind||'once')).join('')+'</select></label><label>Cada cuántos días, semanas o meses<input name="repeat_every" type="number" min="1" max="365" value="'+(task.repeat_every||1)+'"></label><label>Último día (opcional)<input name="ends_on" type="date" value="'+esc(task.ends_on||'')+'"></label></div><div data-weekdays>'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'].map((d,i)=>'<label class="task-check"><input type="checkbox" name="weekday" value="'+i+'" '+((task.weekdays||[new Date(start+'T12:00Z').getUTCDay()]).includes(i)?'checked':'')+'>'+d+'</label>').join('')+'</div><p class="small muted">Si el día mensual no existe (por ejemplo, el 31), se usa el último día de ese mes.</p><label>Pasos de comprobación (uno por línea)<textarea name="checklist" rows="4">'+esc((task.checklist||[]).join('\n'))+'</textarea></label></fieldset></div>',
-  async form=>{const v=Object.fromEntries(new FormData(form));v.weekdays=[...form.querySelectorAll('[name="weekday"]:checked')].map(x=>Number(x.value));const chosenStyle={color:v.task_color||'',robot:v.task_robot||''};if(r&&v.scope==='one'){Object.assign(v,{...r,title:v.title,description:v.description});}
-   const input=taskInput(v);const res=await command('save',{client_id,task_id:r?.task_id||null,occurrence_version:r?.occurrence_version||null,task_version:r?.task_version||null,scheduled_on:r?.scheduled_on||null,scope:v.scope||'future',source_message_id:source?.id||null,task:input});
-   const savedId=r?.task_id||res?.task_id||res?.id||client_id;saveTaskStyle(savedId,chosenStyle);
-  });
-  dialog.addEventListener('click',e=>{
-   const db=e.target.closest('[data-quick-date]');
-   if(db){const inp=dialog.querySelector('[name="starts_on"]');if(inp&&!inp.readOnly)inp.value=db.dataset.quickDate;dialog.querySelectorAll('[data-quick-date]').forEach(x=>x.classList.toggle('is-active',x===db));return;}
-   const tb=e.target.closest('[data-quick-time]');
-   if(tb){const inp=dialog.querySelector('[name="starts_time"]');if(inp)inp.value=tb.dataset.quickTime;dialog.querySelectorAll('[data-quick-time]').forEach(x=>x.classList.toggle('is-active',x===tb));}
+  '<fieldset data-series><legend>Organización y repetición</legend><p class="small muted" data-scope-note'+(isNew?' hidden':'')+'>Para cambiar estos campos elige «Esta y las siguientes». El historial anterior se conserva.</p><div class="form-grid"><label>Tienda<select name="store_id">'+opt('','General',task.store_id||source?.store_id)+data.stores.map(s=>opt(s.id,s.name,task.store_id||source?.store_id)).join('')+'</select></label><label>Responsable<select name="assigned_email">'+opt('','Sin asignar',assigned)+data.people.map(p=>opt(p.email,p.name,assigned)).join('')+'</select></label><label>Prioridad<select name="priority">'+Object.entries(TASK_PRIORITIES).map(([k,v])=>opt(k,v,task.priority||'normal')).join('')+'</select></label><label>Primera fecha<input name="starts_on" type="date" required '+(isNew?'':'readonly')+' value="'+start+'"></label><label>Hora (Madrid)<input name="starts_time" type="time" value="'+esc(task.starts_time||'')+'"></label><label>Repetir<select name="repeat_kind">'+[['once','Una sola vez'],['daily','Diaria'],['weekly','Semanal'],['monthly','Mensual']].map(([k,v])=>opt(k,v,task.repeat_kind||'once')).join('')+'</select></label><label>Cada cuántos días, semanas o meses<input name="repeat_every" type="number" min="1" max="365" value="'+(task.repeat_every||1)+'"></label><label>Último día (opcional)<input name="ends_on" type="date" value="'+esc(task.ends_on||'')+'"></label></div><div data-weekdays>'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'].map((d,i)=>'<label class="task-check"><input type="checkbox" name="weekday" value="'+i+'" '+((task.weekdays||[new Date(start+'T12:00Z').getUTCDay()]).includes(i)?'checked':'')+'>'+d+'</label>').join('')+'</div><p class="small muted">Si el día mensual no existe (por ejemplo, el 31), se usa el último día de ese mes.</p><label>Pasos de comprobación (uno por línea)<textarea name="checklist" rows="4">'+esc((task.checklist||[]).join('\n'))+'</textarea></label></fieldset></div>',
+  async form=>{const v=Object.fromEntries(new FormData(form));v.weekdays=[...form.querySelectorAll('[name="weekday"]:checked')].map(x=>Number(x.value));if(r&&v.scope==='one'){Object.assign(v,{...r,title:v.title,description:v.description});}
+   const input=taskInput(v);await command('save',{client_id,task_id:r?.task_id||null,occurrence_version:r?.occurrence_version||null,task_version:r?.task_version||null,scheduled_on:r?.scheduled_on||null,scope:v.scope||'future',source_message_id:source?.id||null,task:input});
   });
   const series=dialog.querySelector('[data-series]');
   const scheduleNote=document.createElement('p');scheduleNote.className='note';scheduleNote.textContent='Gemini IA consultará la tienda elegida a la hora indicada. Escribe «ventas de hoy» o «stock de [producto]» y deja vacíos los pasos.';

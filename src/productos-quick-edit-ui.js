@@ -1,7 +1,7 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {esc} from './utils.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {textValue} from './productos-core.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {showProductDialog} from './productos-dialogs.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {esc} from './utils.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {textValue} from './productos-core.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {showProductDialog} from './productos-dialogs.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
 
 const fields=[['name','Nombre'],['reference','Referencia'],['ean13','EAN'],['wholesale_price','Coste sin IVA'],['price','Precio sin IVA'],['weight','Peso (kg)'],['width','Ancho (cm)'],['height','Alto (cm)'],['depth','Fondo (cm)'],['active','Estado'],['visibility','Visibilidad'],['available_for_order','Permitir compras']];
 const choices={active:[['0','Inactivo'],['1','Activo']],visibility:[['none','Oculto'],['both','Catálogo y búsqueda'],['catalog','Solo catálogo'],['search','Solo búsqueda']],available_for_order:[['0','No'],['1','Sí']]};

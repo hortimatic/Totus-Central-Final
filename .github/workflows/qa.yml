@@ -1,0 +1,915 @@
+name: Totus Clean QA
+on:
+  workflow_call:
+  pull_request:
+    branches: [totus-central]
+  workflow_dispatch:
+jobs:
+  totustpv-foundation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tests/totustpv-model-qa.mjs
+      - run: node --test tests/totustpv-checkout-qa.mjs
+      - run: node tests/totustpv-journal-db-qa.mjs
+      - run: node tests/totustpv-billing-db-qa.mjs
+      - run: node --test tests/totustpv-central-cash-qa.mjs
+      - run: node --test tests/totustpv-disabled-stock-qa.mjs
+      - run: node --test tests/totustpv-billing-service-qa.mjs tests/totustpv-billing-edge-qa.mjs
+      - run: node --test tests/totustpv-category-contract-qa.mjs tests/totustpv-category-service-qa.mjs tests/totustpv-product-intake-contract-qa.mjs tests/totustpv-product-intake-service-qa.mjs tests/totustpv-product-intake-edge-qa.mjs
+      - run: node --test tests/totustpv-operator-settings-qa.mjs tests/totustpv-operator-picker-qa.mjs tests/totustpv-cash-visibility-qa.mjs tests/totustpv-cash-counting-qa.mjs tests/totustpv-price-display-qa.mjs tests/totustpv-search-preferences-qa.mjs tests/totustpv-catalogue-preferences-qa.mjs
+      - run: node --test tests/totustpv-transport-qa.mjs
+      - run: node --test tests/totustpv-barcode-options-qa.mjs tests/totustpv-barcode-capture-qa.mjs tests/totustpv-barcode-receipt-qa.mjs tests/totustpv-barcode-service-qa.mjs tests/totustpv-barcode-edge-qa.mjs tests/totustpv-barcode-panel-qa.mjs tests/totustpv-barcode-labels-qa.mjs
+      - run: node --test tests/totustpv-stock-policy-qa.mjs
+      - run: node --test tests/totustpv-quantity-picker-qa.mjs
+      - run: node --test tests/totustpv-budget-contract-qa.mjs tests/totustpv-commercial-quote-qa.mjs tests/totustpv-receipt-series-qa.mjs tests/totustpv-line-name-qa.mjs tests/totustpv-line-options-qa.mjs tests/totustpv-line-price-edge-qa.mjs tests/totustpv-sale-note-qa.mjs tests/totustpv-receipt-line-discounts-qa.mjs
+      - run: node --test tests/totustpv-parking-options-qa.mjs
+      - run: node tests/totustpv-parking-expiry-db-qa.mjs
+      - run: node --test tests/totustpv-native-capability-qa.mjs tests/totustpv-tender-qa.mjs tests/totustpv-tender-summary-qa.mjs tests/totustpv-receipt-delivery-qa.mjs
+      - run: node --test tests/totustpv-edge-qa.mjs tests/totustpv-http-client-qa.mjs tests/totustpv-central-adapter-qa.mjs tests/totustpv-refund-intent-qa.mjs
+      - run: node --test tests/totustpv-access-batch-controller-qa.mjs tests/totustpv-workstation-access-edge-qa.mjs tests/totustpv-configuration-reader-qa.mjs tests/totustpv-customer-display-qa.mjs
+      - run: node --test tests/totustpv-native-adapter-qa.mjs tests/totustpv-inventory-qa.mjs tests/totustpv-cart-qa.mjs
+      - run: node --test tests/totustpv-payment-settings-edge-qa.mjs tests/totustpv-payment-options-qa.mjs tests/totustpv-operator-payments-qa.mjs tests/totustpv-payment-readback-qa.mjs tests/totustpv-quote-contract-qa.mjs tests/totustpv-practice-qa.mjs
+      - run: node tests/totustpv-central-qa.mjs
+      - run: node --test tests/totustpv-setup-qa.mjs tests/totustpv-qa-policy-qa.mjs
+      - run: node tests/totustpv-php-boundary-qa.mjs
+      - run: node tests/totustpv-package-qa.mjs
+      - run: node --test tests/totustpv-operator-switch-edge-qa.mjs tests/totustpv-operator-switch-adapter-qa.mjs
+      - run: node --test tests/totustpv-operator-login-qa.mjs tests/totustpv-operator-login-proof-qa.mjs
+      - run: node tests/totustpv-operator-login-races-qa.mjs
+      - run: node tests/totustpv-budget-presentation-qa.mjs
+      - run: node --test tests/totustpv-password-proof-qa.mjs tests/totustpv-password-client-qa.mjs tests/totustpv-action-approval-edge-qa.mjs tests/totustpv-sensitive-offline-qa.mjs
+      - run: node --test tests/totustpv-web-order-receipt-qa.mjs tests/totustpv-gift-discounts-qa.mjs tests/totustpv-receipt-group-rates-qa.mjs tests/totustpv-receipt-discount-display-qa.mjs tests/totustpv-receipt-variants-qa.mjs tests/totustpv-payment-reference-qa.mjs tests/totustpv-receipt-vouchers-qa.mjs
+      - run: node --test tests/totustpv-offline-edge-qa.mjs tests/totustpv-offline-price-comparison-qa.mjs tests/totustpv-offline-sync-qa.mjs tests/totustpv-offline-catalogue-adapter-qa.mjs tests/totustpv-catalogue-background-qa.mjs tests/totustpv-offline-rounding-qa.mjs tests/totustpv-native-subtotal-qa.mjs tests/totustpv-offline-basket-prices-qa.mjs tests/totustpv-offline-basket-commercial-qa.mjs tests/totustpv-offline-new-basket-adapter-qa.mjs tests/totustpv-offline-workstation-cache-qa.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/totustpv-offline-journal-browser-qa.mjs
+      - run: node tests/totustpv-offline-panel-browser-qa.mjs
+      - run: node tests/totustpv-offline-catalogue-browser-qa.mjs
+      - run: node --test tests/totustpv-menu-links-qa.mjs
+      - run: node tests/totustpv-menu-links-browser-qa.mjs
+      - run: node --test tests/totustpv-refund-payments-qa.mjs
+      - run: node tests/totustpv-original-refund-browser-qa.mjs
+      - run: node --test tests/totustpv-signature-capture-qa.mjs tests/totustpv-signature-options-qa.mjs tests/totustpv-signature-pdf-qa.mjs tests/totustpv-signature-service-qa.mjs tests/totustpv-signature-edge-qa.mjs
+      - run: node tests/totustpv-signature-capture-browser-qa.mjs
+      - run: node tests/totustpv-signature-panel-browser-qa.mjs
+      - run: node tests/totustpv-workspace-browser-qa.mjs
+      - run: node tests/totustpv-appearance-browser-qa.mjs
+      - run: node tests/totustpv-online-orders-browser-qa.mjs
+      - run: node tests/totustpv-operator-handoff-browser-qa.mjs
+      - run: node tests/totustpv-operator-picker-browser-qa.mjs
+      - run: node tests/totustpv-operator-settings-browser-qa.mjs
+      - run: node tests/totustpv-operator-checkout-browser-qa.mjs
+      - run: node tests/totustpv-basket-preview-browser-qa.mjs
+      - run: node tests/totustpv-offline-prepared-browser-qa.mjs
+      - run: node tests/totustpv-payment-settings-browser-qa.mjs
+      - run: node tests/totustpv-barcode-panel-browser-qa.mjs
+      - run: node tests/totustpv-billing-browser-qa.mjs
+      - run: node tests/totustpv-billing-app-browser-qa.mjs
+      - run: node tests/totustpv-central-cash-browser-qa.mjs
+      - run: node tests/totustpv-central-cash-app-browser-qa.mjs
+      - run: node tests/totustpv-disabled-stock-browser-qa.mjs
+      - run: node tests/totustpv-workstation-rights-browser-qa.mjs
+      - run: node tests/totustpv-workstation-access-browser-qa.mjs
+      - run: node tests/totustpv-access-batch-browser-qa.mjs
+      - run: node tests/totustpv-cash-visibility-browser-qa.mjs
+      - run: node tests/totustpv-customer-display-browser-qa.mjs
+      - run: node tests/totustpv-stock-intake-browser-qa.mjs
+      - run: node tests/totustpv-product-intake-browser-qa.mjs
+      - run: node tests/totustpv-cash-counting-browser-qa.mjs
+      - run: node tests/totustpv-catalogue-table-browser-qa.mjs
+      - run: node tests/totustpv-variant-selector-browser-qa.mjs
+      - run: node tests/totustpv-quantity-picker-browser-qa.mjs
+      - run: node tests/totustpv-receipt-series-browser-qa.mjs
+      - run: node tests/totustpv-line-name-browser-qa.mjs
+      - run: node --test tests/totustpv-budget-adapter-qa.mjs tests/totustpv-budget-document-qa.mjs
+      - run: node tests/totustpv-budget-browser-qa.mjs
+      - run: node tests/totustpv-budget-settings-browser-qa.mjs
+      - run: node tests/totustpv-line-price-browser-qa.mjs
+      - run: node tests/totustpv-parking-browser-qa.mjs
+      - run: node tests/totustpv-tender-browser-qa.mjs
+      - run: node tests/totustpv-receipt-delivery-browser-qa.mjs
+      - run: node tests/totustpv-printed-documents-qa.mjs
+      - run: node tests/totustpv-receipt-discount-display-browser-qa.mjs
+      - run: node tests/totustpv-gift-discounts-browser-qa.mjs
+      - run: node tests/totustpv-web-order-tickets-browser-qa.mjs
+      - run: node tests/totustpv-sensitive-actions-browser-qa.mjs
+      - run: node tests/totustpv-operator-switch-browser-qa.mjs
+      - run: node tests/totustpv-operator-login-sdk-browser-qa.mjs
+      - run: node tests/totustpv-budget-presentation-browser-qa.mjs
+      - run: node tests/totustpv-receipt-barcode-browser-qa.mjs
+      - run: node tests/totustpv-central-browser-qa.mjs
+      - run: node tests/totustpv-setup-browser-qa.mjs
+  conventional-assistant:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preserve authenticated expense, receipt and product journeys
+        run: node --test tests/assistant-own-auth.mjs tests/codex-own-auth.mjs tests/assistant-operations.mjs tests/assistant-attachments.mjs tests/assistant-chat.mjs tests/agent-access-qa.mjs tests/stock-workflow-qa.mjs tests/productos-request-qa.mjs tests/productos-write-qa.mjs tests/productos-create-qa.mjs tests/write-safety-qa.mjs tests/stability-gate-qa.mjs
+  product-column-pointer:
+    runs-on: ubuntu-24.04
+    env:
+      TOTUS_START_SERVER: '1'
+      TOTUS_BROWSER_CHANNEL: chromium
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install chromium
+      - run: node tests/productos-table-layout-browser-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: product-column-pointer
+          path: qa-artifacts/resize-failure-*.png
+  stability-contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/stability-gate-qa.mjs
+      - run: node tests/stability-runner-server-qa.mjs
+      - run: node tests/service-deployment-guard-qa.mjs
+      - run: node tests/profile-directory-qa.mjs
+      - run: node tests/product-stock-summary-qa.mjs
+      - run: node tests/read-pool-qa.mjs
+      - run: node tests/application-cors-qa.mjs
+      - run: node tests/productos-dirty-state-qa.mjs
+      - run: node tests/productos-movements-qa.mjs
+      - run: node tools/stability-gate.mjs --baseline origin/totus-central
+  movement-layout-database:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: test-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/product-movement-layout-db-fixture.sql
+      - run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261114194904_product_movement_layout.sql
+      - run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/product-movement-layout-db-qa.sql
+  appearance-colors-browser-smoke:
+    runs-on: ubuntu-24.04
+    env:
+      TOTUS_START_SERVER: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install chromium
+      - name: Check actual appearance CSS colors on five screen sizes
+        run: node tests/appearance-element-colors-browser-qa.mjs
+      - name: Check style sharing with two simulated accounts
+        run: node tests/interface-styles-browser-qa.mjs
+  appearance-element-colors-database:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: test-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare isolated validator and roles
+        run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA private; CREATE ROLE anon; CREATE ROLE authenticated;'
+      - name: Load production-equivalent validator baseline
+        run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/061_personal_navigation_layout.sql
+      - name: Extend allowlist and verify repeatability
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/074_independent_interface_text_box_colors.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/074_independent_interface_text_box_colors.sql
+      - name: Verify clock presentation preferences
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/080_header_clock_settings.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/080_header_clock_settings.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/header-clock-settings-db-qa.sql
+      - name: Verify new colours, legacy validation and no privilege expansion
+        run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/appearance-element-colors-db-qa.sql
+  home-widgets-functional-browser:
+    runs-on: ubuntu-24.04
+    env:
+      TOTUS_START_SERVER: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npx playwright install chromium
+      - name: Validate pure widget logic
+        run: |
+          node tests/home-widgets-core-qa.mjs
+          node tests/home-order-enrichment-qa.mjs
+          node tests/home-period-qa.mjs
+      - name: Validate integration and layout with Playwright
+        run: node tests/home-widgets-integration-browser-qa.mjs
+      - name: Validate buttons, real filtering and navigation with Playwright
+        run: node tests/home-widgets-actions-browser-qa.mjs
+      - name: Validate touch drag and resize on mobile
+        run: node tests/home-widgets-touch-browser-qa.mjs
+      - name: Validate Mi interfaz themes and dashboard contrast
+        run: node tests/home-widgets-appearance-browser-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inicio-modular-vistas
+          path: qa-artifacts/inicio/*.png
+          if-no-files-found: ignore
+  home-dashboard-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Inicio dashboard preferences in disposable PostgreSQL
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/home-dashboard-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261110162926_inicio_modular_personal_layout.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261110162926_inicio_modular_personal_layout.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/home-dashboard-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/home-style-templates-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261111143000_inicio_plantillas_compartidas.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/home-style-templates-db-qa.sql
+  prestashop-permissions-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify isolated store permissions without business data
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/prestashop-permissions-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/064_prestashop_permissions.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/064_prestashop_permissions.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/prestashop-permissions-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/prestashop-automations-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/065_prestashop_order_alerts.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/prestashop-automations-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/general-automations-db-setup.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/066_general_automations.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/066_general_automations.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/general-automations-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/068_automation_reference_indexes.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/068_automation_reference_indexes.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/automation-indexes-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/071_product_permissions.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/071_product_permissions.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/productos-permissions-db-qa.sql
+  prestashop-178-isolated-webservice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start isolated PrestaShop 1.7.8.11
+        run: docker compose -f tests/prestashop-sandbox/docker-compose.yml up -d
+      - name: Wait for the isolated Webservice to initialize with its fictional key
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 25); do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 4 \
+              --user 'TOTUSPRESTASHOPQA123456789012345:' http://localhost:8000/api/ || true)
+            if [ "$status" = '200' ]; then
+              break
+            fi
+            if [ "$attempt" -eq 25 ]; then
+              echo "La API aislada no llegó a HTTP 200 (último HTTP $status)."
+              echo "Respuesta XML del servidor de prueba (sin credenciales):"
+              curl --silent --max-time 5 --user 'TOTUSPRESTASHOPQA123456789012345:' http://localhost:8000/api/ | head -c 1600 || true
+              echo ""
+              echo "Valores de configuración del entorno efímero:"
+              docker compose -f tests/prestashop-sandbox/docker-compose.yml exec -T mysql \
+                mariadb -uprestashop -pprestashop prestashop -e \
+                "SELECT name,value,id_shop,id_shop_group FROM ps_configuration WHERE name IN ('PS_WEBSERVICE','PS_SHOP_ENABLE','PS_SSL_ENABLED') ORDER BY name,id_shop"
+              echo "Información de cuenta de prueba, sin mostrar su clave:"
+              docker compose -f tests/prestashop-sandbox/docker-compose.yml exec -T mysql \
+                mariadb -uprestashop -pprestashop prestashop -e \
+                "SELECT id_webservice_account,active FROM ps_webservice_account"
+              docker compose -f tests/prestashop-sandbox/docker-compose.yml logs --tail=60
+              exit 1
+            fi
+            sleep 2
+          done
+      - name: Initialize inactive language fixture through native PrestaShop class
+        run: docker compose -f tests/prestashop-sandbox/docker-compose.yml exec -T prestashop php /tmp/ci-language-fixture.php
+      - name: Test REAL POST and verification in isolated PrestaShop only
+        # Both suites mutate the same disposable shop. Directory cleanup must
+        # finish before product tests choose their supplier relationships.
+        run: node --test --test-concurrency=1 tests/prestashop-sandbox/live-product-qa.mjs tests/prestashop-sandbox/live-directory-qa.mjs
+      - name: Remove disposable shop and database
+        if: always()
+        run: docker compose -f tests/prestashop-sandbox/docker-compose.yml down -v --remove-orphans
+  prestashop-product-create-journal-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate product POST idempotency and permissions in disposable database
+        env:
+          PGPASSWORD: test-only
+        run: psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/prestashop-product-journal-db-qa.sql
+  audit-hardening-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify audit corrections in disposable database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/audit-hardening-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/060_audit_database_hardening.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/060_audit_database_hardening.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/audit-hardening-db-qa.sql
+  qa:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tests/chat-files-qa.mjs
+      - run: node tests/chat-files-edge-qa.mjs
+      - run: node tests/chat-file-reader-qa.mjs
+      - run: node tests/tasks-core-qa.mjs
+      - run: node tests/personal-interface-qa.mjs
+      - run: node tests/interface-styles-qa.mjs
+      - run: node tests/appearance-qa.mjs
+      - run: node tests/appearance-style-share-qa.mjs
+      - run: node tests/appearance-tools-qa.mjs
+      - run: node tests/chat-personalization-qa.mjs
+      - run: node tests/chat-alerts-qa.mjs
+      - run: node tests/team-chat-qa.mjs
+      - run: node tests/stock-cloud-import-qa.mjs
+      - run: node tests/pricing-variants-qa.mjs
+      - run: node tests/stock-core-qa.mjs
+      - run: node tests/stock-workflow-qa.mjs
+      - run: node tests/stock-rules-qa.mjs
+      - run: node tests/prestashop-flows-qa.mjs
+      - run: node tests/prestashop-payment-filter-qa.mjs
+      - run: node tests/prestashop-list-page-qa.mjs
+      - run: node tests/prestashop-margin-qa.mjs
+      - run: node tests/prestashop-order-seller-qa.mjs
+      - run: node tests/table-view-profiles-qa.mjs
+      - run: node --test tests/productos-core-qa.mjs tests/productos-table-editor-qa.mjs tests/productos-remove-product-qa.mjs
+      - run: node --test tests/productos-write-qa.mjs tests/productos-html-readback-qa.mjs
+      - run: node --test tests/productos-request-qa.mjs
+      - run: node --test tests/productos-create-qa.mjs tests/productos-native-identifiers-qa.mjs
+      - run: node --test tests/productos-create-ui-qa.mjs tests/productos-publication-ui-qa.mjs tests/productos-copy-text-qa.mjs tests/productos-copy-config-qa.mjs
+      - run: node --test tests/productos-stages-qa.mjs tests/productos-attributes-qa.mjs tests/productos-masters-qa.mjs tests/productos-relations-qa.mjs
+      - run: node --test tests/productos-catalog-qa.mjs tests/productos-image-copy-qa.mjs tests/productos-gallery-qa.mjs tests/productos-tax-qa.mjs tests/productos-existing-workspace-qa.mjs
+      - run: node --test tests/mock-style-parity-qa.mjs
+      - run: node --test tests/prestashop-product-create-edge-qa.mjs
+      - run: node --test tests/prestashop-permissions-qa.mjs
+      - run: node tests/prestashop-automation-qa.mjs
+      - run: node tests/prestashop-alert-worker-qa.mjs
+      - run: node tests/stock-backup-qa.mjs
+      - run: node tests/qa.mjs
+      - run: node tests/dashboard-report-qa.mjs
+      - run: node tests/annual-package-consistency-qa.mjs
+      - run: node tests/quick-price-validation-qa.mjs
+      - run: node tests/form-numbers-qa.mjs
+      - run: node tests/write-safety-qa.mjs
+      - run: node tests/write-version-qa.mjs
+      - run: node tests/document-removal-protocol-qa.mjs
+      - run: node tests/document-removal-worker-qa.mjs
+      - run: node tests/business-write-qa.mjs
+      - run: node tests/draft-income-qa.mjs
+      - run: node tests/connection-maintenance-qa.mjs
+      - run: node tests/credential-renewal-qa.mjs
+      - run: node tests/backup-retention-qa.mjs
+      - run: node tests/office-lazy-qa.mjs
+      - run: node tests/storage-planning-qa.mjs
+      - run: node tests/closed-closing-qa.mjs
+      - run: node tests/closing-workflow-qa.mjs
+      - run: node tests/closing-readings-qa.mjs
+      - run: node tests/source-closing-qa.mjs
+      - run: node tests/historical-acceptance-qa.mjs
+      - run: node tests/income-breakdown-qa.mjs
+      - run: node tests/payment-information-qa.mjs
+      - run: node tests/tax-expense-qa.mjs
+      - run: node tests/expense-reconciliation-qa.mjs
+      - run: node tests/treasury-source-qa.mjs
+      - run: node tests/partial-balances-qa.mjs
+      - run: node tests/rectifying-refunds-qa.mjs
+      - run: node tests/team-admin-qa.mjs
+      - run: node tests/invoice-issuer-qa.mjs
+      - run: node tests/gestor-source-qa.mjs
+      - run: node tests/functional-regression.mjs
+      - run: node --test tests/csv-cell-qa.mjs tests/agent-delivery-qa.mjs
+      - run: node tests/supplier-credit-qa.mjs
+      - run: node tests/audit-register-qa.mjs
+      - run: node tests/audit-loading-qa.mjs
+      - run: node tests/log-cleanup-qa.mjs
+      - run: node tests/startup-timing-qa.mjs
+      - run: node tests/expense-totals-qa.mjs
+      - run: node tests/reference-options-qa.mjs
+      - run: node tests/template-copy-qa.mjs
+      - run: node tests/template-render-qa.mjs
+      - run: node tests/loaded-version-qa.mjs
+      - run: node tests/cross-view-integrity-qa.mjs
+      - run: node tests/code-integrity.mjs
+      - run: node tools/check-deployment-manifest.mjs
+      - run: node tests/published-module-graph-qa.mjs
+      - run: node tests/production-contract-qa.mjs
+      - run: node tests/permissions-qa.mjs
+      - run: node tests/roles-and-help-qa.mjs
+      - run: node tests/operational-admin-qa.mjs
+      - run: node tests/route-smoke.mjs
+      - run: node tests/action-inventory-qa.mjs
+      - run: node tests/api-integrity-qa.mjs
+      - run: node tests/module-navigation-qa.mjs
+      - run: node tests/backup-bootstrap-qa.mjs
+      - run: node tests/onedrive-document-access-qa.mjs
+      - run: node tests/onedrive-retired-documents-qa.mjs
+      - run: node tests/document-retirement-qa.mjs
+      - run: node tests/backup-part-retirement-qa.mjs
+      - run: node tests/cloud-backup-retention-qa.mjs
+      - run: node tests/backup-source-links-qa.mjs
+      - run: node tests/backup-rate-limit-qa.mjs
+      - run: node tests/direct-backup-transfer-qa.mjs
+      - run: node tests/backup-manual-sync-qa.mjs
+      - run: node tests/filters-qa.mjs
+      - run: node tests/fiscal-forecast-qa.mjs
+      - run: node tests/document-filter-size-qa.mjs
+      - run: node tests/document-archive-qa.mjs
+      - run: node tests/archive-documents-qa.mjs
+      - run: node tests/expense-archive-qa.mjs
+      - run: node tests/excel-invariants.mjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tests/backup-transport-qa.mjs
+      - run: node tests/cloud-backup-reader-qa.mjs
+      - run: node tests/partitioned-handler-qa.mjs
+      - run: node tests/partitioned-backup-qa.mjs
+      - run: node tests/tasks-recovery-qa.mjs
+      - run: node tests/chat-recovery-qa.mjs
+      - run: node tests/recovery-core-qa.mjs
+      - run: node tests/recovery-capacity-qa.mjs
+      - run: node tests/native-backup-zip-qa.mjs
+      - run: node tests/recovery-handler-qa.mjs
+      - run: npx playwright install chromium
+      - run: node tools/audit-startup-outage.mjs
+      - run: node tests/workbook-preview-qa.mjs
+      - run: node tests/excel-qa.mjs
+      - run: node tests/monthly-workbook-qa.mjs
+      - run: node tests/expense-colors-qa.mjs
+      - run: node tests/source-workbook-qa.mjs
+      - run: node tests/legacy-retention-qa.mjs
+      - run: node tests/gestor-workbook-qa.mjs
+      - run: node tests/gestor-print-qa.mjs
+      - run: node tests/quarter-fixture-qa.mjs
+      - run: node tests/annual-stress-qa.mjs
+      - name: Start static server
+        run: python3 -m http.server 4173 >/tmp/totus-http.log 2>&1 &
+      - run: node tests/home-commercial-calendar-qa.mjs
+      - run: node tests/home-commercial-calendar-browser-qa.mjs
+      - run: node tests/home-widgets-core-qa.mjs
+      - run: node tests/home-widgets-integration-browser-qa.mjs
+      - run: node tests/home-widgets-actions-browser-qa.mjs
+      - run: node tests/home-navigation-draft-browser-qa.mjs
+      - run: node tests/directory-logo-rail-browser-qa.mjs
+      - run: node tests/office-lazy-browser-qa.mjs
+      - run: node tests/office-lazy-flows-browser-qa.mjs
+      - run: node tests/office-lazy-resilience-browser-qa.mjs
+      - run: node tests/storage-lazy-browser-qa.mjs
+      - run: node tests/audit-register-browser-qa.mjs
+      - run: node tests/audit-lazy-browser-qa.mjs
+      - run: node tests/log-cleanup-browser-qa.mjs
+      - run: node tests/expense-credit-browser-qa.mjs
+      - run: node tests/expense-rounding-browser-qa.mjs
+      - run: node tests/template-copy-browser-qa.mjs
+      - run: node tests/write-lock-browser-qa.mjs
+      - run: node tests/stale-form-browser-qa.mjs
+      - run: node tests/module-navigation-browser-qa.mjs
+      - run: node tests/ambiguous-write-browser-qa.mjs
+      - run: node tests/business-write-browser-qa.mjs
+      - run: node tests/document-upload-browser-qa.mjs
+      - run: node tests/historical-payment-browser-qa.mjs
+      - run: node tests/user-permissions-browser-qa.mjs
+      - run: node tests/operational-admin-browser-qa.mjs
+      - run: node tests/stock-async-browser-qa.mjs
+      - run: node tests/stock-rules-browser-qa.mjs
+      - run: node tests/prestashop-automations-browser-qa.mjs
+      - run: node tests/productos-ui-browser-qa.mjs
+      - run: node tests/shared-table-controls-browser-qa.mjs
+      - run: python3 tests/productos-release-cache-qa.py
+      - run: node tests/productos-photo-preview-browser-qa.mjs
+      - run: node tests/productos-gallery-fit-browser-qa.mjs
+      - run: node tests/productos-table-browser-qa.mjs
+      - run: node --test tests/catalog-offer-batch-qa.mjs
+      - run: node tests/catalog-offer-batch-browser-qa.mjs
+      - run: node tests/pricing-connected-browser-qa.mjs
+      - run: node tests/catalog-price-batch-qa.mjs
+      - run: node tests/catalog-price-batch-browser-qa.mjs
+      - run: node tests/productos-table-layout-browser-qa.mjs
+      - run: node tests/table-view-profiles-browser-qa.mjs
+      - run: node tests/productos-direct-save-browser-qa.mjs
+      - run: node tests/productos-movements-browser-qa.mjs
+      - run: node tests/release-notice-browser-qa.mjs
+      - run: node tests/catalog-quality-qa.mjs
+      - run: node tests/catalogue-workspaces-browser-qa.mjs
+      - run: node tests/catalogue-workspaces-resilience-browser-qa.mjs
+      - run: node tests/productos-masters-browser-qa.mjs
+      - run: node tests/productos-copy-upload-browser-qa.mjs
+      - run: node tests/prestashop-orders-table-browser-qa.mjs
+      - run: node --test tests/productos-backoffice-qa.mjs
+      - run: node tests/productos-usability-browser-qa.mjs
+      - run: node tests/productos-copy-circuit-browser-qa.mjs
+      - run: node tests/productos-copy-complete-browser-qa.mjs
+      - run: node tests/productos-connection-refresh-browser-qa.mjs
+      - run: node tests/productos-shared-selection-browser-qa.mjs
+      - run: node tests/productos-stitch-browser-qa.mjs
+      - run: node tests/productos-existing-actions-browser-qa.mjs
+      - run: node tests/productos-relations-browser-qa.mjs
+      - run: node tests/productos-image-copy-browser-qa.mjs
+      - run: node tests/pricing-directory-browser-qa.mjs
+      - run: node tests/deep-editing-browser-qa.mjs
+      - run: node tests/template-editor-browser-qa.mjs
+      - run: node tests/configuration-journeys-browser-qa.mjs
+      - run: node tests/published-browser-qa.mjs
+      - run: node tests/form-boundaries-browser-qa.mjs
+      - run: node tests/session-startup-browser-qa.mjs
+      - run: node tests/access-recovery-browser-qa.mjs
+      - run: node tests/startup-timing-browser-qa.mjs
+      - run: node tests/startup-scoped-browser-qa.mjs
+      - run: node tests/bootstrap-preload-browser-qa.mjs
+      - run: node tests/header-tools-browser-qa.mjs
+      - run: node tests/pricing-variants-browser-qa.mjs
+      - run: node tests/pricing-integral-browser-qa.mjs
+      - run: node tests/pricing-taxonomy-layout-qa.mjs
+      - run: node tests/tasks-browser-qa.mjs
+      - run: node tests/team-chat-browser-qa.mjs
+      - run: node tests/chat-reference-layout-qa.mjs
+      - run: node tests/chat-navigation-browser-qa.mjs
+      - run: node tests/chat-workspace-browser-qa.mjs
+      - run: node tests/chat-usability-browser-qa.mjs
+      - run: node tests/chat-integral-browser-qa.mjs
+      - run: node tests/chat-mobile-reading-browser-qa.mjs
+      - run: node tests/chat-space-browser-qa.mjs
+      - run: node tests/personal-interface-browser-qa.mjs
+      - run: node tests/interface-styles-browser-qa.mjs
+      - run: node tests/appearance-browser-qa.mjs
+      - run: node tests/appearance-panels-browser-qa.mjs
+      - run: node tests/responsive-controls-browser-qa.mjs
+      - run: node tests/appearance-tools-browser-qa.mjs
+      - run: node tests/appearance-element-colors-browser-qa.mjs
+      - run: node tests/account-document-page-qa.mjs
+      - run: node tests/account-workspace-browser-qa.mjs
+      - run: node tests/stitch-design-browser-qa.mjs
+      - run: node tests/appearance-pending-browser-qa.mjs
+      - run: node tests/personal-layout-sweep-browser-qa.mjs
+      - run: node tests/chat-buzz-browser-qa.mjs
+      - run: node tests/chat-alerts-browser-qa.mjs
+      - run: node tests/stock-browser-qa.mjs
+      - run: node tests/full-flow-qa.mjs
+      - run: node tests/partitioned-browser-qa.mjs
+      - run: node tests/production-polish-browser-qa.mjs
+      - run: node tests/backup-schedule-layout-qa.mjs
+      - run: node tests/dashboard-report-browser-qa.mjs
+      - run: node tests/information-layout-browser-qa.mjs
+      - run: node tests/chat-auto-read-browser-qa.mjs
+      - run: node tests/annual-package-browser-qa.mjs
+      - run: node tests/quick-price-validation-browser-qa.mjs
+      - run: node tests/expense-colors-browser-qa.mjs
+      - run: node tests/expense-payment-color-browser-qa.mjs
+      - run: node tests/closing-workflow-browser-qa.mjs
+      - run: node tests/closing-integral-browser-qa.mjs
+      - run: node tests/tax-expense-browser-qa.mjs
+      - run: node tests/expense-layout-qa.mjs
+      - run: node tests/expense-integral-browser-qa.mjs
+      - run: node tests/onedrive-connection-qa.mjs
+      - run: node tests/storage-live-qa.mjs
+      - run: node tests/storage-organization-qa.mjs
+      - run: node tests/deletion-flows-qa.mjs
+      - run: node tests/browser-qa.mjs
+      - run: node tests/source-reconciliation-qa.mjs
+      - run: node tests/store-reconciliation-qa.mjs
+      - run: node tests/layout-audit.mjs
+      - run: node tests/visual-geometry-qa.mjs
+      - run: node tests/user-screenshot-qa.mjs
+      - run: node tests/modal-geometry-qa.mjs
+      - run: node tests/field-sweep-qa.mjs
+      - run: node tests/live-refresh-qa.mjs
+      - run: node tests/report-period-qa.mjs
+      - run: node tests/second-review-qa.mjs
+      - run: node tests/rectifying-browser-qa.mjs
+      - run: node tests/pdf-preview-qa.mjs
+      - run: node tests/invoice-logo-qa.mjs
+      - run: node tests/backup-qa.mjs
+      - run: node tests/recovery-browser-qa.mjs
+      - run: node tests/form-drafts-qa.mjs
+      - run: node tests/attachment-integrity-qa.mjs
+      - run: node tests/admin-submenus-qa.mjs
+      - run: node tests/billing-submenus-qa.mjs
+      - run: node tests/fiscal-submenus-qa.mjs
+      - run: node tests/store-drawers-qa.mjs
+      - run: node tests/mobile-navigation-qa.mjs
+      - run: node tests/shell-geometry-qa.mjs
+      - run: node tests/subtab-walk-qa.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: totus-excel-qa
+          path: |
+            artifacts/*.xlsx
+            artifacts/gestor_source_qa.pdf
+            artifacts/gestor_source_qa.png
+            artifacts/review_*.png
+            artifacts/ui_*.png
+            artifacts/layout_*.png
+            artifacts/user_*.png
+            artifacts/layout-audit.json
+            artifacts/pricing-integral.json
+            artifacts/closing-integral.json
+            artifacts/appearance-tools/
+            artifacts/account-workspace/
+            artifacts/closing_*.png
+            artifacts/subtab-walk.json
+            artifacts/user_screenshot_checks.json
+            artifacts/field-sweep.json
+          retention-days: 3
+
+  stock-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify isolated stock database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/stock-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261023170949_stock_receipts_with_complete_backups.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261023171258_stock_receipt_author_index.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261023175147_bounded_backup_rehearsal_timeout.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261023223642_require_explicit_stock_reading_confirmation.sql
+          # The isolated fixture does not install the complete recovery service; compare
+          # all receipt columns and constraints (the inputs to production's schema hash).
+          psql -h localhost -U postgres -At -v ON_ERROR_STOP=1 -c "SELECT md5((SELECT coalesce(string_agg(attname||':'||pg_catalog.format_type(atttypid,atttypmod)||':'||attnotnull,'|' ORDER BY attnum),'') FROM pg_catalog.pg_attribute WHERE attrelid='public.ops_stock_receipts'::regclass AND attnum>0 AND NOT attisdropped)||'/'||(SELECT coalesce(string_agg(conname||':'||pg_catalog.pg_get_constraintdef(oid),'|' ORDER BY conname),'') FROM pg_catalog.pg_constraint WHERE conrelid='public.ops_stock_receipts'::regclass))" > /tmp/stock_recovery_hash_before
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261028130000_stock_reviewed_with_justification.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261028164000_stock_manual_pairing_receipt_delete.sql
+          psql -h localhost -U postgres -At -v ON_ERROR_STOP=1 -c "SELECT md5((SELECT coalesce(string_agg(attname||':'||pg_catalog.format_type(atttypid,atttypmod)||':'||attnotnull,'|' ORDER BY attnum),'') FROM pg_catalog.pg_attribute WHERE attrelid='public.ops_stock_receipts'::regclass AND attnum>0 AND NOT attisdropped)||'/'||(SELECT coalesce(string_agg(conname||':'||pg_catalog.pg_get_constraintdef(oid),'|' ORDER BY conname),'') FROM pg_catalog.pg_constraint WHERE conrelid='public.ops_stock_receipts'::regclass))" > /tmp/stock_recovery_hash_after
+          cmp /tmp/stock_recovery_hash_before /tmp/stock_recovery_hash_after
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/stock-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/stock-db-backup-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/expense-report-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/expense-payment-color-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/common-expense-db-qa.sql
+
+      - name: Verify isolated Pricing database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          createdb -h localhost -U postgres pricing_qa
+          psql -h localhost -U postgres -d pricing_qa -v ON_ERROR_STOP=1 -f tests/pricing-db-fixture.sql
+          psql -h localhost -U postgres -d pricing_qa -v ON_ERROR_STOP=1 -f supabase/migrations/20261024050000_atomic_pricing_product_drafts.sql
+          psql -h localhost -U postgres -d pricing_qa -v ON_ERROR_STOP=1 -f tests/pricing-db-qa.sql
+          psql -h localhost -U postgres -d pricing_qa -v ON_ERROR_STOP=1 -f supabase/review_patches/019_pricing_provider_retries.sql
+          psql -h localhost -U postgres -d pricing_qa -v ON_ERROR_STOP=1 -f tests/pricing-provider-retries-db-qa.sql
+
+  closing-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify isolated closing database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -c 'CREATE ROLE anon; CREATE ROLE authenticated;'
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/closing-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261019120841_preserve_closing_income_selection_on_reconciliation.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/020_closing_drafts_and_drawer_checks.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/closing-db-qa.sql
+      - name: Verify Log cleanup in a disposable database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          createdb -h localhost -U postgres log_cleanup_qa
+          psql -h localhost -U postgres -d log_cleanup_qa -v ON_ERROR_STOP=1 -f tests/log-cleanup-db-fixture.sql
+          psql -h localhost -U postgres -d log_cleanup_qa -v ON_ERROR_STOP=1 -f supabase/review_patches/028_log_cleanup.sql
+          psql -h localhost -U postgres -d log_cleanup_qa -v ON_ERROR_STOP=1 -f tests/log-cleanup-db-qa.sql
+
+  chat-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify isolated chat database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/chat.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/tasks.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/operational-permissions-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/022_chat_channel_order.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-advanced-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/023_chat_channel_store.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-store-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/024_chat_alert_preferences.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-layout-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/029_chat_personalization.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/059_chat_message_frame.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-personalization-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/appearance-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/030_visual_configuration.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/appearance-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/031_personal_interface.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/personal-interface-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/075_table_view_profiles.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/075_table_view_profiles.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/table-view-profiles-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/067_personal_interface_styles.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/067_personal_interface_styles.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/interface-styles-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261115110948_shared_interface_style_library.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261115110948_shared_interface_style_library.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/shared-interface-styles-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/037_navigation_preferences.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/navigation-preferences-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/061_personal_navigation_layout.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/navigation-layout-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/tasks-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/tasks-advanced-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/041_task_removal.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/task-removal-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/task-purge-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/055_task_permanent_removal.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/task-purge-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/backup-start-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/025_backup_start_atomic.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/backup-start-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/backup-staging-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/backup-source-inventory-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/033_agent_own_operations.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/agent-contract-db-qa.sql
+
+  chat-recovery-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify complete chat recovery in disposable database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/stock-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261023170949_stock_receipts_with_complete_backups.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261023175147_bounded_backup_rehearsal_timeout.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-recovery-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/chat.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/chat-recovery.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/chat-recovery-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/tasks.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/tasks-recovery.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/tasks-recovery-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/recurring-expense-recovery-db-qa.sql
+
+  assistant-connection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify own Auth connection and expense attachments
+        run: node --test tests/assistant-own-auth.mjs tests/assistant-attachments.mjs tests/assistant-expense-view.mjs tests/assistant-chat.mjs tests/codex-own-auth.mjs tests/codex-chat.mjs tests/assistant-operations.mjs
+
+  personal-account-database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify personal profiles in disposable database
+        env:
+          PGPASSWORD: test-only
+        run: |
+          psql -h localhost -U postgres -c 'CREATE ROLE anon; CREATE ROLE authenticated;'
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/account-workspace-db-fixture.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/034_personal_account.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/038_personal_workspace.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/account-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/account-workspace-db-qa.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f supabase/review_patches/078_account_profile_notebook.sql
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f tests/account-profile-db-qa.sql
+
+  cloudflare-agent:
+    uses: ./.github/workflows/cloudflare-agent.yml
+    permissions:
+      contents: read
+
+  api-manager:
+    uses: ./.github/workflows/api-manager.yml
+    permissions:
+      contents: read

@@ -3,9 +3,9 @@
  * The native receipt supplies attributed stock movements, never a guessed
  * difference of global quantities. No write is performed during recovery.
  */
-import {createNativeSaleAdapter} from './native-adapter.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {paymentSummary} from '../model.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {paymentReference} from '../payment-reference.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import {createNativeSaleAdapter} from './native-adapter.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {paymentSummary} from '../model.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {paymentReference} from '../payment-reference.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value);
 export function createNativeCapabilityAdapter({scope,transport,verifyPrepared}){

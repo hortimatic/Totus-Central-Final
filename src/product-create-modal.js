@@ -1,9 +1,9 @@
-import {esc} from './utils.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {WEBSITE_CHOICES} from './website-registry.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {normalizeProductImage} from './productos-image-editor.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=5f847cdbe2961490618072c68ea8e67a0ae90c32';
+import {esc} from './utils.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {WEBSITE_CHOICES} from './website-registry.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {normalizeProductImage} from './productos-image-editor.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=79dc77a911672cd0506277031ec7287b83d4177d';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -1474,9 +1474,6 @@ function mountOdooCard(container, options = {}) {
         const selectedDir = state.syncDirection || dialog.querySelector('[data-odoo-field="syncDirection"]')?.value || '';
         state.syncDirection = selectedDir;
         if (!selectedDir) {
-          state.status = 'Elige primero una dirección de sincronización.';
-          state.statusKind = 'error';
-          render();
           dialog.querySelector('[data-odoo-field="syncDirection"]')?.focus();
           return;
         }
@@ -1534,13 +1531,8 @@ function mountOdooCard(container, options = {}) {
       if (action === 'add-image-url') {
         const u = stripPrestashopWatermark(state.imageUrlDraft);
         if (u) {
-          if (state.images.some(img => img.url === u || img.sourceUrl === u)) {
-            state.status = 'Esa imagen ya está en la galería.';
-            state.statusKind = '';
-          } else {
-            state.images.push({ url: u, name: 'imagen.png', legend: state.name.slice(0, 128), isCover: state.images.length === 0 });
-            state.imageUrlDraft = '';
-          }
+          state.images.push({ url: u, name: 'imagen.png', legend: state.name.slice(0, 128), isCover: state.images.length === 0 });
+          state.imageUrlDraft = '';
         }
         render();
         return;
@@ -2357,16 +2349,10 @@ function mountOdooCard(container, options = {}) {
       for (const file of t.files) {
         try {
           const processed = await normalizeProductImage(file, { removeBackground: state.removeBackground });
-          const dataUrl = `data:image/png;base64,${processed.base64}`;
-          if (state.images.some(img => img.url === dataUrl || (img.base64 && img.base64 === processed.base64))) {
-            state.status = 'Esa imagen ya estaba en la galería.';
-            state.statusKind = '';
-            continue;
-          }
           const isCover = t.dataset.odooUpload === 'cover' || state.images.length === 0;
           if (isCover) state.images.forEach(img => { img.isCover = false; });
           state.images.unshift({
-            url: dataUrl,
+            url: `data:image/png;base64,${processed.base64}`,
             base64: processed.base64,
             name: processed.name,
             legend: state.name.slice(0, 128),

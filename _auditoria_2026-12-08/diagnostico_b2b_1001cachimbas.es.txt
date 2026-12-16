@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "step": "login_get",
+      "status": 200,
+      "path": "/inicio-sesion"
+    },
+    {
+      "step": "login_post",
+      "status": 200,
+      "path": "/inicio-sesion"
+    }
+  ],
+  "form": {
+    "path": "/inicio-sesion",
+    "fields": [
+      "email",
+      "passwd",
+      "back",
+      "SubmitLogin"
+    ],
+    "userField": true,
+    "passField": true
+  },
+  "errorText": "Error 1",
+  "cookieNames": [
+    "PrestaShop-d28f7ae440a0f4b4dd9daef41520b6c1",
+    "lsc_private"
+  ],
+  "err": null
+}

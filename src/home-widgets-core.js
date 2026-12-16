@@ -10,37 +10,37 @@ export function homeCanvasSettings(input={}){
 
 
 const definitions = [
-  ['cash.openings','Cajas','Dinero para abrir mañana',12,3,4,12],
+  ['cash.openings','Cajas','Dinero para abrir mañana',12,3,8,12],
   ['home.income','Inicio','Ingresos del periodo',3,2,2,6],
   ['home.expenses','Inicio','Gastos contables',3,2,2,6],
   ['home.result','Inicio','Ingresos menos gastos',3,2,2,6],
   ['home.internal','Inicio','Gastos internos',3,2,2,6],
   ['home.gain','Inicio','Ganancias de las ventas',3,2,2,6],
-  ['home.activity','Inicio','Actividad de tus tiendas',12,5,4,12],
-  ['home.alerts','Inicio','Pendientes y avisos',6,4,3,12],
-  ['home.shortcuts','Inicio','Acciones rápidas',6,2,3,12],
+  ['home.activity','Inicio','Actividad de tus tiendas',12,5,6,12],
+  ['home.alerts','Inicio','Pendientes y avisos',6,4,4,12],
+  ['home.shortcuts','Inicio','Acciones rápidas',6,2,4,12],
   ['cash.store','Cajas','Estado de tienda y cierres',6,4,4,12],
-  ['cash.history','Cajas','Cierres recientes',6,3,3,12],
-  ['cash.withdrawals','Cajas','Retiradas y efectivo',6,3,3,12],
-  ['prestashop.summary','TotusTPV','Resumen TotusTPV',6,8,4,12],
-  ['prestashop.orders','TotusTPV','Ventas TotusTPV',12,6,4,12],
+  ['cash.history','Cajas','Cierres recientes',6,3,4,12],
+  ['cash.withdrawals','Cajas','Retiradas y efectivo',6,3,4,12],
+  ['prestashop.summary','TotusTPV','Resumen TotusTPV',6,8,5,12],
+  ['prestashop.orders','TotusTPV','Ventas TotusTPV',12,6,8,12],
   ['prestashop.top','TotusTPV','Más vendidos',6,6,4,12],
   ['prestashop.quality','Productos','Calidad de catálogo',6,6,4,12],
-  ['expenses.quarter','Gastos','Gastos del trimestre',6,4,3,12],
-  ['expenses.pending','Gastos','Pendientes de revisión',6,3,3,12],
+  ['expenses.quarter','Gastos','Gastos del trimestre',6,4,4,12],
+  ['expenses.pending','Gastos','Pendientes de revisión',6,3,4,12],
   ['billing.pending','Facturación','Facturas y cobros',6,4,4,12],
-  ['pricing.quick','Productos','Consulta rápida de precio',6,5,4,12],
-  ['documents.latest','Documentos','Documentos recientes',6,4,3,12],
-  ['fiscal.forecast','Fiscalidad','Previsión fiscal',6,5,4,12],
-  ['reports.shortcut','Informes','Informes y gestoría',6,3,3,12],
+  ['pricing.quick','Productos','Consulta rápida de precio',6,5,6,12],
+  ['documents.latest','Documentos','Documentos recientes',6,4,4,12],
+  ['fiscal.forecast','Fiscalidad','Previsión fiscal',6,5,5,12],
+  ['reports.shortcut','Informes','Informes y gestoría',6,3,4,12],
   ['tasks.today','Tareas','Tareas de hoy',6,4,4,12],
-  ['system.status','Administración','Estado del sistema',6,4,3,12],
-  ['receptions.pending','Recepciones','Recepciones por cotejar',6,4,3,12],
-  ['products.pending','Productos','Revisiones de productos',6,4,3,12],
-  ['chat.alerts','Chat','Avisos del equipo',6,4,3,12]
+  ['system.status','Administración','Estado del sistema',6,4,4,12],
+  ['receptions.pending','Recepciones','Recepciones por cotejar',6,4,4,12],
+  ['products.pending','Productos','Revisiones de productos',6,4,4,12],
+  ['chat.alerts','Chat','Avisos del equipo',6,4,4,12]
 ];
 export const HOME_WIDGET_CATALOG = Object.freeze(Object.fromEntries(definitions.map(([type,category,title,width,height,minWidth,maxWidth])=>[
-  type,Object.freeze({type,category,title,width,height,minWidth:minWidth||2,maxWidth:maxWidth||12,minHeight:2,maxHeight:12})
+  type,Object.freeze({type,category,title,width,height,minWidth:1,maxWidth:12,minHeight:2,maxHeight:12})
 ])));
 const isObj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const bounded = (x,min,max,def) => Number.isFinite(Number(x)) ? Math.max(min,Math.min(max,Math.round(Number(x)))) : def;
@@ -50,18 +50,13 @@ const safeScope = x => {
   return {store:typeof obj.store==='string'?obj.store.slice(0,100):'all'};
 };
 export const HOME_ORDER_COLUMNS=Object.freeze(['order','reference','products','customer','total','payment','status','date','employee','margin']);
-export const HOME_WIDGET_MASCOTS=Object.freeze(['auto','none','totusnumerus','flujito','pixelin','systotus','webin','totusprime']);
-export const HOME_WIDGET_MOTIONS=Object.freeze(['none','float','bounce','wiggle','pulse']);
 const safeFilters = x => {
   if(!isObj(x))return {};
   const out={};
-  for(const key of ['from','to','status','query','payment','origin','sort','period','inheritPeriod','page','pageSize','columns','columnWidths','chartMode','chartMetric','tableDensity','productView','topLimit','showMetrics','showTop','heightMode','desktopHeightPx','tabletHeightPx','mobileHeightPx','accentColor','surfaceColor','mascot','mascotMotion']){
+  for(const key of ['from','to','status','query','payment','origin','sort','period','inheritPeriod','page','pageSize','columns','columnWidths','chartMode','chartMetric','tableDensity','productView','topLimit','showMetrics','showTop','heightMode','desktopHeightPx','tabletHeightPx','mobileHeightPx']){
     if(!Object.hasOwn(x,key))continue;
     if(key==='columnWidths'&&isObj(x[key])){const widths={};for(const [k,v]of Object.entries(x[key]))if(typeof k==='string'&&k.length<=40&&Number.isFinite(Number(v)))widths[k]=bounded(v,65,600,120);out.columnWidths=widths;}
     else if(['desktopHeightPx','tabletHeightPx','mobileHeightPx'].includes(key)){if(Number.isInteger(x[key])&&x[key]>=100&&x[key]<=2000)out[key]=x[key];}
-    else if(key==='accentColor'||key==='surfaceColor'){if(typeof x[key]==='string'&&/^#[0-9a-f]{6}$/i.test(x[key]))out[key]=x[key].toLowerCase();else if(x[key]==='')out[key]='';}
-    else if(key==='mascot')out.mascot=HOME_WIDGET_MASCOTS.includes(x[key])?x[key]:'auto';
-    else if(key==='mascotMotion')out.mascotMotion=HOME_WIDGET_MOTIONS.includes(x[key])?x[key]:'none';
     else if(key==='heightMode')out.heightMode=x[key]==='manual'?'manual':'auto';
     else if(key==='chartMode')out.chartMode=['hours','days','off'].includes(x[key])?x[key]:'hours';
     else if(key==='chartMetric')out.chartMetric=['orders','sales'].includes(x[key])?x[key]:'orders';
