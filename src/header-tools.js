@@ -1,6 +1,6 @@
-import {createOnlineOrderBell} from './header-online-orders.js?v=350cbb8c1b08b5afa0cd1f6de446dc7a14e3651c';
-import {createSyncHealth} from './sync-health.js?v=350cbb8c1b08b5afa0cd1f6de446dc7a14e3651c';
-import {esc} from './utils.js?v=350cbb8c1b08b5afa0cd1f6de446dc7a14e3651c';
+import {createOnlineOrderBell} from './header-online-orders.js?v=cb516a1f0fed475725bf2b867a0079197ce3b690';
+import {createSyncHealth} from './sync-health.js?v=cb516a1f0fed475725bf2b867a0079197ce3b690';
+import {esc} from './utils.js?v=cb516a1f0fed475725bf2b867a0079197ce3b690';
 
 export function calendarDays(year,month){
  const first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7;
@@ -9,8 +9,8 @@ export function calendarDays(year,month){
 }
 
 /** Read-only header controls. Existing navigation handles drafts and permissions. */
-export function createHeaderTools({rpc,actor,can=()=>true,onNavigate,onOpenOrder=async()=>{},now=()=>new Date()}){
- const onlineOrders=createOnlineOrderBell({rpc,actor,can,onNavigate,onOpenOrder});
+export function createHeaderTools({rpc,actor,can=()=>true,isHome,onNavigate,onOpenOrder=async()=>{},now=()=>new Date()}){
+ const onlineOrders=createOnlineOrderBell({rpc,actor,can,isHome,onNavigate,onOpenOrder});
  const syncHealth=createSyncHealth({rpc,actor,can});
  let host=null,clockTimer=null,taskTimer=null,owner='',generation=0,running=false,chat=0,tasks=null,todayRows=[];
  let month=now().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}).slice(0,7),taskError='';
