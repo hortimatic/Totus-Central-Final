@@ -1,4 +1,4 @@
-import { esc } from './utils.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import { esc } from './utils.js?v=234a38ba9f4ef1a82f4a2794176dce0672cbafe9';
 
 const LOGO_MAP = {
   hortimatic: 'assets/branding/hortimatic.png',
