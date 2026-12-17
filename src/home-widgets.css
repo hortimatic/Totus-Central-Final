@@ -2085,3 +2085,10 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
  color:var(--accent,#2367d1);
  border-color:var(--accent,#2367d1);
 }
+
+/* #94 Punto 4: El cielo de hoy solo en Inicio, sin localStorage */
+.home-sky-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.home-sky-search{display:flex;gap:8px;margin:8px 0}
+.home-sky-search input{flex:1;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px}
+.home-sky-results{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.home-sky-status.ok{background:#e9f8ef;color:var(--ok,#15803d)}
