@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=36a60d680a8d72f9ae9c56d3017874c33fc24af4';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=36a60d680a8d72f9ae9c56d3017874c33fc24af4';
-import { createStockManagePanel } from './stock-manage-panel.js?v=36a60d680a8d72f9ae9c56d3017874c33fc24af4';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=36a60d680a8d72f9ae9c56d3017874c33fc24af4';
-import {tablePagination} from './table-pagination.js?v=36a60d680a8d72f9ae9c56d3017874c33fc24af4';
-import { moneyCents } from './utils.js?v=36a60d680a8d72f9ae9c56d3017874c33fc24af4';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18';
+import { createStockManagePanel } from './stock-manage-panel.js?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18';
+import {tablePagination} from './table-pagination.js?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18';
+import { moneyCents } from './utils.js?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1899,18 +1899,19 @@ export function createStockWorkspace({
         variantItems = [];
         gunMatches = [];
         infoProduct = null;
+        const ensureCategories = () => (categories.length || !selectedStoreId) ? Promise.resolve() : loadCategories();
         if (tab === 'cotejo') {
           render();
           if (onOpenCotejo) await onOpenCotejo();
         } else if (tab === 'inventory') {
           const s = storeObj();
           if (s) inventory.open({ storeId: s.id, storeName: s.name, connectionId: s.connectionId, shopId: s.shopId });
-          await reloadCatalogue();
+          await Promise.all([ensureCategories(), reloadCatalogue()]);
         } else if (tab === 'manage') {
           manage.reset(storeObj());
-          await reloadCatalogue();
+          await Promise.all([ensureCategories(), reloadCatalogue()]);
         } else if (tab === 'transfer') {
-          await reloadCatalogue();
+          await Promise.all([ensureCategories(), reloadCatalogue()]);
         } else {
           if (storePicked && selectedStoreId) {
             await Promise.all([intake.load(), reloadCatalogue()]);
