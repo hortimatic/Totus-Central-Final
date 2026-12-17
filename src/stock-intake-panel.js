@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
+import { moneyCents } from './utils.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -43,19 +43,25 @@ export function createStockIntakePanel({
   canReadCost = () => false,
   saveProduct = null,
   resolveImage = null,
+  findProduct = null,
   getStores = () => []
 }) {
-  let rows = [], reason = '', receipts = [], active = null, epoch = 0, historyOpen = false, confirmStoreId = '';
+  let rows = [], reason = '', receipts = [], active = null, epoch = 0, historyOpen = false, confirmStoreId = '', recoveredFromId = '', recoveringId = '';
   const selectedReceiptIds = new Set();
   const hasProductId = p => typeof p.productId === 'string' && /^[a-f0-9-]{36}$/i.test(p.productId);
   const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
-  const hasDraft = () => rows.length > 0 || reason.trim() !== '';
+  const hasDraft = () => rows.length > 0 || reason.trim() !== '' || recoveredFromId !== '';
   const pending = () => receipts.some(row => ['pending', 'processing'].includes(row.status));
+  const hasPriorVerification = row => Boolean(row?.verifiedAt) || (Array.isArray(row?.lines) && row.lines.some(l => l.status === 'verified'));
+  const isAlreadyRecovered = row => Boolean(row?.recoveredById) || receipts.some(r => r.recoveredFromId === row?.id);
+  const canRecoverCancelled = row => row?.status === 'cancelled' && !hasPriorVerification(row) && !isAlreadyRecovered(row) && canEdit();
 
   function reset() {
     epoch++;
     rows = [];
     reason = '';
+    recoveredFromId = '';
+    recoveringId = '';
     receipts = [];
     active = null;
     confirmStoreId = '';
@@ -175,6 +181,8 @@ export function createStockIntakePanel({
           ${['pending', 'processing'].includes(active.status) ? `<button type="button" class="btn primary" data-stock-run="${esc(active.id)}" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? 'Registrando en tienda…' : active.status === 'pending' ? 'Confirmar y registrar mercancía' : 'Recuperar y continuar entrada'}</button>` : ''}
           ${active.status === 'processing' && lines.some(l => l.status === 'uncertain') ? `<button type="button" class="btn secondary" data-stock-retry-uncertain="${esc(active.id)}" ${busy ? 'disabled aria-busy="true"' : ''}>${busy ? 'Reintentando líneas…' : 'Reintentar líneas pendientes'}</button>` : ''}
           ${active.status === 'pending' ? `<button type="button" class="btn secondary" data-stock-cancel="${esc(active.id)}" ${busy ? 'disabled' : ''}>Cancelar entrada sin registrar</button>` : ''}
+          ${canRecoverCancelled(active) ? `<button type="button" class="btn primary" data-stock-recover-cancelled="${esc(active.id)}" ${busy ? 'disabled' : ''}>Recuperar en borrador</button>` : ''}
+          ${active.status === 'cancelled' && isAlreadyRecovered(active) ? '<span class="tpv-stock-status is-muted">Ya recuperada en otro albarán</span>' : ''}
           <button type="button" class="btn secondary" data-stock-download="${esc(active.id)}">Descargar albarán (CSV)</button>
           <button type="button" class="btn secondary" data-stock-print="${esc(active.id)}">Imprimir albarán</button>
           <button type="button" class="btn secondary" data-stock-close-receipt>Cerrar</button>
@@ -202,7 +210,7 @@ export function createStockIntakePanel({
         </div>
         ${receipts.length ? `<div class="tpv-stock-history-wrap"><table class="tpv-stock-history-table"><thead><tr>${canEdit() ? `<th class="tpv-stock-history-check"><input type="checkbox" data-stock-receipt-select-all aria-label="Seleccionar todas las entradas" ${allChecked ? 'checked' : ''} ${deletable.length ? '' : 'disabled'}></th>` : ''}<th>Albarán / motivo</th><th>Fecha</th><th>Estado</th><th></th></tr></thead><tbody>${receipts.map(row => {
           const canDel = canEdit();
-          return `<tr>${canEdit() ? `<td class="tpv-stock-history-check"><input type="checkbox" data-stock-receipt-check="${esc(row.id)}" aria-label="Seleccionar ${esc(row.reason)}" ${selectedReceiptIds.has(row.id) ? 'checked' : ''} ${canDel ? '' : 'disabled'}></td>` : ''}<td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><div class="tpv-stock-history-row-btns"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button>${canDel ? `<button class="btn secondary tpv-stock-row-delete" type="button" data-stock-receipt-delete="${esc(row.id)}" aria-label="Eliminar ${esc(row.reason)}" title="Eliminar entrada">×</button>` : ''}</div></td></tr>`;
+          return `<tr>${canEdit() ? `<td class="tpv-stock-history-check"><input type="checkbox" data-stock-receipt-check="${esc(row.id)}" aria-label="Seleccionar ${esc(row.reason)}" ${selectedReceiptIds.has(row.id) ? 'checked' : ''} ${canDel ? '' : 'disabled'}></td>` : ''}<td><strong>${esc(row.reason)}</strong></td><td>${esc(formatReceiptDate(row.verifiedAt || row.createdAt))}</td><td><span class="tpv-stock-status is-${statusTone(row.status)}">${esc(statusLabel(row.status))}</span></td><td class="tpv-stock-history-action"><div class="tpv-stock-history-row-btns"><button class="btn secondary" type="button" data-stock-receipt="${esc(row.id)}">Ver detalle</button>${canRecoverCancelled(row) ? `<button class="btn secondary" type="button" data-stock-recover-cancelled="${esc(row.id)}">Recuperar</button>` : row.status === 'cancelled' && isAlreadyRecovered(row) ? '<span class="tpv-stock-status is-muted">Ya recuperada</span>' : ''}${canDel ? `<button class="btn secondary tpv-stock-row-delete" type="button" data-stock-receipt-delete="${esc(row.id)}" aria-label="Eliminar ${esc(row.reason)}" title="Eliminar entrada">×</button>` : ''}</div></td></tr>`;
         }).join('')}</tbody></table></div>` : '<p class="tpv-empty">No hay entradas guardadas en esta tienda.</p>'}
       </div>
     </details>`;
@@ -221,6 +229,7 @@ export function createStockIntakePanel({
   function html({ busy = false, error = '' } = {}) {
     return `<section class="tpv-panel tpv-stock-intake" aria-labelledby="stock-intake-title"><header><h4 id="stock-intake-title">Mercancía recibida</h4></header>
       <form data-stock-form="batch"><label>Albarán o motivo<input name="reason" data-stock-reason maxlength="500" required value="${esc(reason)}" placeholder="Ej.: Albarán del proveedor 1582"></label>
+      ${recoveredFromId ? '<p class="small muted">Entrada cancelada recuperada en el borrador: puedes modificar cualquier campo, cantidad o línea antes de registrar.</p>' : ''}
       <div class="tpv-stock-rows ${canReadCost() ? 'has-cost' : ''}">${rowsContentHtml()}</div>
       <footer class="tpv-stock-total">${footerContentHtml()}</footer></form>
       ${historyHtml()}${receiptDialogHtml(busy, error)}</section>`;
@@ -237,23 +246,54 @@ export function createStockIntakePanel({
     if (rows.some(row => !Number.isSafeInteger(row.quantity) || row.quantity < 1 || row.quantity > 10000)) {
       throw Error('Indica unidades enteras entre 1 y 10.000.');
     }
+    const isRecovery = Boolean(recoveredFromId);
     const edits = rows.map(row => ({ row, changes: staged(row) }));
     if (edits.some(({ row, changes }) => Object.keys(changes).length && !writable(row))) {
       throw Error('No tienes permiso para editar los artículos.');
     }
-    for (const { row, changes } of edits) {
-      if (!Object.keys(changes).length) continue;
-      row.publication = await saveProduct(row.product, changes, row.expected);
-      Object.assign(row.expected, changes);
-      row.draft = {};
+    const createReceipt = async () => {
+      try {
+        return await adapter().createStockReceipt({
+          reason: reason.trim(),
+          ...(recoveredFromId ? { recoveredFromId: recoveredFromId.toLowerCase() } : {}),
+          lines: rows.map(({ productId, name, quantity }) => ({ productId, name, quantity }))
+        });
+      } catch (error) {
+        const msg = String(error?.message || error || '');
+        if (msg.includes('STOCK_RECEIPT_ALREADY_RECOVERED')) {
+          await load().catch(() => {});
+          throw Error('Esta entrada cancelada ya fue recuperada en otro albarán.');
+        }
+        if (msg.includes('STOCK_RECEIPT_RECOVERY_INVALID')) {
+          await load().catch(() => {});
+          throw Error('La entrada origen ya no es cancelada sin verificación previa.');
+        }
+        throw error;
+      }
+    };
+    if (isRecovery) active = await createReceipt();
+    try {
+      for (const { row, changes } of edits) {
+        if (!Object.keys(changes).length) continue;
+        row.publication = await saveProduct(row.product, changes, row.expected);
+        Object.assign(row.expected, changes);
+        row.draft = {};
+      }
+    } catch (error) {
+      if (isRecovery && active) {
+        rows = [];
+        reason = '';
+        recoveredFromId = '';
+        await load().catch(() => {});
+        throw Error(`El albarán se ha recuperado como entrada pendiente, pero falló al guardar un cambio del catálogo (${error?.message || error}).`);
+      }
+      throw error;
     }
     const publications = rows.map(row => row.publication).filter(Boolean);
-    active = await adapter().createStockReceipt({
-      reason: reason.trim(),
-      lines: rows.map(({ productId, name, quantity }) => ({ productId, name, quantity }))
-    });
+    if (!isRecovery) active = await createReceipt();
     rows = [];
     reason = '';
+    recoveredFromId = '';
     await load();
     return { receipt: active, publications };
   }
@@ -322,9 +362,49 @@ export function createStockIntakePanel({
     return run(active.id);
   }
 
+  async function recoverCancelled(id) {
+    if (!canEdit()) throw Error('No tienes permiso para recuperar mercancía.');
+    if (recoveringId) throw Error('Ya se está recuperando una entrada.');
+    recoveringId = String(id || '');
+    try {
+      const item = await adapter().getStockReceipt(id);
+      if (!item || item.status !== 'cancelled') throw Error('Solo se pueden recuperar entradas canceladas.');
+      if (hasPriorVerification(item)) throw Error('No se puede recuperar una entrada con verificación previa.');
+      if (isAlreadyRecovered(item)) throw Error('Esta entrada cancelada ya fue recuperada en otro albarán.');
+      const itemLines = Array.isArray(item.lines) ? item.lines : [];
+      if (!itemLines.length) throw Error('La entrada cancelada no tiene líneas para recuperar.');
+      if (itemLines.length > 200) throw Error(`La entrada cancelada tiene ${itemLines.length} artículos y supera el límite de 200 por albarán.`);
+      reason = String(item.reason || '').trim();
+      recoveredFromId = item.id;
+      rows = itemLines.map(l => {
+        const idKey = `${l.productId}:${l.attributeId || 0}`;
+        const matched = findProduct ? findProduct(idKey) : null;
+        const img = matched?.imageUrl || (resolveImage ? resolveImage(l) : '');
+        const label = matched?.name || l.label || `Producto #${l.productId}`;
+        const product = matched || { id: idKey, name: label, imageUrl: img, chooseVariant: false };
+        return {
+          productId: idKey,
+          name: label,
+          quantity: Math.max(1, Math.min(10000, Number(l.quantity) || 1)),
+          product,
+          expected: {
+            ean13: String(product.ean13 ?? product.barcode ?? ''),
+            wholesale_price: product.costCents ?? null,
+            price: product.priceCents ?? null
+          },
+          draft: {}
+        };
+      });
+      active = null;
+      return item;
+    } finally {
+      recoveringId = '';
+    }
+  }
+
   return Object.freeze({
-    html, downloadReceipt, printReceipt, retryUncertain, add, reset, hasDraft, pending, load, save, run,
-    snapshot: () => structuredClone({ rows, reason, receipts, active }),
+    html, downloadReceipt, printReceipt, retryUncertain, recoverCancelled, add, reset, hasDraft, pending, load, save, run,
+    snapshot: () => structuredClone({ rows, reason, receipts, active, recoveredFromId }),
     input(target) {
       if (target.hasAttribute('data-stock-reason')) { reason = target.value; return true; }
       if (target.dataset.stockEdit) {

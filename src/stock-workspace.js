@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
-import { createStockManagePanel } from './stock-manage-panel.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
-import {tablePagination} from './table-pagination.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
-import { moneyCents } from './utils.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
+import { createStockManagePanel } from './stock-manage-panel.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
+import {tablePagination} from './table-pagination.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
+import { moneyCents } from './utils.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -147,19 +147,23 @@ export function createStockWorkspace({
     return json;
   }
 
-  const normalizeReceiptPayload = payload => ({
-    reason: payload?.reason || '',
-    lines: (Array.isArray(payload?.lines) ? payload.lines : []).map(row => {
-      if (Number.isSafeInteger(row.productId) && typeof row.label === 'string') return row;
-      const [rawProduct, rawAttr = 0] = String(row.productId ?? '').split(':');
-      return {
-        productId: Number(rawProduct),
-        attributeId: Number.isSafeInteger(row.attributeId) ? row.attributeId : Number(rawAttr || 0),
-        quantity: Number(row.quantity),
-        label: String(row.label ?? row.name ?? '')
-      };
-    })
-  });
+  const normalizeReceiptPayload = payload => {
+    const recoveredFromId = typeof payload?.recoveredFromId === 'string' && payload.recoveredFromId.trim() ? payload.recoveredFromId.trim() : null;
+    return {
+      reason: payload?.reason || '',
+      ...(recoveredFromId ? { recoveredFromId } : {}),
+      lines: (Array.isArray(payload?.lines) ? payload.lines : []).map(row => {
+        if (Number.isSafeInteger(row.productId) && typeof row.label === 'string') return row;
+        const [rawProduct, rawAttr = 0] = String(row.productId ?? '').split(':');
+        return {
+          productId: Number(rawProduct),
+          attributeId: Number.isSafeInteger(row.attributeId) ? row.attributeId : Number(rawAttr || 0),
+          quantity: Number(row.quantity),
+          label: String(row.label ?? row.name ?? '')
+        };
+      })
+    };
+  };
 
   const stockAdapter = () => ({
     stockReceipts: () => selectedStoreId ? callStock({ action: 'stock-receipts', storeId: selectedStoreId }) : Promise.resolve([]),
@@ -181,7 +185,8 @@ export function createStockWorkspace({
     resolveImage: line => productImageMap.get(`${line.productId}:${line.attributeId || 0}`)
       || productImageMap.get(`${line.productId}:0`)
       || productImageMap.get(`name:${String(line.label || '').trim().toLowerCase()}`)
-      || ''
+      || '',
+    findProduct: id => products.find(p => p.id === id) || variantItems.find(p => p.id === id) || null
   });
 
   const inventory = createStockInventoryPanel({
@@ -1987,6 +1992,11 @@ export function createStockWorkspace({
       await deleteSavedReceipts(ids);
     });
     if (btn.dataset.stockCancel) return work(() => intake.cancel(btn.dataset.stockCancel));
+    if (btn.dataset.stockRecoverCancelled) return work(async () => {
+      if (intake.hasDraft() && !await confirmAction('Hay un borrador de entrada sin registrar. ¿Sustituirlo por las líneas de la entrada cancelada?')) return;
+      await intake.recoverCancelled(btn.dataset.stockRecoverCancelled);
+      notice = 'Entrada cancelada recuperada en el borrador. Corrige las líneas y vuelve a registrarla.';
+    });
     if (btn.dataset.stockDownload) { intake.downloadReceipt(btn.dataset.stockDownload); return; }
     if (btn.dataset.stockPrint) { intake.printReceipt(btn.dataset.stockPrint); return; }
     if (btn.dataset.stockRemove) { intake.remove(btn.dataset.stockRemove); renderIntakeOnly(); return; }

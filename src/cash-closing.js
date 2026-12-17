@@ -1,5 +1,5 @@
-import {parseDecimal,manualClosingReconciled,sourceClosingReconciled} from './calculations.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
-import {archiveAccepted} from './historical-acceptance.js?v=03994d0b88d15b57b7fba5c33dc3b78231528d81';
+import {parseDecimal,manualClosingReconciled,sourceClosingReconciled} from './calculations.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
+import {archiveAccepted} from './historical-acceptance.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
 export const DRAWER_MONEY_FIELDS=['opening_cash','closing_cash','card_sales','bizum_sales','online_sales','other_income','cash_withdrawals','cash_expenses_declared','cash_extra_in','cash_extra_out','cash_discrepancy'];
 export const DRAWER_FORM_FIELDS=[['Open','opening_cash'],['Close','closing_cash'],['Card','card_sales'],['Bizum','bizum_sales'],['Online','online_sales'],['Other','other_income'],['Withdraw','cash_withdrawals'],['CashExpense','cash_expenses_declared'],['ExtraIn','cash_extra_in'],['ExtraOut','cash_extra_out'],['Discrepancy','cash_discrepancy']];
 export function closingMissingFields(row){
