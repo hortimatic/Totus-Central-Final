@@ -1,6 +1,6 @@
-import {capitalize,storeDisplayName} from './utils.js?v=22e10e5fc112d20a4181d9528eee734afabedf1c';
-import {fieldHelp} from './components.js?v=22e10e5fc112d20a4181d9528eee734afabedf1c';
-import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=22e10e5fc112d20a4181d9528eee734afabedf1c';
+import {capitalize,storeDisplayName} from './utils.js?v=21ea925f27039d4212e0879cc6b3f4e59cadfcd4';
+import {fieldHelp} from './components.js?v=21ea925f27039d4212e0879cc6b3f4e59cadfcd4';
+import {taskDate,taskToday,taskRange,fetchTasks,runTaskCommand,taskInput,taskVisibleRows,addTaskDays,TASK_STATES,TASK_PRIORITIES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=21ea925f27039d4212e0879cc6b3f4e59cadfcd4';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const opt=(v,label,selected)=>'<option value="'+esc(v)+'" '+(String(v??'')===String(selected??'')?'selected':'')+'>'+esc(label)+'</option>';
 const taskButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-task="'+action+'" '+attrs+'>'+esc(label)+'</button>';

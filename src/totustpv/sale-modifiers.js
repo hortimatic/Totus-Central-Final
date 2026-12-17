@@ -1,5 +1,5 @@
-import {lineAdjustment} from './line-options.js?v=22e10e5fc112d20a4181d9528eee734afabedf1c';
-import {lineName} from './line-name.js?v=22e10e5fc112d20a4181d9528eee734afabedf1c';
+import {lineAdjustment} from './line-options.js?v=21ea925f27039d4212e0879cc6b3f4e59cadfcd4';
+import {lineName} from './line-name.js?v=21ea925f27039d4212e0879cc6b3f4e59cadfcd4';
 /** Only operator changes, kept separately from native calculated amounts. */
 export function saleModifiers(value){
  const result={};

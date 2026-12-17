@@ -1920,7 +1920,7 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
 #content .dashboard-page .home-widget-frame[data-widget-custom-surface="1"]{
  background:linear-gradient(170deg,color-mix(in srgb,var(--widget-surface) 24%,var(--panel,#fff)),color-mix(in srgb,var(--widget-surface) 12%,var(--panel,#fff)))!important;
 }
-#content .dashboard-page .home-widget-frame[data-widget-custom-surface="1"]>.home-widget-header{
+#content .dashboard-page .home-widget-frame[data-widget-custom-surface="1"]:where(:not([data-home-type="home.activity"][data-widget-custom-accent="1"]))>.home-widget-header{
  background:color-mix(in srgb,var(--widget-surface) 28%,var(--panel,#fff))!important;
 }
 .home-widget-mascot{width:28px;height:28px;object-fit:contain;flex-shrink:0;pointer-events:auto;user-select:none}
