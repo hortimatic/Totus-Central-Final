@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=8d36fa9d207b4a2d3ca8837aa87404edf5c75fe1';
+import { moneyCents } from './utils.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
