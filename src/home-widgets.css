@@ -2037,14 +2037,17 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
  max-height:min(720px,calc(100dvh - var(--home-path-safe,134px) - 42px));
 }
 
-/* #94.10b: reservar la geometría de #97 incluso durante el arrastre. */
+/* Mantener el SVG en el flujo para que .home-chart-tooltip quede siempre debajo aunque se estire la gráfica. */
 #content .dashboard-page [data-home-type="home.activity"] .activity-chart:has(>.home-activity-height-resizer){
- aspect-ratio:900/302;
+ display:flex;
+ flex-direction:column;
  min-height:220px;
 }
 #content .dashboard-page [data-home-type="home.activity"] .activity-chart:has(>.home-activity-height-resizer)>svg{
- position:absolute;
- inset:0 0 auto;
+ position:relative;
+ inset:auto;
+ width:100%;
+ flex:0 0 auto;
  min-height:0;
 }
 #content .dashboard-page [data-home-type="home.activity"] .activity-chart:has(>.home-activity-height-resizer)>svg:not([style*="height"]){
