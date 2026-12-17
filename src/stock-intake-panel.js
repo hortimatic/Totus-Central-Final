@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=81c0cf9e5f927accf29f3fa010c20a9e1f1ea5b0';
+import { moneyCents } from './utils.js?v=36a60d680a8d72f9ae9c56d3017874c33fc24af4';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -271,7 +271,8 @@ export function createStockIntakePanel({
         throw error;
       }
     };
-    if (isRecovery) active = await createReceipt();
+    let reserved = null;
+    if (isRecovery) reserved = await createReceipt();
     try {
       for (const { row, changes } of edits) {
         if (!Object.keys(changes).length) continue;
@@ -280,17 +281,15 @@ export function createStockIntakePanel({
         row.draft = {};
       }
     } catch (error) {
-      if (isRecovery && active) {
-        rows = [];
-        reason = '';
-        recoveredFromId = '';
+      if (reserved?.id) {
+        await adapter().cancelStockReceipt(reserved.id).catch(() => {});
+        active = null;
         await load().catch(() => {});
-        throw Error(`El albarán se ha recuperado como entrada pendiente, pero falló al guardar un cambio del catálogo (${error?.message || error}).`);
       }
       throw error;
     }
     const publications = rows.map(row => row.publication).filter(Boolean);
-    if (!isRecovery) active = await createReceipt();
+    active = isRecovery ? reserved : await createReceipt();
     rows = [];
     reason = '';
     recoveredFromId = '';
