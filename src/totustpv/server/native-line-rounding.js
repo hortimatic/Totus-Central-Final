@@ -1,4 +1,4 @@
-import {roundPriceLineMicros,roundPriceMicros} from '../offline-rounding.js?v=cb516a1f0fed475725bf2b867a0079197ce3b690';
+import {roundPriceLineMicros,roundPriceMicros} from '../offline-rounding=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
 
 /** Prove the native LINE subtotal/initial-total difference for an unmodified
  * basket. This is arithmetic evidence, never permission to collect payment.

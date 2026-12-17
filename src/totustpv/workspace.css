@@ -510,7 +510,9 @@
 .totus-stock-module .tpv-stock-catalogue .tpv-product-list{margin-top:6px!important}
 .totus-stock-module .tpv-stock-layout{align-items:stretch!important}
 .totus-stock-module .tpv-stock-intake{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
-.totus-stock-module .tpv-stock-intake>form{flex:0 0 auto}
+.totus-stock-module .tpv-stock-intake>form[data-stock-form="batch"]{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+.totus-stock-module .tpv-stock-intake>form[data-stock-form="batch"]>label,.totus-stock-module .tpv-stock-intake>form[data-stock-form="batch"]>.tpv-stock-total{flex:0 0 auto!important}
+.totus-stock-module .tpv-stock-intake>form[data-stock-form="batch"]>.tpv-stock-rows{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;padding-right:4px}
 .totus-stock-module .tpv-stock-history-details{margin-top:auto!important;padding-top:10px;border-top:1px solid var(--line,#e2e8f0)}
 .prd-select-tree-row{display:flex;align-items:center;gap:4px}
 .prd-select-tree-row .prd-select-option{flex:1;min-width:0;text-align:left}
