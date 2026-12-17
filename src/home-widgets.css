@@ -1984,6 +1984,7 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
  touch-action:none;
 }
 #content .dashboard-page .icp-calendar .home-task-days:not(.is-day){
+ grid-template-rows:auto;
  grid-auto-rows:112px;
 }
 #content .dashboard-page .icp-calendar .home-task-days:not(.is-day) button.icp-day-cell{

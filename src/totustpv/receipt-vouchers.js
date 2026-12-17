@@ -1,4 +1,4 @@
-import {moneyCents as money} from '../utils.js?v=d181f447a671f12da5a5b1b7049e84af73bcaad7';
+import {moneyCents as money} from '../utils.js?v=01b54186347322da99d05cc55abf6db3f17dd52f';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function receiptVouchersHtml(document,enabled){
  if(!enabled||document.kind==='gift'||!Number.isSafeInteger(document.discount_cents)||document.discount_cents<=0)return '';
