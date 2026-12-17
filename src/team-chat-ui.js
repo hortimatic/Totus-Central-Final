@@ -1,9 +1,9 @@
-import {bindChatViewport} from './chat-viewport=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
-import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
-import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
-import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
-import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
-import {storeDisplayName} from './utils=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {bindChatViewport} from './chat-viewport.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {CHAT_SOUNDS,CHAT_BACKGROUNDS,CHAT_BUZZ,isChatBuzz,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {storeDisplayName} from './utils.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chatIcons={'mobile-channels':'←','channel-files':'▱','search-toggle':'⌕','refresh':'↻'};
 const chatButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-chat="'+action+'" '+attrs+(chatIcons[action]&&!attrs.includes('title=')?' title="'+esc(label)+'"':'')+'>'+(chatIcons[action]?'<span class="chat-action-icon" aria-hidden="true">'+chatIcons[action]+'</span><span class="chat-action-label">'+esc(label)+'</span>':esc(label))+'</button>';

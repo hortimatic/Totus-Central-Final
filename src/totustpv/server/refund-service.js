@@ -1,5 +1,5 @@
-import {requireOriginalRefundPayments} from '../refund-payments=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
-import {documentPaymentReferences} from '../payment-reference=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {requireOriginalRefundPayments} from '../refund-payments.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {documentPaymentReferences} from '../payment-reference.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const uint=value=>Number.isSafeInteger(value)&&value>=0;
 const positive=value=>uint(value)&&value>0;

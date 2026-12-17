@@ -1,5 +1,5 @@
 // Local, deterministic documentary reconciliation. Never calls an AI or changes stock.
-import {stockLineResult,stockSummary} from './stock-core=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
+import {stockLineResult,stockSummary} from './stock-core.js?v=fd06cbb0beea491cb75fb6dec66cd3ac027165aa';
 const text=v=>String(v??'').trim();
 export const stockRuleName=v=>text(v).normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 const code=v=>text(v).normalize('NFKC').toUpperCase();
