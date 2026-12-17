@@ -1,4 +1,4 @@
-import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=21ea925f27039d4212e0879cc6b3f4e59cadfcd4';
+import {readSavedCentralProduct,saveCentralProduct} from './central-product-save.js?v=d5d3b9aee72048d1ae5b47f20289dbda0f74fbc3';
 
 const browserSuppliers={'vaperalia.es':'vaperalia','gardenseedstrading.com':'garden-seeds','distribucioneslk.com':'lion-king'};
 const MAX_BROWSER_READING_AGE=15*60*1000;
