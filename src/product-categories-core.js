@@ -1,5 +1,5 @@
-import {textValue} from './productos-core.js?v=69d671da4612e9d8b1452d4aa0980b8e87800701';
-import {compareTableValues} from './table-sort.js?v=69d671da4612e9d8b1452d4aa0980b8e87800701';
+import {textValue} from './productos-core.js?v=d181f447a671f12da5a5b1b7049e84af73bcaad7';
+import {compareTableValues} from './table-sort.js?v=d181f447a671f12da5a5b1b7049e84af73bcaad7';
 export const categoryId=value=>/^[1-9]\d{0,14}$/.test(String(value));
 export function categoryDescendants(rows,id){
  const children=new Map();for(const row of rows){const parent=String(row.id_parent||'0');if(!children.has(parent))children.set(parent,[]);children.get(parent).push(String(row.id));}

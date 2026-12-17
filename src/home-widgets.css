@@ -1996,3 +1996,42 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
   grid-auto-rows:88px;
  }
 }
+
+/* Inicio: la identidad y su ruta comparten una fila, sin alterar las acciones. */
+#content[data-module="inicio"] .dashboard-page>.module-heading>.module-identity{
+ align-items:center;
+ min-width:0;
+ max-width:100%;
+}
+#content[data-module="inicio"] .dashboard-page>.module-heading .module-symbol{flex:none}
+#content[data-module="inicio"] [data-home-path]{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ min-width:0;
+ height:38px;
+ overflow-x:auto;
+ white-space:nowrap;
+ scrollbar-width:thin;
+ font-size:14px;
+}
+#content[data-module="inicio"] [data-home-path]>*{flex:none}
+#content[data-module="inicio"] [data-home-path] button{
+ background:none;
+ border:0;
+ color:var(--accent,currentColor);
+ padding:0;
+ font:inherit;
+ cursor:pointer;
+}
+#content[data-module="inicio"] [data-home-path] button:hover{text-decoration:underline}
+#content[data-module="inicio"] [data-home-path] button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+#content[data-module="inicio"] [data-home-path]>[aria-current]{font-weight:600}
+/* Mantener la ruta accesible detrás del editor flotante de Inicio. */
+#content[data-module="inicio"] .dashboard-page.home-edit-mode .home-widgets-drawer[data-home-drawer]:not([hidden]){
+ --home-path-safe:calc(var(--home-sticky-top,72px) + 62px);
+ padding-top:var(--home-path-safe)!important;
+}
+#content[data-module="inicio"] .dashboard-page .home-editor-modal.modal{
+ max-height:min(720px,calc(100dvh - var(--home-path-safe,134px) - 42px));
+}
