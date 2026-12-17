@@ -2036,3 +2036,52 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
 #content[data-module="inicio"] .dashboard-page .home-editor-modal.modal{
  max-height:min(720px,calc(100dvh - var(--home-path-safe,134px) - 42px));
 }
+
+/* #94.10b: reservar la geometría de #97 incluso durante el arrastre. */
+#content .dashboard-page [data-home-type="home.activity"] .activity-chart:has(>.home-activity-height-resizer){
+ aspect-ratio:900/302;
+ min-height:220px;
+}
+#content .dashboard-page [data-home-type="home.activity"] .activity-chart:has(>.home-activity-height-resizer)>svg{
+ position:absolute;
+ inset:0 0 auto;
+ min-height:0;
+}
+#content .dashboard-page [data-home-type="home.activity"] .activity-chart:has(>.home-activity-height-resizer)>svg:not([style*="height"]){
+ min-height:220px;
+}
+#content .dashboard-page [data-home-type="home.activity"][data-home-height-mode="manual"] .activity-interactive{
+ display:flex;
+ flex-direction:column;
+ flex:1 0 auto;
+}
+#content .dashboard-page [data-home-type="home.activity"][data-home-height-mode="manual"] .activity-chart{
+ flex-grow:1;
+}
+
+/* #94 Ajuste adicional punto 10: tirador de altura en borde inferior de la gráfica */
+#content .dashboard-page .home-activity-height-resizer{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ position:absolute;
+ left:69%;
+ width:12%;
+ z-index:2;
+ height:16px;
+ min-height:0;
+ margin:0;
+ padding:0;
+ border:1px dashed color-mix(in srgb,var(--accent,#2367d1) 35%,var(--line,#cbd5e1));
+ border-radius:6px;
+ background:color-mix(in srgb,var(--accent,#2367d1) 4%,transparent);
+ color:var(--muted,#64748b);
+ font-size:12px;
+ line-height:1;
+ cursor:ns-resize;
+ touch-action:none;
+}
+#content .dashboard-page .home-activity-height-resizer:hover{
+ color:var(--accent,#2367d1);
+ border-color:var(--accent,#2367d1);
+}
