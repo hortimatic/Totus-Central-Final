@@ -1,9 +1,9 @@
-import {esc} from './utils.js?v=d5d3b9aee72048d1ae5b47f20289dbda0f74fbc3';
-import {WEBSITE_CHOICES} from './website-registry.js?v=d5d3b9aee72048d1ae5b47f20289dbda0f74fbc3';
-import {normalizeProductImage} from './productos-image-editor.js?v=d5d3b9aee72048d1ae5b47f20289dbda0f74fbc3';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=d5d3b9aee72048d1ae5b47f20289dbda0f74fbc3';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=d5d3b9aee72048d1ae5b47f20289dbda0f74fbc3';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=d5d3b9aee72048d1ae5b47f20289dbda0f74fbc3';
+import {esc} from './utils.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
+import {WEBSITE_CHOICES} from './website-registry.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
+import {normalizeProductImage} from './productos-image-editor.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
+import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
