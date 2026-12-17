@@ -1,6 +1,6 @@
-import {captureFormDraft} from './form-drafts.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
-import {interfaceIcon,metricIcon} from './interface-icons.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
-import {capitalize,esc,fmtDate,money,statusClass,storeDisplayName} from './utils.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
+import {captureFormDraft} from './form-drafts.js?v=86abd3823445ea875aebdf92d6bfd03b0748483e';
+import {interfaceIcon,metricIcon} from './interface-icons.js?v=86abd3823445ea875aebdf92d6bfd03b0748483e';
+import {capitalize,esc,fmtDate,money,statusClass,storeDisplayName} from './utils.js?v=86abd3823445ea875aebdf92d6bfd03b0748483e';
 
 // Contextual help follows the viewport. A MutationObserver runs at the
 // open-attribute microtask, avoiding the delayed native <details> toggle event.
@@ -52,10 +52,69 @@ if(typeof document!=='undefined'&&!globalThis.__totusComponentsListeners&&(globa
 
 }
 
-export function setHeader(eyebrow,title,actions=''){
- document.getElementById('pageEyebrow').textContent='Totus Central';
- document.getElementById('pageTitle').textContent=title||'';
- document.getElementById('topActions').innerHTML=actions||'';
+// Las URL con y sin ?v= deben representar la misma cabecera de esta página.
+const topbarState=globalThis[Symbol.for("totus.topbarState")]??={route:'',title:'',trail:[],onRoot:null};
+function renderTopbarPath(){
+ const eyebrowEl=document.getElementById('pageEyebrow');
+ const titleEl=document.getElementById('pageTitle');
+ if(eyebrowEl){
+  eyebrowEl.innerHTML=topbarState.route?`<span class="topbar-module-icon">${interfaceIcon(topbarState.route)}</span>`:'';
+  eyebrowEl.setAttribute('aria-hidden','true');
+ }
+ if(!titleEl)return;
+ const wrap=titleEl.parentElement;
+ if(wrap&&!wrap.getAttribute('role')){wrap.setAttribute('role','navigation');wrap.setAttribute('aria-label','Ruta actual');}
+ const trail=Array.isArray(topbarState.trail)?topbarState.trail.filter(item=>item&&item.label):[];
+ const nodes=[];
+ if(!trail.length){
+  const current=document.createElement('span');
+  current.className='topbar-crumb-current';
+  current.setAttribute('aria-current','page');
+  current.textContent=topbarState.title||'';
+  nodes.push(current);
+ }else{
+  const rootBtn=document.createElement('button');
+  rootBtn.type='button';rootBtn.className='topbar-crumb-btn';
+  rootBtn.textContent=topbarState.title||'';
+  rootBtn.onclick=()=>{topbarState.onRoot?.();};
+  nodes.push(rootBtn);
+  trail.forEach((item,index)=>{
+   const sep=document.createElement('span');
+   sep.className='topbar-crumb-sep';sep.setAttribute('aria-hidden','true');sep.textContent='›';
+   nodes.push(sep);
+   const isLast=index===trail.length-1;
+   if(!isLast&&typeof item.onSelect==='function'){
+    const btnEl=document.createElement('button');
+    btnEl.type='button';btnEl.className='topbar-crumb-btn';
+    btnEl.textContent=item.label;
+    btnEl.onclick=()=>{item.onSelect();};
+    nodes.push(btnEl);
+   }else{
+    const cur=document.createElement('span');
+    cur.className='topbar-crumb-current';
+    cur.setAttribute('aria-current','page');
+    cur.textContent=item.label;
+    nodes.push(cur);
+   }
+  });
+ }
+ titleEl.replaceChildren(...nodes);
+ titleEl.scrollLeft=titleEl.scrollWidth;
+}
+export function setTopbarTrail(trail=[],{onRoot=null,route}={}){
+ if(route!==undefined)topbarState.route=route||'';
+ topbarState.trail=Array.isArray(trail)?trail:[];
+ topbarState.onRoot=typeof onRoot==='function'?onRoot:null;
+ renderTopbarPath();
+}
+export function setHeader(eyebrow,title,actions='',{route,trail=[],onRoot=null}={}){
+ if(route!==undefined)topbarState.route=route||'';
+ topbarState.title=title||'';
+ topbarState.trail=Array.isArray(trail)?trail:[];
+ topbarState.onRoot=typeof onRoot==='function'?onRoot:null;
+ renderTopbarPath();
+ const actionsEl=document.getElementById('topActions');
+ if(actionsEl)actionsEl.innerHTML=actions||'';
 }
 export const btn=(label,action,kind='secondary',attrs='')=>`<button class="btn ${kind}" data-action="${esc(action)}" ${attrs}>${esc(label)}</button>`;
 export const badge=(text,kind='info')=>`<span class="badge ${kind}">${esc(text)}</span>`;

@@ -1,5 +1,20 @@
-import {interfaceIcon} from './interface-icons.js?v=951055c9ba5dbcfd2bd65178cd85e2242f53c4f0';
-const descriptions={totustpv:'Mostrador, tickets y caja de tu establecimiento.',inicio:'Tu actividad y el trabajo de hoy, en un mismo lugar.',pricing:'Productos, variantes, costes y precios de venta.',cajas:'Supervisión y consulta de los arqueos y cierres de caja de las tiendas.',gastos:'Facturas, pagos y control interno de tus tiendas.',facturacion:'Documentos de venta, clientes y seguimiento de cobros.',cotejos:'Documentos de pedidos y comprobación de la mercancía recibida.',tareas:'Organiza el trabajo por fecha, tienda y persona.',equipo:'Conversaciones, archivos y trabajo compartido con tu equipo.',documentos:'Todos los archivos de trabajo, ordenados y vinculados.',fiscalidad:'Previsión y seguimiento fiscal a partir de tus registros.',informes:'Consulta, contrasta y prepara la documentación del periodo.',administracion:'Usuarios, permisos y funcionamiento de Totus Central.',configuracion:'Personaliza tu espacio de trabajo y la pantalla de acceso.'};
+import {interfaceIcon} from './interface-icons.js?v=86abd3823445ea875aebdf92d6bfd03b0748483e';
+import {setTopbarTrail} from './components.js?v=86abd3823445ea875aebdf92d6bfd03b0748483e';
+let activeObserver=null;
+export function syncTopbarFromContent(root,route){
+ if(!root||route==='inicio')return;
+ const tabBar=root.querySelector('.module-tabs, .ps-tabs');
+ if(!tabBar){setTopbarTrail([],{route});return;}
+ const tabs=[...tabBar.querySelectorAll('.tab, [data-prestashop-action="tab"]')];
+ const activeTab=tabs.find(el=>el.classList.contains('active')||el.getAttribute('aria-pressed')==='true');
+ if(!activeTab){setTopbarTrail([],{route});return;}
+ const label=String(activeTab.textContent||'').trim();
+ const firstTab=tabs[0]||null;
+ setTopbarTrail(label?[{label}]:[],{
+  route,
+  onRoot:firstTab&&firstTab!==activeTab?()=>firstTab.click():null
+ });
+}
 /** Presentation only. Existing nodes, event targets, forms and their state survive. */
 export function applyStitchLayout(root,route,title){
  if(!root)return;
@@ -8,17 +23,28 @@ export function applyStitchLayout(root,route,title){
  const stock=root.querySelector(':scope > .stock-page,:scope > .directory-workspace');
  if(!page&&stock){page=document.createElement('div');page.className='page';stock.before(page);page.append(stock);}
  if(page&&!page.querySelector(':scope > .module-heading')){
-  const heading=document.createElement('header');heading.className='module-heading';
-  const identity=document.createElement('div');identity.className='module-identity';
-  const icon=document.createElement('span');icon.className='module-symbol';icon.innerHTML=interfaceIcon(route);
-  const text=document.createElement('div'),name=document.createElement('h2'),description=document.createElement('p');
-  name.textContent=route==='cotejos'?'Recepciones':title;description.textContent=descriptions[route]||'';text.append(name,description);identity.append(icon,text);heading.append(identity);
   // Move list actions, never clone them: IDs, draft protection and delegated handlers remain intact.
   const section=[...page.querySelectorAll(':scope > .table-card > .section-head')].find(el=>el.querySelector(':scope > .inline-actions'));
   const actions=section?.querySelector(':scope > .inline-actions');
-  if(actions){actions.classList.add('module-actions');heading.append(actions);}
-  page.prepend(heading);
+  if(actions){
+   const heading=document.createElement('header');
+   heading.className='module-heading module-heading--actions-only';
+   actions.classList.add('module-actions');
+   heading.append(actions);
+   page.prepend(heading);
+  }
  }
+ syncTopbarFromContent(root,route);
+ activeObserver?.disconnect();
+ if(route!=='inicio'&&typeof MutationObserver!=='undefined'){
+  let scheduled=false;
+  activeObserver=new MutationObserver(()=>{
+   if(scheduled)return;
+   scheduled=true;
+   queueMicrotask(()=>{scheduled=false;if(root.isConnected&&root.dataset.module===route)syncTopbarFromContent(root,route);});
+  });
+  activeObserver.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});
+ }else activeObserver=null;
  root.querySelectorAll('.btn[data-action]').forEach(button=>{
   if(button.querySelector('.ui-icon'))return;
   const action=button.dataset.action;
