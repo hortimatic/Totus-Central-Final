@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por

@@ -1,4 +1,4 @@
-import {moneyCents as money} from '../utils.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
+import {moneyCents as money} from '../utils.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const PROMOTION_DEFAULTS=Object.freeze({enabled:false,mode:'fixed',value:100,validDays:30,minimumCents:0});
 export function promotionSettings(value){if(!value||Object.keys(value).length!==5||Object.keys(value).some(k=>!Object.hasOwn(PROMOTION_DEFAULTS,k))||typeof value.enabled!=='boolean'||!['fixed','purchase_percent'].includes(value.mode)||!Number.isSafeInteger(value.value)||value.value<1||value.value>(value.mode==='fixed'?1000000:10000)||!Number.isSafeInteger(value.validDays)||value.validDays<1||value.validDays>365||!Number.isSafeInteger(value.minimumCents)||value.minimumCents<0||value.minimumCents>100000000)throw Error('Revisa la promoción de la próxima compra.');return Object.fromEntries(Object.keys(PROMOTION_DEFAULTS).map(k=>[k,value[k]]));}

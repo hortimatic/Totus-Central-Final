@@ -1232,6 +1232,36 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
  flex:1 1 130px;
  min-width:0;
 }
+#content .dashboard-page .home-activity-filters .home-period-dates{
+ flex-wrap:nowrap;
+ overflow-x:auto;
+ scrollbar-width:thin;
+ align-items:end;
+ gap:6px;
+ padding-bottom:2px;
+}
+#content .dashboard-page .home-activity-filters .home-period-dates>label{
+ flex:1 1 112px;
+ min-width:102px;
+}
+#content .dashboard-page .home-activity-filters .home-period-dates>.home-period-nav,
+#content .dashboard-page .home-activity-filters .home-period-dates>button{
+ flex:0 0 auto;
+ white-space:nowrap;
+}
+#content .dashboard-page [data-home-type="home.activity"] .home-activity-filters{
+ margin-bottom:6px;
+}
+#content .dashboard-page [data-home-type="home.activity"] .activity-legend{
+ margin-top:4px;
+ margin-bottom:4px;
+}
+#content .dashboard-page [data-home-type="home.activity"] .activity-chart{
+ margin-top:4px;
+}
+#content .dashboard-page [data-home-type="home.activity"] .activity-chart svg{
+ min-height:220px;
+}
 #content .dashboard-page .home-period-dates>label :is(input,select),
 #content .dashboard-page .home-order-toolbar>label :is(input,select){
  width:100%;
@@ -1416,6 +1446,14 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
  #content .dashboard-page .home-period-dates>label,
  #content .dashboard-page .home-order-toolbar>label{
   flex:1 1 100%;
+ }
+ #content .dashboard-page .home-activity-filters .home-period-dates{
+  flex-wrap:nowrap;
+  overflow-x:auto;
+ }
+ #content .dashboard-page .home-activity-filters .home-period-dates>label{
+  flex:0 0 112px;
+  min-width:102px;
  }
  #content .dashboard-page .home-order-toolbar>button{
   width:100%;

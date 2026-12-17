@@ -1,9 +1,9 @@
-import {saleDisplayReference} from './record-identifiers.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
-import {esc,money} from './utils.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
-import {expenseCostAmount} from './calculations.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
-import {activityChartHtml} from './dashboard-activity.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
-import {homeDateRange} from './home-period.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
-import {fieldHelp} from './components.js?v=918e3726d15955b56c7e8891627adbe7c130c81b';
+import {saleDisplayReference} from './record-identifiers.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
+import {esc,money} from './utils.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
+import {expenseCostAmount} from './calculations.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
+import {activityChartHtml} from './dashboard-activity.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
+import {homeDateRange} from './home-period.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
+import {fieldHelp} from './components.js?v=01ec5a730dfe18ee7b67800300f9b2d9e71aa3f0';
 export const nativeTypes=new Set(['home.income','home.expenses','home.result','home.internal','home.gain','home.activity','prestashop.summary','prestashop.orders','prestashop.top','prestashop.quality']);
 export function createHomeReader(rpc){
  const cache=new Map(),MAX_AGE=24*60*60*1000,REVALIDATE_MS=30*1000;
@@ -86,7 +86,7 @@ export function nativeHomeActivity(w,data,expenses,stores=[]){
  const storeBreakdown=stores.filter(s=>s.active!==false&&Object.hasOwn(data,s.id)).map(s=>{const sum=data[s.id].native;return '<div class="summary-row"><span>'+esc(s.name)+'</span><strong>'+esc(sum.marginComplete?money(sum.marginCents/100):'Faltan costes')+'</strong></div>';}).join('');
  const pct=value.sales>0&&value.marginComplete?Math.round((value.margin/(value.sales/1.21))*100)+' %':'';
  const marginCard='<div class="home-activity-margin-card"><div class="home-activity-margin-main"><small>GANANCIA ESTIMADA</small><strong>'+esc(value.marginComplete?money(value.margin/100):'Faltan costes')+'</strong><span>'+esc(value.range.from)+' — '+esc(value.range.to)+(pct?' · '+pct:'')+'</span></div><div class="home-activity-margin-stores">'+storeBreakdown+'</div><div class="home-activity-margin-actions"><button type="button" class="btn secondary" data-home-command="fetch" data-id="'+esc(w.id)+'">Actualizar</button></div></div>';
- return marginCard+activityChartHtml({points:[...map.values()],monthly,includeMargin:true},{comparisons}).replace(/<p class="small muted">[\s\S]*?<\/p>/,fieldHelp('Actividad de tus tiendas','Ventas confirmadas menos devoluciones y gastos registrados de la tienda y periodo seleccionados. La línea rosa representa la ganancia comercial sin impuestos menos coste de producto; no descuenta gastos generales.'));
+ return marginCard+activityChartHtml({points:[...map.values()],monthly,includeMargin:true},{comparisons,largePlot:true}).replace(/<p class="small muted">[\s\S]*?<\/p>/,fieldHelp('Actividad de tus tiendas','Ventas confirmadas menos devoluciones y gastos registrados de la tienda y periodo seleccionados. La línea rosa representa la ganancia comercial sin impuestos menos coste de producto; no descuenta gastos generales.'));
 }
 export function homeTpvContent(w,read){
  if(!read)return '<p role="status">Consultando TotusTPV…</p>';
