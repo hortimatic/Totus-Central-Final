@@ -1,6 +1,6 @@
-import {receiptOptions,receiptWebsiteUrl} from './receipt-options.js?v=f53c44e4a1d2c2e7c187c3ce1c15d95a8474a46b';
-import {receiptNumber} from './receipt-series.js?v=f53c44e4a1d2c2e7c187c3ce1c15d95a8474a46b';
-import {historicalGroupRate} from './receipt-discount-display.js?v=f53c44e4a1d2c2e7c187c3ce1c15d95a8474a46b';
+import {receiptOptions,receiptWebsiteUrl} from './receipt-options.js?v=69d671da4612e9d8b1452d4aa0980b8e87800701';
+import {receiptNumber} from './receipt-series.js?v=69d671da4612e9d8b1452d4aa0980b8e87800701';
+import {historicalGroupRate} from './receipt-discount-display.js?v=69d671da4612e9d8b1452d4aa0980b8e87800701';
 const amount=value=>Number.isSafeInteger(value)&&value>=0&&value<=100000000000;
 const text=value=>typeof value==='string'&&value.length<=2048&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value);
 const pick=(source,keys)=>Object.fromEntries(keys.filter(key=>text(source?.[key])).map(key=>[key,source[key]]));

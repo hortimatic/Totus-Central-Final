@@ -1,4 +1,4 @@
-import {nativeMicros} from './native-adapter.js?v=f53c44e4a1d2c2e7c187c3ce1c15d95a8474a46b';
+import {nativeMicros} from './native-adapter.js?v=69d671da4612e9d8b1452d4aa0980b8e87800701';
 const positive=v=>Number.isSafeInteger(Number(v))&&Number(v)>0;
 const rows=(value,key)=>Array.isArray(value)&&value.length===0?[]:value?.[key];
 const text=v=>typeof v==='string'&&v.trim()&&v.length<=80&&!/[\x00-\x1f\x7f]/.test(v);

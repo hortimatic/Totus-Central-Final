@@ -735,7 +735,7 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 .home-orders-table th,.home-products-table th{position:relative;min-width:65px;padding-right:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .home-orders-table td{overflow:hidden;text-overflow:ellipsis}
 
-#content .dashboard-page .home-orders-scroll{max-height:420px!important;overflow-y:auto!important}
+#content .dashboard-page .home-orders-scroll{overflow-y:auto!important}
 #content .dashboard-page .home-orders-cards{max-height:420px;overflow-y:auto;overscroll-behavior:contain}
 
 /* Explicit height is a real, scrollable viewport; automatic cards retain their layout. */
@@ -1353,10 +1353,44 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
 #content .dashboard-page .home-orders-table-stage{
  position:relative;
 }
-#content .dashboard-page .home-orders-scroll{
- height:340px!important;
- max-height:55vh!important;
+#content .dashboard-page [data-home-type="prestashop.orders"] .home-orders-table-stage>.home-orders-scroll[data-home-orders-viewport]{
+ height:auto!important;
+ max-height:var(--home-orders-manual-height,none)!important;
  overflow:auto!important;
+}
+#content .dashboard-page .home-orders-height-resizer{display:none}
+@media(min-width:641px){
+ #content .dashboard-page [data-home-type="prestashop.orders"]>.home-widget-body>:not(.home-orders-table-stage){
+  flex-shrink:0;
+ }
+ #content .dashboard-page .home-orders-table-stage{
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:112px;
+ }
+ #content .dashboard-page [data-home-height-mode="manual"] .home-orders-table-stage{
+  flex-basis:0;
+ }
+ #content .dashboard-page .home-orders-scroll{
+  flex:1 1 auto;
+  min-height:0;
+ }
+ #content .dashboard-page .home-orders-height-resizer{
+  display:block;
+  flex:0 0 16px;
+  height:16px;
+  min-height:0;
+  padding:0;
+  border:0;
+  border-radius:5px;
+  background:color-mix(in srgb,var(--accent,#2367d1) 7%,transparent);
+  color:var(--muted,#64748b);
+  line-height:14px;
+  cursor:ns-resize;
+  touch-action:none;
+  user-select:none;
+ }
 }
 #content .dashboard-page .home-orders-table th{
  min-width:40px;
