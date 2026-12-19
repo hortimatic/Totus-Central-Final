@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
-import {modal} from './components.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
-import {state} from './state.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
-import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
-import {createDaySheetPanel} from './day-sheet-panel.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
+import {esc} from './utils.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
+import {modal} from './components.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
+import {state} from './state.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
+import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
+import {createDaySheetPanel} from './day-sheet-panel.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
 
 const calArt=name=>new URL('../assets/mascots/davinia-inicio/'+name,import.meta.url).href;
 // Fechas verificadas (BOE, IGN, calendarios oficiales de organizadores 2026-2027)
@@ -126,16 +126,37 @@ function skySeasonInfo(dateStr){
  return {season:'autumn',label:'Otoño'};
 }
 export function createSkyController({provider=null,getOwner=()=>null,onUpdate=()=>{}}={}){
- const stateSky={loc:SKY_PRESETS[0],locKey:'',fetchedAt:0,loading:false,error:'',data:null,seq:0,owner:null};
+ const stateSky={loc:SKY_PRESETS[0],locKey:'',fetchedAt:0,lastAttemptAt:0,loading:false,error:'',data:null,seq:0,owner:null};
  const keyOf=loc=>loc.ine||[loc.latitude,loc.longitude,loc.name].join('|');
+ const storageKey=who=>'totus-home-sky-v1:'+(who||'anon');
+ function hydrate(who){
+  if(typeof localStorage==='undefined')return;
+  try{
+   const saved=JSON.parse(localStorage.getItem(storageKey(who))||'null');
+   if(saved?.loc)stateSky.loc=normalizeSkyLocation(saved.loc);
+   if(saved?.raw&&typeof saved.fetchedAt==='number'&&(Date.now()-saved.fetchedAt)<7200000){
+    stateSky.data=parseSkyReading(saved.raw);
+    stateSky.fetchedAt=saved.fetchedAt;
+    stateSky.locKey=keyOf(stateSky.loc);
+   }
+  }catch{}
+ }
+ function persist(who,raw){
+  if(typeof localStorage==='undefined')return;
+  try{
+   localStorage.setItem(storageKey(who),JSON.stringify({loc:stateSky.loc,raw:raw||null,fetchedAt:stateSky.fetchedAt||0}));
+  }catch{}
+ }
  function reset(nextOwner=null){
-  stateSky.seq++;stateSky.loc=SKY_PRESETS[0];stateSky.locKey='';stateSky.fetchedAt=0;
+  stateSky.seq++;stateSky.loc=SKY_PRESETS[0];stateSky.locKey='';stateSky.fetchedAt=0;stateSky.lastAttemptAt=0;
   stateSky.loading=false;stateSky.error='';stateSky.data=null;stateSky.owner=nextOwner;
+  hydrate(nextOwner);
  }
  function setLocation(loc){
   const clean=normalizeSkyLocation(loc);
-  stateSky.seq++;stateSky.loc=clean;stateSky.locKey='';stateSky.fetchedAt=0;
+  stateSky.seq++;stateSky.loc=clean;stateSky.locKey='';stateSky.fetchedAt=0;stateSky.lastAttemptAt=0;
   stateSky.loading=false;stateSky.data=null;stateSky.error='';
+  persist(getOwner(),null);
   return clean;
  }
  async function ensure(force=false){
@@ -147,18 +168,21 @@ export function createSkyController({provider=null,getOwner=()=>null,onUpdate=()
    return null;
   }
   if(!force&&stateSky.locKey===key&&stateSky.owner===who&&stateSky.data&&(Date.now()-stateSky.fetchedAt)<1200000)return stateSky.data;
+  if(!force&&stateSky.locKey===key&&stateSky.owner===who&&!stateSky.data&&(Date.now()-stateSky.lastAttemptAt)<30000)return null;
   if(stateSky.loading&&stateSky.locKey===key&&stateSky.owner===who)return stateSky.data;
   const seq=++stateSky.seq;
-  stateSky.locKey=key;stateSky.owner=who;stateSky.loading=true;stateSky.error='';
+  stateSky.locKey=key;stateSky.owner=who;stateSky.loading=true;stateSky.lastAttemptAt=Date.now();stateSky.error='';
   onUpdate();
   try{
    const raw=await provider.fetchWeather(loc,AbortSignal.timeout(14000));
    if(seq!==stateSky.seq||stateSky.locKey!==key||getOwner()!==who)return null;
    stateSky.data=parseSkyReading(raw);
    stateSky.fetchedAt=Date.now();stateSky.error='';
+   persist(who,raw);
   }catch(e){
    if(seq!==stateSky.seq||stateSky.locKey!==key||getOwner()!==who)return null;
-   stateSky.data=null;stateSky.error=e?.message||'Sin conexión meteorológica';
+   if(!stateSky.data||(Date.now()-stateSky.fetchedAt)>=7200000)stateSky.data=null;
+   stateSky.error=e?.message||'Sin conexión meteorológica';
   }finally{
    if(seq===stateSky.seq&&stateSky.locKey===key&&getOwner()===who){
     stateSky.loading=false;
@@ -215,7 +239,9 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
  const sky=createSkyController({provider:skyProvider,getOwner:()=>owner,onUpdate:()=>{if(host?.isConnected)render();}});
  function skyStripHtml(currentAnchor){
   const info=skySeasonInfo(currentAnchor),loc=sky.state.loc,locKey=sky.keyOf(loc);
-  if(skyProvider?.fetchWeather&&(sky.state.locKey!==locKey||!!sky.state.data&&Date.now()-sky.state.fetchedAt>=1200000)&&!sky.state.loading)setTimeout(()=>void sky.ensure(false),0);
+  const staleData=!!sky.state.data&&Date.now()-sky.state.fetchedAt>=1200000;
+  const shouldRetry=!sky.state.data&&Date.now()-sky.state.lastAttemptAt>=30000;
+  if(skyProvider?.fetchWeather&&(sky.state.locKey!==locKey||staleData||shouldRetry)&&!sky.state.loading)setTimeout(()=>void sky.ensure(false),0);
   const w=sky.state.locKey===locKey?sky.state.data:null;
   const summary=w?[info.label,w.temp,w.condition,`${w.kindLabel}${w.time?' ('+w.time+')':''}`,w.source].filter(Boolean).join(' · '):sky.state.loading?`${info.label} · Consultando el tiempo en ${loc.name}…`:`${info.label} · No disponible`;
   const badgeCls=w?'ok':'warn',badgeTxt=w?`${w.kindLabel} · Cambiar lugar`:sky.state.loading?'Actualizando…':'No disponible';
