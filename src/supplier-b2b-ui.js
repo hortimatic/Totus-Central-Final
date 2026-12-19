@@ -1,5 +1,5 @@
-import {esc} from './utils.js?v=0e89fe38277688e60c5aea6a7442d56ff4ae7986';
-import {createSupplierB2BGateway} from './supplier-access.js?v=0e89fe38277688e60c5aea6a7442d56ff4ae7986';
+import {esc} from './utils.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
+import {createSupplierB2BGateway} from './supplier-access.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
 
 export async function mountSupplierB2B(element,{rpc,probe,active}){
  const gateway=createSupplierB2BGateway({rpc,probe});

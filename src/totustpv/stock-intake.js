@@ -1,6 +1,6 @@
-import {moneyCents} from '../utils.js?v=0e89fe38277688e60c5aea6a7442d56ff4ae7986';
-import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=0e89fe38277688e60c5aea6a7442d56ff4ae7986';
-import {printTpvMarkup} from './documents.js?v=0e89fe38277688e60c5aea6a7442d56ff4ae7986';
+import {moneyCents} from '../utils.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
+import {LABEL_PAPERS,labelSheetHtml,printBarcodeLabels} from './barcode-labels.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
+import {printTpvMarkup} from './documents.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const statusLabel=status=>({pending:'Preparada',processing:'En curso',verified:'Verificada',uncertain:'Pendiente de recuperar',dispatched:'Consultando resultado',cancelled:'Cancelada'}[status]||status);
 export function createStockIntake({adapter,canEdit=()=>false,canEditProduct=()=>false,canReadCost=()=>false,saveProduct=null}){

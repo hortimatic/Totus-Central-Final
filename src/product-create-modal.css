@@ -1,7 +1,7 @@
 /* Súper Tarjeta de Creación / Edición de Producto · Estilo Odoo */
 dialog.totus-odoo-modal {
-  width: min(1180px, 95vw);
-  max-width: 1180px;
+  width: min(1320px, 96vw);
+  max-width: 1320px;
   height: min(820px, 90vh);
   max-height: 90vh;
   margin: auto;
@@ -244,14 +244,15 @@ html[data-appearance] dialog label.odoo-btn.odoo-gallery-upload {
 
 .odoo-tab-btn {
   --odoo-tab-color: #2563eb;
-  padding: 8px 14px;
+  padding: 7px 11px;
   border: 1px solid color-mix(in srgb, var(--odoo-tab-color) 20%, transparent);
   border-bottom: none;
   border-radius: 6px 6px 0 0;
   background: linear-gradient(180deg, color-mix(in srgb, var(--odoo-tab-color) 12%, #ffffff), color-mix(in srgb, var(--odoo-tab-color) 5%, #ffffff));
   color: color-mix(in srgb, var(--odoo-tab-color) 70%, #334155);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   margin-bottom: -1px;
   transition: background .15s ease, color .15s ease, border-color .15s ease;
