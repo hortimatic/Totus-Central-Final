@@ -1728,7 +1728,8 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
 .icp-calendar .home-task-days button.icp-day-cell[aria-pressed=true]{background:color-mix(in srgb,var(--accent,#2367d1) 12%,var(--panel,#fff));outline:2px solid var(--accent,#2367d1);outline-offset:-1px;opacity:1}
 .icp-cell-head{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%}
 .icp-cell-num{font-size:13px;font-weight:800;line-height:1.1}
-.icp-cell-badges{display:inline-flex;align-items:center;gap:4px;min-width:0}
+.icp-cell-badges{display:inline-flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.icp-day-weather{display:inline-flex;align-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted,#475569);background:color-mix(in srgb,var(--accent,#2563eb) 8%,var(--panel,#fff));border:1px solid color-mix(in srgb,var(--line,#cbd5e1) 70%,transparent);border-radius:999px;padding:1px 5px;line-height:1.2;white-space:nowrap}
 .icp-event-icon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;flex:none;cursor:help}
 .icp-event-icon.has-art{width:22px;height:22px;background:transparent!important;padding:0}
 .icp-event-art{width:20px;height:20px;object-fit:contain;display:block}

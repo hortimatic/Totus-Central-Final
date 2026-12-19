@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
-import {modal} from './components.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
-import {state} from './state.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
-import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
-import {createDaySheetPanel} from './day-sheet-panel.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
+import {esc} from './utils.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
+import {modal} from './components.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
+import {state} from './state.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
+import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
+import {createDaySheetPanel} from './day-sheet-panel.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
 
 const calArt=name=>new URL('../assets/mascots/davinia-inicio/'+name,import.meta.url).href;
 // Fechas verificadas (BOE, IGN, calendarios oficiales de organizadores 2026-2027)
@@ -78,6 +78,17 @@ export function createAemetSkyProvider({invoke}={}){
   }
  };
 }
+function aemetWeatherIcon(condition,code=''){
+ const text=String(condition||'').toLowerCase(),c=String(code||'').replace(/n$/i,'');
+ if(text.includes('tormenta')||/^(?:5|6)/.test(c))return '⛈️';
+ if(text.includes('nieve')||/^(?:3|7)/.test(c))return '❄️';
+ if(text.includes('lluv')||text.includes('lloviz')||text.includes('chubasc')||/^(?:2|4)/.test(c))return '🌧️';
+ if(text.includes('niebla')||text.includes('bruma')||text.includes('calima')||/^8/.test(c))return '🌫️';
+ if(text.includes('cubierto')||text.includes('muy nuboso')||c==='15'||c==='16')return '☁️';
+ if(text.includes('nuboso')||text.includes('nubes')||text.includes('intervalo')||/^(?:12|13|14|17)/.test(c))return '⛅';
+ if(text.includes('despejado')||c==='11')return '☀️';
+ return '🌤️';
+}
 export function parseSkyReading(raw){
  const temp=finiteNumber(raw?.tempC??raw?.temperature_2m);
  if(temp===null)throw Error('Sin datos meteorológicos');
@@ -90,6 +101,14 @@ export function parseSkyReading(raw){
  const updatedAt=String(raw?.updatedAt||'').trim();
  const timeMatch=String(validAt||updatedAt).match(/(\d{2}:\d{2})/);
  const updatedMatch=updatedAt.match(/(\d{2}:\d{2})/);
+ const daysByDate=new Map();
+ if(Array.isArray(raw?.days)){
+  for(const d of raw.days){
+   if(!d?.date)continue;
+   const max=finiteNumber(d.tempMax),min=finiteNumber(d.tempMin),cond=String(d.condition||'').trim();
+   daysByDate.set(d.date,{date:d.date,tempMax:max,tempMin:min,condition:cond,icon:aemetWeatherIcon(cond,d.code)});
+  }
+ }
  return {
   temp:temp.toLocaleString('es-ES',{maximumFractionDigits:1})+' °C',
   condition,
@@ -101,7 +120,8 @@ export function parseSkyReading(raw){
   kind,
   kindLabel,
   source:String(raw?.source||'AEMET').trim()||'AEMET',
-  attribution:String(raw?.attribution||'Datos obtenidos de la Agencia Estatal de Meteorología (AEMET)').trim()
+  attribution:String(raw?.attribution||'Datos obtenidos de la Agencia Estatal de Meteorología (AEMET)').trim(),
+  daysByDate
  };
 }
 function skyWmoLabel(code){
@@ -134,7 +154,7 @@ export function createSkyController({provider=null,getOwner=()=>null,onUpdate=()
   try{
    const saved=JSON.parse(localStorage.getItem(storageKey(who))||'null');
    if(saved?.loc)stateSky.loc=normalizeSkyLocation(saved.loc);
-   if(saved?.raw&&typeof saved.fetchedAt==='number'&&(Date.now()-saved.fetchedAt)<7200000){
+   if(Array.isArray(saved?.raw?.days)&&typeof saved.fetchedAt==='number'&&(Date.now()-saved.fetchedAt)<7200000){
     stateSky.data=parseSkyReading(saved.raw);
     stateSky.fetchedAt=saved.fetchedAt;
     stateSky.locKey=keyOf(stateSky.loc);
@@ -328,16 +348,19 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
   if(!can()){host.innerHTML='<p id="tasksHomeSummary">Tu cuenta no tiene acceso al calendario de tareas.</p>';return;}
   const range=calendarRange(anchor,view),rows=visibleRows(),count=Math.round((Date.parse(range.to)-Date.parse(range.from))/86400000)+1;
   const people=data?.people||[],items=rows.filter(r=>r.scheduled_on===anchor),finished=items.filter(r=>r.state==='done').length,today=taskToday();
+  const loc=sky.state.loc,locKey=sky.keyOf(loc),activeWeather=sky.state.locKey===locKey?sky.state.data:null;
   const cellsHtml=Array.from({length:count},(_,i)=>{
    const date=addTaskDays(range.from,i),dayTasks=rows.filter(r=>r.scheduled_on===date&&r.state!=='cancelled'),n=dayTasks.length,done=dayTasks.filter(r=>r.state==='done').length,ev=SPECIAL_EVENTS[date];
+   const dw=activeWeather?.daysByDate?.get(date);
+   const weatherBadge=dw?`<span class="icp-day-weather" data-icp-tip="${esc([loc.name,dw.condition,dw.tempMin!==null||dw.tempMax!==null?`${dw.tempMin??'—'}° / ${dw.tempMax??'—'}°`:''].filter(Boolean).join(' · '))}">${dw.icon}${dw.tempMax!==null?' '+Math.round(dw.tempMax)+'°':''}</span>`:'';
    const byPerson=new Map();for(const t of dayTasks){const em=personEmailOf(t)||'_';if(!byPerson.has(em))byPerson.set(em,[]);byPerson.get(em).push(t);}
    const avatars=[...byPerson.entries()].slice(0,3).map(([em,list])=>{
     const p=personObj(people,em==='_'?'':em),tip=p.name+' · '+list.length+' '+(list.length===1?'tarea':'tareas')+'\n'+list.slice(0,3).map(t=>'• '+(t.starts_time?t.starts_time+' · ':'')+t.title+' ('+(TASK_STATES[t.state]||'Pendiente')+')').join('\n');
     return '<span class="icp-avatar tone-'+toneOf(p.email)+'" tabindex="0" data-icp-tip="'+esc(tip)+'" aria-label="'+esc(p.name)+'">'+esc(initialsOf(p.name,p.email))+'</span>';
    }).join('')+(byPerson.size>3?'<span class="icp-avatar-more">+'+(byPerson.size-3)+'</span>':'');
    const maxTitles=view==='month'?2:4;
-   const daySummary=[date.split('-').reverse().join('/'),ev?ev.badge+': '+ev.title:'',n?n+' '+(n===1?'tarea':'tareas')+' ('+done+' completadas)':'Sin tareas programadas'].filter(Boolean).join(' · ');
-   return '<button type="button" class="icp-day-cell '+(n?'has-tasks':'is-empty')+(ev?.kind==='festivo'?' is-holiday':'')+'" data-ht-action="date" data-date="'+date+'" data-icp-tip="'+esc(daySummary)+'" aria-pressed="'+(date===anchor)+'" '+(date===today?'aria-current="date"':'')+' aria-label="'+date+' · '+n+' tareas"><span class="icp-cell-head"><span class="icp-cell-num">'+Number(date.slice(-2))+'</span><span class="icp-cell-badges">'+(ev?'<span class="icp-event-icon kind-'+ev.kind+(ev.art?' has-art':'')+'" data-icp-tip="'+esc(ev.badge+': '+ev.title+' ('+ev.source+')')+'">'+(ev.art?'<img class="icp-event-art" src="'+esc(ev.art)+'" alt="">':'')+'</span>':'')+(n?'<span class="icp-cell-count'+(done===n?' all-done':'')+'">'+done+'/'+n+'</span>':'')+'</span></span>'+(ev?'<span class="icp-event-label kind-'+ev.kind+'">'+esc(ev.title)+'</span>':'')+(n?'<span class="icp-avatars-row">'+avatars+'</span><span class="icp-cell-titles home-task-cell-titles">'+dayTasks.slice(0,maxTitles).map(t=>'<span class="icp-task-chip is-'+esc(t.state||'pending')+'"><i></i><span>'+esc((t.starts_time?t.starts_time+' ':'')+t.title)+'</span></span>').join('')+(n>maxTitles?'<span class="icp-more-chip">+'+(n-maxTitles)+' más</span>':'')+'</span>':'<span class="icp-empty-label">Libre</span>')+'</button>';
+   const daySummary=[date.split('-').reverse().join('/'),dw?[dw.icon,dw.condition,dw.tempMax!==null?dw.tempMax+'°':''].filter(Boolean).join(' '):'',ev?ev.badge+': '+ev.title:'',n?n+' '+(n===1?'tarea':'tareas')+' ('+done+' completadas)':'Sin tareas programadas'].filter(Boolean).join(' · ');
+   return '<button type="button" class="icp-day-cell '+(n?'has-tasks':'is-empty')+(ev?.kind==='festivo'?' is-holiday':'')+'" data-ht-action="date" data-date="'+date+'" data-icp-tip="'+esc(daySummary)+'" aria-pressed="'+(date===anchor)+'" '+(date===today?'aria-current="date"':'')+' aria-label="'+date+' · '+n+' tareas"><span class="icp-cell-head"><span class="icp-cell-num">'+Number(date.slice(-2))+'</span><span class="icp-cell-badges">'+weatherBadge+(ev?'<span class="icp-event-icon kind-'+ev.kind+(ev.art?' has-art':'')+'" data-icp-tip="'+esc(ev.badge+': '+ev.title+' ('+ev.source+')')+'">'+(ev.art?'<img class="icp-event-art" src="'+esc(ev.art)+'" alt="">':'')+'</span>':'')+(n?'<span class="icp-cell-count'+(done===n?' all-done':'')+'">'+done+'/'+n+'</span>':'')+'</span></span>'+(ev?'<span class="icp-event-label kind-'+ev.kind+'">'+esc(ev.title)+'</span>':'')+(n?'<span class="icp-avatars-row">'+avatars+'</span><span class="icp-cell-titles home-task-cell-titles">'+dayTasks.slice(0,maxTitles).map(t=>'<span class="icp-task-chip is-'+esc(t.state||'pending')+'"><i></i><span>'+esc((t.starts_time?t.starts_time+' ':'')+t.title)+'</span></span>').join('')+(n>maxTitles?'<span class="icp-more-chip">+'+(n-maxTitles)+' más</span>':'')+'</span>':'<span class="icp-empty-label">Libre</span>')+'</button>';
   }).join('');
 
   const listHtml=Array.from({length:count},(_,i)=>{

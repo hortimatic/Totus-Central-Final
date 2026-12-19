@@ -1,7 +1,7 @@
-import {esc,csv,download} from './utils.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
-import {columnSettingsRow,standardizeColumnPanel} from './column-settings.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
-import {attachProductTableLayout} from './productos-table-layout.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
-import {MOVEMENT_COLUMNS,DEFAULT_MOVEMENT_COLUMNS,movementLayout,createMovementReader,summarizeProductMovements,summarizeAssociatedOrders,filterProductMovements} from './productos-movements.js?v=37c8e9f16b90df990ab481e638bb4dae210a669e';
+import {esc,csv,download} from './utils.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
+import {columnSettingsRow,standardizeColumnPanel} from './column-settings.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
+import {attachProductTableLayout} from './productos-table-layout.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
+import {MOVEMENT_COLUMNS,DEFAULT_MOVEMENT_COLUMNS,movementLayout,createMovementReader,summarizeProductMovements,summarizeAssociatedOrders,filterProductMovements} from './productos-movements.js?v=d760c53dc350b0bdd3bb090fdf4f4f78ead8300a';
 
 const isoDate=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 function dateRangePreset(preset){
