@@ -1,4 +1,4 @@
-import {storeDisplayName} from './utils.js?v=20ac0c8138daf86ae2e54bd7a58dd142ad033790';
+import {storeDisplayName} from './utils.js?v=010ef7218e2be88321dffa71f8a32e78e74250c0';
 
 // Explicit website identities. A physical business may have several websites.
 // Construct one registry per authorized context; never share mutable credentials
