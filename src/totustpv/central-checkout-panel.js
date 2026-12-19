@@ -1,6 +1,6 @@
-import {moneyCents as money} from '../utils.js?v=230c2f4f114bfc3776a4137ec41764bceb2daf6c';
-import {taxSummaryHtml} from './tax-summary.js?v=230c2f4f114bfc3776a4137ec41764bceb2daf6c';
-import {createCentralCheckout} from './central-checkout.js?v=230c2f4f114bfc3776a4137ec41764bceb2daf6c';
+import {moneyCents as money} from '../utils.js?v=bb8e2f23a3d0a46c8a6bd5672d10085227d1c70e';
+import {taxSummaryHtml} from './tax-summary.js?v=bb8e2f23a3d0a46c8a6bd5672d10085227d1c70e';
+import {createCentralCheckout} from './central-checkout.js?v=bb8e2f23a3d0a46c8a6bd5672d10085227d1c70e';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cents=value=>{if(!/^\d+(?:[.,]\d{1,2})?$/.test(String(value)))throw Error('Escribe un importe positivo con hasta dos decimales.');const [whole,fraction='']=String(value).replace(',','.').split('.');const result=Number(whole)*100+Number(fraction.padEnd(2,'0'));if(!Number.isSafeInteger(result)||result>999999999)throw Error('El importe supera el máximo permitido.');return result;};
 const names={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque',credit:'Sin anticipo'};
