@@ -237,50 +237,64 @@ html[data-appearance] dialog label.odoo-btn.odoo-gallery-upload {
 .odoo-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding-bottom: 10px;
+  gap: 3px;
   border-bottom: 1px solid #cbd5e1;
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 
 .odoo-tab-btn {
   --odoo-tab-color: #2563eb;
-  padding: 7px 13px;
-  border: 1px solid color-mix(in srgb, var(--odoo-tab-color) 44%, transparent);
-  border-radius: 8px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--odoo-tab-color) 26%, #ffffff), color-mix(in srgb, var(--odoo-tab-color) 11%, #ffffff));
-  backdrop-filter: blur(6px);
-  color: color-mix(in srgb, var(--odoo-tab-color) 65%, #0f172a);
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--odoo-tab-color) 20%, transparent);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--odoo-tab-color) 12%, #ffffff), color-mix(in srgb, var(--odoo-tab-color) 5%, #ffffff));
+  color: color-mix(in srgb, var(--odoo-tab-color) 70%, #334155);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--odoo-tab-color) 12%, transparent);
-  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .12s ease;
+  margin-bottom: -1px;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 
-.odoo-tab-btn[data-odoo-tab="import"] { --odoo-tab-color: #7c3aed; }
-.odoo-tab-btn[data-odoo-tab="general"] { --odoo-tab-color: #2563eb; }
-.odoo-tab-btn[data-odoo-tab="prices"] { --odoo-tab-color: #059669; }
-.odoo-tab-btn[data-odoo-tab="variants"] { --odoo-tab-color: #d97706; }
-.odoo-tab-btn[data-odoo-tab="seo"] { --odoo-tab-color: #0891b2; }
-.odoo-tab-btn[data-odoo-tab="gallery"] { --odoo-tab-color: #db2777; }
-.odoo-tab-btn[data-odoo-tab="suppliers"] { --odoo-tab-color: #4f46e5; }
-.odoo-tab-btn[data-odoo-tab="shipping"] { --odoo-tab-color: #ea580c; }
-.odoo-tab-btn[data-odoo-tab="stores"] { --odoo-tab-color: #16a34a; }
+.odoo-tab-btn[data-odoo-tab="import"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="import"][aria-selected="true"]) + section { --odoo-tab-color: #7c3aed; }
+.odoo-tab-btn[data-odoo-tab="general"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="general"][aria-selected="true"]) + section { --odoo-tab-color: #2563eb; }
+.odoo-tab-btn[data-odoo-tab="prices"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="prices"][aria-selected="true"]) + section { --odoo-tab-color: #059669; }
+.odoo-tab-btn[data-odoo-tab="variants"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="variants"][aria-selected="true"]) + section { --odoo-tab-color: #d97706; }
+.odoo-tab-btn[data-odoo-tab="seo"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="seo"][aria-selected="true"]) + section { --odoo-tab-color: #0891b2; }
+.odoo-tab-btn[data-odoo-tab="gallery"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="gallery"][aria-selected="true"]) + section { --odoo-tab-color: #db2777; }
+.odoo-tab-btn[data-odoo-tab="suppliers"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="suppliers"][aria-selected="true"]) + section { --odoo-tab-color: #4f46e5; }
+.odoo-tab-btn[data-odoo-tab="shipping"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="shipping"][aria-selected="true"]) + section { --odoo-tab-color: #ea580c; }
+.odoo-tab-btn[data-odoo-tab="stores"],
+.odoo-tabs:has(.odoo-tab-btn[data-odoo-tab="stores"][aria-selected="true"]) + section { --odoo-tab-color: #16a34a; }
 
 .odoo-tab-btn:hover {
-  border-color: var(--odoo-tab-color);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--odoo-tab-color) 38%, #ffffff), color-mix(in srgb, var(--odoo-tab-color) 18%, #ffffff));
-  box-shadow: 0 4px 10px color-mix(in srgb, var(--odoo-tab-color) 22%, transparent);
-  transform: translateY(-1px);
+  color: color-mix(in srgb, var(--odoo-tab-color) 85%, #0f172a);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--odoo-tab-color) 18%, #ffffff), color-mix(in srgb, var(--odoo-tab-color) 9%, #ffffff));
+  border-color: color-mix(in srgb, var(--odoo-tab-color) 32%, #cbd5e1);
 }
 
 .odoo-tab-btn[aria-selected="true"] {
-  background: linear-gradient(135deg, var(--odoo-tab-color), color-mix(in srgb, var(--odoo-tab-color) 72%, #0f172a));
-  color: #ffffff;
-  border-color: var(--odoo-tab-color);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--odoo-tab-color) 34%, transparent);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--odoo-tab-color) 22%, #ffffff) 0%, color-mix(in srgb, var(--odoo-tab-color) 11%, #ffffff) 100%);
+  color: color-mix(in srgb, var(--odoo-tab-color) 85%, #0f172a);
+  border-color: color-mix(in srgb, var(--odoo-tab-color) 38%, #cbd5e1);
+  border-bottom-color: color-mix(in srgb, var(--odoo-tab-color) 11%, #ffffff);
   font-weight: 700;
+}
+
+.odoo-tabs + section {
+  --odoo-tab-color: #2563eb;
+  padding: 16px 12px 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--odoo-tab-color) 11%, #ffffff) 0%, color-mix(in srgb, var(--odoo-tab-color) 3%, #ffffff) 95px, #ffffff 220px);
+  border-radius: 0 0 8px 8px;
 }
 
 .odoo-grid-2 {
