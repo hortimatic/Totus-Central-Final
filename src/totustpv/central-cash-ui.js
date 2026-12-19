@@ -1,6 +1,6 @@
-import {esc,csv,download} from '../utils.js?v=045a49c863d101ed1653e6a5ae44d3c9f8cf34ad';
-import {printTpvMarkup} from './documents.js?v=045a49c863d101ed1653e6a5ae44d3c9f8cf34ad';
-import {moneyCents} from '../utils.js?v=045a49c863d101ed1653e6a5ae44d3c9f8cf34ad';
+import {esc,csv,download} from '../utils.js?v=230c2f4f114bfc3776a4137ec41764bceb2daf6c';
+import {printTpvMarkup} from './documents.js?v=230c2f4f114bfc3776a4137ec41764bceb2daf6c';
+import {moneyCents} from '../utils.js?v=230c2f4f114bfc3776a4137ec41764bceb2daf6c';
 const money=(value,currency='EUR')=>moneyCents(value,{currency});
 const recordedMoney=(value,currency)=>Number.isSafeInteger(value)?money(value,currency):'Sin dato';
 const date=value=>value?new Date(value).toLocaleString('es-ES'):'—';

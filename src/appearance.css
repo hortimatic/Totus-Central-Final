@@ -396,18 +396,22 @@ html[data-appearance] #productosRoot .prd-v4-nav .master-tab-btn[aria-selected=t
 }
 
 /* Subpestañas de la ficha de producto: color, degradado y difuminado propio por pestaña */
+html[data-appearance] #productosRoot #subtabs-bar,
 #productosRoot #subtabs-bar{
- display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:8px 10px!important
+ display:flex!important;flex-wrap:wrap!important;gap:7px!important;padding:8px 10px!important
 }
+html[data-appearance] #productosRoot #subtabs-bar button,
 #productosRoot #subtabs-bar button{
  --subtab-color:#2563eb;
- flex:0 0 auto!important;min-height:34px!important;padding:6px 12px!important;
- border-radius:8px!important;
- border:1px solid color-mix(in srgb,var(--subtab-color) 28%,var(--line,#dbe4ef))!important;
- background:linear-gradient(135deg,color-mix(in srgb,var(--subtab-color) 14%,var(--panel,#fff)),color-mix(in srgb,var(--subtab-color) 4%,var(--panel,#fff)))!important;
- backdrop-filter:blur(6px)!important;
- color:var(--ink,#0b1c30)!important;font-weight:600!important;
- transition:border-color .15s ease,box-shadow .15s ease,background .15s ease!important
+ flex:0 0 auto!important;min-height:35px!important;padding:6px 13px!important;
+ border-radius:9px!important;
+ border:1px solid color-mix(in srgb,var(--subtab-color) 48%,transparent)!important;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--subtab-color) 30%,var(--panel,#fff)),color-mix(in srgb,var(--subtab-color) 14%,var(--panel,#fff)))!important;
+ backdrop-filter:blur(8px)!important;
+ color:color-mix(in srgb,var(--subtab-color) 65%,var(--ink,#0b1c30))!important;
+ font-weight:650!important;
+ box-shadow:0 2px 6px color-mix(in srgb,var(--subtab-color) 12%,transparent)!important;
+ transition:border-color .15s ease,box-shadow .15s ease,background .15s ease,transform .12s ease!important
 }
 #productosRoot #subtabs-bar button:nth-child(9n+1){--subtab-color:#7c3aed}
 #productosRoot #subtabs-bar button:nth-child(9n+2){--subtab-color:#2563eb}
@@ -417,18 +421,22 @@ html[data-appearance] #productosRoot .prd-v4-nav .master-tab-btn[aria-selected=t
 #productosRoot #subtabs-bar button:nth-child(9n+6){--subtab-color:#db2777}
 #productosRoot #subtabs-bar button:nth-child(9n+7){--subtab-color:#4f46e5}
 #productosRoot #subtabs-bar button:nth-child(9n+8){--subtab-color:#ea580c}
-#productosRoot #subtabs-bar button:nth-child(9n+9){--subtab-color:#0d9488}
+#productosRoot #subtabs-bar button:nth-child(9n+9){--subtab-color:#16a34a}
+html[data-appearance] #productosRoot #subtabs-bar button:hover,
 #productosRoot #subtabs-bar button:hover{
- border-color:color-mix(in srgb,var(--subtab-color) 55%,transparent)!important;
- background:linear-gradient(135deg,color-mix(in srgb,var(--subtab-color) 20%,var(--panel,#fff)),color-mix(in srgb,var(--subtab-color) 7%,var(--panel,#fff)))!important;
- box-shadow:0 2px 8px color-mix(in srgb,var(--subtab-color) 14%,transparent)!important
+ border-color:var(--subtab-color)!important;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--subtab-color) 42%,var(--panel,#fff)),color-mix(in srgb,var(--subtab-color) 20%,var(--panel,#fff)))!important;
+ box-shadow:0 4px 12px color-mix(in srgb,var(--subtab-color) 24%,transparent)!important;
+ transform:translateY(-1px)!important
 }
+html[data-appearance] #productosRoot #subtabs-bar button[aria-selected=true],
+html[data-appearance] #productosRoot #subtabs-bar button.active,
 #productosRoot #subtabs-bar button[aria-selected=true],
 #productosRoot #subtabs-bar button.active{
  border-color:var(--subtab-color)!important;
- background:linear-gradient(135deg,color-mix(in srgb,var(--subtab-color) 26%,var(--panel,#fff)),color-mix(in srgb,var(--subtab-color) 10%,var(--panel,#fff)))!important;
- color:color-mix(in srgb,var(--subtab-color) 82%,var(--ink,#0b1c30))!important;
- box-shadow:0 2px 10px color-mix(in srgb,var(--subtab-color) 22%,transparent)!important;
+ background:linear-gradient(135deg,var(--subtab-color),color-mix(in srgb,var(--subtab-color) 72%,#0f172a))!important;
+ color:#fff!important;
+ box-shadow:0 4px 14px color-mix(in srgb,var(--subtab-color) 36%,transparent)!important;
  font-weight:700!important
 }
 .business-store-title h3{margin:0}
