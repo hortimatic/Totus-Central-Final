@@ -1,4 +1,4 @@
-import { esc } from './utils.js?v=1142f7f12ea6c66b0dd9c442f4061277ae2e4504';
+import { esc } from './utils.js?v=bd4b3922b75cad47f90d288a20b016b4ad62fbbb';
 
 const LOGO_MAP = {
   hortimatic: 'assets/branding/hortimatic.png',
@@ -46,7 +46,7 @@ export function createDaySheetPanel({
     const maxH = Math.max(260, window.innerHeight - 24);
     const w = clamp(Math.round(next.w ?? rectState.w), Math.min(320, maxW), maxW);
     const h = clamp(Math.round(next.h ?? rectState.h), Math.min(260, maxH), maxH);
-    const x = clamp(Math.round(next.x ?? (window.innerWidth - w - 32)), 12, Math.max(12, window.innerWidth - w - 12));
+    const x = clamp(Math.round(next.x ?? ((window.innerWidth - w) / 2)), 12, Math.max(12, window.innerWidth - w - 12));
     const y = clamp(Math.round(next.y ?? Math.max(76, (window.innerHeight - h) / 2)), 12, Math.max(12, window.innerHeight - h - 12));
     rectState = { x, y, w, h };
     panel.style.left = x + 'px';
