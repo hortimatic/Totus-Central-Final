@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
-import { createStockManagePanel } from './stock-manage-panel.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
-import {tablePagination} from './table-pagination.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
-import { moneyCents } from './utils.js?v=01102b8fcc590a3afa35f8ff58daddbb93467bd5';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import { createStockManagePanel } from './stock-manage-panel.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import {tablePagination} from './table-pagination.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import { moneyCents } from './utils.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -46,7 +46,9 @@ export function createStockWorkspace({
   let host = null, generation = 0, tab = 'stock', busy = false, notice = '', failure = '';
   let stores = [], selectedStoreId = '', storePicked = false, categories = [], products = [], totalProducts = 0;
   let search = '', categoryId = 0, page = 0, pageSize = 20, variantProduct = 0, variantProductName = '', variantItems = [], variantLoading = false;
-  let catalogueView = 'grid', includeDisabled = true, sortOrder = (() => { try { return storage?.getItem?.('totus_stock_sort') === 'stock' ? 'stock' : 'alpha'; } catch { return 'alpha'; } })(), mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
+  const STOCK_SORT_MODES = ['alpha', 'newest', 'stock', 'stock_asc', 'price_desc', 'price_asc'];
+  const normalizeStockSort = v => STOCK_SORT_MODES.includes(v) ? v : 'alpha';
+  let catalogueView = 'grid', includeDisabled = true, sortOrder = (() => { try { return normalizeStockSort(storage?.getItem?.('totus_stock_sort')); } catch { return 'alpha'; } })(), mobilePane = 'catalogue', infoProduct = null, gunMatches = [];
   let searchTimer = null, searchRevision = 0, scanning = false, zoomEl = null, scanAbort = null, audioFeedback = null;
   const SOUND_PATTERNS = {
     scanner: { label: 'Escáner súper (potente)', wave: 'square', notes: [1800] },
@@ -512,8 +514,8 @@ export function createStockWorkspace({
     }
     const imageOrigin = res?.image_origin || storeObj()?.origin || '';
     const items = Array.isArray(res?.items) ? res.items.map(it => mapCatalogueItem(it, imageOrigin)) : [];
-    if (sortOrder === 'stock' && !(queryArgs.productId ?? variantProduct)) {
-      items.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || String(a.name || '').localeCompare(String(b.name || ''), 'es'));
+    if (sortOrder !== 'alpha' && !(queryArgs.productId ?? variantProduct)) {
+      items.sort((a, b) => compareStockItems(a, b, sortOrder));
     }
     for (const item of items) {
       if (!item.chooseVariant) indexBarcodeItem(targetStoreId, item);
@@ -753,21 +755,40 @@ export function createStockWorkspace({
     } catch {}
   }
 
-  async function warmSortedStockCache(cacheKey, storeId, firstRes) {
+  function compareStockItems(a, b, mode = sortOrder) {
+    if (mode === 'newest') {
+      const diff = (Number(b.nativeProductId) || 0) - (Number(a.nativeProductId) || 0);
+      if (diff !== 0) return diff;
+    } else if (mode === 'stock') {
+      const diff = Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0);
+      if (diff !== 0) return diff;
+    } else if (mode === 'stock_asc') {
+      const diff = (Number(a.stock) || 0) - (Number(b.stock) || 0);
+      if (diff !== 0) return diff;
+    } else if (mode === 'price_desc') {
+      const diff = (Number(b.priceCents) || 0) - (Number(a.priceCents) || 0);
+      if (diff !== 0) return diff;
+    } else if (mode === 'price_asc') {
+      const diff = (Number(a.priceCents) ?? Number.MAX_SAFE_INTEGER) - (Number(b.priceCents) ?? Number.MAX_SAFE_INTEGER);
+      if (diff !== 0) return diff;
+    }
+    return catCollator.compare(a.name || '', b.name || '');
+  }
+
+  async function warmSortedStockCache(cacheKey, storeId, firstRes, mode = sortOrder) {
     const run = generation;
     const all = [...firstRes.items];
     const total = firstRes.total;
-    const maxPages = categoryId > 0 || search.trim() ? Math.min(30, Math.ceil(total / 50)) : Math.min(10, Math.ceil(total / 50));
-    if (maxPages * 50 < total) return null;
-    for (let p = 1; p < maxPages; p += 2) {
+    const totalPages = Math.ceil(total / 50);
+    for (let p = 1; p < totalPages; p += 16) {
       if (run !== generation || selectedStoreId !== storeId) return null;
       const batch = [];
-      for (let k = p; k < Math.min(p + 2, maxPages); k++) batch.push(searchProducts({ page: k, pageSize: 50 }).catch(() => null));
+      for (let k = p; k < Math.min(p + 16, totalPages); k++) batch.push(searchProducts({ page: k, pageSize: 50 }).catch(() => null));
       const results = await Promise.all(batch);
       for (const r of results) if (r?.items) all.push(...r.items);
     }
     if (run !== generation || selectedStoreId !== storeId) return null;
-    all.sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || ''));
+    all.sort((a, b) => compareStockItems(a, b, mode));
     if (all.length !== total) return null;
     const cached = { items: all, total };
     sortedStockCache.set(cacheKey, cached);
@@ -855,9 +876,10 @@ export function createStockWorkspace({
         return;
       }
     }
-    if (sortOrder === 'stock' && tab === 'stock') {
+    if (sortOrder !== 'alpha' && tab === 'stock') {
       const size = Number(pageSize) || 20;
-      const cacheKey = `${selectedStoreId}:${categoryId}:${search.trim()}:${includeDisabled ? 1 : 0}`;
+      const mode = sortOrder;
+      const cacheKey = `${mode}:${selectedStoreId}:${categoryId}:${search.trim()}:${includeDisabled ? 1 : 0}`;
       let cached = sortedStockCache.get(cacheKey) || readSortedSessionCache(cacheKey);
       if (cached) {
         sortedStockCache.set(cacheKey, cached);
@@ -868,16 +890,16 @@ export function createStockWorkspace({
       }
       if (backgroundSort && page === 0) {
         const fast = await searchProducts({ page: 0, pageSize: 50 });
-        products = fast.items.slice().sort((a, b) => Number((b.stock || 0) > 0) - Number((a.stock || 0) > 0) || (b.stock || 0) - (a.stock || 0) || catCollator.compare(a.name || '', b.name || '')).slice(0, size);
+        products = fast.items.slice().sort((a, b) => compareStockItems(a, b, mode)).slice(0, size);
         totalProducts = fast.total;
         if (products.length && !search.trim() && Number(categoryId) === 0) {
-          try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${sortOrder}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: products, total: totalProducts })); } catch {}
+          try { storage?.setItem?.(`totus_stock_p0_v1_${selectedStoreId}_${mode}_${includeDisabled ? 1 : 0}`, JSON.stringify({ at: Date.now(), items: products, total: totalProducts })); } catch {}
         }
         prefetchVisibleVariants(products);
         const storeId = selectedStoreId, expectedKey = cacheKey, run = generation;
-        void warmSortedStockCache(cacheKey, storeId, fast).then(done => {
-          if (!done || run !== generation || selectedStoreId !== storeId || sortOrder !== 'stock' || tab !== 'stock') return;
-          const curKey = `${selectedStoreId}:${categoryId}:${search.trim()}:${includeDisabled ? 1 : 0}`;
+        void warmSortedStockCache(cacheKey, storeId, fast, mode).then(done => {
+          if (!done || run !== generation || selectedStoreId !== storeId || sortOrder !== mode || tab !== 'stock') return;
+          const curKey = `${mode}:${selectedStoreId}:${categoryId}:${search.trim()}:${includeDisabled ? 1 : 0}`;
           if (curKey !== expectedKey || page !== 0) return;
           totalProducts = done.total;
           products = done.items.slice(0, size);
@@ -886,7 +908,7 @@ export function createStockWorkspace({
         return;
       }
       const first = await searchProducts({ page: 0, pageSize: 50 });
-      cached = await warmSortedStockCache(cacheKey, selectedStoreId, first);
+      cached = await warmSortedStockCache(cacheKey, selectedStoreId, first, mode);
       if(cached){
         totalProducts = cached.total;
         products = cached.items.slice(page * size, (page + 1) * size);
@@ -1002,7 +1024,7 @@ export function createStockWorkspace({
     const currentTransferSort = transfer.getOriginSort();
     const sortCfg = forTransfer
       ? `<label>Ordenar por<select data-transfer-origin-sort data-preserve-option-order>${[['', 'Alfabético (A–Z)'], ['missing_first', 'Sin semejante primero'], ['matched_first', 'En destino primero'], ['stock_desc', 'Primero con stock'], ['stock_asc', 'Sin stock primero'], ['newest', 'Último ingresado']].map(([id, label]) => `<option value="${id}" ${id === currentTransferSort ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
-      : `<label>Ordenar por<select data-stock-sort>${[['alpha', 'Alfabético (A-Z)'], ['stock', 'Primero con stock']].map(([id, label]) => `<option value="${id}" ${id === sortOrder ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
+      : `<label>Ordenar por<select data-stock-sort>${[['alpha', 'Alfabético (A-Z)'], ['newest', 'Últimos creados'], ['stock', 'Primero con stock'], ['stock_asc', 'Sin stock primero'], ['price_desc', 'Mayor precio'], ['price_asc', 'Menor precio']].map(([id, label]) => `<option value="${id}" ${id === sortOrder ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`;
     const disabledCfg = `<label class="tpv-check" title="Reponer mercancía no activa estos artículos para la venta."><input type="checkbox" data-stock-disabled aria-describedby="stock-disabled-hint" ${includeDisabled ? 'checked' : ''} ${busy ? 'disabled' : ''}> Incluir artículos deshabilitados</label><span id="stock-disabled-hint" class="sr-only">Reponer mercancía no activa estos artículos para la venta.</span>`;
     const sp = readSoundPrefs();
     const soundCfg = `<div class="tpv-stock-sound-cfg"><label class="tpv-check"><input type="checkbox" data-stock-sound-enabled ${sp.enabled ? 'checked' : ''}> Pitido al añadir</label><label>Sonido<select data-stock-sound-tone>${Object.entries(SOUND_PATTERNS).map(([id, p]) => `<option value="${id}" ${id === sp.tone ? 'selected' : ''}>${esc(p.label)}</option>`).join('')}</select></label><div class="tpv-stock-sound-vol"><div class="tpv-stock-sound-vol-head"><span>Volumen</span><output data-stock-sound-vol-out>${sp.volume} %</output></div><input type="range" min="0" max="100" step="5" value="${sp.volume}" aria-label="Volumen del pitido" data-stock-sound-volume></div><button type="button" class="btn secondary" data-stock-sound-test>Escuchar</button></div>`;
@@ -1638,7 +1660,7 @@ export function createStockWorkspace({
     if (t.matches('[data-stock-page-pick]')) return work(async () => { page = Math.max(0, Number(t.value) || 0); await reloadCatalogue(); });
     if (t.matches('[data-stock-view]')) { catalogueView = t.value || 'grid'; render(); return; }
     if (t.matches('[data-stock-sort]')) {
-      sortOrder = t.value === 'stock' ? 'stock' : 'alpha';
+      sortOrder = normalizeStockSort(t.value);
       try { storage?.setItem?.('totus_stock_sort', sortOrder); } catch {}
       page = 0;
       return work(() => reloadCatalogue());
