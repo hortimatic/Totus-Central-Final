@@ -1,16 +1,16 @@
-import {createHomeSeries} from './home-series.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {fieldHelp,setTopbarTrail} from './components.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {productDisplayId} from './record-identifiers.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {inicio as renderHomeSources} from './pages/main.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {readPool} from './read-pool.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
+import {createHomeSeries} from './home-series.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {fieldHelp,setTopbarTrail} from './components.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {productDisplayId} from './record-identifiers.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {inicio as renderHomeSources} from './pages/main.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {readPool} from './read-pool.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {nextOpeningSummary} from './home-openings-view.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {state,getFilters} from './state.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {esc,money} from './utils.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {nextOpeningSummary} from './home-openings-view.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {state,getFilters} from './state.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {esc,money} from './utils.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -21,18 +21,18 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {storeConnection} from './prestashop-readonly.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {productPhoto} from './productos-catalog.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {centralProductRecord} from './central-product-adapter.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {createHomeTaskCalendar,createAemetSkyProvider} from './home-task-calendar.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {openQuickTaskModal} from './tasks-ui.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
-import {archiveAccepted} from './historical-acceptance.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {storeConnection} from './prestashop-readonly.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {productPhoto} from './productos-catalog.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {centralProductRecord} from './central-product-adapter.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {createHomeTaskCalendar,createAemetSkyProvider} from './home-task-calendar.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {openQuickTaskModal} from './tasks-ui.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
+import {archiveAccepted} from './historical-acceptance.js?v=37f457150ac39872d340f7aa17bb489e018e0fe2';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -582,11 +582,19 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
  // #94.10b. La tarjeta conserva el espacio original del SVG. Solo cambia
  // la escala vertical de los datos, nunca el tamaño de letras ni puntos.
  let activityHeight=null,activityObserver=null,seriesPreference=null;
+ const activityHeightKey=id=>'totus-home-activity-height:'+(actor()||'anon')+':'+id;
+ function readStoredActivityHeight(id){
+  try{const n=Number(localStorage.getItem(activityHeightKey(id)));return Number.isFinite(n)&&n>=180&&n<=520?Math.round(n):null;}catch{return null;}
+ }
+ function writeStoredActivityHeight(id,value){
+  try{if(value===null)localStorage.removeItem(activityHeightKey(id));else localStorage.setItem(activityHeightKey(id),String(value));}catch{}
+ }
  function bindActivityHeight(body,id){
   activityObserver?.disconnect();
   const chart=body.querySelector('.activity-chart[data-activity-chart]');
   const svg=chart?.querySelector(':scope > svg');
   if(!svg||svg.viewBox.baseVal.height!==302)return;
+  activityHeight=readStoredActivityHeight(id);
   const grip=document.createElement('button');
   grip.type='button';grip.className='home-activity-height-resizer';grip.dataset.homeResizeActivity=id;
   grip.title='Arrastra para ajustar la altura de la gráfica. Doble clic para restablecer.';
@@ -594,25 +602,28 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
   grip.textContent='↕';chart.append(grip);
   const paths=svg.querySelectorAll('[data-activity-series] path');
   let coords=[];
-  const collectCoords=()=>{
-   coords=[];
-   for(const node of svg.querySelectorAll(':scope > line,:scope > text,[data-activity-grid] line,[data-activity-grid] text,.activity-day-tick,.activity-day-label,.activity-point,.activity-hit-band')){
-    for(const key of ['y','y1','y2','cy','height']){
-     if(!node.hasAttribute(key))continue;
-     const raw=node.getAttribute(key),value=Number(raw);
-     coords.push({node,key,raw,value});
-    }
+  const readNode=(node,list)=>{
+   for(const key of ['y','y1','y2','cy','height']){
+    if(!node.hasAttribute(key))continue;
+    const raw=node.getAttribute(key),value=Number(raw);
+    list.push({node,key,raw,value});
    }
   };
-  collectCoords();
-  chart.addEventListener('totus:activity-rescaled',()=>{collectCoords();paint();});
+  for(const node of svg.querySelectorAll(':scope > line,:scope > text,[data-activity-grid] line,[data-activity-grid] text,.activity-day-tick,.activity-day-label,.activity-point,.activity-hit-band')){
+   readNode(node,coords);
+  }
+  chart.addEventListener('totus:activity-rescaled',()=>{
+   coords=coords.filter(c=>!c.node.closest('[data-activity-grid]')&&!c.node.classList.contains('activity-point'));
+   for(const node of svg.querySelectorAll('[data-activity-grid] line,[data-activity-grid] text,.activity-point'))readNode(node,coords);
+   paint();
+  });
   let drag=null;
-  const limit=()=>Math.min(520,chart.clientHeight);
+  const limit=()=>520;
   function paint(){
    const width=chart.clientWidth;
    if(!width)return;
    const manual=activityHeight!==null;
-   const height=manual?Math.min(limit(),activityHeight):Math.max(220,width*302/900);
+   const height=manual?Math.min(limit(),Math.max(180,activityHeight)):Math.max(220,width*302/900);
    const vb=manual?height*900/width:302;
    const scale=(vb-38)/264;
    svg.setAttribute('viewBox','0 0 900 '+vb);
@@ -628,8 +639,8 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
    }
    grip.style.top=(height-16)+'px';
   }
-  function adjust(value){activityHeight=Math.min(limit(),Math.max(180,Math.round(value)));paint()}
-  function reset(){activityHeight=null;paint()}
+  function adjust(value){activityHeight=Math.min(limit(),Math.max(180,Math.round(value)));writeStoredActivityHeight(id,activityHeight);paint()}
+  function reset(){activityHeight=null;writeStoredActivityHeight(id,null);paint()}
   grip.addEventListener('pointerdown',e=>{
    if(e.button!==0||drag)return;
    e.stopPropagation();grip.setPointerCapture(e.pointerId);
@@ -639,7 +650,7 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
    if(drag?.pointer===e.pointerId)adjust(drag.height+e.clientY-drag.y);
   });
   grip.addEventListener('pointercancel',e=>{
-   if(drag?.pointer===e.pointerId){activityHeight=drag.previous;drag=null;paint()}
+   if(drag?.pointer===e.pointerId){activityHeight=drag.previous;writeStoredActivityHeight(id,activityHeight);drag=null;paint()}
   });
   grip.addEventListener('lostpointercapture',e=>{if(drag?.pointer===e.pointerId)drag=null});
   grip.addEventListener('dblclick',reset);
