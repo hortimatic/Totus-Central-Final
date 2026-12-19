@@ -1,4 +1,4 @@
-import { esc } from './utils.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
+import { esc } =9b3cd4fee2b207470ffb9195cf2870b326176466;
 
 const LOGO_MAP = {
   hortimatic: 'assets/branding/hortimatic.png',
@@ -13,10 +13,48 @@ function storeLogoMarkup(store) {
   return `<span class="ds-store-badge"><img class="ds-store-logo" src="${esc(src)}" alt="${esc(name)}" loading="lazy" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="ds-store-name">${esc(name)}</span></span>`;
 }
 
+const RECT_KEY = 'totus-day-sheet-rect-v1';
+const DEFAULT_RECT = { x: null, y: null, w: 640, h: 580 };
+
+function loadSavedRect() {
+  try {
+    const raw = localStorage.getItem(RECT_KEY);
+    if (!raw) return { ...DEFAULT_RECT };
+    const p = JSON.parse(raw);
+    const w = Number(p?.w), h = Number(p?.h);
+    const x = p?.x === null || p?.x === undefined ? null : Number(p.x);
+    const y = p?.y === null || p?.y === undefined ? null : Number(p.y);
+    return {
+      x: Number.isFinite(x) ? x : null,
+      y: Number.isFinite(y) ? y : null,
+      w: Number.isFinite(w) && w >= 360 ? w : DEFAULT_RECT.w,
+      h: Number.isFinite(h) && h >= 300 ? h : DEFAULT_RECT.h,
+    };
+  } catch {
+    return { ...DEFAULT_RECT };
+  }
+}
+
+function saveRect(rect) {
+  try { localStorage.setItem(RECT_KEY, JSON.stringify(rect)); } catch {}
+}
+
+function formatLongDate(date) {
+  try {
+    const txt = new Intl.DateTimeFormat('es-ES', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+    }).format(new Date(`${date}T12:00:00Z`));
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
+  } catch {
+    return date.split('-').reverse().join('/');
+  }
+}
+
 export function createDaySheetPanel({
   getStore = () => null,
   onToggleDone = () => {},
   onMoveTask = () => {},
+  onNavigateDay = null,
   onUndo = null,
   onDragTaskStart = () => {},
   onDragTaskEnd = () => {},
@@ -27,7 +65,7 @@ export function createDaySheetPanel({
   let currentDate = '';
   let currentTasks = [];
   let undoInfo = null;
-  let rectState = { x: null, y: null, w: 460, h: 460 };
+  let rectState = loadSavedRect();
 
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -71,6 +109,7 @@ export function createDaySheetPanel({
           head.releasePointerCapture?.(ev.pointerId);
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
+          saveRect(rectState);
         };
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
@@ -89,6 +128,7 @@ export function createDaySheetPanel({
           resize.releasePointerCapture?.(ev.pointerId);
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
+          saveRect(rectState);
         };
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
@@ -104,6 +144,7 @@ export function createDaySheetPanel({
     }
     const container = ensureHost();
     const fmtDate = currentDate.split('-').reverse().join('/');
+    const longDate = formatLongDate(currentDate);
     const active = currentTasks.filter(t => t.state !== 'cancelled');
     const doneCount = active.filter(t => t.state === 'done').length;
     const pct = active.length ? Math.round((doneCount / active.length) * 100) : 0;
@@ -152,14 +193,23 @@ export function createDaySheetPanel({
       ? `<div class="ds-undo-bar" role="status"><span>${esc(undoInfo.label)}</span><button type="button" class="btn secondary" data-ds-undo>Deshacer</button></div>`
       : '';
 
+    const navHtml = onNavigateDay
+      ? `<div class="ds-sheet-nav">
+          <button type="button" class="ds-win-btn" data-ds-nav="-1" title="Día anterior" aria-label="Día anterior">‹</button>
+          <button type="button" class="ds-win-btn ds-today-btn" data-ds-nav="today" title="Ir a hoy" aria-label="Ir a hoy">Hoy</button>
+          <button type="button" class="ds-win-btn" data-ds-nav="1" title="Día siguiente" aria-label="Día siguiente">›</button>
+        </div>`
+      : '';
+
     container.innerHTML = `<section class="ds-sheet-window" role="dialog" aria-modal="false" aria-label="Ficha del día ${esc(fmtDate)}">
       <header class="ds-sheet-head">
         <div class="ds-sheet-title">
-          <strong>Ficha del día · ${esc(fmtDate)}</strong>
+          <strong>${esc(longDate)}</strong>
           <span class="ds-sheet-progress-pill">${doneCount}/${active.length} completadas (${pct}%)</span>
         </div>
         <div class="ds-sheet-win-controls">
-          <button type="button" class="ds-win-btn" data-ds-center title="Centrar ventana" aria-label="Centrar ficha">⌖</button>
+          ${navHtml}
+          <button type="button" class="ds-win-btn" data-ds-center title="Centrar y restaurar tamaño" aria-label="Centrar ficha">⌖</button>
           <button type="button" class="ds-win-btn ds-close-btn" data-ds-close title="Cerrar ficha (Escape)" aria-label="Cerrar ficha">×</button>
         </div>
       </header>
@@ -177,8 +227,14 @@ export function createDaySheetPanel({
     panel.addEventListener('click', (e) => {
       if (e.target.closest('[data-ds-close]')) { close(); return; }
       if (e.target.closest('[data-ds-center]')) {
-        rectState = { x: null, y: null, w: 460, h: 460 };
+        rectState = { ...DEFAULT_RECT };
         applyRect(rectState);
+        saveRect(rectState);
+        return;
+      }
+      const navBtn = e.target.closest('[data-ds-nav]');
+      if (navBtn && onNavigateDay) {
+        onNavigateDay(navBtn.dataset.dsNav);
         return;
       }
       if (e.target.closest('[data-ds-undo]') && onUndo) {

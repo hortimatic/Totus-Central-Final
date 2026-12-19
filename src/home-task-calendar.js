@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
-import {modal} from './components.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
-import {state} from './state.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
-import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
-import {createDaySheetPanel} from './day-sheet-panel.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
+import {esc} =9b3cd4fee2b207470ffb9195cf2870b326176466;
+import {modal} =9b3cd4fee2b207470ffb9195cf2870b326176466;
+import {state} =9b3cd4fee2b207470ffb9195cf2870b326176466;
+import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} =9b3cd4fee2b207470ffb9195cf2870b326176466;
+import {createDaySheetPanel} =9b3cd4fee2b207470ffb9195cf2870b326176466;
 
 const calArt=name=>new URL('../assets/mascots/davinia-inicio/'+name,import.meta.url).href;
 // Fechas verificadas (BOE, IGN, calendarios oficiales de organizadores 2026-2027)
@@ -38,6 +38,41 @@ const SPECIAL_EVENTS={
  '2027-12-24':{kind:'tradicion',badge:'Tradición',title:'Nochebuena',source:'Tradición',art:calArt('cal-navidad.png')},
  '2027-12-25':{kind:'festivo',badge:'Festivo · BOE',title:'Navidad (Natividad del Señor)',source:'BOE',art:calArt('cal-navidad.png')}
 };
+
+const WORLD_DAYS={
+ '01-27':{kind:'conmemoracion',badge:'Día internacional',title:'Día Internacional en Memoria de las Víctimas del Holocausto',source:'ONU'},
+ '02-04':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial contra el Cáncer',source:'OMS / UICC'},
+ '02-14':{kind:'tradicion',badge:'Tradición',title:'San Valentín',source:'Tradición'},
+ '03-08':{kind:'conmemoracion',badge:'Día internacional',title:'Día Internacional de la Mujer',source:'ONU'},
+ '03-21':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial del Síndrome de Down y de la Poesía',source:'ONU / UNESCO'},
+ '04-07':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial de la Salud',source:'OMS'},
+ '04-22':{kind:'conmemoracion',badge:'Día internacional',title:'Día Internacional de la Madre Tierra',source:'ONU'},
+ '04-23':{kind:'conmemoracion',badge:'Día mundial',title:'Día Internacional del Libro (Sant Jordi)',source:'UNESCO'},
+ '05-01':{kind:'festivo',badge:'Festivo · BOE',title:'Día Internacional de los Trabajadores',source:'BOE'},
+ '05-15':{kind:'tradicion',badge:'Local · Madrid',title:'San Isidro Labrador',source:'Ayto. Madrid'},
+ '05-17':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial de las Telecomunicaciones y de Internet',source:'UIT'},
+ '05-31':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial sin Tabaco',source:'OMS'},
+ '06-05':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial del Medio Ambiente',source:'ONU'},
+ '06-21':{kind:'conmemoracion',badge:'Día europeo',title:'Día de la Música',source:'Cultura'},
+ '09-08':{kind:'conmemoracion',badge:'Día internacional',title:'Día Internacional de la Alfabetización',source:'UNESCO'},
+ '09-27':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial del Turismo',source:'OMT'},
+ '10-12':{kind:'festivo',badge:'Festivo · BOE',title:'Fiesta Nacional de España',source:'BOE'},
+ '10-16':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial de la Alimentación',source:'FAO'},
+ '10-19':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial contra el Cáncer de Mama',source:'OMS'},
+ '11-01':{kind:'festivo',badge:'Festivo · BOE',title:'Todos los Santos',source:'BOE'},
+ '11-14':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial de la Diabetes',source:'OMS / FID'},
+ '11-25':{kind:'conmemoracion',badge:'Día internacional',title:'Día Internacional contra la Violencia de Género',source:'ONU'},
+ '12-01':{kind:'conmemoracion',badge:'Día mundial',title:'Día Mundial del Sida',source:'OMS'},
+ '12-10':{kind:'conmemoracion',badge:'Día internacional',title:'Día de los Derechos Humanos',source:'ONU'}
+};
+
+function daySpecialEvents(date){
+ const list=[];
+ if(SPECIAL_EVENTS[date])list.push(SPECIAL_EVENTS[date]);
+ const w=WORLD_DAYS[String(date||'').slice(5)];
+ if(w&&!list.some(x=>x.title.toLowerCase()===w.title.toLowerCase()))list.push(w);
+ return list;
+}
 
 export const SKY_PRESETS=[
  {name:'Madrid',ine:'28079',latitude:40.4168,longitude:-3.7038},
@@ -281,7 +316,18 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
  const sheet=createDaySheetPanel({
   getStore:id=>storesList().find(s=>s.id===id)||{id:'general',name:'General'},
   onToggleDone:()=>{onOpen(anchor);},
-  onMoveTask:()=>{onOpen(anchor);}
+  onMoveTask:()=>{onOpen(anchor);},
+  onNavigateDay:dir=>{
+   const base=sheet.getCurrentDate()||anchor;
+   const next=dir==='today'?taskToday():addTaskDays(base,Number(dir)||0);
+   followToday=next===taskToday();
+   anchor=taskDate(next);
+   void refresh().then(()=>{
+    if(!host?.isConnected)return;
+    const dayTasks=visibleRows().filter(r=>r.scheduled_on===anchor&&r.state!=='cancelled');
+    sheet.update(anchor,dayTasks);enhanceSheet(anchor,dayTasks);
+   });
+  }
  });
 
  function visibleRows(){
@@ -296,13 +342,44 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
  function enhanceSheet(date,dayTasks){
   const win=document.querySelector('.ds-sheet-window');
   if(!win)return;
-  const body=win.querySelector('.ds-sheet-body'),ev=SPECIAL_EVENTS[date];
-  if(body&&ev&&!body.querySelector('.icp-sheet-event-banner')){
-   const banner=document.createElement('div');
-   banner.className='icp-sheet-event-banner kind-'+ev.kind;
-   const visual=ev.art?`<img class="icp-sheet-event-art" src="${esc(ev.art)}" alt="">`:'';
-   banner.innerHTML=`${visual}<span><strong>${esc(ev.title)}</strong> <small class="muted">(${esc(ev.source)})</small></span><span class="icp-sheet-event-tag">${esc(ev.badge)}</span>`;
-   body.prepend(banner);
+  const body=win.querySelector('.ds-sheet-body');
+  if(body&&!body.querySelector('.icp-day-info-grid')){
+   const season=skySeasonInfo(date),loc=sky.state.loc,w=sky.state.locKey===sky.keyOf(loc)?sky.state.data:null;
+   const dw=w?.daysByDate?.get(date)||null;
+   const activeTasks=(dayTasks||[]).filter(t=>t.state!=='cancelled');
+   const doneN=activeTasks.filter(t=>t.state==='done').length;
+   const workingN=activeTasks.filter(t=>t.state==='working').length;
+   const pendingN=Math.max(0,activeTasks.length-doneN-workingN);
+   const weatherBody=dw
+    ?`<div class="icp-day-info-main"><strong>${esc(dw.icon||'🌤️')} ${esc(dw.condition||'Previsión disponible')}</strong><small>${esc(loc.name)} · Mín ${dw.tmin??'—'}° / Máx ${dw.tmax??'—'}°${dw.rain!=null?` · Lluvia ${dw.rain}%`:''} · ${esc(season.label)}</small></div>`
+    :`<div class="icp-day-info-main"><strong>${esc(season.label)} · ${esc(loc.name)}</strong><small>Previsión AEMET disponible para los próximos 7 días</small></div>`;
+   const infoGrid=document.createElement('section');
+   infoGrid.className='icp-day-info-grid';
+   infoGrid.innerHTML=`
+    <div class="icp-day-info-card">
+     <span class="icp-day-info-label">Tiempo y estación</span>
+     ${weatherBody}
+    </div>
+    <div class="icp-day-info-card">
+     <span class="icp-day-info-label">Resumen de tareas</span>
+     <div class="icp-day-summary-pills">
+      <span class="icp-sum-pill"><b>${activeTasks.length}</b> Total</span>
+      <span class="icp-sum-pill is-pending"><b>${pendingN}</b> Pendientes</span>
+      <span class="icp-sum-pill is-working"><b>${workingN}</b> En curso</span>
+      <span class="icp-sum-pill is-done"><b>${doneN}</b> Hechas</span>
+     </div>
+    </div>`;
+   body.prepend(infoGrid);
+   const events=daySpecialEvents(date);
+   if(events.length){
+    const evWrap=document.createElement('div');
+    evWrap.className='icp-sheet-events-list';
+    evWrap.innerHTML=events.map(ev=>{
+     const visual=ev.art?`<img class="icp-sheet-event-art" src="${esc(ev.art)}" alt="">`:'';
+     return `<div class="icp-sheet-event-banner kind-${esc(ev.kind||'conmemoracion')}">${visual}<span><strong>${esc(ev.title)}</strong> <small class="muted">(${esc(ev.source)})</small></span><span class="icp-sheet-event-tag">${esc(ev.badge)}</span></div>`;
+    }).join('');
+    infoGrid.after(evWrap);
+   }
   }
   const people=data?.people||[];
   win.querySelectorAll('.ds-task-row[data-task-id]').forEach(rowEl=>{
