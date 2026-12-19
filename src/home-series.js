@@ -1,4 +1,4 @@
-import {rescaleActivityChart} from './dashboard-activity.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import {rescaleActivityChart} from './dashboard-activity.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
 
 // Account preference only. Never serialize the dashboard or reference the style library.
 export function createHomeSeries({rpc,live}){

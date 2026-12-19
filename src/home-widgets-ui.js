@@ -1,16 +1,16 @@
-import {createHomeSeries} from './home-series.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {fieldHelp,setTopbarTrail} from './components.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {productDisplayId} from './record-identifiers.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {inicio as renderHomeSources} from './pages/main.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {readPool} from './read-pool.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import {createHomeSeries} from './home-series.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {fieldHelp,setTopbarTrail} from './components.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {productDisplayId} from './record-identifiers.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {inicio as renderHomeSources} from './pages/main.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {readPool} from './read-pool.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {nextOpeningSummary} from './home-openings-view.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {state,getFilters} from './state.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {esc,money} from './utils.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {nextOpeningSummary} from './home-openings-view.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {state,getFilters} from './state.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {esc,money} from './utils.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -21,18 +21,18 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {storeConnection} from './prestashop-readonly.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {productPhoto} from './productos-catalog.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {centralProductRecord} from './central-product-adapter.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {createHomeTaskCalendar,createAemetSkyProvider} from './home-task-calendar.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {openQuickTaskModal} from './tasks-ui.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
-import {archiveAccepted} from './historical-acceptance.js?v=8bfddeb5836a87ca85e129f50f5d6f8b1c306f2c';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {storeConnection} from './prestashop-readonly.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {loadOrderSellers} from './prestashop-order-seller.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {productPhoto} from './productos-catalog.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {centralProductRecord} from './central-product-adapter.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {createHomeTaskCalendar,createAemetSkyProvider} from './home-task-calendar.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {openQuickTaskModal} from './tasks-ui.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {archiveAccepted} from './historical-acceptance.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -426,6 +426,9 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
  const nativeReader=createHomeReader(rpc);
  const columnQueries=new Map();
  let root=null,grid=null,model=null,original=null,sources=new Map(),edit=false,selected=null,panelView='closed',advancedOpen=false,styleItems=[],stylesBusy=false,stylesError='',owner=null,token=0,remoteReady=false,busy=false,connections=null,connectionsTask=null;let editorBox=null;
+ const dashboardCacheKey=identity=>'totus-home-dashboard-v1:'+identity;
+ const readDashboardCache=identity=>{try{const raw=JSON.parse(localStorage.getItem(dashboardCacheKey(identity))||'null');return raw?.schemaVersion===1?raw:null;}catch{return null;}};
+ const writeDashboardCache=(identity,layout)=>{try{if(!identity)return;if(!layout)localStorage.removeItem(dashboardCacheKey(identity));else localStorage.setItem(dashboardCacheKey(identity),JSON.stringify(layout));}catch{}};
  const ordersData=new Map(),queries=new Map(),catalogData=new Map(),catalogQueries=new Map(),salesByShop=new Map(),mediaByShop=new Map(),mediaChains=new Map();let activeDrag=null,activeResize=null,cachedDashboard=null,sessionCachedAt=0;
  let financialObserver=null;const readProgress=new Map();
  const financialWidget=()=>{const f=getFilters('inicio'),gain=model?.widgets.find(w=>w.type==='home.gain');if(gain)return {...gain,id:'financial-margin'};return {id:'financial-margin',type:'home.gain',scope:{store:safeStore(f.store)},filters:{from:f.from,to:f.to}};};
@@ -1112,7 +1115,7 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
   const own=owner;try{
    const saved=await rpc('totus_home_dashboard',{p_action:'read',p_layout:null,p_expected_revision:null});
    if(!live()||owner!==own)return;
-   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');if(model.widgets.some(w=>w.type==='home.income')){let gainWidget=model.widgets.find(w=>w.type==='home.gain');if(!gainWidget){gainWidget=createDefault().widgets.find(w=>w.type==='home.gain');}else{model.widgets=model.widgets.filter(w=>w!==gainWidget);}if(gainWidget){gainWidget.filters={...(gainWidget.filters||{}),heightMode:'auto'};const idx=model.widgets.findIndex(w=>w.type==='home.internal');model.widgets.splice(idx>=0?idx+1:model.widgets.length,0,gainWidget);}}model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(original);const pendingLocal=mergeLocalWidgetAppearance(own,model.widgets);draw();if(pendingLocal)status('Hay colores o mascotas locales pendientes de guardar en tu cuenta.');}
+   remoteReady=true;if(saved?.layout?.schemaVersion===1){if(changed()){status('Se ha recibido el diseño guardado mientras editabas. Revisa los cambios antes de guardar.',true);model.revision=saved.revision==null?null:String(saved.revision);return;}const prevWidgets=cachedDashboard?JSON.stringify(cachedDashboard.widgets):'',prevSettings=cachedDashboard?JSON.stringify(cachedDashboard.settings):'';model=readHomeDashboard(saved.layout);if(model.widgets.some(w=>w.id==='gain-summary'))model.widgets=model.widgets.filter(w=>w.id!=='gain');if(model.widgets.some(w=>w.type==='home.income')){let gainWidget=model.widgets.find(w=>w.type==='home.gain');if(!gainWidget){gainWidget=createDefault().widgets.find(w=>w.type==='home.gain');}else{model.widgets=model.widgets.filter(w=>w!==gainWidget);}if(gainWidget){gainWidget.filters={...(gainWidget.filters||{}),heightMode:'auto'};const idx=model.widgets.findIndex(w=>w.type==='home.internal');model.widgets.splice(idx>=0?idx+1:model.widgets.length,0,gainWidget);}}model.revision=saved.revision==null?null:String(saved.revision);original=structuredClone(model);cachedDashboard=structuredClone(original);writeDashboardCache(completedOwner,cachedDashboard);const pendingLocal=mergeLocalWidgetAppearance(own,model.widgets);const layoutChanged=prevWidgets!==JSON.stringify(cachedDashboard.widgets)||prevSettings!==JSON.stringify(cachedDashboard.settings);if(layoutChanged||pendingLocal)draw();if(pendingLocal)status('Hay colores o mascotas locales pendientes de guardar en tu cuenta.');}
    else{model=createDefault();original=structuredClone(model);const pendingLocal=mergeLocalWidgetAppearance(own,model.widgets);draw();if(pendingLocal)status('Hay colores o mascotas locales pendientes de guardar en tu cuenta.');}
    for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);
   }catch(error){if(live()){for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);const message=String(error?.message||error||'Error no identificado').slice(0,160);status('No se han podido cargar las preferencias: '+message+'. Revisa con Administración el estado del perfil y los permisos. No se ha modificado tu diseño.',true)}}
@@ -1136,6 +1139,7 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
    model.revision=rev;
    original={...structuredClone(persisted),revision:rev};
    cachedDashboard=structuredClone(original);
+   writeDashboardCache(completedOwner,cachedDashboard);
    if(JSON.stringify(semanticLayout(model).widgets)!==JSON.stringify(semanticLayout(normalizedSnapshot).widgets)||JSON.stringify(semanticLayout(model).settings)!==JSON.stringify(semanticLayout(normalizedSnapshot).settings)){
     draw();
     status('Se verificó el guardado anterior, pero hay cambios nuevos pendientes de guardar.',true);
@@ -1274,10 +1278,12 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
   seriesPreference?.dispose();seriesPreference=null;
   orderHeights.clear();activityHeight=null;activityObserver?.disconnect();
   const identity=JSON.stringify([state.user?.id,state.user?.role]),sameIdentity=completedOwner===identity,freshSession=sameIdentity&&sessionCachedAt>0&&(Date.now()-sessionCachedAt)<=300000;
-  if(!sameIdentity){completedOrders.clear();completedOwner=identity;cachedDashboard=null;sessionCachedAt=0;}
+  if(!sameIdentity){completedOrders.clear();completedOwner=identity;cachedDashboard=readDashboardCache(identity);sessionCachedAt=0;}
+  else if(!cachedDashboard){cachedDashboard=readDashboardCache(identity);}
+  const hasDashboardCache=!!cachedDashboard;
   undoStack.length=0;redoStack.length=0;scopedSources.clear();token++;root=target?.querySelector('.dashboard-page');grid=null;connections=null;connectionsTask=null;queries.clear();readProgress.clear();catalogQueries.clear();
   if(!freshSession){nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();mediaChains.clear();catalogData.clear();}
-  edit=false;selected=null;panelView='closed';styleItems=[];stylesError='';stylesBusy=false;remoteReady=!!(sameIdentity&&cachedDashboard);owner=state.user?.id;
+  edit=false;selected=null;panelView='closed';styleItems=[];stylesError='';stylesBusy=false;remoteReady=hasDashboardCache;owner=state.user?.id;
   if(!root||!owner||!can('inicio','view'))return;
   const seriesEpoch=token;
   seriesPreference=createHomeSeries({rpc,live:()=>seriesEpoch===token&&live()});
@@ -1296,7 +1302,7 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
   };
   syncStickyTop();
   window.addEventListener('resize',syncStickyTop);
-  model=sameIdentity&&cachedDashboard?structuredClone(cachedDashboard):createDefault();original=structuredClone(model);mergeLocalWidgetAppearance(owner,model.widgets);
+  model=hasDashboardCache?structuredClone(cachedDashboard):createDefault();original=structuredClone(model);mergeLocalWidgetAppearance(owner,model.widgets);
   // Source nodes are moved, never reimplemented; original data-action handlers stay intact.
   root.addEventListener('click',e=>{
    if(e.target.matches('[data-home-drawer]')&&edit&&panelView!=='closed'){panelView='closed';renderDrawer();return;}
@@ -1560,8 +1566,8 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
   root.addEventListener('drop',e=>{const target=e.target.closest('[data-home-widget]');if(!edit||!target||!activeDrag)return;e.preventDefault();const from=model.widgets.findIndex(w=>w.id===activeDrag),to=model.widgets.findIndex(w=>w.id===target.dataset.homeWidget);if(from>=0&&to>=0&&from!==to){moveTo(activeDrag,to);status('Cambios pendientes de guardar.')}activeDrag=null},true);
   root.addEventListener('dragend',()=>{activeDrag=null;root.classList.remove('home-pointer-editing')},true);
   draw();
-  if(sameIdentity&&cachedDashboard){for(const w of model.widgets)if(usesShopData(w))void fetchFor(w);if(!freshSession)void load();}
+  if(hasDashboardCache){for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);if(!freshSession)void load();}
   else void load();
  }
- return {mount,dispose({clearCache=false}={}){seriesPreference?.dispose();seriesPreference=null;activityObserver?.disconnect();activityObserver=null;activityHeight=null;if(clearCache){completedOrders.clear();completedOwner='';cachedDashboard=null;sessionCachedAt=0;nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();mediaChains.clear();catalogData.clear();taskCalendar.reset();}else taskCalendar.dispose();financialObserver?.disconnect();token++;root=null;grid=null;queries.clear();readProgress.clear();catalogQueries.clear();connections=null;connectionsTask=null;model=null;owner=null},hasUnsaved:()=>changed()};
+ return {mount,dispose({clearCache=false}={}){seriesPreference?.dispose();seriesPreference=null;activityObserver?.disconnect();activityObserver=null;activityHeight=null;if(clearCache){completedOrders.clear();writeDashboardCache(completedOwner,null);completedOwner='';cachedDashboard=null;sessionCachedAt=0;nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();mediaChains.clear();catalogData.clear();taskCalendar.reset();}else taskCalendar.dispose();financialObserver?.disconnect();token++;root=null;grid=null;queries.clear();readProgress.clear();catalogQueries.clear();connections=null;connectionsTask=null;model=null;owner=null},hasUnsaved:()=>changed()};
 }
