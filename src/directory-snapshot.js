@@ -1,7 +1,7 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
-import {concurrentRead} from './concurrent-read.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
-import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
-import {createDirectorySession} from './contact-directory-session.js?v=c95e824cd93e7397321367c7c2a4637fa1996f30';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=6c498e39c469c898717bde7c91969c79177431de';
+import {concurrentRead} from './concurrent-read.js?v=6c498e39c469c898717bde7c91969c79177431de';
+import {DIRECTORY_RESOURCES,joinDirectoryAddresses} from './contact-directory-core.js?v=6c498e39c469c898717bde7c91969c79177431de';
+import {createDirectorySession} from './contact-directory-session.js?v=6c498e39c469c898717bde7c91969c79177431de';
 
 // One read path for individual and combined directories; never merges native IDs.
 export async function readDirectorySnapshot(session,kind,{languageTask=null,current=()=>true,onRows=()=>{}}={}){

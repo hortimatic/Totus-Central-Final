@@ -360,6 +360,40 @@ html[data-appearance] #app .badge:not(.warn):not(.bad):not(.ok){background:var(-
 .admin-user-store-tabs{margin-bottom:4px}
 .business-store-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .business-store-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* Pestañas de Productos: distribuidas en todo el ancho y marcadas con contenedores */
+html[data-appearance] #productosRoot .prd-v4-nav,
+#productosRoot .prd-v4-nav{
+ display:block!important;padding:6px 8px!important;overflow:visible!important
+}
+#productosRoot .prd-v4-nav>div,
+#productosRoot #master-tabs-bar{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;
+ gap:6px!important;width:100%!important;padding:0!important
+}
+html[data-appearance] #productosRoot #master-tabs-bar .master-tab-btn,
+html[data-appearance] #productosRoot .prd-v4-nav .master-tab-btn,
+#productosRoot #master-tabs-bar .master-tab-btn,
+#productosRoot .prd-v4-nav .master-tab-btn{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-height:38px!important;padding:6px 10px!important;gap:6px!important;
+ border:1px solid var(--line,#dbe4ef)!important;border-radius:var(--r,8px)!important;
+ background:var(--bg,#f8fafc)!important;color:var(--ink,#0b1c30)!important;
+ font-weight:600!important;box-sizing:border-box!important
+}
+#productosRoot #master-tabs-bar .master-tab-btn:hover,
+#productosRoot .prd-v4-nav .master-tab-btn:hover{
+ border-color:color-mix(in srgb,var(--accent,#2367d1) 45%,var(--line,#dbe4ef))!important;
+ background:var(--panel,#fff)!important
+}
+html[data-appearance] #productosRoot #master-tabs-bar .master-tab-btn[aria-selected=true],
+html[data-appearance] #productosRoot .prd-v4-nav .master-tab-btn[aria-selected=true],
+#productosRoot #master-tabs-bar .master-tab-btn[aria-selected=true],
+#productosRoot .prd-v4-nav .master-tab-btn[aria-selected=true]{
+ background:color-mix(in srgb,var(--accent,#2367d1) 10%,var(--panel,#fff))!important;
+ border-color:var(--accent,#2367d1)!important;
+ color:var(--accent,#2367d1)!important;font-weight:700!important
+}
 .business-store-title h3{margin:0}
 .business-drawer-row{gap:10px}
 .business-drawer-info{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
