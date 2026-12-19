@@ -1,4 +1,4 @@
-import {textValue} from './productos-core.js?v=7c01ab4a7ed31eba7fdb01a689b4d306d61f7bf5';
+import {textValue} from './productos-core.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
 export const MOVEMENT_COLUMNS=Object.freeze({date:'Fecha y hora',kind:'Movimiento',quantity:'Unidades',reference:'Referencia',variant:'Variación',employee:'Empleado',order:'Pedido',reason:'Motivo',cost:'Coste unit.',id:'ID'});
 export const DEFAULT_MOVEMENT_COLUMNS=Object.freeze(['date','kind','quantity','reference','variant','employee','order','id']);
 const id=value=>/^[1-9]\d{0,14}$/.test(String(value));

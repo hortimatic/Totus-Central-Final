@@ -1,3 +1,5 @@
+import {rescaleActivityChart} from './dashboard-activity.js?v=7baf54aff56be819921fd49e3505dba9b7d50e3f';
+
 // Account preference only. Never serialize the dashboard or reference the style library.
 export function createHomeSeries({rpc,live}){
  let chart,notice,revision=null,hidden={},phase='idle',queued=false;
@@ -10,6 +12,7 @@ export function createHomeSeries({rpc,live}){
    const selector='[data-activity-series="'+CSS.escape(cb.dataset.activityToggle)+'"]';
    for(const line of chart.querySelectorAll(selector))line.style.display=cb.checked?'':'none';
   }
+  rescaleActivityChart(chart);
   notice.replaceChildren();
   notice.hidden=!['error','conflict','loading','saving'].includes(phase);
   if(notice.hidden)return;
