@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=2c9ae50cd1ac33147de0e198caaba771750e99ec';
-import {modal} from './components.js?v=2c9ae50cd1ac33147de0e198caaba771750e99ec';
-import {state} from './state.js?v=2c9ae50cd1ac33147de0e198caaba771750e99ec';
-import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=2c9ae50cd1ac33147de0e198caaba771750e99ec';
-import {createDaySheetPanel} from './day-sheet-panel.js?v=2c9ae50cd1ac33147de0e198caaba771750e99ec';
+import {esc} from './utils.js?v=d905d65ebf79c327ef2521254a9a3c69273f0e9d';
+import {modal} from './components.js?v=d905d65ebf79c327ef2521254a9a3c69273f0e9d';
+import {state} from './state.js?v=d905d65ebf79c327ef2521254a9a3c69273f0e9d';
+import {taskToday,taskDate,taskRange,fetchTasks,addTaskDays,TASK_STATES,GEMINI_TASK_ASSIGNEE} from './tasks-core.js?v=d905d65ebf79c327ef2521254a9a3c69273f0e9d';
+import {createDaySheetPanel} from './day-sheet-panel.js?v=d905d65ebf79c327ef2521254a9a3c69273f0e9d';
 
 const calArt=name=>new URL('../assets/mascots/davinia-inicio/'+name,import.meta.url).href;
 // Fechas verificadas (BOE, IGN, calendarios oficiales de organizadores 2026-2027)
@@ -255,7 +255,7 @@ function formatPeriodLabel(anchor,view,range){
 }
 
 export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=null,canCreate=()=>false,personalEmail=null,skyProvider=null}){
- let host=null,owner=null,generation=0,view='month',anchor=taskToday(),data=null,key='',error='',busy=false,selectedUser='',stateFilter='all',followToday=true,skySearchSeq=0;
+ let host=null,owner=null,generation=0,view='month',anchor=taskToday(),data=null,key='',error='',busy=false,selectedUser='',stateFilter='all',followToday=true,skySearchSeq=0,skyTimer=null;
  const sky=createSkyController({provider:skyProvider,getOwner:()=>owner,onUpdate:()=>{if(host?.isConnected)render();}});
  function skyStripHtml(currentAnchor){
   const info=skySeasonInfo(currentAnchor),loc=sky.state.loc,locKey=sky.keyOf(loc);
@@ -393,6 +393,7 @@ export function createHomeTaskCalendar({rpc,actor,can,onOpen=()=>{},onCreate=nul
  function mount(el){
   dispose();host=el;if(owner!==actor()){owner=actor();sky.reset(owner);anchor=taskToday();view='month';data=null;key='';selectedUser='';followToday=true;}
   if(followToday)anchor=taskToday();document.addEventListener('visibilitychange',visible);
+  if(skyProvider?.fetchWeather)skyTimer=setInterval(()=>{if(document.visibilityState==='visible'&&host?.isConnected)void sky.ensure(false);},1200000);
   host.onclick=e=>{
    const b=e.target.closest('[data-ht-action]');if(!b||b.disabled||!can())return;e.stopPropagation();
    const action=b.dataset.htAction;
@@ -463,6 +464,6 @@ if(action==='sky'){
   host.onchange=e=>{if(e.target.matches('[data-ht-user]')&&data?.can_select_users){selectedUser=e.target.value;render();return;}if(e.target.matches('[data-ht-view]')){if(['day','week','month','list'].includes(e.target.value)){view=e.target.value;void refresh();}return;}if(e.target.matches('[data-ht-state-filter]')){if(['all','pending','done'].includes(e.target.value)){stateFilter=e.target.value;render();}return;}if(e.target.matches('[data-ht-date]')){try{followToday=false;anchor=taskDate(e.target.value);void refresh();}catch{error='Fecha no válida.';render();}}};
   render();void refresh();
  }
- function dispose(){skySearchSeq++;sky.state.seq++;sky.state.loading=false;document.removeEventListener('visibilitychange',visible);generation++;sheet.close();if(host){host.onclick=null;host.onchange=null;host.onmouseover=null;host.onfocusin=null;host.onmouseleave=null;host.onfocusout=null;}host=null;busy=false;}
+ function dispose(){clearInterval(skyTimer);skyTimer=null;skySearchSeq++;sky.state.seq++;sky.state.loading=false;document.removeEventListener('visibilitychange',visible);generation++;sheet.close();if(host){host.onclick=null;host.onchange=null;host.onmouseover=null;host.onfocusin=null;host.onmouseleave=null;host.onfocusout=null;}host=null;busy=false;}
  return {mount,dispose,reset(){dispose();skySearchSeq++;sky.reset(null);data=null;key='';owner=null;}};
 }
