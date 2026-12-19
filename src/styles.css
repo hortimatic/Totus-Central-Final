@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=536a56f1fc607cdfcb2b2369aeaf7d071e479e17');
-@import url('./totustpv/central-cash.css?v=536a56f1fc607cdfcb2b2369aeaf7d071e479e17');
+@import url('./totustpv/billing.css?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b');
+@import url('./totustpv/central-cash.css?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -120,7 +120,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:
 .role-permission-summary .summary-row{align-items:center}
 .role-permission-summary .summary-row span{text-align:right}
 @media(max-width:700px){
- .field-help[open]>span[role="note"]{position:fixed;left:12px;right:12px;bottom:12px;top:auto;z-index:300;width:auto;min-width:0;max-width:none;border:2px solid #60a5fa;box-shadow:0 15px 50px #0004}
+ .field-help[open]>span[role="note"]{position:fixed;left:12px;right:12px;bottom:12px;top:auto;z-index:300;width:min(340px,calc(100vw - 24px));min-width:0;max-width:calc(100vw - 24px);border:2px solid #60a5fa;box-shadow:0 15px 50px #0004}
  .role-permission-summary .summary-row{align-items:flex-start;flex-direction:column;gap:4px}
  .role-permission-summary .summary-row span{text-align:left}
 }
@@ -253,7 +253,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:
  .field-help[open]>span[role="note"]{
   position:fixed!important;left:12px!important;right:12px!important;
   bottom:12px!important;top:auto!important;z-index:300!important;
-  width:auto!important;min-width:0!important;max-width:none!important;
+  width:min(320px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;
   max-height:45vh;overflow-y:auto;
  }
 }

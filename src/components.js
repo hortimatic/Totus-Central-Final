@@ -1,6 +1,6 @@
-import {captureFormDraft} from './form-drafts.js?v=536a56f1fc607cdfcb2b2369aeaf7d071e479e17';
-import {interfaceIcon,metricIcon} from './interface-icons.js?v=536a56f1fc607cdfcb2b2369aeaf7d071e479e17';
-import {capitalize,esc,fmtDate,money,statusClass,storeDisplayName} from './utils.js?v=536a56f1fc607cdfcb2b2369aeaf7d071e479e17';
+import {captureFormDraft} from './form-drafts.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
+import {interfaceIcon,metricIcon} from './interface-icons.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
+import {capitalize,esc,fmtDate,money,statusClass,storeDisplayName} from './utils.js?v=3882fe9a8d33c7a71afa51cfc4b6426bdbc0734b';
 
 // Contextual help follows the viewport. A MutationObserver runs at the
 // open-attribute microtask, avoiding the delayed native <details> toggle event.
@@ -13,6 +13,9 @@ function positionOpenHelp(el){
  const anchor=trigger.getBoundingClientRect();
  popup.style.setProperty('position','fixed','important');
  popup.style.setProperty('z-index','1200','important');
+ popup.style.setProperty('width','min(320px, calc(100vw - 24px))','important');
+ popup.style.setProperty('max-width','calc(100vw - 24px)','important');
+ popup.style.setProperty('min-width','0','important');
  const note=popup.getBoundingClientRect(),left=Math.max(12,Math.min(anchor.left,innerWidth-note.width-12)),top=anchor.bottom+6+note.height<=innerHeight-12?anchor.bottom+6:Math.max(12,anchor.top-note.height-6);
  popup.style.setProperty('left',left+'px','important');popup.style.setProperty('right','auto','important');popup.style.setProperty('top',top+'px','important');popup.style.setProperty('bottom','auto','important');
 }
