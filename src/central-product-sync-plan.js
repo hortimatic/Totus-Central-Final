@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=bd4b3922b75cad47f90d288a20b016b4ad62fbbb';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=bd4b3922b75cad47f90d288a20b016b4ad62fbbb';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=bd4b3922b75cad47f90d288a20b016b4ad62fbbb';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=20ac0c8138daf86ae2e54bd7a58dd142ad033790';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=20ac0c8138daf86ae2e54bd7a58dd142ad033790';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=20ac0c8138daf86ae2e54bd7a58dd142ad033790';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 const replacesProductImage=(image,previous)=>numericId(image?.id)&&
  typeof image.url==='string'&&image.url.startsWith('data:image/png;base64,')&&

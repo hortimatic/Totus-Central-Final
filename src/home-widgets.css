@@ -1758,7 +1758,7 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
 .icp-list-day-main{display:grid;gap:4px;min-width:0;flex:1}
 .icp-list-day-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:700}
 .icp-tooltip{position:absolute;z-index:50;max-width:min(300px,calc(100% - 8px));padding:8px 10px;border-radius:9px;border:1px solid var(--line,#cbd5e1);background:var(--panel,#fff);color:var(--ink,#0f172a);box-shadow:0 12px 28px rgba(15,23,42,.2);font-size:11.5px;line-height:1.42;white-space:pre-line;pointer-events:none;overflow-wrap:anywhere}
-.ds-floating-layer{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:130}
+.ds-floating-layer{position:fixed;inset:0;width:100%;height:100dvh;pointer-events:none;z-index:900}
 .ds-sheet-window{position:fixed;pointer-events:auto;display:flex;flex-direction:column;background:var(--appearance-modal-bg,var(--panel,#fff));color:var(--ink,#132236);border:1px solid color-mix(in srgb,var(--accent,#2367d1) 45%,var(--line,#cbd5e1));border-radius:var(--r,12px);box-shadow:0 18px 50px rgba(15,23,42,.24);overflow:hidden}
 .ds-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line,#e2e8f0);background:color-mix(in srgb,var(--panel,#fff) 95%,var(--accent,#2367d1));cursor:grab;user-select:none;-webkit-user-select:none}
 .ds-sheet-title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}.ds-sheet-title strong{font-size:14px}
