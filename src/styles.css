@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18');
-@import url('./totustpv/central-cash.css?v=ba7ffb468cce15ac0237c85eb5de45df5ba8be18');
+@import url('./totustpv/billing.css?v=7c01ab4a7ed31eba7fdb01a689b4d306d61f7bf5');
+@import url('./totustpv/central-cash.css?v=7c01ab4a7ed31eba7fdb01a689b4d306d61f7bf5');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -1049,4 +1049,10 @@ td .inline-actions,
 .ps-state-editor{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:8px}
 .ps-state-editor label{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:220px;flex:1 1 240px}
 .ps-state-editor .ps-daily-toggle{flex-direction:row;align-items:center;gap:6px;min-width:auto;flex:0 0 auto;padding-bottom:6px}
+.header-order-state-editor{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r,6px);background:var(--bg,transparent)}
+.header-order-state-editor label{display:flex;flex-direction:column;gap:4px;font-size:12px;min-width:190px;flex:1 1 200px}
+.header-order-state-editor select{min-height:32px;border:1px solid var(--line);border-radius:var(--r,6px);padding:4px 8px;background:var(--panel);color:inherit;font:inherit;font-size:12px}
+.header-order-state-editor .header-order-state-email{flex-direction:row;align-items:center;gap:6px;min-width:auto;flex:0 0 auto;padding-bottom:6px}
+.header-order-state-editor .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.header-order-feedback{color:var(--ok,#15803d);font-weight:500;margin:6px 0}
 
