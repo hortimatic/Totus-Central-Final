@@ -55,11 +55,13 @@ export const HOME_WIDGET_MOTIONS=Object.freeze(['none','float','bounce','wiggle'
 const safeFilters = x => {
   if(!isObj(x))return {};
   const out={};
-  for(const key of ['from','to','status','query','payment','origin','sort','period','inheritPeriod','page','pageSize','columns','columnWidths','chartMode','chartMetric','tableDensity','productView','topLimit','showMetrics','showTop','heightMode','desktopHeightPx','tabletHeightPx','mobileHeightPx','accentColor','surfaceColor','surfaceColorEnd','mascot','mascotMotion']){
+  for(const key of ['from','to','status','query','payment','origin','sort','period','inheritPeriod','page','pageSize','columns','columnWidths','chartMode','chartMetric','tableDensity','productView','topLimit','showMetrics','showTop','heightMode','desktopHeightPx','tabletHeightPx','mobileHeightPx','accentColor','surfaceColor','surfaceColorEnd','surfaceDir','surfaceMix','mascot','mascotMotion']){
     if(!Object.hasOwn(x,key))continue;
     if(key==='columnWidths'&&isObj(x[key])){const widths={};for(const [k,v]of Object.entries(x[key]))if(typeof k==='string'&&k.length<=40&&Number.isFinite(Number(v)))widths[k]=bounded(v,65,600,120);out.columnWidths=widths;}
     else if(['desktopHeightPx','tabletHeightPx','mobileHeightPx'].includes(key)){if(Number.isInteger(x[key])&&x[key]>=100&&x[key]<=2000)out[key]=x[key];}
     else if(key==='accentColor'||key==='surfaceColor'||key==='surfaceColorEnd'){if(typeof x[key]==='string'&&/^#[0-9a-f]{6}$/i.test(x[key]))out[key]=x[key].toLowerCase();else if(x[key]==='')out[key]='';}
+    else if(key==='surfaceDir')out.surfaceDir=['145deg','180deg','90deg'].includes(x[key])?x[key]:'145deg';
+    else if(key==='surfaceMix'){const n=Number(x[key]);if(Number.isFinite(n)&&n>=15&&n<=95)out.surfaceMix=Math.round(n);}
     else if(key==='mascot')out.mascot=HOME_WIDGET_MASCOTS.includes(x[key])?x[key]:'auto';
     else if(key==='mascotMotion')out.mascotMotion=HOME_WIDGET_MOTIONS.includes(x[key])?x[key]:'none';
     else if(key==='heightMode')out.heightMode=x[key]==='manual'?'manual':'auto';

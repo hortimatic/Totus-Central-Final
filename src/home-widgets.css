@@ -1923,8 +1923,12 @@ html[data-appearance=dark] #content .dashboard-page :is(.home-activity-margin-ca
  border-bottom-color:color-mix(in srgb,var(--widget-accent) 28%,var(--line,#e2e8f0))!important;
 }
 #content .dashboard-page .home-widget-frame[data-widget-custom-surface="1"]>.home-widget-body{
- background:linear-gradient(155deg,color-mix(in srgb,var(--widget-surface) 28%,var(--panel,#fff)),color-mix(in srgb,var(--widget-surface-end,var(--widget-surface)) 20%,var(--panel,#fff)))!important;
+ background:linear-gradient(var(--widget-surface-dir,145deg),color-mix(in srgb,var(--widget-surface) var(--widget-surface-mix,55%),var(--panel,#fff)),color-mix(in srgb,var(--widget-surface-end,var(--widget-surface)) var(--widget-surface-mix-end,35%),var(--panel,#fff)))!important;
 }
+.home-surface-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.home-surface-controls label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted,#64748b)}
+.home-surface-controls select{min-height:30px;padding:3px 8px;font-size:12px}
+.home-surface-controls input[type=range]{width:110px;accent-color:var(--accent,#2367d1)}
 .home-widget-mascot{width:28px;height:28px;object-fit:contain;flex-shrink:0;pointer-events:auto;user-select:none}
 @keyframes home-mascot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes home-mascot-bounce{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-6px) scale(1.04)}70%{transform:translateY(-1px) scale(.98)}}
