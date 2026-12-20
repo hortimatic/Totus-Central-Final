@@ -1,9 +1,9 @@
-import {esc} from './utils.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
-import {WEBSITE_CHOICES} from './website-registry.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
-import {normalizeProductImage} from './productos-image-editor.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
-import {productReviewFields,saveCentralProduct} from './central-product-save.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
+import {esc} from './utils.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
+import {WEBSITE_CHOICES} from './website-registry.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
+import {normalizeProductImage} from './productos-image-editor.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
+import {productReviewFields,resolveInitialProductStock,resolveVariantSaveCostNet,saveCentralProduct} from './central-product-save.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -316,7 +316,7 @@ function mountOdooCard(container, options = {}) {
     additionalDeliveryTimes: String(initDetails.additionalDeliveryTimes ?? '1'),
     deliveryInStock: initDetails.deliveryInStock || '',
     deliveryOutStock: initDetails.deliveryOutStock || '',
-    stock: toNum(initDetails.stock),
+    stock: resolveInitialProductStock(initialProduct, initDetails),
     minimalQuantity: Math.max(1, Number(initDetails.minimalQuantity) || 1),
     lowStockThreshold: String(initDetails.lowStockThreshold ?? ''),
     lowStockAlert: Boolean(initDetails.lowStockAlert),
@@ -1404,7 +1404,7 @@ function mountOdooCard(container, options = {}) {
           reference: (v.reference || `${state.reference.trim()}-V${idx + 1}`).trim(),
           attributes: parseAttributes(v.attributesText),
           priceCents: Math.max(0, Math.round(grossFromNet(toNum(state.priceNet) + toNum(v.impactNet),toNum(state.taxPct)) * 100)),
-          costNet: String(toNum(v.costNet) || effectiveCostNet),
+          costNet: resolveVariantSaveCostNet(v.costNet, effectiveCostNet),
           stock: Math.round(toNum(v.stock)),
           ean: (v.ean || '').trim(),
           active: v.active !== false
@@ -2216,8 +2216,12 @@ function mountOdooCard(container, options = {}) {
         state.suppliers.forEach(s => {
           if (!toNum(s.costNet) || toNum(s.costNet) === prevCost) s.costNet = nextCost;
         });
+        const isExisting = Boolean(initialProduct?.id || Object.values(state.productIdByStore || {}).some(Boolean));
         state.variants.forEach(v => {
-          if (!toNum(v.costNet) || toNum(v.costNet) === prevCost) v.costNet = nextCost;
+          const isBlank = v.costNet === '' || v.costNet === null || v.costNet === undefined;
+          if (isExisting ? (isBlank || (prevCost > 0 && toNum(v.costNet) === prevCost)) : (!toNum(v.costNet) || toNum(v.costNet) === prevCost)) {
+            v.costNet = nextCost;
+          }
         });
         refreshGeneralPrices();
       }

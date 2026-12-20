@@ -24,6 +24,27 @@ export async function readSavedCentralProduct(rpc,store,result){
  return record;
 }
 
+export function resolveInitialProductStock(initialProduct,initDetails={}){
+ const catalogue=Array.isArray(initialProduct?.catalogue)?initialProduct.catalogue:[];
+ const baseEntry=catalogue.find(c=>c?.variant_id==null)||catalogue[0];
+ if(baseEntry&&baseEntry.stock!==null&&baseEntry.stock!==undefined&&String(baseEntry.stock).trim()!==''){
+  const parsed=Number(baseEntry.stock);
+  if(Number.isFinite(parsed))return Math.round(parsed);
+ }
+ const detailStock=Number(String(initDetails?.stock??'').replace(',','.').trim());
+ return Number.isFinite(detailStock)?Math.round(detailStock):0;
+}
+
+export function resolveVariantSaveCostNet(rawCostNet,fallbackCostNet=0){
+ const text=rawCostNet===null||rawCostNet===undefined?'':String(rawCostNet).replace(',','.').trim();
+ if(text!==''){
+  const parsed=Number(text);
+  if(Number.isFinite(parsed)&&parsed>=0)return String(parsed);
+ }
+ const fallback=Number(fallbackCostNet);
+ return String(Number.isFinite(fallback)&&fallback>=0?fallback:0);
+}
+
 export function productReviewFields(input){
  const result={};
  for(const [field,limit] of Object.entries({name:255,reference:64,descriptionShort:1000,description:4000})){
