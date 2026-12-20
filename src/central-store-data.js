@@ -1,4 +1,4 @@
-import {storeDisplayName} from './utils.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
+import {storeDisplayName} from './utils.js?v=7ae2efcaca87a9d4bab27ab29840f4e797f5d336';
 
 // Shared access to Central-owned records. A website is an optional connection,
 // never the identity of a shop or a prerequisite for reading its saved data.
@@ -73,11 +73,11 @@ export function createCentralStoreData({rpc,actor,fastSales=false}){
   for(const row of result.items){if(!uuid(row.id)||row.store_id!==store||seen.has(row.id))throw Error('Registro ajeno a la tienda o repetido.');seen.add(row.id);}
   return result.items;
  }
- async function sales({store}){
+ async function sales({store,from=null,to=null}){
   if(!uuid(store))throw Error('Selecciona una tienda válida.');
   let result;
   if(fastSales){
-   try{result=await call('totus_central_sales_fast',{p_store:store});}
+   try{result=from&&to?await call('totus_central_sales_period',{p_store:store,p_from:from,p_to:to}):await call('totus_central_sales_fast',{p_store:store});}
    catch(err){if(!/does not exist|no existe|unknown rpc|not implemented|42883|PGRST202/i.test(String(err?.message||err||'')))throw err;result=await call('totus_local_store_workspace',{p_store:store,p_kind:'sales'});}
   }else result=await call('totus_local_store_workspace',{p_store:store,p_kind:'sales'});
   if(result?.storeId!==store||!Array.isArray(result.items)||result.items.some(r=>r.store_id!==store||!uuid(r.id)))throw Error('Ventas de otra tienda o incompletas.');

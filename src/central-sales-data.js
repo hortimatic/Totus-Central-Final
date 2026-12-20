@@ -1,4 +1,4 @@
-import {saleDisplayReference} from './record-identifiers.js?v=9b3cd4fee2b207470ffb9195cf2870b326176466';
+import {saleDisplayReference} from './record-identifiers.js?v=7ae2efcaca87a9d4bab27ab29840f4e797f5d336';
 const methodNames={cash:'Efectivo',card:'Tarjeta',bizum:'Bizum',transfer:'Transferencia',cheque:'Cheque'};
 const decimal=cents=>(Number(cents)/100).toFixed(2);
 export const centralSalesDate=value=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(value));
@@ -29,7 +29,7 @@ export function mergeCentralSales(sales,connected){
 }
 export async function readCentralSalesPeriod(source,{store,from,to}){
  if(!from||!to||to<from)throw Error('Revisa el periodo de consulta.');
- const [base,activity]=await Promise.all([source.sales({store}),source.salesActivity?.({store,from,to})]);
+ const [base,activity]=await Promise.all([source.sales({store,from,to}),source.salesActivity?.({store,from,to})]);
  return {base,activity,items:activity?mergeCentralSales(base,activity.items):base};
 }
 export function centralSaleLines(sale){return sale.snapshot.lines.map((line,index)=>({id:sale.id+':'+index,id_order:sale.id,product_id:line.productId,
