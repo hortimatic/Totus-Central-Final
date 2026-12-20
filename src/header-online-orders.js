@@ -1,6 +1,6 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=7ae2efcaca87a9d4bab27ab29840f4e797f5d336';
-import {esc} from './utils.js?v=7ae2efcaca87a9d4bab27ab29840f4e797f5d336';
-import {headerWatchHtml,headerWatchData} from './header-order-watch.js?v=7ae2efcaca87a9d4bab27ab29840f4e797f5d336';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
+import {esc} from './utils.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
+import {headerWatchHtml,headerWatchData} from './header-order-watch.js?v=431fcdb6c9fa94c516e6ed27d4984909d9aa67a3';
 
 // Header consumes the scheduler's confirmed online deliveries. No additional
 // catalogue polling and no classification based on the payment description.
@@ -8,10 +8,10 @@ export function createOnlineOrderBell({rpc,actor,can,canEdit=()=>false,isHome=()
  let hiddenKeys=null,host=null,button=null,panel=null,owner='',epoch=0,timer=null,busy=false,data=null,error='',notice='',seenCount=null,watchState=null,settingsRequested=false;
  const valid=(who,n)=>host?.isConnected&&actor()===who&&owner===who&&epoch===n;
  const key=row=>row.store+':'+row.order_id;
- const filtered=()=>data?.config?.enabled===false?[]:(data?.rows||[]).filter(row=>(data.config.stores||[]).includes(row.store)&&(!isHome()||!hiddenKeys?.has(key(row))));
+ const filtered=()=>data?.config?.enabled===false?[]:(data?.rows||[]).filter(row=>(data.config.stores||[]).includes(row.store)&&!hiddenKeys?.has(key(row)));
  async function dismiss(id){
   const who=owner,n=epoch;
-  if(busy||!valid(who,n)||!isHome()||!can('ventas')||!hiddenKeys||!filtered().some(r=>key(r)===id))return;
+  if(busy||!valid(who,n)||!can('ventas')||!hiddenKeys||!filtered().some(r=>key(r)===id))return;
   busy=true;render();
   try{
    // Never resubmit the whole preferences snapshot from a possibly stale tab.
@@ -55,7 +55,7 @@ export function createOnlineOrderBell({rpc,actor,can,canEdit=()=>false,isHome=()
   panel.innerHTML='<header><strong>Pedidos online</strong><button type="button" data-online="close" aria-label="Cerrar pedidos online">×</button></header><p class="small muted">Los pedidos web de las tiendas aparecen aquí automáticamente vía conector PrestaShop. Cada aviso permite abrir su ficha completa.</p>'+headerWatchHtml(watchState,busy,data)+
    (error?'<p role="alert">'+esc(error)+'</p>':'')+(notice?'<p class="small header-order-feedback" role="status">'+esc(notice)+'</p>':'')+'<div class="header-order-options"><label><input type="checkbox" data-online-config="enabled" '+(data?.config?.enabled!==false?'checked':'')+'> Mostrar avisos</label>'+WEBSITE_CHOICES.map(s=>[s.key,s.name]).map(([id,name])=>'<label><input type="checkbox" data-online-store="'+id+'" '+(data?.config?.stores?.includes(id)?'checked':'')+'>'+name+'</label>').join('')+'</div><div class="header-order-actions"><button type="button" data-online="refresh" '+(busy?'disabled':'')+'>Actualizar</button><button type="button" data-online="seen" '+(!data||busy?'disabled':'')+'>Marcar leídos</button></div><p class="small" role="status">'+esc(busy?'Consultando avisos…':!data?'Consulta pendiente.':data.connector_mode?(data.active_rules>0?'Conector en tiempo real ('+data.active_rules+' tiendas) · '+unread+' sin leer · últimos 7 días':'Sin conectores activos · vincula la tienda en APIs.'):watchState?.watch?.enabled?'Detección automática activa · '+unread+' sin leer · últimos 7 días':data.active_rules===0?'Activa la detección automática para recibir los pedidos aquí, sin canal de chat.':data.active_rules+' reglas activas · '+unread+' sin leer · últimos 7 días')+'</p><div class="header-order-list">'+rows.map(row=>{
     const match=String(row.body||'').match(/Fecha: (\d{4}-\d{2}-\d{2})/),date=match?.[1]||'';
-    const remove=isHome()&&hiddenKeys?'<button type="button" data-online="dismiss" data-notice="'+esc(key(row))+'" aria-label="Quitar aviso del pedido '+esc(row.order_id)+' de '+esc(websiteName(row.store))+'" '+(busy?'disabled':'')+'>×</button>':'';
+    const remove=hiddenKeys?'<button type="button" data-online="dismiss" data-notice="'+esc(key(row))+'" aria-label="Quitar aviso del pedido '+esc(row.order_id)+' de '+esc(websiteName(row.store))+'" '+(busy?'disabled':'')+'>×</button>':'';
     const storeStates=Array.isArray(data?.order_states?.[row.store])?data.order_states[row.store]:[];
     const currentState=row.current_state==null?'':String(row.current_state);
     const stateControl=canEdit()&&onChangeOrderState&&storeStates.length?'<div class="header-order-state-editor"><label>Estado en PrestaShop <select data-online-order-state-select data-store="'+esc(row.store)+'" data-order="'+esc(row.order_id)+'" '+(busy?'disabled':'')+'>'+storeStates.map(st=>'<option value="'+esc(st.id)+'" '+(String(st.id)===currentState?'selected':'')+'>'+esc(st.name)+'</option>').join('')+'</select></label><label class="header-order-state-email"><input type="checkbox" data-online-order-state-email '+(busy?'disabled':'')+'> Enviar email al cliente</label><button type="button" class="btn primary" data-online="change-order-state" data-store="'+esc(row.store)+'" data-order="'+esc(row.order_id)+'" data-current-state="'+esc(currentState)+'" '+(busy?'disabled':'')+'>Cambiar estado y sincronizar</button></div>':'';
@@ -68,17 +68,15 @@ export function createOnlineOrderBell({rpc,actor,can,canEdit=()=>false,isHome=()
   if(busy||!host||!can('ventas')||document.visibilityState==='hidden')return;
   const who=owner,n=epoch;busy=true;render();
   try{const next=await rpc('totus_header_online_orders',{p_action:'read',p_data:{}});if(!valid(who,n))return;if(!Array.isArray(next?.rows)||!Array.isArray(next.config?.seen)||!Array.isArray(next.config?.stores))throw Error('Respuesta de avisos incompleta.');if(next.rows.some(r=>!WEBSITE_CHOICES.map(s=>s.key).includes(r.store)||!/^\d{1,15}$/.test(r.order_id)||typeof r.body!=='string'))throw Error('Aviso sin identidad verificable.');data=next;watchState=next.connector_mode?null:watchState;error='';
-   if(isHome()){
-    try{
-     const result=await rpc('totus_home_notice_dismissals',{p_key:null});
-     if(!valid(who,n))return;
-     if(!Array.isArray(result?.keys))throw Error();
-     hiddenKeys=new Set(result.keys);
-    }catch{
-     if(!valid(who,n))return;
-     hiddenKeys=null;error='No se pudieron consultar los avisos retirados de Inicio.';
-    }
-   }else hiddenKeys=null;
+   try{
+    const result=await rpc('totus_home_notice_dismissals',{p_key:null});
+    if(!valid(who,n))return;
+    if(!Array.isArray(result?.keys))throw Error();
+    hiddenKeys=new Set(result.keys);
+   }catch{
+    if(!valid(who,n))return;
+    hiddenKeys=null;error='No se pudieron consultar los avisos retirados.';
+   }
   }
   catch(e){if(valid(who,n)){data=null;error='No se pudieron actualizar los avisos: '+(e.message||'revisa la conexión.');}}
   finally{if(valid(who,n)){busy=false;render();}}
@@ -105,5 +103,5 @@ export function createOnlineOrderBell({rpc,actor,can,canEdit=()=>false,isHome=()
    panel.onclick=e=>{const b=e.target.closest('[data-online]');if(!b||b.disabled)return;const action=b.dataset.online;if(action==='dismiss'){void dismiss(b.dataset.notice);return;}if(action==='change-order-state'){void changeOrderState(b);return;}if(action.startsWith('watch-')){void configureWatch(action);return;}if(action==='close'){close();return;}if(action==='refresh'){notice='';void refresh();return;}if(action==='seen'){void save({...data.config,seen:[...new Set([...(data.config.seen||[]),...filtered().map(key)])].slice(-500)});return;}if(action==='rules'){close();void onNavigate('automatizaciones');return;}if(action==='order'&&WEBSITE_CHOICES.map(s=>s.key).includes(b.dataset.store)&&/^\d{1,15}$/.test(b.dataset.order)&&/^\d{4}-\d{2}-\d{2}$/.test(b.dataset.date)){close();void onOpenOrder({store:b.dataset.store,order:b.dataset.order,date:b.dataset.date});}};
    panel.onchange=e=>{if(!data||busy)return;if(e.target.matches('[data-online-config],[data-online-store]'))void save({...data.config,enabled:panel.querySelector('[data-online-config]').checked,stores:[...panel.querySelectorAll('[data-online-store]:checked')].map(el=>el.dataset.onlineStore)});};
    document.addEventListener('click',outside);document.addEventListener('keydown',keyboard);render();void refresh();timer=setInterval(()=>void refresh(),60000);
-  },open(){if(!host?.isConnected||owner!==actor()||!can('ventas'))throw Error('No tienes acceso a los avisos de pedidos.');panel.hidden=false;button.setAttribute('aria-expanded','true');button.classList.remove('has-new-order');render();void refresh();panel.querySelector('[data-online=close]')?.focus({preventScroll:true});},openSettings(){if(!host?.isConnected||!can('ventas'))throw Error('No tienes acceso a los avisos de pedidos.');if(watchState?.can_configure===false)throw Error('Administración configura la detección común de las tiendas.');settingsRequested=true;panel.hidden=false;button.setAttribute('aria-expanded','true');render();void refresh();},refresh,refreshAccess(){if(!isHome())hiddenKeys=null;if(!can('ventas')){data=null;watchState=null;if(button)button.hidden=true;close();}else if(host){button.hidden=false;void refresh();}},stop(){hiddenKeys=null;epoch++;clearInterval(timer);timer=null;document.removeEventListener('click',outside);document.removeEventListener('keydown',keyboard);button?.remove();panel?.remove();host=button=panel=null;owner='';data=null;watchState=null;error='';notice='';busy=false;seenCount=null;settingsRequested=false;}};
+  },open(){if(!host?.isConnected||owner!==actor()||!can('ventas'))throw Error('No tienes acceso a los avisos de pedidos.');panel.hidden=false;button.setAttribute('aria-expanded','true');button.classList.remove('has-new-order');render();void refresh();panel.querySelector('[data-online=close]')?.focus({preventScroll:true});},openSettings(){if(!host?.isConnected||!can('ventas'))throw Error('No tienes acceso a los avisos de pedidos.');if(watchState?.can_configure===false)throw Error('Administración configura la detección común de las tiendas.');settingsRequested=true;panel.hidden=false;button.setAttribute('aria-expanded','true');render();void refresh();},refresh,refreshAccess(){if(!can('ventas')){data=null;watchState=null;if(button)button.hidden=true;close();}else if(host){button.hidden=false;void refresh();}},stop(){hiddenKeys=null;epoch++;clearInterval(timer);timer=null;document.removeEventListener('click',outside);document.removeEventListener('keydown',keyboard);button?.remove();panel?.remove();host=button=panel=null;owner='';data=null;watchState=null;error='';notice='';busy=false;seenCount=null;settingsRequested=false;}};
 }
