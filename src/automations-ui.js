@@ -1,5 +1,5 @@
-import {createPrestashopAutomations} from './prestashop-automations-ui.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
-import {storeConnection} from './prestashop-readonly.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {createPrestashopAutomations} from './prestashop-automations-ui.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
+import {storeConnection} from './prestashop-readonly.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
 export const automationsPage=()=>'<div class="page automations-page"><section id="automationsRoot" class="ps-workspace" aria-label="Automatizaciones"><div class="card card-pad" role="status"><h2>Automatizaciones y avisos</h2><p>Preparando las reglas, sus horarios y el historial disponible para tu cuenta…</p></div></section></div>';
 export function createAutomationsUI({rpc,actor,can,canReadStores,invoke,onConfigureBell,confirm}){
  let connections=[],owner=null;
