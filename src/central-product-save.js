@@ -45,6 +45,28 @@ export function resolveVariantSaveCostNet(rawCostNet,fallbackCostNet=0){
  return String(Number.isFinite(fallback)&&fallback>=0?fallback:0);
 }
 
+/**
+ * Preserves an intentional 0 EUR parent price ONLY when verified native data
+ * confirms a 0 EUR parent price AND variants carry independent positive prices/impacts.
+ */
+export function hasExplicitParentBaseNet(initialProduct,rawBaseNet){
+ if(rawBaseNet===undefined||rawBaseNet===null||rawBaseNet==='')return false;
+ const parsed=Number(rawBaseNet);
+ if(!Number.isFinite(parsed)||parsed<0)return false;
+ if(parsed>0)return true;
+ const variants=Array.isArray(initialProduct?.variants)?initialProduct.variants:[];
+ if(!variants.length)return false;
+ const det=initialProduct?.details||{};
+ const rawPrice=det?.sourceData?.price;
+ const hasZeroSourcePrice=rawPrice!==undefined&&rawPrice!==null&&rawPrice!==''&&Number.isFinite(Number(rawPrice))&&Number(rawPrice)===0;
+ if(!hasZeroSourcePrice)return false;
+ const variantMeta=det?.variantMeta&&typeof det.variantMeta==='object'?det.variantMeta:{};
+ const hasPositiveImpact=Object.values(variantMeta).some(m=>Number.isFinite(Number(m?.priceImpact))&&Number(m.priceImpact)>0);
+ const catalogue=Array.isArray(initialProduct?.catalogue)?initialProduct.catalogue:[];
+ const hasPositiveVariantPrice=catalogue.some(c=>c?.variant_id!=null&&Number.isFinite(Number(c?.price_cents))&&Number(c.price_cents)>0);
+ return hasPositiveImpact||hasPositiveVariantPrice;
+}
+
 export function productReviewFields(input){
  const result={};
  for(const [field,limit] of Object.entries({name:255,reference:64,descriptionShort:1000,description:4000})){

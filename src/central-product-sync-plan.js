@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 const replacesProductImage=(image,previous)=>numericId(image?.id)&&
  typeof image.url==='string'&&image.url.startsWith('data:image/png;base64,')&&
@@ -154,6 +154,15 @@ function deriveCentralProductIntent(before,desired,config={}){
  }
  return changes.length?{resource:'products',recordId:before.id,changes}:null;
 }
+function hasCombinationPriceChange(bDet,dDet,beforeBase,desiredBase,bCat,dCat,bMeta={},dMeta={}){
+ const bHasBaseNet=bDet?.basePriceNet!=null&&Number.isFinite(Number(bDet.basePriceNet));
+ const dHasBaseNet=dDet?.basePriceNet!=null&&Number.isFinite(Number(dDet.basePriceNet));
+ const baseNetChanged=bHasBaseNet&&dHasBaseNet&&Math.round(Number(bDet.basePriceNet)*1e6)!==Math.round(Number(dDet.basePriceNet)*1e6);
+ const priceImpactChanged=bMeta.priceImpact!==undefined&&dMeta.priceImpact!==undefined&&Math.round(Number(bMeta.priceImpact)*1e6)!==Math.round(Number(dMeta.priceImpact)*1e6);
+ const baseChanged=(bHasBaseNet&&dHasBaseNet)?baseNetChanged:(beforeBase&&desiredBase&&beforeBase.price_cents!==desiredBase.price_cents);
+ const catChanged=Boolean(bCat&&dCat&&(bCat.price_cents!==dCat.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points));
+ return Boolean(priceImpactChanged||(dCat&&(baseChanged||catChanged)));
+}
 function hasExistingProductExtensions(before,desired,config={}){
  const syncStock=config?.syncStock!==false,syncPrices=config?.syncPrices!==false;
  const bDet=before.details||{},dDet=desired.details||{};
@@ -167,7 +176,7 @@ function hasExistingProductExtensions(before,desired,config={}){
   if(String(bv.sku??'')!==String(v.sku??'')&&String(v.sku??'').trim())return true;
   if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))return true;
   if(v.cost_net!=null&&String(bv.cost_net??'')!==String(v.cost_net??''))return true;
-  if(syncPrices&&bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))return true;
+  if(syncPrices&&bCat&&dCat&&hasCombinationPriceChange(bDet,dDet,beforeBase,desiredBase,bCat,dCat))return true;
   const bImg=String(bDet.variantImages?.[v.id]??bDet.variantImages?.[v.sku]??''),dImg=String(dDet.variantImages?.[v.id]??dDet.variantImages?.[v.sku]??'');
   if(numericId(v.source_id)&&dImg&&bImg!==dImg)return true;
   const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=dDet.variantMeta?.[v.id]||{};
@@ -503,7 +512,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
  }
  const resolveAttrId=raw=>{const k=String(raw||'0');return k==='0'?'0':(variantIdMap[k]||(numericId(k)?k:'0'));};
  const newVariants=(desired.variants||[]).filter(v=>(!numericId(v.source_id)||(v.source_website&&v.source_website!==job.website_key))&&v.active!==false);
- const needsParentBaseNet=syncPrices&&((desired.variants||[]).some(v=>{if(!numericId(v.source_id)||v.source_website!==job.website_key)return false;const bCat=(before.catalogue||[]).find(c=>c.variant_id===v.id),dCat=(desired.catalogue||[]).find(c=>c.variant_id===v.id),bMeta=bDet.variantMeta?.[v.id]||{},dMeta=d.variantMeta?.[v.id]||{};return (bCat&&dCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))||(bMeta.priceImpact!==undefined&&dMeta.priceImpact!==undefined&&Math.round(Number(bMeta.priceImpact)*1e6)!==Math.round(Number(dMeta.priceImpact)*1e6));})||newVariants.length>0);
+ const needsParentBaseNet=syncPrices&&((desired.variants||[]).some(v=>{if(!numericId(v.source_id)||v.source_website!==job.website_key)return false;const bCat=(before.catalogue||[]).find(c=>c.variant_id===v.id),dCat=(desired.catalogue||[]).find(c=>c.variant_id===v.id),bMeta=bDet.variantMeta?.[v.id]||{},dMeta=d.variantMeta?.[v.id]||{};return hasCombinationPriceChange(bDet,d,beforeBase,desiredBase,bCat,dCat,bMeta,dMeta);})||newVariants.length>0);
  let remoteParentBaseMicros=null;
  if(needsParentBaseNet){
   try{
@@ -527,8 +536,7 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
   if(bCat&&dCat&&String(bCat.ean??'')!==String(dCat.ean??''))cChanges.push({field:'ean13',value:String(dCat.ean||'')});
   if(v.cost_net!=null&&Number.isFinite(Number(v.cost_net))&&(bv.cost_net==null||Math.round(Number(bv.cost_net)*1e6)!==Math.round(Number(v.cost_net)*1e6)))cChanges.push({field:'wholesale_price',value:Number(v.cost_net).toFixed(6)});
   const bMeta=bDet.variantMeta?.[v.id]||{},dMeta=d.variantMeta?.[v.id]||{};
-  const priceImpactChanged=bMeta.priceImpact!==undefined&&dMeta.priceImpact!==undefined&&Math.round(Number(bMeta.priceImpact)*1e6)!==Math.round(Number(dMeta.priceImpact)*1e6);
-  if(syncPrices&&dCat&&remoteParentBaseMicros!==null&&((bCat&&desiredBase&&beforeBase&&(bCat.price_cents!==dCat.price_cents||beforeBase.price_cents!==desiredBase.price_cents||bCat.tax_basis_points!==dCat.tax_basis_points))||priceImpactChanged)){
+  if(syncPrices&&dCat&&remoteParentBaseMicros!==null&&hasCombinationPriceChange(bDet,d,beforeBase,desiredBase,bCat,dCat,bMeta,dMeta)){
    const impact=dMeta.priceImpact!==undefined&&d.basePriceNet!=null&&Number.isFinite(Number(dMeta.priceImpact))?micros(Number(dMeta.priceImpact).toFixed(6)):(net(dCat)-remoteParentBaseMicros);
    cChanges.push({field:'price',value:format(impact)});
   }

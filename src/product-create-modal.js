@@ -1,9 +1,9 @@
-import {esc} from './utils.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
-import {WEBSITE_CHOICES} from './website-registry.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
-import {normalizeProductImage} from './productos-image-editor.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
-import {productReviewFields,resolveInitialProductStock,resolveVariantSaveCostNet,saveCentralProduct} from './central-product-save.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=a4513343eebbdfbe1982207cfc77fd072e9b8d1b';
+import {esc} from './utils.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {WEBSITE_CHOICES} from './website-registry.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {normalizeProductImage} from './productos-image-editor.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {hasExplicitParentBaseNet,productReviewFields,resolveInitialProductStock,resolveVariantSaveCostNet,saveCentralProduct} from './central-product-save.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=640f1f43fe1ef0958116725d8d1e4a79c667b69c';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -103,7 +103,8 @@ function mountOdooCard(container, options = {}) {
     ? initialProduct.__taxBasisPoints / 100
     : (initCatBase && Number.isFinite(Number(initCatBase.tax_basis_points)) && Number(initCatBase.tax_basis_points) > 0 ? Number(initCatBase.tax_basis_points) / 100 : 21);
   const rawBaseNet = initDetails.basePriceNet ?? initRaw.price;
-  const hasRawBaseNet = rawBaseNet !== undefined && rawBaseNet !== null && rawBaseNet !== '' && Number.isFinite(Number(rawBaseNet)) && Number(rawBaseNet) > 0;
+  // En fichas con variantes que usan PVP padre 0 € intencionado, conservar 0 en vez de caer al PVP de variante.
+  const hasRawBaseNet = hasExplicitParentBaseNet(initialProduct, rawBaseNet);
   // El precio nunca debe quedar a 0 por no haber leído la ficha: se recurre al PVP de Central y, si falta, al del catálogo.
   const initFallbackGross = review.priceCents!==undefined
     ? review.priceCents / 100
