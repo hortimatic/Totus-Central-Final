@@ -1,8 +1,8 @@
-import {localCategories,categoryFilterIds} from './local-categories.js?v=076e19205fc8ac8ad1f821ec6fc9d2fa061f84e2';
-import {paymentOptions as normalizeLocalPayments} from './payment-options.js?v=076e19205fc8ac8ad1f821ec6fc9d2fa061f84e2';
+import {localCategories,categoryFilterIds} from './local-categories.js';
+import {paymentOptions as normalizeLocalPayments} from './payment-options.js';
 /** Normal-session adapter for Central-owned sales. No website identity is invented. */
-import {catalogueSearchFields} from './search-preferences.js?v=076e19205fc8ac8ad1f821ec6fc9d2fa061f84e2';
-import {createCentralCatalogueStore} from './offline-source-store.js?v=076e19205fc8ac8ad1f821ec6fc9d2fa061f84e2';
+import {catalogueSearchFields} from './search-preferences.js';
+import {createCentralCatalogueStore} from './offline-source-store.js';
 const need=(ok,message)=>{if(!ok)throw Error(message);};
 const copy=value=>structuredClone(value);
 const LOCAL_PAYMENT_METHODS=Object.freeze(['cash','card','bizum','transfer','cheque']);
@@ -23,7 +23,7 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
  const key=id=>'totus:tpv:central-operation:'+actorId+':'+id;
  const remember=(id,request)=>{const prior=storage.getItem(key(id));if(prior){let value;try{value=JSON.parse(prior);}catch{throw Error('La solicitud guardada no se puede leer; no se sobrescribirá.');}need(same(value,request),'Este cobro ya tiene otros datos guardados. Recupera su resultado.');return;}storage.setItem(key(id),JSON.stringify(request));};
  const sale=row=>{need(row?.storeId===station().storeId&&Number.isSafeInteger(row.totalCents)&&row.totalCents>=0&&Number.isSafeInteger(row.paidCents)&&row.paidCents>=0&&row.paidCents<=row.totalCents&&row.outstandingCents===row.totalCents-row.paidCents,'No se han podido verificar los importes de la venta.');return {...row,...(row.feeCents===0&&Number.isSafeInteger(row.productsNetCents)?{totalTaxExclCents:row.productsNetCents}:{}),mode:'central',createdAt:Date.parse(row.createdAt)||row.createdAt,changeCents:(row.initialPayments||row.payments||[]).reduce((n,p)=>n+(p.method==='cash'?(p.receivedCents??p.amountCents)-p.amountCents:0),0)};};
- const normalizeCashSummary=result=>({...result,currency:'EUR',cashCents:result.paymentTotals.cash||0,refundCashCents:result.refundCashCents||0,payments:result.paymentTotals,refunds:result.refundTotals||{},cashSalesCents:result.paymentTotals.cash||0,cardSalesCents:result.paymentTotals.card||0,bizumSalesCents:result.paymentTotals.bizum||0,transferSalesCents:result.paymentTotals.transfer||0,refundCents:result.refundCents||0,unresolved:result.unresolved||0});
+ const normalizeCashSummary=result=>{const pt=result?.paymentTotals||{},rt=result?.refundTotals||{};return {...result,currency:'EUR',cashCents:pt.cash||0,refundCashCents:result?.refundCashCents||0,payments:pt,refunds:rt,cashSalesCents:pt.cash||0,cardSalesCents:pt.card||0,bizumSalesCents:pt.bizum||0,transferSalesCents:pt.transfer||0,cashInCents:result?.cashInCents??result?.inCents??0,cashOutCents:result?.cashOutCents??result?.outCents??0,refundCents:result?.refundCents||0,unresolved:result?.unresolved||0};};
  const pendingKey=()=>key('pending-'+station().id);
  const quoteView=row=>({...row,status:'ready',quoteExpiresAt:Date.parse(row.expiresAt),createdAt:Date.now(),paymentMethods:row.method==='credit'?[]:row.method.startsWith('mixed-')?['cash',row.method.slice(6)]:[row.method],paymentLabels:normalizeLocalPayments(workspace?.payments,LOCAL_PAYMENT_METHODS).labels,referencePolicy:normalizeLocalPayments(workspace?.payments,LOCAL_PAYMENT_METHODS).referencePolicy,...(row.feeCents===0?{totalTaxExclCents:row.productsNetCents}:{})});
  async function workspaceOptions(preferences=null){
@@ -248,6 +248,6 @@ export function createLocalTpvAdapter({invoke,actorId,currentActor,storage,prove
   async cancelRefund(id){return call('totus_tpv_local_refund',{p_drawer:station().id,p_action:'cancel',p_id:id});},
   async sessionSummary({sessionId}){need(active().id===sessionId,'La caja ha cambiado.');const result=await call('totus_tpv_local_cash',{p_session:sessionId,p_kind:'summary'});return normalizeCashSummary(result);},
   async cashMovement({kind,amountCents,reason,operationId=uuid()}){const request={p_session:active().id,p_kind:({'cash-in':'in','cash-out':'out'})[kind]||kind,p_id:operationId,p_amount:amountCents,p_note:reason};remember(operationId,{rpc:'totus_tpv_local_cash',request});return normalizeCashSummary(await call('totus_tpv_local_cash',request));},
-  async closeSession({sessionId,countedCents,note=''}){need(active().id===sessionId,'La caja ha cambiado.');const request={p_session:sessionId,p_kind:'close',p_amount:countedCents,p_note:note};remember('close-'+sessionId,{rpc:'totus_tpv_local_cash',request});const result=await call('totus_tpv_local_cash',request);need(session?.id===sessionId,'La caja cambió; el cierre registrado se conserva.');session=null;return result;}
+  async closeSession({sessionId,countedCents,note=''}){need(active().id===sessionId,'La caja ha cambiado.');const closeKey=key('close-'+sessionId),request={p_session:sessionId,p_kind:'close',p_amount:countedCents,p_note:note};remember('close-'+sessionId,{rpc:'totus_tpv_local_cash',request});try{const result=await call('totus_tpv_local_cash',request);need(session?.id===sessionId,'La caja cambió; el cierre registrado se conserva.');storage.removeItem(closeKey);session=null;return normalizeCashSummary(result);}catch(error){if(/^TPV_LOCAL_(FORBIDDEN|SESSION_CLOSED|REPLAY_MISMATCH|CASH_INVALID)/.test(error.message))storage.removeItem(closeKey);throw error;}}
  });
 }
