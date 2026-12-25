@@ -92,7 +92,7 @@ export function knownAccessFailure(error){
  if(code==='42501'||status===403&&!/HTTP 403/i.test(message)||/permiso denegado|permission denied|no tienes permiso/i.test(message))return accessRecovery('permission');
  if(/HTTP (?:401|403)\b/i.test(message))return accessRecovery('model_credentials');
  if(status===401)return accessRecovery('totus_session');
- if(status===429||/\b429\b|ha limitado temporalmente/i.test(message))return accessRecovery('model_quota');
+ if(status===429||/\b429\b|ha limitado temporalmente|l[ií]mite temporal/i.test(message))return accessRecovery('model_quota');
  if([502,503,504].includes(status))return accessRecovery('access_unavailable');
  return null;
 }

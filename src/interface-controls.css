@@ -224,6 +224,14 @@ html[data-appearance] #app #content .tc-settings-footer>button,.tc-settings-foot
  #content .mobile-card-table .data-table :is(th,td){display:table-cell!important;width:auto;min-width:0;max-width:none;padding:8px 10px;word-break:normal;overflow-wrap:break-word;vertical-align:middle}
  #content .mobile-card-table .data-table td::before{display:none!important}
  #content .mobile-card-table .data-table td[hidden],#content .mobile-card-table .data-table th[hidden]{display:none!important}
+ /* Gastos lleva siete columnas con importes y botones: se desplaza a lo ancho
+    en lugar de estrecharlas, y en el móvil los botones no tapan los datos. */
+ #content .expense-register-card.expense-register-card .data-table{min-width:1080px!important}
+ #content .expense-register-card.expense-register-card .data-table :is(th,td){min-width:120px}
+ #content .expense-register-card.expense-register-card .data-table :is(th,td):last-child{min-width:134px}
+}
+@media screen and (max-width:640px){
+ #content .expense-register-card .data-table :is(th,td):last-child{position:static;box-shadow:none}
 }
 @media screen{
  #content .home-widget-body[data-home-table-density="compact"] .home-orders-table :is(th,td){padding:5px 7px;font-size:10px}

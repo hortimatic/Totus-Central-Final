@@ -1,9 +1,9 @@
-import {productPhoto} from './productos-catalog.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {esc} from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {textValue} from './productos-core.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {prestashopProductImage} from './prestashop-readonly.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {fieldHelp} from './components.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {productPhoto} from './productos-catalog.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {websiteName} from './website-registry.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {esc} from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {textValue} from './productos-core.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {prestashopProductImage} from './prestashop-readonly.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {fieldHelp} from './components.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
 const types={attributes:{label:'Atributos',group:'product_options',values:'product_option_values',parent:'id_attribute_group',description:'Opciones de compra que distinguen combinaciones: color, talla, nicotina…'},features:{label:'Características',group:'product_features',values:'product_feature_values',parent:'id_feature',description:'Información del producto completo: material, capacidad, composición… No crea combinaciones.'}};
 export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCreate,onEdit,onCreate,onProduct,hasProduct,native=false,storeName=websiteName,readAssociations=null}){
@@ -23,7 +23,6 @@ export function createAttributesWorkspace({invoke,actor,contextKey,canEdit,canCr
    if(p%5===0||response.possibly_more!==true){readProgress=({products:'Productos',combinations:'Combinaciones',product_options:'Grupos de atributos',product_option_values:'Valores de atributos',product_features:'Características',product_feature_values:'Valores de características'}[resource]||resource)+': '+rows.length;render();}if(response.possibly_more!==true)return rows;
    if(!response.rows.length)throw Error('Página incompleta de '+resource+'.');
   }
-  throw Error('El catálogo supera el recorrido admitido. No se muestra como completo.');
  }
  function render(partial=false){
   if(!host?.isConnected)return;

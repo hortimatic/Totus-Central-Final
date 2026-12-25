@@ -14,14 +14,14 @@ export function accessBatchRequest(value){
 }
 export function createAccessBatchPanel({actor,canManage,invoke,storage,makeId=()=>crypto.randomUUID()}){
  const disk=storage||{getItem:k=>globalThis.localStorage.getItem(k),setItem:(k,v)=>globalThis.localStorage.setItem(k,v),removeItem:k=>globalThis.localStorage.removeItem(k)};
- let epoch=0,config=null,opened=false,owner=null,stage='edit',kind='store',groupId='',selected=new Set(),draft={role:'view',cash:false,active:true},dirty=false,request=null,reply=null;
+ let epoch=0,config=null,opened=false,owner=null,stage='edit',kind='store',groupId='',selected=new Set(),draft={role:'view',cash:false,active:true},dirty=false,request=null;
  const diskKey=()=> 'totus:tpv:access-batch:v1:'+JSON.stringify([owner,config.connectionId]);
  const rows=()=>config?.accesses||[];
  function groups(){const result=new Map();for(const r of rows()){const id=kind==='store'?r.storeId:r.operatorId;result.set(id,kind==='store'?r.storeName:r.operatorName);}return [...result].sort((a,b)=>a[1].localeCompare(b[1],'es'));}
  const eligible=()=>rows().filter(r=>(kind==='store'?r.storeId:r.operatorId)===groupId);
  const current=stamp=>stamp===epoch&&owner===actor()&&canManage();
  function requireCurrent(stamp){if(!current(stamp))throw Error('La cuenta o la configuración han cambiado. Vuelve a consultar los accesos.');}
- function reset(){epoch++;config=null;opened=false;owner=null;stage='edit';selected=new Set();draft={role:'view',cash:false,active:true};dirty=false;request=reply=null;}
+ function reset(){epoch++;config=null;opened=false;owner=null;stage='edit';selected=new Set();draft={role:'view',cash:false,active:true};dirty=false;request=null;}
  function open(value){reset();if(!canManage()||!value||!uuid(value.connectionId))throw Error('No tienes permiso para gestionar estos accesos.');config=value;owner=actor();opened=true;kind='store';groupId=groups()[0]?.[0]||'';
   let stored;try{stored=JSON.parse(disk.getItem(diskKey())||'null');}catch{/* Viewing existing assignments does not require browser storage. */}
   if(stored){if(stored.actor!==owner)throw Error('Esta solicitud pertenece a otra cuenta.');request=accessBatchRequest(stored.request);if(request.selection.connectionId!==config.connectionId)throw Error('La solicitud pertenece a otra conexión.');stage='pending';}
@@ -34,18 +34,18 @@ export function createAccessBatchPanel({actor,canManage,invoke,storage,makeId=()
   request=accessBatchRequest({action:'access-batch-save',operationId:makeId(),revision:config.revision,selection:{connectionId:config.connectionId},group:{kind,id:groupId},targets,permissions:{sell:draft.role==='sell',open:draft.cash,reconcile:true},active:draft.active});stage='review';
  }
  function verify(value){if(value?.id!==request.operationId||value.connectionId!==request.selection.connectionId||value.confirmed!==true||!sameGroup(value.group,request.group)||!Array.isArray(value.items)||value.items.length!==request.targets.length||new Set(value.items.map(key)).size!==request.targets.length||request.targets.some(t=>!value.items.some(r=>key(r)===key(t)&&positive(r.revision)&&r.revision>=t.assignmentRevision&&r.active===request.active&&['sell','open','reconcile'].every(k=>r.permissions?.[k]===request.permissions[k]))))throw Error('No se ha podido comprobar el bloque guardado. Recupera el resultado antes de repetir los cambios.');
-  reply=value;stage='done';dirty=false;try{disk.removeItem(diskKey());}catch{}return value;
+  stage='done';dirty=false;try{disk.removeItem(diskKey());}catch{}return value;
  }
  async function save(){const stamp=epoch;requireCurrent(stamp);if(stage!=='review')throw Error('Revisa el bloque antes de guardar.');try{disk.setItem(diskKey(),JSON.stringify({actor:owner,request}));}catch{throw Error('El navegador no permite conservar la solicitud. Habilita el almacenamiento antes de guardar el bloque.');}stage='pending';const result=await invoke(structuredClone(request));requireCurrent(stamp);return verify(result);}
  async function recover(){const stamp=epoch;requireCurrent(stamp);if(stage!=='pending'||!request)throw Error('No hay una solicitud pendiente.');
   const result=await invoke({action:'access-batch-get',selection:{connectionId:config.connectionId},revision:config.revision,operationId:request.operationId});requireCurrent(stamp);if(result)return verify(result);
   if(config.revision!==request.revision||request.targets.some(t=>!rows().some(r=>key(r)===key(t)&&r.revision===t.assignmentRevision))){
    try{disk.removeItem(diskKey());}catch{throw Error('El navegador no permite liberar la solicitud comprobada. Revisa su almacenamiento antes de continuar.');}
-   stage='edit';request=reply=null;selected.clear();dirty=false;throw Error('Los accesos han cambiado. Se ha comprobado que el bloque anterior no se guardó. Revisa la lista antes de preparar otro.');
+   stage='edit';request=null;selected.clear();dirty=false;throw Error('Los accesos han cambiado. Se ha comprobado que el bloque anterior no se guardó. Revisa la lista antes de preparar otro.');
   }
   const retried=await invoke(structuredClone(request));requireCurrent(stamp);return verify(retried);
  }
- function back(){if(stage==='pending')throw Error('Recupera el resultado antes de cancelar este bloque.');stage='edit';request=reply=null;}
+ function back(){if(stage==='pending')throw Error('Recupera el resultado antes de cancelar este bloque.');stage='edit';request=null;}
  function close(){if(stage==='pending')throw Error('Recupera el resultado antes de cerrar este bloque.');reset();}
  function html(){if(!opened||!canManage()||owner!==actor())return '';const title='Accesos por tienda o empleado';
   if(stage!=='edit'){const result=stage==='done';return `<section class="tpv-access-batch"><h4>${title}</h4><p>${result?'Bloque de accesos guardado y comprobado.':stage==='pending'?'El resultado todavía no está confirmado. Recupera esta misma solicitud; no prepares otro bloque.':'Revisa todos los accesos antes de confirmar.'}</p><p><strong>${request.targets.length} ${request.targets.length===1?'acceso':'accesos'}</strong> · ${request.active?'Activos':'Sin acceso'} · ${request.permissions.sell?'Vender y consultar':'Consultar pedidos'}${request.permissions.open?' · Gestionar caja':''}</p><div class="tpv-access-list">${request.targets.map(t=>{const r=rows().find(r=>key(r)===key(t));return `<article><div><strong>${esc(r?.operatorName||'Acceso registrado')}</strong><small>${esc(r?.storeName||'')}${r?' · ':''}${esc(r?.drawerName||'')}</small></div></article>`;}).join('')}</div><p class="small muted">Se conservan las ventas y las cajas abiertas. El bloque modifica únicamente los accesos seleccionados. Los permisos generales de cada cuenta siguen aplicándose.</p><div class="inline-actions">${result?'<button class="btn secondary" type="button" data-tpv-batch-close>Volver a los accesos</button>':stage==='pending'?'<button class="btn primary" type="button" data-tpv-batch-recover>Recuperar resultado del bloque</button>':'<button class="btn primary" type="button" data-tpv-batch-save>Confirmar y guardar el bloque</button><button class="btn secondary" type="button" data-tpv-batch-back>Revisar selección</button>'}</div></section>`;}

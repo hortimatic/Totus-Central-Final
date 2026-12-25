@@ -1,15 +1,11 @@
 // Browser origins owned by this application. This is not an authentication layer.
-export const APPLICATION_ORIGINS=Object.freeze([
- 'https://hortimatic.github.io',
- 'https://totuscentral.totuscode.com',
- ...(globalThis.Deno?.env?.get?.('SUPABASE_URL')==='https://ltwfmhilbvpzqdgjhvjb.supabase.co'?['https://totuscentralfinal.totuscode.com']:[])
-]);
+export const APPLICATION_ORIGINS=Object.freeze(['https://totuscentralfinal.totuscode.com']);
 
 // Local review is allowed only by the independent final backend. A browser
 // header cannot enable it on production, and authentication remains mandatory.
 export function applicationOrigins(backendUrl=''){
  return backendUrl==='https://ltwfmhilbvpzqdgjhvjb.supabase.co'
-  ?[...APPLICATION_ORIGINS,'http://127.0.0.1:4184','https://totuscentralfinal.totuscode.com']:APPLICATION_ORIGINS;
+  ?[...APPLICATION_ORIGINS,'http://127.0.0.1:4184']:APPLICATION_ORIGINS;
 }
 
 /** Preserve the service response and its auth checks, varying only browser CORS. */

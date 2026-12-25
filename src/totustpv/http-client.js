@@ -151,7 +151,6 @@ const messages={
  TPV_CUSTOMER_METADATA_INCOMPLETE:'No se han podido consultar todos los países o provincias. Vuelve a consultar los datos.',
  TPV_PREPARED_ACTOR_MISMATCH:'Este cobro lo preparó otro operador. Recupera su resultado o prepara tu propio ticket.',
  TPV_CASH_BALANCE_INVALID:'La retirada supera el efectivo disponible de esta caja.',
- TPV_UNRESOLVED_SALES:'Recupera las ventas o devoluciones pendientes antes de cerrar.',
  TPV_DOCUMENT_VERIFIED_SALE_REQUIRED:'El documento estará disponible cuando se verifique la venta.',
  TPV_PARTIAL_REFUND_FORBIDDEN:'Esta caja solo permite devolver todas las unidades pendientes del pedido. Selecciona todas las unidades o consulta al responsable.',
  TPV_REFUND_POLICY_UNAVAILABLE:'No se ha podido comprobar la configuración de devoluciones. Actualiza el puesto antes de continuar.',

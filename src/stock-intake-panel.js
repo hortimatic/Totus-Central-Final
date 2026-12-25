@@ -1,4 +1,4 @@
-import { moneyCents } from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import { moneyCents } from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const statusLabel = s => ({
   pending: 'Preparada',
@@ -437,7 +437,7 @@ export function createStockIntakePanel({
       return true;
     },
     remove(id) { rows = rows.filter(row => row.productId !== id); },
-    close() { active = null; confirmStoreId = ''; },
+    close() { epoch++; active = null; confirmStoreId = ''; },
     activeReceipt: () => active,
     setConfirmStore(id) { confirmStoreId = String(id || ''); },
     getConfirmStore() { return confirmStoreId; },
@@ -454,7 +454,13 @@ export function createStockIntakePanel({
     },
     rowsHtml: rowsContentHtml,
     footerHtml: footerContentHtml,
-    async select(id) { epoch++; confirmStoreId = ''; active = await adapter().getStockReceipt(id); return active; },
+    async select(id) {
+      const run = ++epoch;
+      confirmStoreId = '';
+      const receipt = await adapter().getStockReceipt(id);
+      if (run === epoch) active = receipt;
+      return active;
+    },
     async cancel(id) { active = await adapter().cancelStockReceipt(id); await load(); }
   });
 }

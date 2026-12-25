@@ -1,5 +1,5 @@
-import {createDirectorySession} from './contact-directory-session.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {categoryFields,categoryHierarchy} from './product-categories-core.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {createDirectorySession} from './contact-directory-session.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {categoryFields,categoryHierarchy} from './product-categories-core.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 export function createCategorySession({rpc,invoke,actor,can}){
  let owner=null,store=null,context=null,generation=0,busy=false;
  const intents=new Map(),directory=createDirectorySession({kind:'categorias',rpc,invoke,actor,can});
@@ -39,7 +39,7 @@ export function createCategorySession({rpc,invoke,actor,can}){
  async function remove(id){
   if(busy||!context)throw Error('Espera a que termine la lectura.');
   if(!can('delete')&&!can('edit'))throw Error('No tienes permiso para eliminar categorías.');
-  const who=owner,n=generation,shop=store,website=context.website;
+  const who=owner,n=generation,website=context.website;
   if(!website)throw Error('En tienda física desactiva la categoría desde Editar.');
   if(!context.connected)throw Error('Reconecta y verifica la web antes de eliminar categorías.');
   busy=true;

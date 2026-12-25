@@ -1,8 +1,8 @@
-import {esc} from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {normalizeAiZoneConfig} from './ai-zone-config.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {formatProductImportPrice} from './product-url-import.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {esc} from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {normalizeAiZoneConfig} from './ai-zone-config.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {formatFailureReport,improvementPrefix,normalizeMovementSchedules,renderAiNotebookPanel,renderMascotSchedulesMarkup,renderMascotSettingsPanel} from './ai-notebook-ui.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {PIPER_VOICES, speakPiper, playPiperAudio} from './piper-tts.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {formatProductImportPrice} from './product-url-import.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
 const POS_KEY='totus-ai-bubble-pos';
 const SIZE_KEY='totus-ai-bubble-size';
@@ -1572,7 +1572,6 @@ export function createAiBubble({ask,onNavigate=()=>{},canConfigure=()=>true,load
     const isSleep=fab.classList.contains('pet-sleep');
     const isLaptop=fab.classList.contains('pet-laptop');
     const isGroom=stCur==='cat_real'&&fab.classList.contains('pet-snack');
-    const isCatStretch=stCur==='cat_real'&&fab.classList.contains('pet-stretch');
     const isCatSleep=stCur==='cat_real'&&fab.classList.contains('pet-sleep');
 
     const blendSeq=(seq,phase,start=0.35)=>{

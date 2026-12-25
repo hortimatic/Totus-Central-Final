@@ -1,7 +1,7 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue,centralParentEan} from './central-product-adapter.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {isValidSpecificPriceRow} from './productos-stages-contract.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue,centralParentEan} from './central-product-adapter.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {isValidSpecificPriceRow} from './productos-stages-contract.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 const replacesProductImage=(image,previous)=>numericId(image?.id)&&
  typeof image.url==='string'&&image.url.startsWith('data:image/png;base64,')&&

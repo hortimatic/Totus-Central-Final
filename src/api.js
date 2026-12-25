@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {moduleReads} from './module-navigation.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {readProfileDirectory} from './profile-directory.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {documentMimeType} from './file-utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {state} from './state.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {timedStartup} from './startup-timing.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {setRolePermissions,canUser} from './permissions.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {readAccountDocumentPage} from './account-document-page.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {moduleReads} from './module-navigation.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {readProfileDirectory} from './profile-directory.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {documentMimeType} from './file-utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {state} from './state.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {timedStartup} from './startup-timing.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {setRolePermissions,canUser} from './permissions.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -206,7 +206,7 @@ export async function loadCore({route=null,initialProfile=null,reuseFresh=false}
  // maintenance lock is pending. Wait for the bounded in-flight reads to finish
  // and publish state only when every required table has loaded successfully.
  const needsRemovals=!route||REMOVAL_ROUTES.has(route);
- const readCount=tasks.length+(needsRemovals?1:0),results=new Array(tasks.length+1),missing=[];let next=0,failure=null;
+ const results=new Array(tasks.length+1),missing=[];let next=0,failure=null;
  for(let i=0;i<tasks.length;i++){
   const [,table]=tasks[i],cached=reuseFresh?coreTableCache.get(table):null;
   if(cached&&now-cached.at<CORE_CACHE_TTL_MS)results[i]=cached.rows;
