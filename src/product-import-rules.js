@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
@@ -275,6 +275,17 @@ export function buildPricePlan({ taxPct, groups = [], observedCombinations = nul
   if (truncated) errors.push({ code: 'too_many_combinations', message: `Salen ${total} combinaciones y se han incorporado ${combos.length}.` });
 
   const cleanImpact=v=>{const n=num(v);return n!==null&&Math.abs(n)>=0.01?round(n):0;};
+  const famImpacts = {};
+  if (familyImpacts && typeof familyImpacts === 'object') {
+    for (const [rawKey, rawVal] of Object.entries(familyImpacts)) {
+      if (num(rawVal) === null) continue;
+      const amt = cleanImpact(rawVal);
+      const rawNorm = String(rawKey).trim().toLowerCase();
+      if (rawNorm) famImpacts[rawNorm] = amt;
+      const c = canonValue(rawKey);
+      if (c) famImpacts[c] = amt;
+    }
+  }
   const taxCtx = productContext || (reference?.name ? { name: reference.name } : {});
   const impactFor = (group, value) => {
     const k = impactKey(group, value);
@@ -282,6 +293,8 @@ export function buildPricePlan({ taxPct, groups = [], observedCombinations = nul
     const c = canonValue(value);
     if (c in manual.byValue) return { amount: manual.byValue[c], source: 'usuario' };
     if (family && k in family.impacts) { const amt=cleanImpact(family.impacts[k]); if (amt!==0) return { amount: amt, source: 'catálogo' }; }
+    if (k in famImpacts) return { amount: famImpacts[k], source: 'familia' };
+    if (c in famImpacts) return { amount: famImpacts[c], source: 'familia' };
     if (isNicotineGroup(group)) {
       const grossTax = vapingTaxGrossForNicotine(value, taxCtx);
       if (grossTax > 0) return { amount: round(netFromGross(grossTax, tax)), source: 'impuesto vapeo 10 ml' };

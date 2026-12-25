@@ -1,13 +1,13 @@
-import {readAccountDocumentPage} from './account-document-page.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {moduleReads} from './module-navigation.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {readProfileDirectory} from './profile-directory.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {documentMimeType} from './file-utils.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {state} from './state.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {timedStartup} from './startup-timing.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {setRolePermissions,canUser} from './permissions.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {readAccountDocumentPage} from './account-document-page.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {moduleReads} from './module-navigation.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {readProfileDirectory} from './profile-directory.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {documentMimeType} from './file-utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {SUPABASE_URL,SUPABASE_KEY} from './config.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {state} from './state.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {timedStartup} from './startup-timing.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {setRolePermissions,canUser} from './permissions.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {combineAuditEvents,mergeAuditRows} from './audit-register.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {assertService,matchesSavedFields,verifiedWrite} from './write-safety.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
 export const sb=typeof window!=='undefined'&&window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 const assert=assertService;
 export const accountDocumentPage=(target,options)=>readAccountDocumentPage(sb,target,options);
@@ -199,8 +199,8 @@ export async function loadCore({route=null,initialProfile=null,reuseFresh=false}
  ['closings','ops_daily_closings','business_date'],['closingDrawers','ops_daily_closing_drawers'],['expenses','ops_expenses','expense_date'],['expenseLines','ops_expense_lines'],
  ['customers','ops_customers','name'],['series','ops_invoice_series','year'],['invoices','ops_sales_invoices','issue_date'],['invoiceLines','ops_sales_invoice_lines'],['documents','ops_documents','created_at'],
  ['taxPayments','ops_tax_payments','created_at'],['fiscalAdjustments','ops_fiscal_adjustments','adjustment_date'],['incomeAdjustments','ops_income_adjustments','income_date'],
- ['templates','ops_document_templates','name'],['brands','brands','name'],['families','families','name'],
- ['providers','providers','name']
+ ['templates','ops_document_templates','name'],['brands','brands','name'],['families','families','name'],['products','products','updated_at'],['variants','product_variants','created_at'],
+ ['providers','providers','name'],['providerPrices','product_provider_prices','created_at'],['competitors','product_competitor_prices','created_at'],['consultations','consultations','updated_at']
  ],route);
  // A single sign-in must not occupy dozens of database connections while a
  // maintenance lock is pending. Wait for the bounded in-flight reads to finish

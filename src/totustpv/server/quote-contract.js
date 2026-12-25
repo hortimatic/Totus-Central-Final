@@ -3,9 +3,9 @@
  * never a browser-provided quote/profile/stock snapshot. A SHA-256 fingerprint
  * detects changed content; it is not authentication or a replacement for TLS/ACL.
  */
-import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {lineName} from '../line-name.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
-import {nativeCents,nativeMicros} from './native-adapter.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {reconcileNativeTaxedSubtotal} from './native-subtotal.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {lineName} from '../line-name.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {nativeCents,nativeMicros} from './native-adapter.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
 const need=(ok,code)=>{if(!ok)throw new Error(code);};
 const positive=value=>Number.isSafeInteger(value)&&value>0;
 const validUint=value=>Number.isSafeInteger(value)&&value>=0;
@@ -60,8 +60,10 @@ export async function expectedFromNativeQuote({scope,ownedCart,profile,response,
    stock.dependsOnStock===false&&Number.isSafeInteger(stock.quantity)&&stock.quantity>=-2147483648&&stock.quantity<=2147483647&&
    (stock.quantity>=line.quantity||profile.allowOutOfStock===true&&line.allow_out_of_stock===true&&stock.quantity-line.quantity>=-2147483648),
    'TPV_QUOTE_STOCK_UNAVAILABLE');usedStock.add(stock.id);
+  const origMicros=line.original_unit_tax_incl!==undefined?nativeMicros(line.original_unit_tax_incl):null;
   const result={productId:line.product_id,attributeId:line.attribute_id,qty:line.quantity,
    unitTaxInclMicros:nativeMicros(line.unit_tax_incl),unitTaxExclMicros:nativeMicros(line.unit_tax_excl),
+   ...(origMicros!==null&&origMicros>nativeMicros(line.unit_tax_incl)?{originalUnitTaxInclMicros:origMicros}:{}),
    ...(quote.round_type===3?{lineTaxInclMicros:nativeMicros(line.line_tax_incl),lineTaxExclMicros:nativeMicros(line.line_tax_excl),lineTaxInclCents:0,lineTaxExclCents:0}:{lineTaxInclCents:nativeCents(line.line_tax_incl),lineTaxExclCents:nativeCents(line.line_tax_excl)}),
    stockRecordId:stock.id,stockBefore:stock.quantity,...(line.catalogue_name!==undefined?{catalogueName:line.catalogue_name}:{}),...((line.display_name??line.catalogue_name)!==undefined?{name:line.display_name??line.catalogue_name}:{})};
   need(result.unitTaxExclMicros<=result.unitTaxInclMicros&&result.lineTaxExclCents<=result.lineTaxInclCents,
@@ -75,6 +77,8 @@ export async function expectedFromNativeQuote({scope,ownedCart,profile,response,
   const byKey=new Map(balanced.map(line=>[line.key,line]));
   for(const line of lines){const amount=byKey.get(`${line.productId}:${line.attributeId}`);line.lineTaxInclCents=amount.grossCents;line.lineTaxExclCents=amount.netCents;}
  }
+ let lineDiscountCents=0;
+ for(const line of lines){if(Number.isSafeInteger(line.originalUnitTaxInclMicros)&&line.originalUnitTaxInclMicros>line.unitTaxInclMicros){const disc=Math.max(0,Math.round(line.originalUnitTaxInclMicros*line.qty/10000)-line.lineTaxInclCents);line.lineDiscountCents=disc;lineDiscountCents+=disc;}}
  const expectedTotal=productsTaxInclCents+shippingCents-discountCents;
  const roundLineTolerance=(lines.length>1||profile.allowRoundingTolerance===true)&&Math.abs(expectedTotal-totalCents)<=Math.max(1,lines.length);
  need(totalCents>=0&&totalCents===quote.total_cents&&totalTaxExclCents<=totalCents&&
@@ -85,7 +89,7 @@ export async function expectedFromNativeQuote({scope,ownedCart,profile,response,
  return {expected:{storeId:scope.storeId,shopId:scope.shopId,cartId:ownedCart.cartId,currency:scope.currency,
   customerId:ownedCart.customerId,invoiceAddressId:ownedCart.invoiceAddressId,deliveryAddressId:ownedCart.deliveryAddressId,
   currencyId:ownedCart.currencyId,languageId:ownedCart.languageId,carrierId:ownedCart.carrierId,
-  totalCents,totalTaxExclCents,productsTaxInclCents,productsTaxExclCents,shippingCents,discountCents,lines,...(profile.allowOutOfStock===true?{allowOutOfStock:true}:{}),...(profile.allowInactive===true?{allowInactive:true}:{}),
+  totalCents,totalTaxExclCents,productsTaxInclCents,productsTaxExclCents,shippingCents,discountCents,...(lineDiscountCents>0?{lineDiscountCents}:{}),lines,...(profile.allowOutOfStock===true?{allowOutOfStock:true}:{}),...(profile.allowInactive===true?{allowInactive:true}:{}),
   nativeRoundMode:quote.round_mode,nativeRoundType:quote.round_type,nativeQuoteFingerprint:response.quote_fingerprint,
   paymentModule:profile.paymentModule,nativePaymentLabels:structuredClone(profile.nativePaymentLabels),
   ...(quote.payment_reference_annotations===true?{supportsPaymentReferences:true}:{}),
