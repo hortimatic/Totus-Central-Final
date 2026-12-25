@@ -1,39 +1,39 @@
-import {salesWorkspacePage} from '../sales-ui.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {tablePagination} from '../table-pagination.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {localStoreHost} from '../local-store-workspace.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {WEBSITE_CHOICES} from '../website-registry.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {directoryPageHtml} from '../contact-directory-ui.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {apiManagerHtml} from '../api-manager.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {aiZoneHtml} from '../ai-zone-ui.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {automationsPage} from '../automations-ui.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {salesWorkspacePage} from '../sales-ui.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {tablePagination} from '../table-pagination.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {localStoreHost} from '../local-store-workspace.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {WEBSITE_CHOICES} from '../website-registry.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {directoryPageHtml} from '../contact-directory-ui.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {apiManagerHtml} from '../api-manager.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {aiZoneHtml} from '../ai-zone-ui.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {automationsPage} from '../automations-ui.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
 
-import {productosWorkspacePage} from '../productos-ui.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {appearancePage} from '../appearance-ui.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {closingDrawerValue,incompleteClosing,drawerCashSales,onlineMethodSummary} from '../cash-closing.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {productosWorkspacePage} from '../productos-ui.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {appearancePage} from '../appearance-ui.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {closingDrawerValue,incompleteClosing,drawerCashSales,onlineMethodSummary,closingBreakdown,cajasPeriodSummary,cajasActivityScopeKey} from '../cash-closing.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {editableReferences,expenseStoreSelection,reportDiaryStores} from '../reference-options.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {EXPENSE_REPORT_GROUPS,categoryReportGroup,EXPENSE_REPORT_COLORS,expenseReportOverride} from '../expense-colors.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {filterAuditEvents,auditActionLabel} from '../audit-register.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
 
-import {stockPage} from '../stock-ui.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {normalizeReportOrder} from '../report-layout.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {taxExpenseRecord} from '../tax-expense.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {incomeBreakdown} from '../income-breakdown.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {planStorage} from '../storage-planning.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {SUPABASE_URL} from '../config.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {expenseAttachedInvoices} from '../expense-register.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {selectExpenses} from '../expense-selection.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {stockPage} from '../stock-ui.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {activitySeries,activityChartHtml,activityStoreComparisons} from '../dashboard-activity.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {normalizeReportOrder} from '../report-layout.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {taxExpenseRecord} from '../tax-expense.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {incomeBreakdown} from '../income-breakdown.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {informationalTaxPayments,taxPaymentLabel} from '../payment-information.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {oneDrivePanel,oneDriveStorageCard,oneDriveCredentialNotice} from '../onedrive-connection.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {planStorage} from '../storage-planning.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {MAX_SAVED_BACKUPS,backupRetentionCount,backupRunState,backupFailureSummary} from '../backup-retention.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {archiveAccepted,quarterPresented,lastDrawerBalance} from '../historical-acceptance.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {SUPABASE_URL} from '../config.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {reportMonths,selectReportData,matchesText,searchText,selectDocuments} from '../report-period.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {state,isAdmin,isManager,getFilters,getView} from '../state.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {canUser,rolePermissions,PERMISSION_MODULES,PERMISSION_ACTIONS} from '../permissions.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {capitalize,storeDisplayName,sum,money,fmtDate,inRange,monthRange,isoToday,esc} from '../utils.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {kpi,table,dateFilters,btn,moneyCell,stateBadge,formField,selectField,fieldHelp} from '../components.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {expenseAttachedInvoices} from '../expense-register.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {selectExpenses} from '../expense-selection.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {isInvoiceRefund,invoiceOutstanding,issuedDocumentFileLocked} from '../calculations.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {manualClosingReconciled,sourceClosingReconciled,computeModel130Accumulated,estimatePriorModel130,isReviewedFiscalExpense,deductibleExpenseTotal,expenseCostAmount,isUnreconciledPayment,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from '../calculations.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
 
 const stores=()=>state.data.stores.filter(x=>x.active!==false);
 const storeName=id=>storeDisplayName(state.data.stores.find(x=>x.id===id)?.name)||'—';
@@ -71,10 +71,19 @@ function retainedCashByDrawer(row){
  }).join('');
 }
 
-function dailySalesByDrawer(row){
+function signedRefundText(amount){
+ return Number(amount||0)>0?'−'+money(amount):money(0);
+}
+function signedDiffText(diff){
+ const n=Number(diff||0);
+ if(Math.abs(n)<=0.005)return money(0);
+ return (n>0?'+':'−')+money(Math.abs(n));
+}
+function dailySalesByDrawer(row,activityByStore=state.data.cajasActivity||null){
  const normal=name=>String(name||'').toLocaleLowerCase('es').replace(/^caja\s+/,'').trim();
  let source=null;try{source=JSON.parse(row.source_ref||'{}')}catch{}
  const drawers=closingDisplayDrawers(row,source);
+ const b=closingBreakdown(row,{closingDrawers:state.data.closingDrawers,activityByStore});
  const detail=drawers.map(drawer=>{
   let sales=null;
   if(row.entry_mode==='source_snapshot'){
@@ -87,10 +96,13 @@ function dailySalesByDrawer(row){
   const pending=state.data.closingDrawers.find(x=>x.closing_id===row.id&&x.drawer_id===drawer.id);
   return `<span>${esc(drawer.displayName||drawer.name)} <b>${sales==null?'Sin importe anotado':money(sales)}</b></span>${Number(pending?.cash_discrepancy)?`<span class="badge warn" title="${esc(pending.cash_discrepancy_reason||(acceptedClosing(row)?'Descuadre conciliado y aceptado':'Pendiente de aclarar'))}">${acceptedClosing(row)?'Descuadre anotado':'Descuadre pendiente'}: ${Number(pending.cash_discrepancy)>0?'+':''}${money(pending.cash_discrepancy)}</span>`:''}`;
  }).join('');
- const total=incompleteClosing(row)?null:row.entry_mode==='source_snapshot'&&!sourceClosingReconciled(row)?row.reported_total_sales:['cash_sales','card_sales','bizum_sales','online_sales','other_income'].reduce((n,key)=>n+Number(row[key]||0),0);
+ const total=b.netSales;
  const onlineSummary=onlineMethodSummary(row);
- const collections=row.entry_mode==='source_snapshot'&&!sourceClosingReconciled(row)?`<span>Tarjeta <b>${source?.card_sales==null?'Sin importe anotado':money(source.card_sales)}</b></span><span>Los cobros en efectivo no están separados en el registro anterior.</span>`:[['Efectivo','cash_sales'],['Tarjeta','card_sales'],['Bizum','bizum_sales'],['Internet','online_sales'],['Otros cobros','other_income']].map(([name,key])=>`<span>${name} <b>${money(row[key]||0)}</b>${key==='online_sales'&&onlineSummary?` <small class="muted">(${esc(onlineSummary)})</small>`:''}</span>`).join('');
- return `<div class="compact-detail">${sourceClosingReconciled(row)?'<span>Total conciliado de la tienda; cobros y retiradas sin reparto por caja.</span>':detail}<span><b>Ventas totales del día</b><b>${total==null?'Sin importe anotado':money(total)}</b></span><div class="compact-detail cash-collection-summary">${collections}</div></div>`;
+ const collections=row.entry_mode==='source_snapshot'&&!sourceClosingReconciled(row)?`<span>Tarjeta <b>${source?.card_sales==null?'Sin importe anotado':money(source.card_sales)}</b></span><span>Los cobros en efectivo no están separados en el registro anterior.</span>`:[['Efectivo','cash_sales'],['Tarjeta','card_sales'],['Bizum','bizum_sales'],['Internet','online_sales'],...(Number(row.other_income||0)>0?[['Otros cobros','other_income']]:[])].map(([name,key])=>`<span>${name} <b>${money(row[key]||0)}</b>${key==='online_sales'&&onlineSummary?` <small class="muted">(${esc(onlineSummary)})</small>`:''}</span>`).join('');
+ const physicalHtml=b.storeOnline>0&&b.physicalSubtotal!=null?`<span>Subtotal físico (cajas) <b>${money(b.physicalSubtotal)}</b></span>`:'';
+ const grossHtml=b.hasActivity&&total!=null?`<span>Bruto ref. (cierre + dev. TPV) <b>${money(b.grossSales)}</b></span><span>Devoluciones TPV <b class="${b.refundsTotal>0?'danger-text':''}">${signedRefundText(b.refundsTotal)}</b></span>`:b.activityStatus==='pending'?'<span class="muted">Contraste TPV pendiente</span>':b.activityStatus==='error'?'<span class="warn-text">Contraste TPV no disponible</span>':'';
+ const refundDetailsHtml=b.refundItems.length?`<details class="small muted"><summary>${b.refundItems.length} devolución${b.refundItems.length===1?'':'es'} TPV</summary>${b.refundItems.map(rf=>`<div>${esc(rf.reference||rf.sale_reference||'Devolución')} · −${money((rf.cents||0)/100)}${rf.reason?' · '+esc(rf.reason):''}</div>`).join('')}</details>`:'';
+ return `<div class="compact-detail">${sourceClosingReconciled(row)?'<span>Total conciliado de la tienda; cobros y retiradas sin reparto por caja.</span>':detail}${physicalHtml}${grossHtml}<span><b>Ventas netas (cierre)</b><b>${total==null?'Sin importe anotado':money(total)}</b></span><div class="compact-detail cash-collection-summary">${collections}</div>${refundDetailsHtml}</div>`;
 }
 
 function homeStorageValues(){
@@ -205,36 +217,73 @@ export function inicio(homeData=state.data){
 function readClosingSource(row){
  try{const value=JSON.parse(row.source_ref||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}
 }
-export function cajas(){
+export function cajas(activityByStore=state.data.cajasActivity||null){
  const view=getView('cajas');
  const tabs=`<div class="tabs module-tabs"><button class="tab ${view.section!=='tpv'?'active':''}" data-action="closing-section" data-section="business">Cierres del negocio</button><button class="tab ${view.section==='tpv'?'active':''}" data-action="closing-section" data-section="tpv">Sesiones del TPV</button></div>`;
  if(view.mode==='record'){
    const row=view.id?state.data.closings.find(x=>x.id===view.id):null;
-   return closingRecordHtml(row);
+   return closingRecordHtml(row,activityByStore);
  }
  if(view.section==='tpv')return `<div class="page">${tabs}<div data-central-cash-root></div></div>`;
  const f=getFilters('cajas');
  const rows=state.data.closings.filter(x=>inRange(x.business_date,f.from,f.to)&&(f.store==='all'||x.store_id===f.store)&&matchesText(f.query,x.notes,storeName(x.store_id),x.status,acceptedClosing(x)?'conciliado aceptado':x.entry_mode==='source_snapshot'?'por conciliar':x.status==='borrador'?'borrador por terminar':'cerrado'));
- const total=sum(rows,row=>Number(row.card_sales||0));
- const withdrawals=sum(rows,row=>Number(row.cash_withdrawals||0));
+ const expectedStores=f.store==='all'?(state.data.stores||[]).filter(s=>s.active!==false).map(s=>s.id):[f.store];
+ const expectedScopeKey=cajasActivityScopeKey({owner:state.user?.id||'',mode:'list',recordId:'',from:f.from,to:f.to,storeIds:expectedStores});
+ const scopedActivity=activityByStore?.__scopeKey&&activityByStore.__scopeKey!==expectedScopeKey?null:activityByStore;
+ const hasTextQuery=Boolean(String(f.query||'').trim());
+ const summary=cajasPeriodSummary(rows,f,{closingDrawers:state.data.closingDrawers,activityByStore:hasTextQuery?null:scopedActivity,expectedStores});
+ const activityStatusLabel=hasTextQuery?'No disponible (filtro de texto activo)':({pending:'Pendiente de lectura TPV',error:'No disponible (error TPV)',unavailable:'No disponible (fuera de alcance/permiso)',empty:'Sin cierres',none:'Sin consulta TPV'})[summary.activityState]||'No disponible';
  const historical=rows.filter(x=>!acceptedClosing(x)&&(String(x.source_ref||'').startsWith('EXCEL2026-')||x.entry_mode==='source_snapshot'));
  const mismatches=rows.filter(x=>!acceptedClosing(x)&&x.entry_mode!=='source_snapshot'&&Math.abs(Number(x.difference||0))>.01).length;
  const drafts=rows.filter(x=>x.status==='borrador'&&!acceptedClosing(x)).length;
+ const cashDetailHtml=r=>{
+  const b=closingBreakdown(r,{closingDrawers:state.data.closingDrawers,activityByStore:scopedActivity});
+  if(r.entry_mode==='source_snapshot'){
+   return `<div class="compact-detail">${retainedCashByDrawer(r)}<span>Retirada total tienda <b>${readClosingSource(r).withdrawals==null?'Sin anotación':money(r.cash_withdrawals)}</b></span>${readClosingSource(r).missing_drawers?.length?'<span class="warn-text">Ver detalle por caja</span>':''}</div>`;
+  }
+  const inMoves=b.movementItems.filter(m=>m.kind==='cash-in'||m.kind==='in');
+  const outMoves=b.movementItems.filter(m=>m.kind!=='cash-in'&&m.kind!=='in');
+  const moveText=list=>list.map(m=>`${money((m.cents||0)/100)}${m.reason?' ('+esc(m.reason)+')':''}`).join(' · ');
+  return `<div class="compact-detail">${retainedCashByDrawer(r)}<span>Otras entradas <b>${money(b.extraIn)}</b>${inMoves.length?` <small class="muted">(${moveText(inMoves)})</small>`:''}</span>${b.inDiff!=null&&Math.abs(b.inDiff)>0.005?`<span class="warn-text">Entradas cierre vs TPV: ${signedDiffText(b.inDiff)} (TPV ${money(b.tpvIn)})</span>`:''}<span>${String(r.source_ref||'').startsWith('EXCEL2026-')?'Salida de caja (Excel)':'Retiradas'} <b>${money(b.withdrawals)}</b>${outMoves.length?` <small class="muted">(${moveText(outMoves)})</small>`:''}</span>${b.outDiff!=null&&Math.abs(b.outDiff)>0.005?`<span class="warn-text">Retiradas cierre vs TPV: ${signedDiffText(b.outDiff)} (TPV ${money(b.tpvOut)})</span>`:''}<span>Gastos caja <b>${money(b.expenses)}</b></span>${b.extraOut>0?`<span>Salidas extra <b>${money(b.extraOut)}</b></span>`:''}</div>`;
+ };
  const headers=[
   {label:'Cierre',html:r=>`<b class="date-display">${fmtDate(r.business_date)}</b><div class="small muted">${esc(storeName(r.store_id))}</div>`},
-  {label:'Ventas del día',html:r=>dailySalesByDrawer(r)},
-  {label:'Dinero de cada caja',html:r=>r.entry_mode==='source_snapshot'?`<div class="compact-detail">${retainedCashByDrawer(r)}<span>Retirada total tienda <b>${readClosingSource(r).withdrawals==null?'Sin anotación':money(r.cash_withdrawals)}</b></span>${readClosingSource(r).missing_drawers?.length?'<span class="warn-text">Ver detalle por caja</span>':''}</div>`:`<div class="compact-detail">${retainedCashByDrawer(r)}<span>${String(r.source_ref||'').startsWith('EXCEL2026-')?'Salida de caja (Excel)':'Retiradas'} <b>${money(r.cash_withdrawals)}</b></span><span>Gastos caja <b>${money(r.cash_expenses_declared)}</b></span></div>`},
+  {label:'Ventas del día',html:r=>dailySalesByDrawer(r,scopedActivity)},
+  {label:'Dinero de cada caja',html:cashDetailHtml},
   {label:'Total ventas',html:r=>{
-   const rawSource=r.entry_mode==='source_snapshot'&&!sourceClosingReconciled(r);
-   const total=incompleteClosing(r)?null:rawSource?r.reported_total_sales:['cash_sales','card_sales','bizum_sales','online_sales','other_income'].reduce((n,key)=>n+Number(r[key]||0),0);
+   const b=closingBreakdown(r,{closingDrawers:state.data.closingDrawers,activityByStore:scopedActivity});
+   const total=b.netSales;
    return `<div class="compact-detail"><span><b>${total==null?'Sin importe anotado':money(total)}</b></span>${r.entry_mode==='source_snapshot'?`<span>${r.include_in_income===false?(closingMonthlyReference(r)?'Fiscalidad: referencia mensual registrada':'Sin referencia fiscal registrada'):'Incluido en ingresos fiscales'}</span>`:`<span>Diferencia <b class="${Math.abs(Number(r.difference||0))>.01?'danger-text':'good-text'}">${incompleteClosing(r)?'Por completar':money(r.difference||0)}</b></span>${Math.abs(Number(r.difference||0))>.01?`<span>Total anotado <b>${r.reported_total_sales==null?'—':money(r.reported_total_sales)}</b></span>`:''}`}</div>`;
   }},
   {label:'Estado',html:r=>acceptedClosing(r)?`${acceptedBadge}${r.entry_mode!=='source_snapshot'&&r.notes?`<div class="small muted record-note">${esc(r.notes)}</div>`:''}`:r.entry_mode==='source_snapshot'?'<span class="badge warn">Por conciliar</span><div class="small muted">Captura y Excel conservados</div>':`${r.status==='cerrado'&&closingHasOrigin(r)?'<span class="badge good">Conciliado</span>':stateBadge(r.status)}${r.notes?`<div class="small muted record-note">${esc(r.notes)}</div>`:''}`},
   {label:'Acciones',html:r=>`<div class="inline-actions">${r.entry_mode==='source_snapshot'&&!acceptedClosing(r)?btn('Conciliar','closing-reconcile-source','primary',`data-id="${r.id}"`):''}${btn(r.entry_mode==='source_snapshot'?'Ver detalle':r.status==='borrador'?'Continuar':'Ver detalle','closing-edit','secondary',`data-id="${r.id}"`)}${btn('Eliminar','closing-delete','danger',`data-id="${r.id}"`)}</div>`}
  ];
+ const periodPanel=`<section class="card card-pad" style="margin-bottom:16px" aria-label="Resumen del periodo de Cajas">
+  <div class="section-head"><div><h3>Resumen del periodo (cierres y contraste TPV)</h3><p>${fmtDate(f.from)} → ${fmtDate(f.to)} · ${f.store==='all'?'Todas las tiendas':esc(storeName(f.store))} · ${summary.includedCount} cierres incluidos${summary.excludedCount?' ('+summary.excludedCount+' sin incluir en ingresos)':''}</p></div><div class="inline-actions">${btn('Actualizar contraste TPV','cajas-refresh-activity','secondary')}</div></div>
+  ${hasTextQuery?`<p class="small muted">Filtro de texto activo («${esc(f.query)}»): los importes de cierre corresponden a los ${rows.length} registros filtrados; el contraste TPV del periodo completo se oculta para no mezclar ámbitos.</p>`:''}
+  ${summary.partialActivity?`<p class="note warn">Lectura TPV parcial (${summary.okStores.length}/${expectedStores.length} tiendas). No se muestran devoluciones ni bruto combinado hasta completar todas las tiendas.</p>`:''}
+  <div class="metric-list" style="margin-top:12px">
+   <div class="metric-box"><span>Ventas netas (cierres)</span><b>${money(summary.netSales)}</b></div>
+   <div class="metric-box"><span>Devoluciones TPV (contraste)</span><b class="${summary.hasActivity&&summary.refundsTotal>0?'danger-text':''}">${summary.hasActivity?signedRefundText(summary.refundsTotal):esc(activityStatusLabel)}</b></div>
+   <div class="metric-box"><span>Bruto ref. (cierre + dev. TPV)</span><b>${summary.hasActivity?money(summary.grossSales):esc(activityStatusLabel)}</b></div>
+   <div class="metric-box"><span>Efectivo (cierres)</span><b>${money(summary.cash)}</b></div>
+   <div class="metric-box"><span>Tarjeta (cierres)</span><b>${money(summary.card)}</b></div>
+   <div class="metric-box"><span>Bizum (cierres)</span><b>${money(summary.bizum)}</b></div>
+   <div class="metric-box"><span>Online (cierres)</span><b>${money(summary.online)}</b></div>
+   ${summary.other>0?`<div class="metric-box"><span>Otros cobros (cierres)</span><b>${money(summary.other)}</b></div>`:''}
+   <div class="metric-box"><span>Otras entradas efectivo</span><b>${money(summary.extraIn)}</b></div>
+   <div class="metric-box"><span>Retiradas (cierres)</span><b>${money(summary.withdrawals)}</b></div>
+   <div class="metric-box"><span>Gastos en caja</span><b>${money(summary.expenses)}</b></div>
+   ${summary.extraOut>0?`<div class="metric-box"><span>Salidas extra</span><b>${money(summary.extraOut)}</b></div>`:''}
+  </div>
+  ${summary.hasMovements&&summary.discrepantDays.length?`<div class="note warn" style="margin-top:12px"><b>Diferencia entre cierres y movimientos TPV</b><p>No se corrigen ventas ni se inventan movimientos. Contraste del periodo: retiradas cierre ${money(summary.withdrawals)} vs movimientos TPV ${money(summary.tpvOut)} (${signedDiffText(summary.outDiff)})${Math.abs(summary.inDiff||0)>0.005?` · entradas cierre ${money(summary.extraIn)} vs TPV ${money(summary.tpvIn)} (${signedDiffText(summary.inDiff)})`:''}.</p><ul class="small">${summary.discrepantDays.map(d=>`<li>${fmtDate(d.date)} (${esc(storeName(d.store_id))}): retiradas cierre ${money(d.closingWithdrawals)} vs TPV ${money(d.tpvOut)} (${signedDiffText(d.outDiff)})${Math.abs(d.inDiff)>0.005?` · entradas cierre ${money(d.closingExtraIn)} vs TPV ${money(d.tpvIn)} (${signedDiffText(d.inDiff)})`:''}</li>`).join('')}</ul></div>`:''}
+  ${summary.hasMovements&&summary.movementItems.some(m=>m.kind==='cash-in'||m.kind==='in')?`<details style="margin-top:10px"><summary class="small">Entradas de efectivo TPV del periodo (${summary.movementItems.filter(m=>m.kind==='cash-in'||m.kind==='in').length})</summary><ul class="small">${summary.movementItems.filter(m=>m.kind==='cash-in'||m.kind==='in').map(m=>`<li>${fmtDate(m.day)} · ${money((m.cents||0)/100)}${m.reason?' · '+esc(m.reason):''}</li>`).join('')}</ul></details>`:''}
+  ${summary.hasActivity&&summary.refundItems.length?`<details style="margin-top:6px"><summary class="small">Devoluciones TPV del periodo (${summary.refundItems.length} · ${signedRefundText(summary.refundsTotal)})</summary><ul class="small">${summary.refundItems.map(rf=>`<li>${fmtDate(rf.day)} · ${esc(rf.reference||rf.sale_reference||'Devolución')} · −${money((rf.cents||0)/100)}${rf.reason?' · '+esc(rf.reason):''}</li>`).join('')}</ul></details>`:''}
+ </section>`;
  return `<div class="page closing-list-page">
   ${tabs}
-  <div class="kpis closing-kpis">${kpi('Tarjeta registrada',money(total),'El total fiscal se consulta en Fiscalidad',{compactHelp:true})}${kpi('Salidas en metálico',money(withdrawals),'Retiradas de las cajas · filtros aplicados',{compactHelp:true})}${kpi('Registros',String(rows.length))}${kpi('Borradores',String(drafts))}${kpi('Descuadres',String(mismatches),historical.length?historical.length+' históricos pendientes de conciliación':mismatches?'Revisar antes de cerrar':'Sin incidencias',{compactHelp:true})}</div>
+  <div class="kpis closing-kpis">${kpi('Ventas netas (cierres)',money(summary.netSales),summary.hasActivity?`Bruto ref. ${money(summary.grossSales)} · Dev. TPV ${signedRefundText(summary.refundsTotal)}`:activityStatusLabel,{compactHelp:true})}${kpi('Tarjeta registrada',money(summary.card),`Efectivo ${money(summary.cash)} · Online ${money(summary.online)}`,{compactHelp:true})}${kpi('Salidas en metálico',money(summary.withdrawals),`Entradas ${money(summary.extraIn)} · Gastos ${money(summary.expenses)}`,{compactHelp:true})}${kpi('Registros',String(rows.length))}${kpi('Descuadres',String(mismatches),historical.length?historical.length+' históricos pendientes de conciliación':drafts?drafts+' borradores · '+(mismatches?'revisar antes de cerrar':'sin descuadres'):mismatches?'Revisar antes de cerrar':'Sin incidencias',{compactHelp:true})}</div>
+  ${periodPanel}
   <section class="card table-card">
    <div class="section-head card-pad"><div><h2>Cierres de caja</h2><p>${historical.length?'Hay '+historical.length+' registros históricos pendientes de conciliación de caja. Fiscalidad conserva las referencias mensuales registradas. Conciliar comprueba el desglose de caja y no duplica esos ingresos.':'Histórico completo. Abre un cierre para ver o editar su ficha.'}</p></div><div class="inline-actions">${btn('Exportar','export-closings-current','secondary')}${btn('+ Nuevo cierre','closing-new','primary')}</div></div>
    <div class="closing-filter-bar"><button type="button" class="btn secondary mobile-filter-toggle" data-action="toggle-mobile-filters" aria-expanded="false" aria-controls="closingFilters">Filtrar cierres</button><span class="small muted">${fmtDate(f.from)} – ${fmtDate(f.to)}</span></div><div id="closingFilters" class="mobile-filter-content">${dateFilters({...f,stores:state.data.stores},'cajas')}</div>
@@ -1130,7 +1179,7 @@ function drawerEditor(drawer,row,locked=false){
  </section>`;
 }
 
-export function closingRecordHtml(row=null){
+export function closingRecordHtml(row=null,activityByStore=state.data.cajasActivity||null){
  const sourceReconcile=row?.entry_mode==='source_snapshot'&&getView('cajas').reconcileSource;
  if(row?.entry_mode==='source_snapshot'&&!sourceReconcile)return sourceClosingRecordHtml(row);
  const storeOptions=editableReferences(state.data.stores,row?.store_id).map(s=>({value:s.id,label:s.name}));
@@ -1138,7 +1187,11 @@ export function closingRecordHtml(row=null){
  const sid=view.storeId||row?.store_id||storeOptions[0]?.value||'';
  const recordDate=view.date||row?.business_date||isoToday();
  const drawers=state.data.drawers.filter(x=>x.store_id===sid&&(x.active!==false||state.data.closingDrawers.some(d=>d.closing_id===row?.id&&d.drawer_id===x.id)));
- const calculated=Number(row?.cash_sales||0)+Number(row?.card_sales||0)+Number(row?.bizum_sales||0)+Number(row?.online_sales||0)+Number(row?.other_income||0);
+ const recordScopeKey=row?cajasActivityScopeKey({owner:state.user?.id||'',mode:'record',recordId:row.id,from:row.business_date,to:row.business_date,storeIds:[row.store_id]}):'';
+ const scopedActivity=row&&activityByStore?.__scopeKey&&activityByStore.__scopeKey!==recordScopeKey?null:activityByStore;
+ const b=row?closingBreakdown(row,{closingDrawers:state.data.closingDrawers,activityByStore:scopedActivity}):null;
+ const calculated=b?.netSales??Number(row?.cash_sales||0)+Number(row?.card_sales||0)+Number(row?.bizum_sales||0)+Number(row?.online_sales||0)+Number(row?.other_income||0);
+ const storeOnline=b?.storeOnline||0;
  const locked=row?.status==='cerrado'&&!sourceReconcile;
  return `<div class="page record-page">
   ${sourceReconcile?`<section class="note warn"><b>${row.status==='cerrado'?'Modificar el cierre importado':'Conciliar el cierre importado'}</b><p>Las ventas del día y la referencia fiscal mensual se conservan. Aquí se comprueban la apertura, los movimientos de efectivo y el dinero que queda en cada caja. Completa los campos vacíos con el dato real, o con 0 si confirmas que no hubo movimiento. No se inventa el reparto entre cajas.</p><p>Referencia de la tienda: tarjeta ${JSON.parse(row.source_ref).card_sales==null?'sin anotación':money(JSON.parse(row.source_ref).card_sales)} · retiradas ${JSON.parse(row.source_ref).withdrawals==null?'sin anotación':money(JSON.parse(row.source_ref).withdrawals)} · ventas del día registradas ${money(row.reported_total_sales)}.</p></section>`:''}
@@ -1159,12 +1212,18 @@ export function closingRecordHtml(row=null){
     <section class="stack" id="closingDrawers">${drawers.map(d=>drawerEditor(d,row,locked)).join('')||'<div class="note bad">Esta tienda no tiene cajas activas configuradas.</div>'}</section>
    </div>
    <aside class="record-side">
-    <section class="card card-pad sticky-summary">
+    <section class="card card-pad sticky-summary" id="closingSummaryCard" data-store-online="${storeOnline.toFixed(2)}">
      <h3>Resumen</h3>
      ${row?.reported_total_sales!=null?`<div class="summary-row"><span>Total ventas anotado</span><strong>${money(row.reported_total_sales)}</strong></div>`:''}
-     ${Number(row?.online_sales||0)>0?`<div class="summary-row"><span>Ventas online (PrestaShop)${onlineMethodSummary(row)?` · ${esc(onlineMethodSummary(row))}`:''}</span><strong>${money(row.online_sales)}</strong></div>`:''}
-     <div class="summary-row"><span>Total calculado (cajas)</span><strong id="clCalcTotal">${money(calculated)}</strong></div>
+     ${locked&&storeOnline>0?`<div class="summary-row"><span>Subtotal físico (cajas)</span><strong id="clPhysicalTotal">${money(b.physicalSubtotal)}</strong></div>`:''}
+     ${Number(row?.online_sales||0)>0?`<div class="summary-row"><span>Ventas online (PrestaShop)${!locked&&storeOnline>0?' · solo informativo en tienda':''}${onlineMethodSummary(row)?` · ${esc(onlineMethodSummary(row))}`:''}</span><strong>${money(row.online_sales)}</strong></div>`:''}
+     <div class="summary-row"><span>${locked&&storeOnline>0?'Total calculado (tienda)':'Total calculado (cajas)'}</span><strong id="clCalcTotal">${money(locked?calculated:(b?.physicalSubtotal??calculated))}</strong></div>
+     ${b&&b.hasActivity?`<div class="summary-row"><span>Bruto ref. (cierre + dev. TPV)</span><strong>${money(b.grossSales)}</strong></div><div class="summary-row"><span>Devoluciones TPV</span><strong class="${b.refundsTotal>0?'danger-text':''}">${signedRefundText(b.refundsTotal)}</strong></div>`:b?.activityStatus==='pending'?'<div class="summary-row"><span>Contraste TPV</span><strong class="muted">Pendiente</strong></div>':b?.activityStatus==='error'?'<div class="summary-row"><span>Contraste TPV</span><strong class="warn-text">No disponible</strong></div>':''}
+     ${row?`<div class="summary-row"><span>Efectivo</span><strong>${money(b.cash)}</strong></div><div class="summary-row"><span>Tarjeta</span><strong>${money(b.card)}</strong></div>${b.bizum>0?`<div class="summary-row"><span>Bizum</span><strong>${money(b.bizum)}</strong></div>`:''}${b.other>0?`<div class="summary-row"><span>Otros cobros</span><strong>${money(b.other)}</strong></div>`:''}<div class="summary-row"><span>Otras entradas de efectivo</span><strong>${money(b.extraIn)}</strong></div><div class="summary-row"><span>Retiradas</span><strong>${money(b.withdrawals)}</strong></div><div class="summary-row"><span>Gastos en caja</span><strong>${money(b.expenses)}</strong></div>${b.extraOut>0?`<div class="summary-row"><span>Salidas extraordinarias</span><strong>${money(b.extraOut)}</strong></div>`:''}`:''}
      <div class="summary-row"><span>Diferencia sin justificar</span><strong id="clDifference" class="${Math.abs(Number(row?.difference||0))>.01?'danger-text':'good-text'}">${row?.reported_total_sales==null?'Sin total para comparar':money(row?.difference||0)}</strong></div>
+     ${b&&((b.outDiff!=null&&Math.abs(b.outDiff)>0.005)||(b.inDiff!=null&&Math.abs(b.inDiff)>0.005))?`<div class="note warn" style="margin-top:8px"><b>Diferencia con movimientos TPV</b><p class="small">${b.outDiff!=null&&Math.abs(b.outDiff)>0.005?`Retiradas cierre ${money(b.withdrawals)} vs TPV ${money(b.tpvOut)} (${signedDiffText(b.outDiff)}). `:''}${b.inDiff!=null&&Math.abs(b.inDiff)>0.005?`Entradas cierre ${money(b.extraIn)} vs TPV ${money(b.tpvIn)} (${signedDiffText(b.inDiff)}).`:''}</p></div>`:''}
+     ${b&&b.movementItems.length?`<details style="margin-top:8px"><summary class="small">Movimientos TPV (${b.movementItems.length})</summary><ul class="small">${b.movementItems.map(m=>`<li>${m.kind==='cash-in'||m.kind==='in'?'Entrada':'Retirada'} · ${money((m.cents||0)/100)}${m.reason?' · '+esc(m.reason):''}</li>`).join('')}</ul></details>`:''}
+     ${b&&b.refundItems.length?`<details style="margin-top:6px"><summary class="small">Devoluciones TPV (${b.refundItems.length})</summary><ul class="small">${b.refundItems.map(rf=>`<li>${esc(rf.reference||rf.sale_reference||'Devolución')} · −${money((rf.cents||0)/100)}${rf.reason?' · '+esc(rf.reason):''}</li>`).join('')}</ul></details>`:''}
      <p class="small" id="clPendingDiscrepancy" role="status"></p>
      <div class="note" style="margin-top:12px">Las ventas en efectivo se obtienen con el dinero que queda, más lo retirado y los gastos pagados en caja, menos el dinero con el que abriste. Las entradas y otras salidas se ajustan aparte. No confundas las ventas con lo que dejas para mañana.</div>
      <div class="stack" style="margin-top:14px">

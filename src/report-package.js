@@ -1,6 +1,6 @@
-import {selectReportData,reportMonths,isReportDate} from './report-period.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {informationalTaxPayments} from './payment-information.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
-import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {selectReportData,reportMonths,isReportDate} from './report-period.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {informationalTaxPayments} from './payment-information.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
+import {closingIncomeAmount,expenseCostAmount} from './calculations.js?v=fe51b615fb74088918622a6a755d4b46b8b95814';
 export function calendarReportPeriod(year,kind,index){
  year=Number(year);index=Number(index);if(!Number.isInteger(year)||year<2000||year>2199)throw new Error('Indica un año entre 2000 y 2199.');
  if(!['month','quarter'].includes(kind)||!Number.isInteger(index)||index<1||index>(kind==='month'?12:4))throw new Error('Selecciona un mes o trimestre válido.');
