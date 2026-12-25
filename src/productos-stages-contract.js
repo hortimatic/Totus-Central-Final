@@ -1,4 +1,4 @@
-import {websiteKey} from './website-registry.js?v=d94a43440144786e4d113880596061041642a9bb';
+import {websiteKey} from './website-registry.js?v=076e19205fc8ac8ad1f821ec6fc9d2fa061f84e2';
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const id=/^[1-9]\d{0,14}$/;
 const unsigned=/^\d{1,15}$/;
@@ -16,12 +16,12 @@ const fields=Object.freeze({feature:['name'],feature_value:['id_feature','custom
 const required=Object.freeze({feature:['name'],feature_value:['id_feature','custom','value'],manufacturer:['name','active'],supplier:['name','active'],attribute_group:['name','public_name','group_type'],attribute_value:['name','id_attribute_group','color'],image_metadata:[],remove_product:[],remove_variation:[],remove_image:[],remove_special_price:[],remove_supplier_price:[],variation_edit:[],variation:['reference','minimal_quantity','default_on'],stock:['id_product_attribute','quantity','out_of_stock','depends_on_stock'],supplier_price:['id_product_attribute','id_supplier','id_currency','product_supplier_reference','product_supplier_price_te'],special_price:['id_product_attribute','id_shop','id_shop_group','id_currency','id_country','id_group','id_customer','id_cart','price','from_quantity','reduction','reduction_tax','reduction_type','from','to'],finish:['active','available_for_order']});
 function fail(message){throw Error(message);}
 export function validateProductStage(input){
- if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['action','id','call_id','revision','store','parent_request_id','product_id','kind','step_key','fields','associations','image','record_id','expected_fingerprint','confirmed','existing_product'].includes(k)))fail('Solicitud de etapa no válida.');
+ if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).some(k=>!['action','id','call_id','revision','store','parent_request_id','product_id','kind','step_key','fields','expected_before','associations','image','record_id','expected_fingerprint','confirmed','existing_product'].includes(k)))fail('Solicitud de etapa no válida.');
  if(!['prestashop_product_step_prepare','prestashop_product_step_commit'].includes(input.action)||!uuid.test(input.id)||!uuid.test(input.call_id)||!uuid.test(input.parent_request_id)||!websiteKey(input.store)||!id.test(String(input.product_id))||!Number.isSafeInteger(input.revision)||input.revision<1||!Object.hasOwn(PRODUCT_STAGE_RESOURCES,input.kind)||!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(input.step_key||''))fail('Identidad de etapa no válida.');
  const out={store:input.store,kind:input.kind,resource:PRODUCT_STAGE_RESOURCES[input.kind],product_id:String(input.product_id),parent_request_id:input.parent_request_id,stage:input.kind+'_'+input.step_key,fields:{},associations:{},commit:input.action.endsWith('_commit')};
  if(input.existing_product!==undefined){if(input.existing_product!==true)fail('El recorrido de producto existente debe seleccionarse expresamente.');out.existing_product=true;}
- if(input.record_id!==undefined){if(!id.test(String(input.record_id))||!['stock','finish','variation_edit','remove_product','remove_variation','remove_image','remove_special_price','remove_supplier_price','image_metadata','image_replace'].includes(input.kind))fail('Registro de etapa no admitido.');out.record_id=String(input.record_id);}
- if(['variation_edit','remove_product','remove_variation','remove_image','remove_special_price','remove_supplier_price','image_metadata','image_replace'].includes(input.kind)&&(!out.existing_product||!out.record_id))fail('Selecciona un registro existente de este producto.');
+ if(input.record_id!==undefined){if(!id.test(String(input.record_id))||!['stock','finish','variation_edit','special_price','remove_product','remove_variation','remove_image','remove_special_price','remove_supplier_price','image_metadata','image_replace'].includes(input.kind))fail('Registro de etapa no admitido.');out.record_id=String(input.record_id);}
+ if((['variation_edit','remove_product','remove_variation','remove_image','remove_special_price','remove_supplier_price','image_metadata','image_replace'].includes(input.kind)||input.kind==='special_price'&&input.record_id!==undefined)&&(!out.existing_product||!out.record_id))fail('Selecciona un registro existente de este producto.');
  if(input.kind==='remove_product'&&out.record_id!==out.product_id)fail('La eliminación debe identificar el mismo producto.');
  if(out.commit&&(!/^[a-f0-9]{64}$/.test(input.expected_fingerprint||'')||input.confirmed!==true))fail('La etapa exige validación previa y confirmación.');
  if(!out.commit&&(input.expected_fingerprint!==undefined||input.confirmed!==undefined))fail('La preparación no escribe ni acepta confirmaciones.');
@@ -71,6 +71,24 @@ export function validateProductStage(input){
   out.fields[field]=value;
  }
  if(input.kind==='special_price'&&input.fields.reduction_type==='percentage'&&Number(input.fields.reduction)>1)fail('El descuento porcentual se expresa entre 0 y 1.');
+ if(input.kind==='special_price'&&input.record_id!==undefined&&input.expected_before===undefined)fail('La edición de oferta por ID requiere expected_before completo.');
+ if(input.expected_before!==undefined){
+  if(!['special_price','remove_special_price'].includes(input.kind))fail('expected_before no admitido en esta etapa.');
+  const eb=input.expected_before;
+  if(!eb||typeof eb!=='object'||Array.isArray(eb)||Object.keys(eb).some(k=>!fields.special_price.includes(k))||required.special_price.some(k=>!Object.hasOwn(eb,k)))fail('Estado previo de oferta no válido.');
+  out.expected_before={};
+  for(const [field,value] of Object.entries(eb)){
+   if(typeof value!=='string'||value.length>255||/[\x00-\x1f]/.test(value))fail('Valor previo incorrecto para '+field+'.');
+   if(field.startsWith('id_')&&!unsigned.test(value))fail('Identificador previo incorrecto para '+field+'.');
+   if(field==='reduction_tax'&&!['0','1'].includes(value))fail('Indicador previo incorrecto para '+field+'.');
+   if(field==='from_quantity'&&!id.test(value))fail('Cantidad mínima previa incorrecta.');
+   if(field==='price'&&value!=='-1'&&!decimal.test(value))fail('Importe previo incorrecto.');
+   if(field==='reduction'&&!decimal.test(value))fail('Descuento previo incorrecto.');
+   if(field==='reduction_type'&&!['amount','percentage'].includes(value))fail('Tipo de descuento previo incorrecto.');
+   if(['from','to'].includes(field)&&value!=='0000-00-00 00:00:00'&&(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)||Number.isNaN(Date.parse(value.replace(' ','T')+'Z'))))fail('Periodo previo incorrecto.');
+   out.expected_before[field]=value;
+  }
+ }
  const associations=input.associations??{};
  if(typeof associations!=='object'||Array.isArray(associations)||Object.keys(associations).some(k=>!(input.kind==='variation'?['product_option_values','images']:input.kind==='finish'?['categories','tags','accessories','product_features']:input.kind==='variation_edit'?['images','product_option_values']:[]).includes(k)))fail('Relaciones de etapa no admitidas.');
  for(const [key,values] of Object.entries(associations)){
@@ -83,4 +101,19 @@ export function validateProductStage(input){
  if(input.kind==='finish'&&out.fields.id_category_default&&out.associations.categories&&!out.associations.categories.includes(out.fields.id_category_default))fail('La categoría principal debe estar entre las asociadas.');
  if(input.kind==='variation'&&!out.associations.product_option_values?.length)fail('La variación necesita valores de atributos del destino.');
  return out;
+}
+const dateOrZero=v=>v==='0000-00-00 00:00:00'||(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(String(v))&&!Number.isNaN(Date.parse(String(v).replace(' ','T')+'Z')));
+export function isValidSpecificPriceRow(row,expectedProductId=null){
+ if(!row||typeof row!=='object'||Array.isArray(row))return false;
+ if(!id.test(String(row.id??''))||!id.test(String(row.id_product??'')))return false;
+ if(expectedProductId!==null&&String(row.id_product)!==String(expectedProductId))return false;
+ for(const k of ['id_product_attribute','id_shop','id_shop_group','id_currency','id_country','id_group','id_customer','id_cart'])if(!unsigned.test(String(row[k]??'')))return false;
+ if(!id.test(String(row.from_quantity??'')))return false;
+ const p=String(row.price??'');
+ if(!/^-?\d+(?:\.\d{1,6})?$/.test(p)||(Number(p)!==-1&&!decimal.test(p)))return false;
+ if(!decimal.test(String(row.reduction??'')))return false;
+ if(!['0','1'].includes(String(row.reduction_tax??'')))return false;
+ if(!['amount','percentage'].includes(String(row.reduction_type??'')))return false;
+ if(!dateOrZero(row.from)||!dateOrZero(row.to))return false;
+ return true;
 }

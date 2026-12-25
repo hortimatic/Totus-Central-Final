@@ -1,6 +1,7 @@
 import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js';
 import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue,centralParentEan} from './central-product-adapter.js';
 import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js';
+import {isValidSpecificPriceRow} from './productos-stages-contract.js';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 const replacesProductImage=(image,previous)=>numericId(image?.id)&&
  typeof image.url==='string'&&image.url.startsWith('data:image/png;base64,')&&
@@ -813,51 +814,147 @@ async function applyExistingProductExtensions(invoke,job,before,desired,remoteId
  const isOfferActive=sp=>Boolean(sp&&(Number(sp.reduction||0)>0||(sp.price!=null&&Number(sp.price)>=0)));
  const spKey=sp=>[resolveAttrId(sp.attributeId),String(sp.shopId||'0'),String(sp.shopGroupId||'0'),String(sp.currencyId||'0'),String(sp.countryId||'0'),String(sp.groupId||'0'),String(sp.customerId||'0'),String(Math.max(1,Number(sp.fromQuantity||1))),String(sp.from||'0000-00-00 00:00:00'),String(sp.to||'0000-00-00 00:00:00')].join('|');
  const spVal=sp=>{const rt=sp.reductionType==='amount'?'amount':'percentage';const rv=rt==='percentage'?(Number(sp.reduction||0)>1?Number(sp.reduction)/100:Number(sp.reduction||0)):Number(sp.reduction||0);return [rt,rv.toFixed(6),sp.reductionTax===false?'0':'1',sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1'].join('|');};
- if(JSON.stringify(bDet.specificPrices||[])!==JSON.stringify(d.specificPrices||[])&&Array.isArray(d.specificPrices)){
-  const prevByKey=new Map((Array.isArray(bDet.specificPrices)?bDet.specificPrices:[]).filter(isOfferActive).map(sp=>[spKey(sp),spVal(sp)]));
-  for(let i=0;i<d.specificPrices.length;i++){
-   const sp=d.specificPrices[i];
-   if(!isOfferActive(sp))continue;
-   if(prevByKey.get(spKey(sp))===spVal(sp))continue;
-   const redType=sp.reductionType==='amount'?'amount':'percentage';
-   const redVal=redType==='percentage'?(Number(sp.reduction||0)>1?Number(sp.reduction)/100:Number(sp.reduction||0)):Number(sp.reduction||0);
-   const spArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,kind:'special_price',step_key:'sp-'+i,fields:{id_product_attribute:resolveAttrId(sp.attributeId),id_shop:String(sp.shopId||'0'),id_shop_group:String(sp.shopGroupId||'0'),id_currency:String(sp.currencyId||'0'),id_country:String(sp.countryId||'0'),id_group:String(sp.groupId||'0'),id_customer:String(sp.customerId||'0'),id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'}};
-   try{
-    const spp=await invoke('prestashop_product_step_prepare',spArgs);
-    if(spp?.can_commit&&spp?.fingerprint){
-     await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
-     applied++;
-    }
-   }catch(err){stageErrors.push('sp-'+i+': '+(err?.message||err));}
+ const spFields=sp=>{
+  const redType=sp.reductionType==='amount'?'amount':'percentage';
+  const redVal=redType==='percentage'?(Number(sp.reduction||0)>1?Number(sp.reduction)/100:Number(sp.reduction||0)):Number(sp.reduction||0);
+  return {id_product_attribute:resolveAttrId(sp.attributeId),id_shop:String(sp.shopId||'0'),id_shop_group:String(sp.shopGroupId||'0'),id_currency:String(sp.currencyId||'0'),id_country:String(sp.countryId||'0'),id_group:String(sp.groupId||'0'),id_customer:String(sp.customerId||'0'),id_cart:'0',price:sp.price!=null&&Number(sp.price)>=0?Number(sp.price).toFixed(6):'-1',from_quantity:String(Math.max(1,Number(sp.fromQuantity||1))),reduction:redVal.toFixed(6),reduction_tax:sp.reductionTax===false?'0':'1',reduction_type:redType,from:sp.from||'0000-00-00 00:00:00',to:sp.to||'0000-00-00 00:00:00'};
+ };
+ const remoteKey=row=>[String(row.id_product_attribute||'0'),String(row.id_shop||'0'),String(row.id_shop_group||'0'),String(row.id_currency||'0'),String(row.id_country||'0'),String(row.id_group||'0'),String(row.id_customer||'0'),String(Math.max(1,Number(row.from_quantity||1))),String(row.from||'0000-00-00 00:00:00'),String(row.to||'0000-00-00 00:00:00')].join('|');
+ const remoteVal=row=>{const rt=row.reduction_type==='amount'?'amount':'percentage';return [rt,Number(row.reduction||0).toFixed(6),String(row.reduction_tax??'1')==='0'?'0':'1',row.price!=null&&Number(row.price)>=0?Number(row.price).toFixed(6):'-1'].join('|');};
+ let remoteSpCache=null;
+ const readRemoteSpecificPrices=async()=>{
+  if(remoteSpCache)return remoteSpCache;
+  const rows=[],seenIds=new Set();let prevId=0n;
+  for(let page=0;page<20;page++){
+   const r=await invoke('prestashop_read',{resource:'specific_prices',product_ids:[remoteId],page,page_size:100,sort:'oldest'});
+   if(r?.resource!=='specific_prices'||!Array.isArray(r.rows)||typeof r.possibly_more!=='boolean')throw Error('No se pudieron comprobar las ofertas en la web.');
+   for(const row of r.rows){
+    const rid=String(row?.id||'');
+    if(!numericId(rid)||seenIds.has(rid)||!isValidSpecificPriceRow(row,remoteId))throw Error('Lectura incompleta o inconsistente de ofertas en la web.');
+    const numRid=BigInt(rid);
+    if(numRid<=prevId)throw Error('Lectura paginada desordenada de ofertas en la web.');
+    prevId=numRid;seenIds.add(rid);rows.push(row);
+   }
+   if(!r.possibly_more)return (remoteSpCache=rows);
+   if(!r.rows.length||page===19)throw Error('Lectura incompleta de ofertas en la web.');
   }
- }
- // 3b-bis. Offers removed (or whose native key changed) in Central are deleted in PrestaShop
-  if(Array.isArray(bDet.specificPrices)&&Array.isArray(d.specificPrices)&&bDet.specificPrices.length){
-   const keep=new Set(d.specificPrices.filter(isOfferActive).map(spKey));
-   const gone=bDet.specificPrices.filter(sp=>isOfferActive(sp)&&!keep.has(spKey(sp)));
-   if(gone.length){
-    let remote=[];
-    try{
-     for(let page=0;page<100;page++){
-      const r=await invoke('prestashop_read',{resource:'specific_prices',product_ids:[remoteId],page,page_size:100});
-      remote.push(...(Array.isArray(r?.rows)?r.rows:[]));if(!r?.possibly_more||!r.rows?.length)break;
+  return (remoteSpCache=rows);
+ };
+ let offerWriteFailed=false,offerConflict=null;
+ const keptOfferIds=new Set(),linkedScopeEdits=new Map(),reconciledOffers=new Set(),reconciledBeforeOffers=new Set();
+ if(JSON.stringify(bDet.specificPrices||[])!==JSON.stringify(d.specificPrices||[])&&Array.isArray(d.specificPrices)){
+  const bActive=(Array.isArray(bDet.specificPrices)?bDet.specificPrices:[]).filter(isOfferActive);
+  const dActive=d.specificPrices.filter(isOfferActive);
+  const prevById=new Map(bActive.filter(sp=>numericId(sp.id)).map(sp=>[String(sp.id),sp]));
+  const prevByKey=new Map(bActive.map(sp=>[spKey(sp),sp]));
+  const dExplicitIds=new Set(dActive.filter(sp=>numericId(sp.id)).map(sp=>String(sp.id)));
+  const dKeepKeys=new Set(dActive.map(spKey));
+  const unmatchedDesired=dActive.filter(sp=>!numericId(sp.id)&&!prevByKey.has(spKey(sp)));
+  const unmatchedBefore=bActive.filter(sp=>!(numericId(sp.id)&&dExplicitIds.has(String(sp.id)))&&!dKeepKeys.has(spKey(sp)));
+  if(unmatchedDesired.length===1&&unmatchedBefore.length===1){
+   try{
+    const remote=await readRemoteSpecificPrices();
+    const bSp=unmatchedBefore[0],dSp=unmatchedDesired[0],bId=numericId(bSp.id)?String(bSp.id):null;
+    const hit=remote.filter(row=>String(row.id_cart||'0')==='0'&&(!bId||String(row.id)===bId)&&remoteKey(row)===spKey(bSp)&&remoteVal(row)===spVal(bSp));
+    if(hit.length===1){
+     linkedScopeEdits.set(dSp,{recordId:String(hit[0].id),prev:bSp});
+     keptOfferIds.add(String(hit[0].id));
+    }else if(hit.length>1){
+     offerWriteFailed=true;
+     offerConflict='Hay varias ofertas idénticas en PrestaShop; no se puede identificar cuál editar sin riesgo de duplicar.';
+    }else{
+     const dHit=remote.filter(row=>String(row.id_cart||'0')==='0'&&(!bId||String(row.id)===bId)&&remoteKey(row)===spKey(dSp)&&remoteVal(row)===spVal(dSp));
+     if(dHit.length===1){
+      reconciledOffers.add(dSp);
+      reconciledBeforeOffers.add(bSp);
+      keptOfferIds.add(String(dHit[0].id));
+      applied++;
+     }else{
+      offerWriteFailed=true;
+      offerConflict='Conflicto: la oferta anterior en PrestaShop cambió o ya no coincide antes de editar el ámbito; no se creará otra oferta.';
      }
-    }catch{remote=[];}
-    const remoteKey=row=>[String(row.id_product_attribute||'0'),String(row.id_shop||'0'),String(row.id_shop_group||'0'),String(row.id_currency||'0'),String(row.id_country||'0'),String(row.id_group||'0'),String(row.id_customer||'0'),String(Math.max(1,Number(row.from_quantity||1))),String(row.from||'0000-00-00 00:00:00'),String(row.to||'0000-00-00 00:00:00')].join('|');
-    for(const sp of gone){
-     const hit=remote.filter(row=>String(row.id_product)===remoteId&&String(row.id_cart||'0')==='0'&&remoteKey(row)===spKey(sp));
-     if(hit.length!==1||!numericId(hit[0].id))continue;
-     const rmSp={parent_request_id:job.external_request,product_id:remoteId,record_id:String(hit[0].id),existing_product:true,kind:'remove_special_price',step_key:'rmsp-'+String(hit[0].id),fields:{}};
-     try{
-      const rp=await invoke('prestashop_product_step_prepare',rmSp);
-      if(rp?.can_commit&&rp?.fingerprint){
-       await invoke('prestashop_product_step_commit',{...rmSp,expected_fingerprint:rp.fingerprint,confirmed:true});
-       applied++;
-      }
-     }catch(err){stageErrors.push('rmsp-'+hit[0].id+': '+(err?.message||err));}
+    }
+   }catch(err){offerWriteFailed=true;stageErrors.push('link-sp: '+(err?.message||err));}
+  }else if(unmatchedDesired.length>0&&unmatchedBefore.length>0){
+   offerWriteFailed=true;
+   offerConflict='No se puede distinguir entre alta/baja simultánea y edición de ámbito sin ID de oferta; revisa antes de sincronizar.';
+  }
+  if(!offerConflict&&!offerWriteFailed){
+   for(let i=0;i<d.specificPrices.length;i++){
+    const sp=d.specificPrices[i];
+    if(!isOfferActive(sp)||reconciledOffers.has(sp))continue;
+    const linked=linkedScopeEdits.get(sp);
+    const explicitId=numericId(sp.id)?String(sp.id):(linked?linked.recordId:null);
+    if(explicitId)keptOfferIds.add(explicitId);
+    const prevOffer=linked?linked.prev:(explicitId?prevById.get(explicitId):prevByKey.get(spKey(sp)))||null;
+    if(prevOffer&&!linked){
+     if(spKey(sp)===spKey(prevOffer)&&spVal(sp)===spVal(prevOffer))continue;
+    }
+    const spArgs={parent_request_id:job.external_request,product_id:remoteId,existing_product:true,...(explicitId?{record_id:explicitId}:{}),...(prevOffer?{expected_before:spFields(prevOffer)}:{}),kind:'special_price',step_key:explicitId?'sp-id-'+explicitId:'sp-'+i,fields:spFields(sp)};
+    try{
+     const spp=await invoke('prestashop_product_step_prepare',spArgs);
+     if(spp?.persisted===true&&spp?.verified===true){applied++;continue;}
+     if(!spp?.can_commit||!spp?.fingerprint)throw Error('No se pudo preparar la oferta en PrestaShop.');
+     const saved=await invoke('prestashop_product_step_commit',{...spArgs,expected_fingerprint:spp.fingerprint,confirmed:true});
+     if(saved?.verified!==true)throw Error('No se pudo verificar la oferta en PrestaShop.');
+     applied++;
+    }catch(err){
+     offerWriteFailed=true;
+     const msg=String(err?.message||err);
+     if(/^Conflicto:/i.test(msg)){offerConflict=msg;break;}
+     stageErrors.push((explicitId?'sp-id-'+explicitId:'sp-'+i)+': '+msg);
     }
    }
   }
+ }
+ // 3b-bis. Offers removed (or whose native key changed without an explicit ID) in Central are deleted in PrestaShop
+  if(!offerConflict&&!offerWriteFailed&&Array.isArray(bDet.specificPrices)&&Array.isArray(d.specificPrices)&&bDet.specificPrices.length){
+   const keep=new Set(d.specificPrices.filter(isOfferActive).map(spKey));
+   const gone=bDet.specificPrices.filter(sp=>{
+    if(!isOfferActive(sp))return false;
+    if(numericId(sp.id)&&keptOfferIds.has(String(sp.id)))return false;
+    if([...linkedScopeEdits.values()].some(l=>l.prev===sp))return false;
+    if(reconciledBeforeOffers.has(sp))return false;
+    return !keep.has(spKey(sp));
+   });
+   if(gone.length){
+    let remote=null;
+    try{remote=await readRemoteSpecificPrices();}
+    catch(err){stageErrors.push('read-sp: '+(err?.message||err));}
+    if(remote){
+     const matchedIds=new Set();
+     for(const sp of gone){
+      const explicitId=numericId(sp.id)?String(sp.id):null;
+      const hit=explicitId
+       ?remote.filter(row=>String(row.id)===explicitId&&String(row.id_product)===remoteId&&String(row.id_cart||'0')==='0')
+       :remote.filter(row=>String(row.id_product)===remoteId&&String(row.id_cart||'0')==='0'&&remoteKey(row)===spKey(sp));
+      if(hit.length>1){stageErrors.push('rmsp-ambiguous: hay '+hit.length+' ofertas coincidentes en PrestaShop; no se borra a ciegas.');continue;}
+      if(hit.length===0){
+       if(!explicitId&&remote.some(row=>String(row.id_product)===remoteId&&String(row.id_cart||'0')==='0'&&!keptOfferIds.has(String(row.id))&&!keep.has(remoteKey(row))&&!matchedIds.has(String(row.id)))){
+        offerConflict='Conflicto: la oferta a eliminar no coincide en PrestaShop y existen otras ofertas no reconocidas; revisa la ficha.';break;
+       }
+       continue;
+      }
+      if(!numericId(hit[0].id))continue;
+      matchedIds.add(String(hit[0].id));
+      const rmSp={parent_request_id:job.external_request,product_id:remoteId,record_id:String(hit[0].id),expected_before:spFields(sp),existing_product:true,kind:'remove_special_price',step_key:'rmsp-'+String(hit[0].id),fields:{}};
+      try{
+       const rp=await invoke('prestashop_product_step_prepare',rmSp);
+       if(rp?.deleted===true&&rp?.verified===true){applied++;continue;}
+       if(!rp?.can_commit||!rp?.fingerprint)throw Error('No se pudo preparar la eliminación de la oferta.');
+       const rmRes=await invoke('prestashop_product_step_commit',{...rmSp,expected_fingerprint:rp.fingerprint,confirmed:true});
+       if(rmRes?.verified!==true||(rmRes?.deleted!==undefined&&rmRes.deleted!==true))throw Error('No se pudo confirmar la eliminación de la oferta.');
+       applied++;
+      }catch(err){
+       const msg=String(err?.message||err);
+       if(/^Conflicto:/i.test(msg)){offerConflict=msg;break;}
+       stageErrors.push('rmsp-'+hit[0].id+': '+msg);
+      }
+     }
+    }
+   }
+  }
+  if(offerConflict)return {conflict:offerConflict};
   // 3c. Existing image metadata (position / legend) & removed images
  const bImgList=Array.isArray(bDet.images)?bDet.images:[],dImgList=Array.isArray(d.images)?d.images:[];
  for(const bi of bImgList){
