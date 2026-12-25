@@ -1,6 +1,6 @@
-import {productDisplayId} from './record-identifiers.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {createCentralStoreData} from './central-store-data.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {savedWebsiteTranslations} from './website-localization.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import {productDisplayId} from './record-identifiers.js';
+import {createCentralStoreData} from './central-store-data.js';
+import {savedWebsiteTranslations} from './website-localization.js';
 
 const clone=value=>structuredClone(value);
 const UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -14,6 +14,24 @@ export const centralDefaultCatalogue=(p,raw=p.details?.sourceData)=>{
  const variant=p.variants.find(v=>String(v.source_id)===String(sourceDefault));
  return p.catalogue.find(c=>c.variant_id===(p.details?.defaultVariantId||variant?.id))||p.catalogue[0]||null;
 };
+/**
+ * Resuelve el EAN del producto padre sin confundirlo con el de una variante.
+ * Regla de negocio: cuando existe cualquier variación (`variants.length > 0` o `product_type === 'variants'`),
+ * el padre NO tiene EAN (`''` como dato operativo); solo las variaciones pueden tener su propio EAN.
+ * En productos simples, un `details.ean` (o `catalogue.ean`) explícitamente vacío (`''`) nunca resucita un `productEan` o `sourceData.ean13` antiguo.
+ */
+export function centralParentEan(p,raw=p?.details?.sourceData){
+ const det=p?.details||{};
+ const hasVariants=(Array.isArray(p?.variants)&&p.variants.length>0)||p?.product_type==='variants';
+ if(hasVariants)return '';
+ const baseCat=centralDefaultCatalogue(p,raw);
+ const catEan=baseCat?.ean,detEan=det.ean,prodEan=det.productEan;
+ if(catEan!==undefined&&catEan!==null&&String(catEan)!=='')return String(catEan);
+ if(catEan==='')return '';
+ if(detEan!==undefined&&detEan!==null)return String(detEan);
+ if(prodEan!==undefined&&prodEan!==null)return String(prodEan);
+ return String(raw?.ean13??'');
+}
 const netMicros=c=>{
  if(!c||!Number.isSafeInteger(c.price_cents)||c.price_cents<0||!Number.isInteger(c.tax_basis_points)||c.tax_basis_points<0||c.tax_basis_points>10000)throw Error('Falta un precio o impuesto verificado del catálogo.');
  const denominator=10000n+BigInt(c.tax_basis_points);return (BigInt(c.price_cents)*100000000n+denominator/2n)/denominator;
@@ -44,7 +62,7 @@ const languages=(p,raw=p.details?.sourceData||{})=>{
   ...(p.image_url?{image_url:p.image_url}:{}),
   ...(p.has_local_image?{__hasLocalImage:true}:{}),
   price:c?decimal(netMicros(c)):'',wholesale_price:detailCost!==''?String(detailCost):'',__grossCents:c?.price_cents??null,__taxBasisPoints:c?.tax_basis_points??(Number.isInteger(p.details?.taxBasisPoints)?p.details.taxBasisPoints:null),
-  active:p.catalogue.some(entry=>entry.active)?'1':'0',ean13:p.variants.length?String(p.details?.ean??raw.ean13??''):c?.ean||'',id_manufacturer:p.brand_id||'0',id_supplier:p.supplier_id||'0',
+  active:p.catalogue.some(entry=>entry.active)?'1':'0',ean13:centralParentEan(p,raw),id_manufacturer:p.brand_id||'0',id_supplier:p.supplier_id||'0',
   id_category_default:p.details?.defaultCategory?String(p.details.defaultCategory):(raw.id_category_default||''),
   weight:p.details?.weight??raw.weight??'',width:p.details?.width??raw.width??'',height:p.details?.height??raw.height??'',depth:p.details?.depth??raw.depth??'',
   meta_title:p.details?.metaTitle??raw.meta_title??'',meta_description:p.details?.metaDescription??raw.meta_description??'',meta_keywords:detailTags,

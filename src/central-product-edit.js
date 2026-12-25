@@ -1,6 +1,6 @@
-import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS,validateProductFieldValue} from './productos-write-contract.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {centralDefaultCatalogue,centralProductRecord,centralCombinationRecord} from './central-product-adapter.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {savedWebsiteTranslations} from './website-localization.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import {PRODUCT_WRITE_FIELDS,LOCALIZED_PRODUCT_FIELDS,validateProductFieldValue} from './productos-write-contract.js';
+import {centralDefaultCatalogue,centralProductRecord,centralCombinationRecord,centralParentEan} from './central-product-adapter.js';
+import {savedWebsiteTranslations} from './website-localization.js';
 
 const clone=value=>structuredClone(value);
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value);
@@ -45,7 +45,12 @@ export function centralProductChanges(product,resource,id,changes){
   const localized=resource==='products'&&LOCALIZED_PRODUCT_FIELDS.includes(row.field),lang=localized?String(row.language_id||''):null;
   if(localized?!languageIds.has(lang):Object.hasOwn(row,'language_id'))throw Error('Selecciona un idioma de esta ficha.');
   const token=row.field+'|'+(lang||'');if(seen.has(token))throw Error('Campo o idioma repetido.');seen.add(token);
-  return {field:row.field,value:validateProductFieldValue(row.field,row.value,resource),...(localized?{language_id:lang}:{})};
+  const value=validateProductFieldValue(row.field,row.value,resource);
+  const isVariable=(Array.isArray(product.variants)&&product.variants.length>0)||product.product_type==='variants';
+  if(resource==='products'&&isVariable&&row.field==='ean13'&&String(value??'').trim()!==''){
+   throw Error('Los productos con variaciones no tienen EAN en el padre; edita el EAN de cada variante.');
+  }
+  return {field:row.field,value,...(localized?{language_id:lang}:{})};
  });
  return {variant,changes:normalized};
 }
@@ -58,7 +63,7 @@ export function centralProductEditPayload(product,resource,id,requested){
  const payload={...clone(product.details||{}),name:product.name,reference:product.sku||'',notes:product.notes||'',
   brandId:product.brand_id||'',supplierId:product.supplier_id||'',unit:base.quantity_unit||'unit',
   priceCents:base.price_cents,taxBasisPoints:base.tax_basis_points,stock:Number(base.stock),
-  active:product.catalogue.some(c=>c.active),ean:product.variants.length?String(product.details?.ean??product.details?.sourceData?.ean13??''):base.ean||'',
+  active:product.catalogue.some(c=>c.active),ean:centralParentEan(product),...(((Array.isArray(product.variants)&&product.variants.length>0)||product.product_type==='variants')?{productEan:''}:{}),
   expectedRevision:product.updated_at,catalogueRevisions:Object.fromEntries(product.catalogue.map(c=>[c.id,c.revision])),
   variants:product.variants.map(v=>{const c=product.catalogue.find(c=>c.variant_id===v.id);if(!c)throw Error('Falta el precio o stock de una combinación.');return {id:v.id,reference:v.sku||'',attributes:clone(v.attributes),priceCents:c.price_cents,taxBasisPoints:c.tax_basis_points,stock:Number(c.stock),ean:c.ean||'',active:v.active!==false&&c.active!==false,...(v.cost_net==null?{}:{costNet:String(v.cost_net)})};})};
  payload.sourceData=clone(product.details?.sourceData||{});
@@ -78,7 +83,7 @@ export function centralProductEditPayload(product,resource,id,requested){
    }else{
     payload.sourceData[field]=value;
     if(field==='reference')payload.reference=value;
-    if(field==='ean13')payload.ean=value;
+    if(field==='ean13'){payload.ean=value;payload.productEan=value;}
     if(field==='active'){payload.active=value==='1';for(const item of payload.variants)item.active=payload.active;}
     if(field==='price')desiredBase=micros(value);
    }
@@ -113,7 +118,7 @@ export function verifyCentralProductEdit(actual,payload,resource,id,changes){
    }else{
     if(actual.details?.sourceData?.[field]!==value)fail(field);
     if(field==='reference'&&actual.sku!==value)fail(field);
-    if(field==='ean13'&&(actual.variants.length?actual.details?.ean:base?.ean)!==value)fail(field);
+    if(field==='ean13'&&centralParentEan(actual)!==value)fail(field);
     if(field==='price'){
      if(base?.price_cents!==payload.priceCents)fail(field);
      for(const expected of payload.variants)if(actual.catalogue.find(c=>c.variant_id===expected.id)?.price_cents!==expected.priceCents)fail(field);

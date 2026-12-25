@@ -1,9 +1,10 @@
-import {esc} from './utils.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {WEBSITE_CHOICES} from './website-registry.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {normalizeProductImage} from './productos-image-editor.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {hasExplicitParentBaseNet,productReviewFields,resolveInitialProductStock,resolveVariantSaveCostNet,saveCentralProduct} from './central-product-save.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import {esc} from './utils.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {WEBSITE_CHOICES} from './website-registry.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {normalizeProductImage} from './productos-image-editor.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=401e6f5b3357c4ce2c7b3109816b408e9254020a';
+import {hasExplicitParentBaseNet,productReviewFields,resolveInitialProductStock,resolveVariantSaveCostNet,saveCentralProduct} from './central-product-save.js';
+import {centralParentEan} from './central-product-adapter.js';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -196,11 +197,11 @@ function mountOdooCard(container, options = {}) {
     // Campos comunes / base
     name: initName,
     reference: initRef,
-    ean: initDetails.productEan || initDetails.ean || '',
+    ean: ((initialProduct?.variants?.length || 0) > 0 || initialProduct?.product_type === 'variants') ? '' : (initialProduct ? centralParentEan(initialProduct, initRaw) : (initDetails.productEan || initDetails.ean || '')),
     mpn: initDetails.mpn || '',
     upc: initDetails.upc || '',
     isbn: initDetails.isbn || '',
-    productType: (initialProduct?.variants?.length || 0) > 0 ? 'variants' : 'simple',
+    productType: ((initialProduct?.variants?.length || 0) > 0 || initialProduct?.product_type === 'variants') ? 'variants' : 'simple',
     active: initialProduct
       ? (initCatalogue.length
         ? initCatalogue.some(c => c.active)
@@ -815,8 +816,8 @@ function mountOdooCard(container, options = {}) {
         <div class="odoo-field">
           <span>Código de barras (EAN-13)</span>
           <div>
-            <input data-odoo-field="ean" value="${h(state.ean)}" maxlength="13" placeholder="${state.productType === 'variants' ? 'Vacío en principal si hay variaciones' : 'Opcional (13 dígitos)'}">
-            <p class="odoo-inline-note">Si aún no tienes el producto físico o tiene variaciones distintas, déjalo vacío.</p>
+            <input data-odoo-field="ean" value="${h((state.variants.length || state.productType === 'variants') ? '' : state.ean)}" maxlength="13" ${(state.variants.length || state.productType === 'variants') ? 'disabled' : ''} placeholder="${(state.variants.length || state.productType === 'variants') ? 'Sin EAN en el padre (solo en variantes)' : 'Opcional (13 dígitos)'}">
+            <p class="odoo-inline-note">${(state.variants.length || state.productType === 'variants') ? 'Cuando existen variaciones, el padre no tiene EAN; indícalo en cada variante.' : 'Si aún no tienes el producto físico, déjalo vacío.'}</p>
           </div>
         </div>
         <div class="odoo-field">
@@ -1311,8 +1312,8 @@ function mountOdooCard(container, options = {}) {
         taxBasisPoints,
         stock: Math.round(toNum(state.stock)),
         unit: 'unit',
-        ean: state.variants.length ? '' : state.ean.trim(),
-        productEan: state.ean.trim(),
+        ean: (state.variants.length || state.productType === 'variants') ? '' : state.ean.trim(),
+        productEan: (state.variants.length || state.productType === 'variants') ? '' : state.ean.trim(),
         brandId: resolvedBrandId,
         supplierId: resolvedSupplierId,
         active: (!publishDraft && state.isDraft) ? false : state.active,
@@ -1749,7 +1750,7 @@ function mountOdooCard(container, options = {}) {
                 if (!state.metaTitle) state.metaTitle = String(draft.metaTitle || state.name).slice(0, 255);
               }
               if (!state.reference && (draft.reference || product.reference)) state.reference = String(draft.reference || product.reference).slice(0, 64);
-              if (!state.ean && (draft.ean || product.ean)) state.ean = String(draft.ean || product.ean);
+              if (!state.ean && !(state.variants.length || state.productType === 'variants') && (draft.ean || product.ean)) state.ean = String(draft.ean || product.ean);
               if (!state.brandId && fields.brandId?.value) state.brandId = String(fields.brandId.value);
               if (!state.description && draft.description) state.description = String(draft.description);
               if (!state.descriptionShort && draft.descriptionShort) state.descriptionShort = String(draft.descriptionShort);
@@ -1778,7 +1779,7 @@ function mountOdooCard(container, options = {}) {
             state.metaTitle = String(ai?.metaTitle || state.name).slice(0, 255);
           }
           if ((ai?.reference || p.reference) && !state.reference) state.reference = String(ai?.reference || p.reference).slice(0, 64);
-          if (p.ean && !state.ean) state.ean = String(p.ean);
+          if (p.ean && !state.ean && !(state.variants.length || state.productType === 'variants')) state.ean = String(p.ean);
           if ((ai?.mpn || p.mpn) && !state.mpn) state.mpn = String(ai?.mpn || p.mpn);
           if (ai?.deliveryInStock) state.deliveryInStock = String(ai.deliveryInStock);
           if (ai?.deliveryOutStock) state.deliveryOutStock = String(ai.deliveryOutStock);

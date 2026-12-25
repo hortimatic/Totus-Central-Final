@@ -1,6 +1,6 @@
-import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue} from './central-product-adapter.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
-import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import {centralProductChanges,centralProductEditPayload,verifyCentralProductEdit} from './central-product-edit.js';
+import {centralProductRecord,centralCombinationRecord,centralDefaultCatalogue,centralParentEan} from './central-product-adapter.js';
+import {LOCALIZED_PRODUCT_FIELDS} from './productos-write-contract.js';
 const numericId=value=>/^[1-9]\d{0,14}$/.test(String(value??''));
 const replacesProductImage=(image,previous)=>numericId(image?.id)&&
  typeof image.url==='string'&&image.url.startsWith('data:image/png;base64,')&&
@@ -146,9 +146,10 @@ function normalizeDerivedDesired(before,desired){
  const primaryLang=String(copy.details?.primaryLanguageId||raw.__i18n?.primaryLanguageId||before?.details?.primaryLanguageId||'1');
  const desiredBase=centralDefaultCatalogue(copy),beforeBase=centralDefaultCatalogue(before);
  raw.reference=String(copy.sku??'');
- const desiredEan=copy.variants?.length?String(copy.details?.ean??desiredBase?.ean??''):String(desiredBase?.ean??copy.details?.ean??'');
+ const desiredEan=centralParentEan(copy,raw);
  raw.ean13=desiredEan;
  copy.details.ean=desiredEan;
+ if('productEan' in copy.details)copy.details.productEan=desiredEan;
  raw.active=Boolean((copy.catalogue||[]).some(c=>c.active))?'1':'0';
  if(copy.details.basePriceNet!==undefined&&copy.details.basePriceNet!==null&&Number.isFinite(Number(copy.details.basePriceNet))){
   raw.price=Number(copy.details.basePriceNet).toFixed(6);
@@ -206,12 +207,13 @@ function deriveCentralProductIntent(before,desired,config={}){
  };
  if(String(before.name??'')!==String(desired.name??'')&&String(desired.name??'').trim())push('name',desired.name,true);
  if(String(before.sku??'')!==String(desired.sku??''))push('reference',desired.sku||'');
- const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
- const beforeEan=String(before.variants?.length?(before.details?.ean??beforeBase?.ean??''):(beforeBase?.ean??before.details?.ean??''));
- const desiredEan=String(desired.variants?.length?(desired.details?.ean??desiredBase?.ean??''):(desiredBase?.ean??desired.details?.ean??''));
- if(beforeEan!==desiredEan)push('ean13',desiredEan);
+ const beforeEan=centralParentEan(before);
+ const desiredEan=centralParentEan(desired);
+ const historicModalEanWipe=beforeEan!==''&&desiredEan===''&&desired.details?.ean===''&&String(desired.details?.productEan??'')===beforeEan;
+ if(beforeEan!==desiredEan&&!historicModalEanWipe)push('ean13',desiredEan);
  const beforeActive=Boolean((before.catalogue||[]).some(c=>c.active)),desiredActive=Boolean((desired.catalogue||[]).some(c=>c.active));
  if(beforeActive!==desiredActive)push('active',desiredActive?'1':'0');
+ const beforeBase=centralDefaultCatalogue(before),desiredBase=centralDefaultCatalogue(desired);
  const bHasBaseNet=before.details?.basePriceNet!=null&&Number.isFinite(Number(before.details.basePriceNet));
  const dHasBaseNet=desired.details?.basePriceNet!=null&&Number.isFinite(Number(desired.details.basePriceNet));
  if(syncPrices){
@@ -1069,9 +1071,9 @@ export async function processCentralProductSync(job,{invoke,finish,bindCreated=a
    // explicitly configured combinations without reviving retired combinations.
    const variants=(p.variants||[]).filter(v=>v.active!==false
     ||(!active&&!v.source_id&&d.variantMeta?.[v.sku]?.priceImpact!==undefined));
-   const parentEan=String(d.productEan??d.ean??(variants.length?'':base.ean)??'');
-   const variantEans=variants.map(v=>String((p.catalogue||[]).find(c=>c.variant_id===v.id)?.ean||''));
-   if(!variantEans.some(Boolean)||variantEans.every(ean=>ean===parentEan))addF('ean13',parentEan);
+   const isVariable=variants.length>0||p.product_type==='variants';
+   const parentEan=isVariable?'':centralParentEan(p);
+   if(!isVariable&&parentEan)addF('ean13',parentEan);
    const storedBaseNet=Number(d.basePriceNet);
    const consistentBase=d.basePriceNet!=null&&Number.isFinite(storedBaseNet)&&storedBaseNet>=0
     &&(variants.length||Math.round(storedBaseNet*(100+base.tax_basis_points/100))===base.price_cents);
