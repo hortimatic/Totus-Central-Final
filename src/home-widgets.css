@@ -84,7 +84,7 @@
 
 /* Compact but truthful order rows: variants and quantities from verified order lines. */
 .home-order-shop{display:block;margin-top:3px;color:var(--muted,#667085);font-size:10px}
-.home-orders-products{max-width:240px;min-width:150px;white-space:normal!important;line-height:1.35}
+.home-orders-products{max-width:420px;min-width:290px;white-space:normal!important;line-height:1.35}
 .home-order-product-line{display:block;max-width:220px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .home-orders-products small{color:var(--muted,#667085)}
 
@@ -721,7 +721,7 @@ html[data-appearance] #content .dashboard-page .home-widget-shell .data-table td
 #content .dashboard-page .home-widget-grid>.home-widget-frame{align-self:stretch!important;display:flex;flex-direction:column;border-radius:12px!important;border:1px solid var(--line,#dce5ee)!important;box-shadow:0 2px 6px rgba(15,23,42,.04);overflow:hidden}
 #content .dashboard-page .home-widget-header{padding:8px 10px!important;min-height:38px!important;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #content .dashboard-page .home-widget-header>:is(button,.home-move-handle,.home-widget-more){flex:0 0 28px;width:28px;height:28px;min-height:28px;padding:0;display:inline-grid;place-items:center;border-radius:6px;line-height:1}
-#content .dashboard-page .home-widget-body{padding:12px 14px!important;flex:1 1 auto;display:flex;flex-direction:column}
+#content .dashboard-page .home-widget-body{padding:var(--home-card-padding,var(--appearance-card-pad,12px));flex:1 1 auto;display:flex;flex-direction:column}
 #content .dashboard-page .home-widget-body>:is(.home-ps-content,.home-products-widget,.home-catalog-quality,.home-pending-expenses){flex:1 1 auto;display:flex;flex-direction:column}
 #content .dashboard-page .home-widget-actions,#content .dashboard-page .home-order-footer{margin-top:auto;padding-top:10px}
 #content .dashboard-page .home-ps-chart svg,#content .dashboard-page .home-activity-chart svg{max-height:190px}
@@ -1486,12 +1486,12 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
   flex:1 1 100%;
  }
  #content .dashboard-page .home-activity-filters .home-period-dates{
-  flex-wrap:nowrap;
-  overflow-x:auto;
+  flex-wrap:wrap;
+  overflow-x:visible;
  }
  #content .dashboard-page .home-activity-filters .home-period-dates>label{
-  flex:0 0 112px;
-  min-width:102px;
+  flex:1 1 120px;
+  min-width:0;
  }
  #content .dashboard-page .home-order-toolbar>button{
   width:100%;
@@ -1662,7 +1662,7 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
  z-index:65;width:auto!important;margin:0!important;padding:0!important;
  background:transparent!important;border:0!important;box-shadow:none!important;
 }
-#content .dashboard-page:not(.home-edit-mode) .home-dashboard-toolbar .home-toolbar-description{display:none!important}
+#content .dashboard-page:not(.home-edit-mode) .home-dashboard-toolbar .home-toolbar-description:not(:has([data-home-status]:not(:empty))){display:none!important}
 #content .dashboard-page:not(.home-edit-mode) .home-dashboard-toolbar [data-home-command="edit"]{
  width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:999px!important;
  display:inline-grid;place-items:center;font-size:18px;
@@ -1714,7 +1714,7 @@ body:has(#modalHost .modal-backdrop) #content .dashboard-page.home-edit-mode .ho
 #content .dashboard-page .dashboard-hero-actions .btn{width:auto!important;min-height:30px;padding:4px 10px;font-size:12px}
 #content .dashboard-page .home-ps-shop-badge .tc-store-brand:has(img.tc-store-logo:not([hidden])) .tc-store-name{display:none}
 #content .dashboard-page .home-activity-store-logo{width:auto;height:22px;max-width:96px;object-fit:contain;border:0;background:transparent}
-#content .dashboard-page .tc-store-brand .tc-store-logo:not([hidden]) + .tc-store-name{display:none}
+#content .dashboard-page .tc-store-brand:not(.tc-store-brand--with-suffix) .tc-store-logo:not([hidden]) + .tc-store-name{display:none}
 @media(prefers-reduced-motion:no-preference){
  .icp-avatar{transition:transform .18s ease,box-shadow .18s ease}
  .icp-avatar:hover,.icp-avatar:focus-visible{transform:translateY(-2px) rotate(-5deg) scale(1.14);box-shadow:0 0 0 2px var(--accent,#2367d1)}

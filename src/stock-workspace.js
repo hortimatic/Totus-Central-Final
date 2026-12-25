@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
-import { createStockManagePanel } from './stock-manage-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
-import {tablePagination} from './table-pagination.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
-import { moneyCents } from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=75471bd07262396b295c8a396c07370470b68351';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=75471bd07262396b295c8a396c07370470b68351';
+import { createStockManagePanel } from './stock-manage-panel.js?v=75471bd07262396b295c8a396c07370470b68351';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=75471bd07262396b295c8a396c07370470b68351';
+import {tablePagination} from './table-pagination.js?v=75471bd07262396b295c8a396c07370470b68351';
+import { moneyCents } from './utils.js?v=75471bd07262396b295c8a396c07370470b68351';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1769,7 +1769,19 @@ export function createStockWorkspace({
 
   async function onClick(event) {
     const btn = event.target.closest('button');
-    if (!btn || !host?.contains(btn) || busy) return;
+    if (!btn || !host?.contains(btn)) return;
+    if (busy) {
+      if (btn.dataset.stockTab === 'cotejo' && renderCotejo && tab !== 'cotejo') {
+        generation++;
+        busy = false;
+        tab = 'cotejo';
+        notice = '';
+        failure = '';
+        render();
+        if (onOpenCotejo) void onOpenCotejo();
+      }
+      return;
+    }
     if (btn.hasAttribute('data-stock-dismiss-notice')) { notice = ''; failure = ''; render(); return; }
     if (btn.dataset.stockPane) { mobilePane = btn.dataset.stockPane; render(); return; }
     if (btn.dataset.stockInfo) {
