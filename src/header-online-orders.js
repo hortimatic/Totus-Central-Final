@@ -1,10 +1,10 @@
-import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {esc} from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {headerWatchHtml,headerWatchData} from './header-order-watch.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {WEBSITE_CHOICES,websiteName} from './website-registry.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {esc} from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {headerWatchHtml,headerWatchData} from './header-order-watch.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
 // Header consumes the scheduler's confirmed online deliveries. No additional
 // catalogue polling and no classification based on the payment description.
-export function createOnlineOrderBell({rpc,actor,can,canEdit=()=>false,isHome=()=>false,onNavigate,onOpenOrder,onChangeOrderState=null}){
+export function createOnlineOrderBell({rpc,actor,can,canEdit=()=>false,onNavigate,onOpenOrder,onChangeOrderState=null}){
  let hiddenKeys=null,host=null,button=null,panel=null,owner='',epoch=0,timer=null,busy=false,data=null,error='',notice='',seenCount=null,watchState=null,settingsRequested=false;
  const valid=(who,n)=>host?.isConnected&&actor()===who&&owner===who&&epoch===n;
  const key=row=>row.store+':'+row.order_id;

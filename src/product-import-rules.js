@@ -1,4 +1,4 @@
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
 // Reglas deterministas para el alta de productos desde la URL de un proveedor.
 // La IA extrae datos y redacta textos; el dinero (precio base, impactos por
@@ -296,6 +296,20 @@ export function buildPricePlan({ taxPct, groups = [], observedCombinations = nul
     if (k in famImpacts) return { amount: famImpacts[k], source: 'familia' };
     if (c in famImpacts) return { amount: famImpacts[c], source: 'familia' };
     if (isNicotineGroup(group)) {
+      if (family && isTenMlEliquid(taxCtx)) {
+        const m = String(value || '').trim().replace(',', '.').match(/^(\d+(?:\.\d+)?)\s*(?:mg(?:\/ml)?)?$/i);
+        const mg = m ? Number(m[1]) : NaN;
+        if (Number.isFinite(mg) && mg > 0 && mg <= 15) {
+          const siblingKey = Object.keys(family.impacts).find(fk => {
+            const [fg, fv] = fk.split('|');
+            if (fg !== canonGroup(group)) return false;
+            const fm = String(fv || '').match(/^(\d+(?:\.\d+)?)(?:mg)?$/i);
+            const fmg = fm ? Number(fm[1]) : NaN;
+            return Number.isFinite(fmg) && fmg > 0 && fmg <= 15 && cleanImpact(family.impacts[fk]) !== 0;
+          });
+          if (siblingKey) return { amount: cleanImpact(family.impacts[siblingKey]), source: 'catálogo' };
+        }
+      }
       const grossTax = vapingTaxGrossForNicotine(value, taxCtx);
       if (grossTax > 0) return { amount: round(netFromGross(grossTax, tax)), source: 'impuesto vapeo 10 ml' };
     }

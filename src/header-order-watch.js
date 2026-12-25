@@ -1,7 +1,5 @@
-import {WEBSITE_CHOICES} from './website-registry.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {esc} from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {esc} from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
-const shops=()=>WEBSITE_CHOICES.map(s=>[s.key,s.name]);
 const offline=['tpvtienda','bo_order','totuscentralconnector'];
 export function headerWatchHtml(state,busy,headerData=null){
  if(headerData?.connector_mode){

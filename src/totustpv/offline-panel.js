@@ -1,9 +1,9 @@
-import {moneyCents as money} from '../utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {createOfflineJournal} from './offline-journal.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {createOfflineSync} from './offline-sync.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {moneyCents as money} from '../utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {createOfflineJournal} from './offline-journal.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {createOfflineSync} from './offline-sync.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-import {offlineDevice} from './offline-device.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-export {offlineDevice} from './offline-device.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {offlineDevice} from './offline-device.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+export {offlineDevice} from './offline-device.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 export function createOfflinePanel({getScope,getAdapter,isCurrent,storage,getOperatorAcknowledgement=async()=>undefined,getActionApproval=null}){
  let rows=[],journal=null,sync=null,scope=null,version=0;
  const current=()=>scope&&isCurrent()&&JSON.stringify(getScope())===JSON.stringify(scope);
@@ -28,7 +28,7 @@ export function createOfflinePanel({getScope,getAdapter,isCurrent,storage,getOpe
   await bindSync(ack);return true;
  }
  return {async open(){
-   const run=++version;scope=structuredClone(getScope());if(!scope?.cashSessionId)throw Error('Abre la caja para consultar sus ventas pendientes.');
+   ++version;scope=structuredClone(getScope());if(!scope?.cashSessionId)throw Error('Abre la caja para consultar sus ventas pendientes.');
    const deviceId=offlineDevice(storage);journal=createOfflineJournal({scope:{...scope,deviceId}});
    await bindSync();await refresh();
   },async synchronize(){

@@ -2,7 +2,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const valid=n=>Number.isSafeInteger(n)&&n>=0&&n<=100000000;
 const productIcon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l9-3 9 3v12l-9 3-9-3ZM3 6l9 4 9-4M12 10v11"/></svg>';
 export function createInventoryPanel({storage,actor=()=>'',can=()=>false,canApply=()=>false}){
- let key='',rows=[],storeName='',drawerName='',saved=false,inventoryId='',applied=false,owner='',stateFilter='all';
+ let key='',rows=[],storeName='',saved=false,inventoryId='',applied=false,owner='',stateFilter='all';
  function open(scope){
   const next='totus:tpv:inventory:v1:'+encodeURIComponent(actor())+':'+encodeURIComponent(scope.storeId)+':'+encodeURIComponent(scope.connectionId||'practice')+':'+(scope.shopId||0);
   if(!actor()||!scope.storeId)throw Error('Selecciona una tienda antes de contar existencias.');
@@ -10,7 +10,7 @@ export function createInventoryPanel({storage,actor=()=>'',can=()=>false,canAppl
    if(data&&(!Array.isArray(data.rows)||data.rows.length>10000||data.rows.some(r=>typeof r.id!=='string'||!valid(r.count)||!Number.isSafeInteger(r.expected))))throw Error('El recuento guardado no es válido. No se ha sobrescrito.');
    rows=data?.rows||[];inventoryId=data?.inventoryId||crypto.randomUUID();applied=data?.applied===true;key=next;saved=!!data;
   }
-  owner=actor();storeName=scope.storeName;drawerName=scope.drawerName;
+  owner=actor();storeName=scope.storeName;
  }
  function save(){if(!can()||!key||owner!==actor())throw Error('No tienes permiso para guardar este recuento.');storage.setItem(key,JSON.stringify({version:1,rows,inventoryId,applied,updatedAt:new Date().toISOString()}));saved=true;}
  function count(product,value){

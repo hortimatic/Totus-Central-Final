@@ -1,10 +1,10 @@
-import {esc} from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {WEBSITE_CHOICES} from './website-registry.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {normalizeProductImage} from './productos-image-editor.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {hasExplicitParentBaseNet,productReviewFields,resolveInitialProductStock,resolveVariantSaveCostNet,saveCentralProduct} from './central-product-save.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {centralParentEan} from './central-product-adapter.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {esc} from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {WEBSITE_CHOICES} from './website-registry.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {normalizeProductImage} from './productos-image-editor.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {renderImportReview,reviewDefaults,applyImportReview} from './product-import-review.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {hasExplicitParentBaseNet,productReviewFields,resolveInitialProductStock,resolveVariantSaveCostNet,saveCentralProduct} from './central-product-save.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {centralParentEan} from './central-product-adapter.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {grossFromNet,marginPercent,netFromGross} from './calculations.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
 const h = value => esc(String(value ?? ''));
 const pendingImagesByProduct = new Map();
@@ -72,7 +72,6 @@ function mountOdooCard(container, options = {}) {
     startTab = '',
     initialImportUrl = '',
     onImportReview = null,
-    catalogLookup = null,
     metaLookup = null,
     onSaved = async () => {},
     onPublish = null,
@@ -288,7 +287,6 @@ function mountOdooCard(container, options = {}) {
       : [],
 
     // Galería
-    removeBackground: true,
     images: (() => {
       const pendingKey = initialProduct?.id ? `${firstStore}|${initialProduct.id}` : '';
       const pendingImgs = pendingKey ? pendingImagesByProduct.get(pendingKey) : null;
@@ -1912,9 +1910,6 @@ function mountOdooCard(container, options = {}) {
                 if (k && Number.isFinite(v)) manualImpacts[k] = round2(v);
               }
             }
-            const aiImpacts = ai?.variantImpacts && typeof ai.variantImpacts === 'object'
-              ? Object.fromEntries(Object.entries(ai.variantImpacts).map(([k, v]) => [String(k).trim().toLowerCase(), round2(toNum(v))]))
-              : {};
             const normTok = s => String(s || '').trim().toLowerCase().replace(/\s+/g, '');
             const lookupImpact = attrs => {
               const vals = Object.values(attrs).map(v => normTok(v)).filter(Boolean);

@@ -1,5 +1,5 @@
-@import url('./totustpv/billing.css?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86');
-@import url('./totustpv/central-cash.css?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86');
+@import url('./totustpv/billing.css?v=c7e43879f87b1e067ce116420cc3668e96207e1c');
+@import url('./totustpv/central-cash.css?v=c7e43879f87b1e067ce116420cc3668e96207e1c');
 :root{
 --bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#697386;--line:#dfe4ec;--nav:#111827;--nav2:#1f2937;
 --accent:#2367d1;--accent2:#174ea6;--ok:#15803d;--warn:#b45309;--bad:#b42318;--soft:#eef4ff;--shadow:0 8px 30px rgba(15,23,42,.08);
@@ -581,6 +581,8 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:
 .password-control{position:relative;display:flex;align-items:center}
 .password-control input{width:100%;padding-right:44px}
 .password-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;padding:6px;border:0;border-radius:8px;background:transparent;color:#475569;cursor:pointer}
+/* Al pulsar conserva el centrado: si no, el botón baja y el clic cae en el campo. */
+.password-toggle:not(:disabled):active{transform:translateY(-50%) scale(.97)}
 .password-toggle:hover,.password-toggle:focus-visible{background:#e9eff9;outline:2px solid #93b5f5}
 .password-toggle .eye-slash{display:none}
 .password-toggle[aria-pressed="true"] .eye-slash{display:block}

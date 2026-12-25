@@ -39,7 +39,7 @@ function readJournal(raw){
  return {version:1,baseline:value.baseline,high:value.high,jobs};
 }
 export function createOrderNoticeWatcher({scope,settings,current,storage,readOptions=null,readCheckpoint=null,readOrders,readOwnOrders,readReceipt,print,reservePrint=null,onChange=()=>{},withLock=null,setTimer=setTimeout,clearTimer=clearTimeout,intervalMs=120000}){
- let epoch=0,timer=null,active=false,busy=false,message='',jobs=[],lastKey='';
+ let epoch=0,timer=null,active=false,busy=false,message='',jobs=[];
  const key=()=>{
   const v=scope();need(v&&['actorId','connectionId','drawerId'].every(k=>typeof v[k]==='string'&&v[k].length>0&&v[k].length<=80)&&Number.isSafeInteger(v.shopId)&&v.shopId>0,'Selecciona un puesto para recibir avisos.');
   return 'totus-tpv-order-notices-v1:'+encodeURIComponent(JSON.stringify([v.actorId,v.connectionId,v.shopId,v.drawerId]));
@@ -86,7 +86,7 @@ export function createOrderNoticeWatcher({scope,settings,current,storage,readOpt
     const removable=journal.jobs.filter(row=>row.status==='requested').slice(0,Math.max(0,journal.jobs.length-400));
     journal.jobs=journal.jobs.filter(row=>!removable.includes(row));journal.high=high;
    }
-   persist(k,journal);lastKey=k;
+   persist(k,journal);
    if(options.autoPrint){for(const row of journal.jobs.filter(row=>row.status==='pending')){if(!valid(run,k))return;await dispatch(journal,row,k,run,true);if(row.status==='uncertain')break;}}
   });}catch(error){if(valid(run,k))message=error.message||'No se han podido comprobar los pedidos. Volveremos a intentarlo.';}
   finally{if(run===epoch){busy=false;notify();}}
@@ -98,8 +98,8 @@ export function createOrderNoticeWatcher({scope,settings,current,storage,readOpt
   finally{if(run===epoch){busy=false;notify();}}
  }
  function schedule(run){timer=setTimer(async()=>{if(!active||run!==epoch)return;await refresh();if(active&&run===epoch)schedule(run);},Math.max(60000,intervalMs));}
- function stop(){epoch++;active=false;clearTimer(timer);timer=null;busy=false;message='';jobs=[];lastKey='';}
+ function stop(){epoch++;active=false;clearTimer(timer);timer=null;busy=false;message='';jobs=[];}
  return {stop,refresh,requestPrint,snapshot:()=>({busy,message,jobs:jobs.map(row=>({...row}))}),async start(){
-  stop();active=true;const run=epoch;try{const k=key();lastKey=k;jobs=readJournal(storage.getItem(k)).jobs;const options=orderNoticeOptions(settings());if(options.enabled){await refresh();if(active&&run===epoch)schedule(run);}}catch(error){message=error.message;notify();}
+  stop();active=true;const run=epoch;try{const k=key();jobs=readJournal(storage.getItem(k)).jobs;const options=orderNoticeOptions(settings());if(options.enabled){await refresh();if(active&&run===epoch)schedule(run);}}catch(error){message=error.message;notify();}
  }};
 }

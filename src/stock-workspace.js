@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import { createStockManagePanel } from './stock-manage-panel.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {tablePagination} from './table-pagination.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import { moneyCents } from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import { createStockManagePanel } from './stock-manage-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {tablePagination} from './table-pagination.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import { moneyCents } from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -769,7 +769,7 @@ export function createStockWorkspace({
       const diff = (Number(b.priceCents) || 0) - (Number(a.priceCents) || 0);
       if (diff !== 0) return diff;
     } else if (mode === 'price_asc') {
-      const diff = (Number(a.priceCents) ?? Number.MAX_SAFE_INTEGER) - (Number(b.priceCents) ?? Number.MAX_SAFE_INTEGER);
+      const diff = Number(a.priceCents ?? Number.MAX_SAFE_INTEGER) - Number(b.priceCents ?? Number.MAX_SAFE_INTEGER);
       if (diff !== 0) return diff;
     }
     return catCollator.compare(a.name || '', b.name || '');

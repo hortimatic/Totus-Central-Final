@@ -1,16 +1,15 @@
-import {createHomeSeries} from './home-series.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {fieldHelp,setTopbarTrail} from './components.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {productDisplayId} from './record-identifiers.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {inicio as renderHomeSources} from './pages/main.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {readPool} from './read-pool.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {createHomeSeries} from './home-series.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {fieldHelp,setTopbarTrail} from './components.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {productDisplayId} from './record-identifiers.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {inicio as renderHomeSources} from './pages/main.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {createHomeReader,nativeHomeRead,nativeHomeFinance,nativeHomeActivity} from './home-tpv.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {standardizeColumnPanel,standardizeColumnPanels,columnSettingsRow} from './column-settings.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 /* Totus Central — Inicio modular. Enhances existing home DOM, preserving forms,
  * accounting functions and delegated data-action/data-route handlers. */
-import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {nextOpeningSummary} from './home-openings-view.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {state,getFilters} from './state.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {esc,money} from './utils.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {HOME_WIDGET_CATALOG,createHomeDashboard,readHomeDashboard,addHomeWidget,duplicateHomeWidget,removeHomeWidget,setHomeWidgetConfig,reorderHomeWidget,homeCanvasSettings,HOME_ORDER_COLUMNS} from './home-widgets-core.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {nextOpeningSummary} from './home-openings-view.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {state,getFilters} from './state.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {esc,money} from './utils.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 const assetUrl=rel=>new URL('../'+rel,import.meta.url).href;
 function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  const name=typeof storeOrName==='string'?storeOrName:(storeOrName?.name||'Tienda');
@@ -21,18 +20,15 @@ function storeLogoHtml(storeOrName,{size='sm',showName=true,suffix=''}={}){
  if(!url)return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><span class="tc-store-name">${esc(label)}</span></span>`;
  return `<span class="tc-store-brand tc-store-brand--${esc(size)}"><img class="tc-store-logo" src="${esc(url)}" alt="${esc(name)}" loading="lazy" decoding="async" onerror="this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false"><span class="tc-store-name" ${showName?'':'hidden'}>${esc(label)}</span></span>`;
 }
-import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {storeConnection} from './prestashop-readonly.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {enrichHomeOrderLines,homeOrderMargin,homeMarginTotal} from './home-order-enrichment.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {loadOrderSellers} from './prestashop-order-seller.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {sourceCents,catalogIssues} from './prestashop-insights.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {productPhoto} from './productos-catalog.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {centralProductRecord} from './central-product-adapter.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {commercialMarginWidget,commercialMarginCompact} from './home-current-margin.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {createHomeTaskCalendar,createAemetSkyProvider} from './home-task-calendar.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {openQuickTaskModal} from './tasks-ui.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
-import {archiveAccepted} from './historical-acceptance.js?v=e780212cff3edb43ba2fbc9a2874737fd68eaf86';
+import {homeToday as isoToday,minusDays,homeDateRange as dateRange,homePeriodBounds,shiftedHomePeriod as shiftedPeriod} from './home-period.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {homeMarginTotal} from './home-order-enrichment.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {sourceCents,catalogIssues} from './prestashop-insights.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {catalogQualityReport,qualityReadLabel} from './catalog-quality.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {productPhoto} from './productos-catalog.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {centralProductRecord} from './central-product-adapter.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {createHomeTaskCalendar,createAemetSkyProvider} from './home-task-calendar.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {openQuickTaskModal} from './tasks-ui.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
+import {archiveAccepted} from './historical-acceptance.js?v=c7e43879f87b1e067ce116420cc3668e96207e1c';
 
 const defaultSpecs=[
  ['cash.openings','opening',12],['home.income','income',3],['home.expenses','expense',3],
@@ -146,7 +142,6 @@ function fallbackContent(w){
  const prestashopTab=w.type==='prestashop.quality'?'catalog':w.type==='receptions.pending'?'receipts':null;
  return `<div class="home-widget-empty"><p>Consulta la información de ${esc(dest[0])} desde su módulo. No se mostrarán cifras inventadas.</p><button class="btn secondary" ${prestashopTab?`data-home-command="open-prestashop-tab" data-tab="${prestashopTab}"`:`data-route="${dest[1]}"`}>Abrir ${esc(dest[0])}</button></div>`;
 }
-function verifiedCurrency(orders,currencies){return orders.length&&orders.every(row=>currencies.get(String(row.id_currency))==='EUR')}
 const cents=value=>{const n=Number(value);if(!Number.isFinite(n))return null;const c=sourceCents(Math.abs(n).toFixed(2));return c===null?null:Math.sign(n)*c;};
 function orderStats(rows,currencies,complete){
  const valid=rows.filter(row=>String(row.valid)==='1');
@@ -229,7 +224,6 @@ function prestashopChart(w,read){
  const points=keys.map((key,i)=>{
   const value=values[i],tip=measured==='sales'?money(value/100):value+' pedidos';
   const label=group==='hours'?key+':00 h':group==='months'?key.slice(5)+'/'+key.slice(0,4):key.split('-').reverse().join('/');
-  const clickDate=group==='days'?key:group==='hours'&&from===to?from:null;
   const px=x(i).toFixed(1),py=y(value).toFixed(1);
   return `<circle class="ps-chart-point" data-point-index="${i}" cx="${px}" cy="${py}" r="${keys.length>24?2.5:3.5}" fill="var(--accent,#2367d1)" stroke="var(--panel,#fff)" stroke-width="1.5"><title>${esc(label+': '+tip)}</title></circle>`;
  }).join('');
@@ -425,19 +419,14 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
  const undoStack=[],redoStack=[];
  const nativeReader=createHomeReader(rpc);
  const columnQueries=new Map();
- let root=null,grid=null,model=null,original=null,sources=new Map(),edit=false,selected=null,panelView='closed',advancedOpen=false,styleItems=[],stylesBusy=false,stylesError='',owner=null,token=0,remoteReady=false,busy=false,connections=null,connectionsTask=null;let editorBox=null;
+ let root=null,grid=null,model=null,original=null,sources=new Map(),edit=false,selected=null,panelView='closed',advancedOpen=false,styleItems=[],stylesBusy=false,stylesError='',owner=null,token=0,remoteReady=false,busy=false;let editorBox=null;
  const dashboardCacheKey=identity=>'totus-home-dashboard-v1:'+identity;
  const readDashboardCache=identity=>{try{const raw=JSON.parse(localStorage.getItem(dashboardCacheKey(identity))||'null');return raw?.schemaVersion===1?raw:null;}catch{return null;}};
  const writeDashboardCache=(identity,layout)=>{try{if(!identity)return;if(!layout)localStorage.removeItem(dashboardCacheKey(identity));else localStorage.setItem(dashboardCacheKey(identity),JSON.stringify(layout));}catch{}};
  const ordersData=new Map(),queries=new Map(),catalogData=new Map(),catalogQueries=new Map(),salesByShop=new Map(),mediaByShop=new Map(),mediaChains=new Map();let activeDrag=null,activeResize=null,cachedDashboard=null,sessionCachedAt=0;
  let financialObserver=null;const readProgress=new Map();
  const financialWidget=()=>{const f=getFilters('inicio'),gain=model?.widgets.find(w=>w.type==='home.gain');if(gain)return {...gain,id:'financial-margin'};return {id:'financial-margin',type:'home.gain',scope:{store:safeStore(f.store)},filters:{from:f.from,to:f.to}};};
- const completedOrders=new Map();let completedOwner='';
- const rememberOrders=(key,result)=>{
-  if(result.rows.length>2000||[...(result.detailsByOrder?.values()||[])].reduce((n,lines)=>n+lines.length,0)>10000)return;
-  completedOrders.delete(key);completedOrders.set(key,result);
-  while(completedOrders.size>8||[...completedOrders.values()].reduce((n,r)=>n+r.rows.length,0)>4000||[...completedOrders.values()].reduce((n,r)=>n+[...(r.detailsByOrder?.values()||[])].reduce((m,lines)=>m+lines.length,0),0)>20000)completedOrders.delete(completedOrders.keys().next().value);
- };
+ let completedOwner='';
  const live=()=>root?.isConnected&&state.route==='inicio'&&state.user?.id===owner;
  const find=id=>model?.widgets.find(w=>w.id===id);
  const DEFAULT_APPEARANCE={accentColor:'',surfaceColor:'',surfaceColorEnd:'',surfaceDir:'145deg',surfaceMix:55,mascot:'auto',mascotMotion:'none'};
@@ -454,7 +443,7 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
  const semanticLayout=d=>{const c=canonicalLayout(d);for(const w of c.widgets)for(const [k,v] of Object.entries(DEFAULT_APPEARANCE))if(!Object.hasOwn(w.filters,k)||w.filters[k]==='')w.filters[k]=v;return canonicalLayout(c);};
  const hasLayoutChanges=()=>!!model&&!!original&&(JSON.stringify(semanticLayout(model).widgets)!==JSON.stringify(semanticLayout(original).widgets)||JSON.stringify(semanticLayout(model).settings)!==JSON.stringify(semanticLayout(original).settings));const changed=()=>edit&&hasLayoutChanges();
  function queryApplied(){if(!edit&&original)for(const current of model.widgets){const old=original.widgets.find(w=>w.id===current.id);if(old){old.scope=structuredClone(current.scope);old.filters=structuredClone(current.filters);}}}
- const clones=new Map(),scopedSources=new Map(),lastWidgetHtml=new Map();
+ const scopedSources=new Map(),lastWidgetHtml=new Map();
  function sourcesForStore(id){
   if(!scopedSources.has(id)){
    const data=Object.fromEntries(Object.entries(state.data).map(([key,value])=>[key,Array.isArray(value)?value.filter(row=>!Object.hasOwn(row,'store_id')||row.store_id===id):value]));
@@ -465,7 +454,6 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
  }
  const taskCalendar=createHomeTaskCalendar({rpc,actor:()=>state.user?.id,can:()=>can('tareas','view'),onOpen:onOpenTasks,onCreate:(date,done)=>openQuickTaskModal({rpc,actor:()=>state.user?.email||state.user?.id,stores:state.data.stores||[],people:(state.data.team||[]).filter(t=>t.active!==false).map(t=>({email:t.email,name:t.full_name||t.email})),date,onSaved:done}),canCreate:()=>can('tareas','create'),skyProvider:invokeWeather?createAemetSkyProvider({invoke:invokeWeather}):null,getSkyLocation:ownerId=>state.data.profiles?.find(p=>p.id===(ownerId||state.user?.id))?.ui_preferences?.home_sky_location||null,saveSkyLocation:async(loc,ownerId)=>{const uid=ownerId||state.user?.id;if(!uid||state.user?.id!==uid)return;const saved=await rpc('totus_save_home_sky_location',{p_location:loc});const profile=state.data.profiles?.find(p=>p.id===uid);if(profile)profile.ui_preferences={...(profile.ui_preferences||{}),home_sky_location:saved||loc};}});
  const status=(message,warning=false)=>{const el=root?.querySelector('[data-home-status]');if(el){el.textContent=message;el.classList.toggle('home-error',warning)}};
- const layoutKey=w=>[safeStore(w.scope.store),...Object.values(dateRange(w))].join('|');
  const dataFor=w=>Object.fromEntries(PRESTA_SHOPS(w).map(k=>[k,ordersData.get(k+'|'+Object.values(dateRange(w)).join('|'))]));
  const financialData=w=>Object.fromEntries(Object.entries(dataFor(w)).map(([shop,read])=>{const progress=readProgress.get(shop+'|'+Object.values(dateRange(w)).join('|'));return [shop,progress?{rows:[],...read,loading:true,progress}:read];}));
  function PRESTA_SHOPS(w){return safeStore(w.scope.store)==='all'?homeStores().map(x=>x.key):[safeStore(w.scope.store)]}
@@ -825,7 +813,7 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
    const labels=[...inspector.querySelectorAll(':scope > label')];
    const fieldsets=[...inspector.querySelectorAll(':scope > fieldset')];
    const actions=inspector.querySelector('.home-inspector-actions');
-   const first=inspector.querySelector('h3'),description=first?.nextElementSibling;
+   
    const switcher=document.createElement('label');switcher.className='home-editor-widget-switcher';
    switcher.innerHTML='<span>Widget seleccionado</span><select data-home-switch-widget aria-label="Cambiar widget en el inspector">'+model.widgets.filter(x=>!x.hidden&&permitted(x,can)).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===w.id?'selected':'')+'>'+esc(x.title)+'</option>').join('')+'</select>';
    const intro=document.createElement('div');intro.className='home-panel-intro';
@@ -1192,19 +1180,6 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
    body.querySelectorAll('input,select,textarea').forEach(field=>field.setAttribute('data-draft-ignore',''));
   }
  }
- async function initConnections(){
-  if(connections)return connections;
-  if(connectionsTask)return connectionsTask;
-  const owned=owner,epoch=token;
-  const task=rpc('totus_prestashop_context',{}).then(result=>{
-   if(!live()||token!==epoch||owner!==owned)return null;
-   connections=(result.connections||[]).filter(x=>x.protocol==='prestashop');
-   return connections;
-  });
-  connectionsTask=task;
-  try{return await task}
-  finally{if(owner===owned&&token===epoch&&connectionsTask===task)connectionsTask=null}
- }
  async function fetchCatalog(w,force=false){
   if(!w||!can('productos','view')||!live())return;
   const epoch=token;
@@ -1293,10 +1268,10 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
   seriesPreference?.dispose();seriesPreference=null;
   orderHeights.clear();activityHeight=null;activityObserver?.disconnect();
   const identity=JSON.stringify([state.user?.id,state.user?.role]),sameIdentity=completedOwner===identity,freshSession=sameIdentity&&sessionCachedAt>0&&(Date.now()-sessionCachedAt)<=300000;
-  if(!sameIdentity){completedOrders.clear();completedOwner=identity;cachedDashboard=readDashboardCache(identity);sessionCachedAt=0;}
+  if(!sameIdentity){completedOwner=identity;cachedDashboard=readDashboardCache(identity);sessionCachedAt=0;}
   else if(!cachedDashboard){cachedDashboard=readDashboardCache(identity);}
   const hasDashboardCache=!!cachedDashboard;
-  undoStack.length=0;redoStack.length=0;scopedSources.clear();token++;root=target?.querySelector('.dashboard-page');grid=null;connections=null;connectionsTask=null;queries.clear();readProgress.clear();catalogQueries.clear();
+  undoStack.length=0;redoStack.length=0;scopedSources.clear();token++;root=target?.querySelector('.dashboard-page');grid=null;queries.clear();readProgress.clear();catalogQueries.clear();
   if(!freshSession){nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();mediaChains.clear();catalogData.clear();}
   edit=false;selected=null;panelView='closed';styleItems=[];stylesError='';stylesBusy=false;remoteReady=hasDashboardCache;owner=state.user?.id;
   if(!root||!owner||!can('inicio','view'))return;
@@ -1404,9 +1379,9 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
    if(key==='tabletWidth')mutate(m=>setHomeWidgetConfig(m,w.id,{layout:{tablet:{w:Number(el.value)}}}));
    if(key==='tabletHeight'){const pixels=Number(el.value);if(!Number.isInteger(pixels)||pixels<100||pixels>2000){status('La altura debe estar entre 100 y 2000 píxeles.',true);return;}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{heightMode:'manual',tabletHeightPx:pixels},layout:{tablet:{h:Math.max(2,Math.min(12,Math.round(pixels/50)))}}}));}
    if(key==='mobileHeight'){const pixels=Number(el.value);if(!Number.isInteger(pixels)||pixels<100||pixels>2000){status('La altura debe estar entre 100 y 2000 píxeles.',true);return;}mutate(m=>setHomeWidgetConfig(m,w.id,{filters:{heightMode:'manual',mobileHeightPx:pixels},layout:{mobile:{h:Math.max(2,Math.min(12,Math.round(pixels/50)))}}}));}
-   if(key==='position'){const prev=model.widgets.findIndex(x=>x.id===w.id),next=Number(el.value);if(Number.isSafeInteger(next)&&next>=0&&next<model.widgets.length){moveTo(w.id,next)}}
+   if(key==='position'){const next=Number(el.value);if(Number.isSafeInteger(next)&&next>=0&&next<model.widgets.length){moveTo(w.id,next)}}
   },true);
-  let searchTimer;root.addEventListener('input',e=>{if(e.target.matches('[data-home-column-search]')){columnQueries.set(e.target.dataset.homeColumnSearch,e.target.value);for(const row of e.target.closest('.home-columns-inspector').querySelectorAll('.tc-column-row'))row.hidden=!row.textContent.toLocaleLowerCase('es').includes(e.target.value.toLocaleLowerCase('es'));return;}if(e.target.matches('[data-home-search]')){const d=root.querySelector('[data-home-drawer]');d.dataset.search=e.target.value;const start=e.target.selectionStart;renderDrawer();const current=root.querySelector('[data-home-search]');current?.focus();current?.setSelectionRange(start,start)}},true);
+  root.addEventListener('input',e=>{if(e.target.matches('[data-home-column-search]')){columnQueries.set(e.target.dataset.homeColumnSearch,e.target.value);for(const row of e.target.closest('.home-columns-inspector').querySelectorAll('.tc-column-row'))row.hidden=!row.textContent.toLocaleLowerCase('es').includes(e.target.value.toLocaleLowerCase('es'));return;}if(e.target.matches('[data-home-search]')){const d=root.querySelector('[data-home-drawer]');d.dataset.search=e.target.value;const start=e.target.selectionStart;renderDrawer();const current=root.querySelector('[data-home-search]');current?.focus();current?.setSelectionRange(start,start)}},true);
   // Resize only the active breakpoint. A phone must never accidentally modify
   // the desktop board; keyboard and pointer edits share the same constraints.
   const resizeMode=()=>innerWidth<=600?'mobile':innerWidth<=1400?'tablet':'desktop';
@@ -1584,5 +1559,5 @@ export function createHomeWidgetsUI({rpc,invoke,invokeWeather=null,can,notify=()
   if(hasDashboardCache){for(const w of model.widgets)if(!w.hidden&&usesShopData(w))void fetchFor(w);if(!freshSession)void load();}
   else void load();
  }
- return {mount,dispose({clearCache=false}={}){seriesPreference?.dispose();seriesPreference=null;activityObserver?.disconnect();activityObserver=null;activityHeight=null;if(clearCache){completedOrders.clear();writeDashboardCache(completedOwner,null);completedOwner='';cachedDashboard=null;sessionCachedAt=0;nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();mediaChains.clear();catalogData.clear();taskCalendar.reset();}else taskCalendar.dispose();financialObserver?.disconnect();token++;root=null;grid=null;queries.clear();readProgress.clear();catalogQueries.clear();connections=null;connectionsTask=null;model=null;owner=null},hasUnsaved:()=>changed()};
+ return {mount,dispose({clearCache=false}={}){seriesPreference?.dispose();seriesPreference=null;activityObserver?.disconnect();activityObserver=null;activityHeight=null;if(clearCache){writeDashboardCache(completedOwner,null);completedOwner='';cachedDashboard=null;sessionCachedAt=0;nativeReader.clear();ordersData.clear();salesByShop.clear();mediaByShop.clear();mediaChains.clear();catalogData.clear();taskCalendar.reset();}else taskCalendar.dispose();financialObserver?.disconnect();token++;root=null;grid=null;queries.clear();readProgress.clear();catalogQueries.clear();model=null;owner=null},hasUnsaved:()=>changed()};
 }
