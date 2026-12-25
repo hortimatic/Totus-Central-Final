@@ -1,11 +1,11 @@
-import {expenseReportStyle,normalizeExpenseColor,EXPENSE_REPORT_COLORS,expenseReportOverride} from './expense-colors.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {informationalTaxPayments,taxPaymentLabel} from './payment-information.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {archiveAccepted} from './historical-acceptance.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {closingDrawerValue,closingMissingFields,incompleteClosing,closingStateLabel} from './cash-closing.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {fmtDate,n} from './utils.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {computeModel130Accumulated,estimatePriorModel130,deductibleExpenseTotal,expenseCostAmount,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from './calculations.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {GESTOR_SOURCE_COLUMNS,GESTOR_AMOUNT_COLUMNS,buildGestorSourceRows,gestorSourceTotals} from './gestor-format.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {matchesText} from './report-period.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
+import {expenseReportStyle,normalizeExpenseColor,EXPENSE_REPORT_COLORS,expenseReportOverride} from './expense-colors.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {informationalTaxPayments,taxPaymentLabel} from './payment-information.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {archiveAccepted} from './historical-acceptance.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {closingDrawerValue,closingMissingFields,incompleteClosing,closingStateLabel,onlineMethodSummary} from './cash-closing.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {fmtDate,n} from './utils.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {computeModel130Accumulated,estimatePriorModel130,deductibleExpenseTotal,expenseCostAmount,isExpensePaymentEvidence,closingIncomeAmount,closingSalesAmount} from './calculations.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {GESTOR_SOURCE_COLUMNS,GESTOR_AMOUNT_COLUMNS,buildGestorSourceRows,gestorSourceTotals} from './gestor-format.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {matchesText} from './report-period.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
 
 // The library is loaded by the calling action, not captured during module evaluation.
 const XLSX=new Proxy({}, {get(_target,key){if(!window.XLSX)throw new Error('El motor Excel todavía no está disponible.');return window.XLSX[key];}});
@@ -28,7 +28,7 @@ export function exportClosingsWorkbook({closings,closingDrawers,stores,drawers,f
   fmtDate(c.business_date),storeName(stores,c.store_id),'',readClosingSource(c).card_sales??'','','','',c.include_in_income===false?'':closingIncomeAmount(c),n(c.actual_cash),closingStateLabel(c,settings),c.notes||''
  ]:[
   fmtDate(c.business_date),storeName(stores,c.store_id),incompleteClosing(c)?'':n(c.cash_sales),n(c.card_sales),n(c.bizum_sales),n(c.online_sales),n(c.other_income),
-  incompleteClosing(c)?'':['cash_sales','card_sales','bizum_sales','online_sales','other_income'].reduce((sum,key)=>sum+n(c[key]),0),Object.values(closingMissingFields(c)).some(fields=>fields.includes('closing_cash'))?'':n(c.actual_cash),closingStateLabel(c,settings),c.notes||''
+  incompleteClosing(c)?'':['cash_sales','card_sales','bizum_sales','online_sales','other_income'].reduce((sum,key)=>sum+n(c[key]),0),Object.values(closingMissingFields(c)).some(fields=>fields.includes('closing_cash'))?'':n(c.actual_cash),closingStateLabel(c,settings),(()=>{const om=onlineMethodSummary(c),base=c.notes||'';return om&&!base.includes(om)?[base,`Online: ${om}`].filter(Boolean).join(' · '):base;})()
  ]);
  const aoa=[['CIERRES DE CAJA'],[`Periodo: ${fmtDate(from)} - ${fmtDate(to)}`],[],['Fecha','Tienda','Efectivo','Tarjeta','Bizum','Online','Otros','Total ventas','Efectivo final','Estado','Observaciones'],...rows];
  const totalRow=aoa.length;

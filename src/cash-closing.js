@@ -1,7 +1,14 @@
-import {parseDecimal,manualClosingReconciled,sourceClosingReconciled} from './calculations.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
-import {archiveAccepted} from './historical-acceptance.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
+import {parseDecimal,manualClosingReconciled,sourceClosingReconciled} from './calculations.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {archiveAccepted} from './historical-acceptance.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
+import {money} from './utils.js?v=c8c5146465c40b3909d610486ded98fe81fc4012';
 export const DRAWER_MONEY_FIELDS=['opening_cash','closing_cash','card_sales','bizum_sales','online_sales','other_income','cash_withdrawals','cash_expenses_declared','cash_extra_in','cash_extra_out','cash_discrepancy'];
 export const DRAWER_FORM_FIELDS=[['Open','opening_cash'],['Close','closing_cash'],['Card','card_sales'],['Bizum','bizum_sales'],['Online','online_sales'],['Other','other_income'],['Withdraw','cash_withdrawals'],['CashExpense','cash_expenses_declared'],['ExtraIn','cash_extra_in'],['ExtraOut','cash_extra_out'],['Discrepancy','cash_discrepancy']];
+export function onlineMethodSummary(row){
+ if(!row||Number(row.online_sales||0)<=0)return '';
+ const methods=row.online_breakdown?.methods;
+ if(!Array.isArray(methods)||!methods.length)return '';
+ return methods.filter(m=>m&&m.method&&Number(m.amount||0)>0).map(m=>`${m.method} ${money(m.amount)}`).join(' · ');
+}
 export function closingMissingFields(row){
  if(row?.status!=='borrador')return {};
  try{const source=JSON.parse(row.source_ref||'{}'),map=source.draft_missing_fields;
