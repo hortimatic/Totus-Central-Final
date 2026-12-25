@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
-import { createStockManagePanel } from './stock-manage-panel.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
-import {tablePagination} from './table-pagination.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
-import { moneyCents } from './utils.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import { createStockManagePanel } from './stock-manage-panel.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import {tablePagination} from './table-pagination.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
+import { moneyCents } from './utils.js?v=410c9203c23d584d6151c28bd70693885d574bb9';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -1233,6 +1233,43 @@ export function createStockWorkspace({
     }
   }
 
+  function renderInventoryScanOnly() {
+    if (!host || tab !== 'inventory' || inventory.getMode() !== 'scanner' || typeof document === 'undefined') { render(); return; }
+    const gun = host.querySelector?.('[data-stock-scan-gun]');
+    const sec = host.querySelector?.('.tpv-inventory');
+    if (!gun || !sec) { render(); return; }
+    const tmp = document.createElement('div');
+    tmp.innerHTML = inventory.html(products, search, {
+      storeSelectHtml: storeSelectHtml(true), categories, categoryId,
+      pagerHtml: pagerHtml(true), canDelete: canDeleteProduct() && !!deleteStockProduct,
+      canCreate: canCreateProduct() && !!onNewProduct, gunMatches, optionsHtml: catalogueOptionsHtml()
+    });
+    const nextSec = tmp.firstElementChild;
+    if (!nextSec) { render(); return; }
+    for (const sel of ['.tpv-inventory-kpis-inline', '.tpv-inventory-top-actions', '.tpv-inventory-table-wrap']) {
+      const cur = sec.querySelector(sel);
+      const nxt = nextSec.querySelector(sel);
+      if (cur && nxt) cur.replaceWith(nxt);
+    }
+    const curBar = sec.querySelector('.tpv-inv-scanner-bar');
+    const nxtBar = nextSec.querySelector('.tpv-inv-scanner-bar');
+    if (curBar && nxtBar) {
+      while (curBar.children.length > 1) curBar.lastElementChild.remove();
+      while (nxtBar.children.length > 1) curBar.appendChild(nxtBar.children[1]);
+    }
+    const curMatches = sec.querySelector('.tpv-inv-gun-matches');
+    const nxtMatches = nextSec.querySelector('.tpv-inv-gun-matches');
+    if (curMatches && nxtMatches) curMatches.replaceWith(nxtMatches);
+    else if (curMatches) curMatches.remove();
+    else if (nxtMatches && curBar) curBar.insertAdjacentElement('afterend', nxtMatches);
+    const noticeSlot = host.querySelector('.tpv-stock-header-notice');
+    if (noticeSlot) {
+      noticeSlot.innerHTML = (failure ? `<p class="note bad" role="alert">${esc(failure)}<button type="button" class="tpv-note-dismiss" data-stock-dismiss-notice aria-label="Cerrar aviso">×</button></p>` : '')
+        + (notice ? `<p class="note" role="status">${esc(notice)}<button type="button" class="tpv-note-dismiss" data-stock-dismiss-notice aria-label="Cerrar aviso">×</button></p>` : '');
+    }
+    if (document.activeElement !== gun) gun.focus();
+  }
+
   function render() {
     if (!host) return;
     hideZoom();
@@ -1407,7 +1444,7 @@ export function createStockWorkspace({
               void playStockBeep();
               notice = `Escaneado: ${localPicked.name} (${(prev?.count || 0) + 1} uds.)`;
             }
-            render();
+            renderInventoryScanOnly();
           }
           search = '';
           gunMatches = [];
@@ -1488,12 +1525,20 @@ export function createStockWorkspace({
     } finally {
       if (run === generation) scanning = false;
     }
-    if (run === generation) host?.querySelector('[data-stock-search]')?.focus();
+    if (run === generation) {
+      if (tab === 'inventory' && inventory.getMode() === 'scanner') host?.querySelector('[data-stock-scan-gun]')?.focus();
+      else host?.querySelector('[data-stock-search]')?.focus();
+    }
   }
 
   async function onKeydown(event) {
-    const isSearch = event.target.matches('[data-stock-search]');
-    const isGun = event.target.matches('[data-stock-scan-gun]');
+    const t = event.target;
+    if (event.key === 'Enter' && t?.matches?.('input') && t?.closest?.('[data-stock-form="batch"]')) {
+      event.preventDefault();
+      return;
+    }
+    const isSearch = t?.matches?.('[data-stock-search]');
+    const isGun = t?.matches?.('[data-stock-scan-gun]');
     if (event.key !== 'Enter' || (!isSearch && !isGun)) return;
     event.preventDefault();
     clearTimeout(searchTimer);
@@ -1501,7 +1546,7 @@ export function createStockWorkspace({
     const value = event.target.value.trim();
     if (!value) return;
     scanQueue.push(value);
-    if (isSearch) search = '';
+    if (isSearch || isGun) search = '';
     event.target.value = '';
     if (!busy && !scanning) await drainScans();
   }
