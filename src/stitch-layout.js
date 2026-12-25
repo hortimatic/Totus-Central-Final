@@ -1,5 +1,5 @@
-import {interfaceIcon} from './interface-icons.js?v=6465ee8765b605bf30b3ac24d5ed3d2ef2212075';
-import {setTopbarTrail} from './components.js?v=6465ee8765b605bf30b3ac24d5ed3d2ef2212075';
+import {interfaceIcon} from './interface-icons.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
+import {setTopbarTrail} from './components.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
 let activeObserver=null;
 export function syncTopbarFromContent(root,route){
  if(!root||route==='inicio')return;

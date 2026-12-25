@@ -1,5 +1,5 @@
-import {concurrentRead} from './concurrent-read.js?v=6465ee8765b605bf30b3ac24d5ed3d2ef2212075';
-import {approximateOrderMargin} from './prestashop-margin.js?v=6465ee8765b605bf30b3ac24d5ed3d2ef2212075';
+import {concurrentRead} from './concurrent-read.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
+import {approximateOrderMargin} from './prestashop-margin.js?v=757f64b8ac611b2880445f544a03de7defa8576e';
 const amount=value=>value!==null&&value!==undefined&&String(value).trim()!==''&&Number.isFinite(Number(value))?Number(value):null;
 export async function readDirectoryCustomerSales(session,customerId){
  const [orderData,currencyData]=await Promise.all([session.read('orders',{customer_ids:[String(customerId)]}),session.read('currencies',{}, {cached:true})]);
