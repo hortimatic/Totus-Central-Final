@@ -1,11 +1,11 @@
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
 /** Read-only catalogue snapshots. These are not payable quotes or permissions.
  * Separate database from the delivery journal: cache replacement cannot erase sales.
  */
 const uuid=value=>typeof value==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(value);
 const canonical=value=>JSON.stringify(value,(_,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
 const need=(value,message)=>{if(!value)throw Error(message);};
-const itemFields=['id','name','reference','saleEnabled','stock','temporaryLineNames','unitPriceOverride','allowOutOfStock','priceCents','netPriceCents','minimumQty','chooseVariant','nativeProductId','variantAttributes','barcode','upc','isbn','manufacturer','supplier','costCents','imageUrl','unitTaxInclMicros','unitTaxExclMicros','quantityBreaks','priceValidForMs'];
+const itemFields=['id','name','reference','saleEnabled','stock','temporaryLineNames','unitPriceOverride','allowOutOfStock','priceCents','originalPriceCents','netPriceCents','minimumQty','chooseVariant','nativeProductId','variantAttributes','barcode','upc','isbn','manufacturer','supplier','costCents','imageUrl','unitTaxInclMicros','unitTaxExclMicros','quantityBreaks','priceValidForMs'];
 function snapshot(value){
  need(value&&Array.isArray(value.items)&&value.items.length<=1000&&typeof value.hasMore==='boolean'&&Number.isSafeInteger(value.page)&&value.page>=0,'El catálogo guardado no es válido.');
  need(value.items.every(row=>row&&typeof row.id==='string'&&typeof row.name==='string'&&Object.keys(row).every(key=>itemFields.includes(key))),'Los artículos guardados no son válidos.');

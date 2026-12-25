@@ -1,29 +1,29 @@
-import {centralPromotionIntent} from './promotions.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {operatorAcknowledgement} from './operator-acknowledgement.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {cashSummaryPresentation} from './cash-visibility.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {originalRefundPayments} from './refund-payments.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {offlineBasketCommercial} from './offline-basket-commercial.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {cataloguePricingContext} from './catalogue-pricing-context.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {offlineBasketPrices} from './offline-basket-prices.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {createOfflineSourceStore} from './offline-source-store.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
+import {centralPromotionIntent} from './promotions.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {operatorAcknowledgement} from './operator-acknowledgement.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {cashSummaryPresentation} from './cash-visibility.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {originalRefundPayments} from './refund-payments.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {createOfflineWorkstationCache} from './offline-workstation-cache.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {offlineBasketCommercial} from './offline-basket-commercial.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {cataloguePricingContext} from './catalogue-pricing-context.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {prepareOfflineCatalogue} from './offline-catalogue-preparation.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {offlineCatalogueSearch} from './offline-catalogue-search.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {offlineBasketPrices} from './offline-basket-prices.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {createOfflineSourceStore} from './offline-source-store.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {createOfflineCatalogueCache} from './offline-catalogue-cache.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {commercialFromExpected,catalogueUnitMicros} from './offline-commercial.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
 /** Browser adapter: only normal authenticated Central calls. No shop URL,
  * credentials, native commands or privileged client can enter this module.
  * Request IDs survive response loss; financial commands are never auto-retried.
  */
-import {lineName} from './line-name.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {budgetDraft} from './budget-contract.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {saleNote} from './sale-note.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {taxSummary} from './tax-summary.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {parkingExpiry} from './parking-options.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {quotePaymentMethods} from './payment-options.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
-import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=28c7196aaffc434d09a58a2f1ea3c99fc7dc0fcb';
+import {lineName} from './line-name.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {budgetDraft} from './budget-contract.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {saleNote} from './sale-note.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {taxSummary} from './tax-summary.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {parkingExpiry} from './parking-options.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {quotePaymentMethods} from './payment-options.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {paymentReference,documentPaymentReferences} from './payment-reference.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {catalogueSearchFields,DEFAULT_SEARCH_FIELDS} from './search-preferences.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
+import {catalogueFilters as normalizeCatalogueFilters} from './catalogue-preferences.js?v=4f705c56408b7783bc460a3b4a95f9ed0ea139e2';
 const need=(ok,message)=>{if(!ok)throw new Error(message);};
 const clone=value=>structuredClone(value);
 const ordered=value=>Array.isArray(value)?value.map(ordered):value&&typeof value==='object'?
@@ -272,8 +272,8 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    return data.categories.map(r=>({...r,label:r.parentName?r.parentName+' / '+r.name:r.name})).sort((a,b)=>a.label.localeCompare(b.label,'es',{numeric:true}));},
   async resolveIncident({operationId,reason,settlementReview,hideFromHistory=false}){const scope=uncertainScopeKey(),result=await call('resolve-incident',{reason,settlementReview,...(hideFromHistory?{hideFromHistory:true}:{})},operationId);
    need(result.status==='cancelled','La incidencia sigue pendiente de revisión.');forget('prepare',operationId);forget('submitted-sale',operationId);prepared.delete(operationId);forgetUncertain(operationId,scope);return receipt(result);},
-  async searchProducts({pricingQuantity=1,search='',page=0,pageSize=20,productId=0,categoryId=0,sortField='name',sortDirection='asc',searchFields,catalogueFilters,variantGroupId=0,inventoryOnly=false,groupVariants=true}={}){need(Number.isSafeInteger(pricingQuantity)&&pricingQuantity>=1&&pricingQuantity<=10000&&(pricingQuantity===1||productId>0&&sortField==='name')&&typeof inventoryOnly==='boolean'&&Number.isSafeInteger(variantGroupId)&&variantGroupId>=0&&variantGroupId<=2147483647&&(productId>0||variantGroupId===0),'Revisa el atributo de ordenación.');const fields=catalogueSearchFields(searchFields),filters=normalizeCatalogueFilters(catalogueFilters),query=catalogueRequest({pricingQuantity,search,page,productId,categoryId,sortField,sortDirection,searchFields:fields,catalogueFilters:filters,variantGroupId,inventoryOnly});
-   if(catalogueAdapter&&pricingQuantity===1){need((session?.status==='open'||inventoryOnly||selected)&&selected?.canSell&&canReadCentralCatalogue(),'No tienes acceso al catálogo de esta caja.');return catalogueAdapter.searchProducts({search,page,pageSize,productId,variantGroupId,categoryId,sortField,sortDirection,searchFields:fields,catalogueFilters:filters,groupVariants,inventoryOnly});}
+  async searchProducts({pricingQuantity=1,search='',page=0,pageSize=20,productId=0,categoryId=0,sortField='name',sortDirection='asc',searchFields,catalogueFilters,variantGroupId=0,inventoryOnly=false,groupVariants=true,nativePricing=false}={}){need(Number.isSafeInteger(pricingQuantity)&&pricingQuantity>=1&&pricingQuantity<=10000&&(pricingQuantity===1||productId>0&&sortField==='name')&&typeof inventoryOnly==='boolean'&&Number.isSafeInteger(variantGroupId)&&variantGroupId>=0&&variantGroupId<=2147483647&&(productId>0||variantGroupId===0),'Revisa el atributo de ordenación.');const fields=catalogueSearchFields(searchFields),filters=normalizeCatalogueFilters(catalogueFilters),query=catalogueRequest({pricingQuantity,search,page,productId,categoryId,sortField,sortDirection,searchFields:fields,catalogueFilters:filters,variantGroupId,inventoryOnly});
+   if(catalogueAdapter&&pricingQuantity===1&&!nativePricing){need((session?.status==='open'||inventoryOnly||selected)&&selected?.canSell&&canReadCentralCatalogue(),'No tienes acceso al catálogo de esta caja.');return catalogueAdapter.searchProducts({search,page,pageSize,productId,variantGroupId,categoryId,sortField,sortDirection,searchFields:fields,catalogueFilters:filters,groupVariants,inventoryOnly});}
    const origin=canonical([selection(),customer]),requestedAt=Date.now();
    const guard=()=>need(canonical([selection(),customer])===origin,'El puesto o cliente ha cambiado. Vuelve a consultar los artículos.');
    let cache=null;try{if(!inventoryOnly)cache=catalogueStore();}catch{}
@@ -294,7 +294,7 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
    need(pricingQuantity===1&&!pricingContext||pricingContext?.quantity===pricingQuantity,'La tienda no ha confirmado el precio para esta cantidad.');
    need(!pricingContext||pricingContext.shopId===selected.shopId&&(!customer||pricingContext.customerId===customer.id&&pricingContext.addressId===customer.addressId),'El contexto de precios pertenece a otro puesto o cliente.');
    const items=data.items.map(row=>({id:row.id,name:row.name+(!row.choose_variant&&row.variant_name?' · '+row.variant_name:''),reference:row.reference,saleEnabled:row.enabled_for_sale!==false,
-    quantityBreaks:row.quantity_breaks,priceValidForMs:row.price_valid_for_ms,unitTaxInclMicros:catalogueUnitMicros(row.unit_tax_incl),unitTaxExclMicros:catalogueUnitMicros(row.unit_tax_excl),stock:row.stock,temporaryLineNames:row.temporary_line_names===true,unitPriceOverride:row.unit_price_override===true,allowOutOfStock:row.allow_out_of_stock===true,priceCents:row.preview_cents,netPriceCents:Number.isSafeInteger(row.preview_tax_excl_cents)&&row.preview_tax_excl_cents>=0?row.preview_tax_excl_cents:null,minimumQty:row.minimum_quantity,chooseVariant:row.choose_variant,nativeProductId:row.product_id,
+    quantityBreaks:row.quantity_breaks,priceValidForMs:row.price_valid_for_ms,unitTaxInclMicros:catalogueUnitMicros(row.unit_tax_incl),unitTaxExclMicros:catalogueUnitMicros(row.unit_tax_excl),stock:row.stock,temporaryLineNames:row.temporary_line_names===true,unitPriceOverride:row.unit_price_override===true,allowOutOfStock:row.allow_out_of_stock===true,priceCents:row.preview_cents,originalPriceCents:Number.isSafeInteger(row.original_price_cents)&&row.original_price_cents>row.preview_cents?row.original_price_cents:null,netPriceCents:Number.isSafeInteger(row.preview_tax_excl_cents)&&row.preview_tax_excl_cents>=0?row.preview_tax_excl_cents:null,minimumQty:row.minimum_quantity,chooseVariant:row.choose_variant,nativeProductId:row.product_id,
     variantAttributes:row.choose_variant?[]:catalogueVariantAttributes(row.variant_attributes),barcode:row.ean,upc:row.upc,isbn:row.isbn,manufacturer:row.manufacturer,supplier:row.supplier,costCents:row.cost_base_cents,imageUrl:catalogueImageUrl(data.image_origin,row.image_path)}));
    Object.defineProperties(items,{priceReadAt:{value:requestedAt},pricingContext:{value:pricingContext},variantGroups:{value:variantGroups.map(row=>({id:row.id,name:row.name}))},variantGroupId:{value:variantGroupId},hasMore:{value:data.has_more},page:{value:data.page},totalCount:{value:Number.isSafeInteger(data.total_count)?data.total_count:undefined},building:{value:data.building||null}});
    if(cache&&!data.building){try{await cache.put(query,{...(pricingContext?{pricingContext}:{}),items:[...items],hasMore:items.hasMore,page:items.page,variantGroups:items.variantGroups,variantGroupId,...(items.totalCount===undefined?{}:{totalCount:items.totalCount})},{requestedAt});invalidateBasketPages();}catch{Object.defineProperty(items,'cacheUnavailable',{value:true});}guard();}return items;},
@@ -320,7 +320,7 @@ export function createCentralTpvAdapter({invoke,actorId,storage,uuid=()=>crypto.
     paymentMethods:quotePaymentMethods(record.expected),
     paymentLabels:clone(record.expected.operatorPaymentPolicy?.labels||{}),
     requireOperatorAtCheckout:record.expected.operatorPaymentPolicy?.requireOperatorAtCheckout===true,referencePolicy:clone(record.expected.operatorPaymentPolicy?.referencePolicy||{}),
-    lines:clone(record.expected.lines||[]),discountCents:record.expected.discountCents||0};
+    lines:clone(record.expected.lines||[]),discountCents:record.expected.discountCents||0,lineDiscountCents:record.expected.lineDiscountCents||0};
    localSnapshots.set(id,{expected:clone(record.expected),intent:clone(centralPromotionIntent(intent,record.centralPromotion)),scope:scopeKey()});
    prepared.set(id,quote);return clone(quote);},
   localSaleTicket({operationId,payments,operatorAcknowledgement:acknowledgement}){
