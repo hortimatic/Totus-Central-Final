@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=2a1cdfab8a2dc8970396912e26732c5242463893';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=2a1cdfab8a2dc8970396912e26732c5242463893';
-import { createStockManagePanel } from './stock-manage-panel.js?v=2a1cdfab8a2dc8970396912e26732c5242463893';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=2a1cdfab8a2dc8970396912e26732c5242463893';
-import {tablePagination} from './table-pagination.js?v=2a1cdfab8a2dc8970396912e26732c5242463893';
-import { moneyCents } from './utils.js?v=2a1cdfab8a2dc8970396912e26732c5242463893';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import { createStockManagePanel } from './stock-manage-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import {tablePagination} from './table-pagination.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import { moneyCents } from './utils.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -494,12 +494,17 @@ export function createStockWorkspace({
     const targetStoreId = queryArgs.storeId ?? selectedStoreId;
     if (!targetStoreId) return { items: [], total: 0 };
     const effectivePageSize = Number(queryArgs.pageSize ?? pageSize) || 50;
+    const targetProductId = queryArgs.productId ?? variantProduct;
+    const identityLookup = Number(targetProductId) > 0;
     const payload = {
       action: 'catalogue',
       storeId: targetStoreId,
-      search: queryArgs.search ?? search,
-      categoryId: queryArgs.categoryId ?? categoryId,
-      productId: queryArgs.productId ?? variantProduct,
+      // A known parent/variant lookup is independent of the current list filter.
+      // Keep explicitly requested filters, but never inherit unrelated text or
+      // category while expanding variants, scanning or warming the cache.
+      search: queryArgs.search ?? (identityLookup ? '' : search),
+      categoryId: queryArgs.categoryId ?? (identityLookup ? 0 : categoryId),
+      productId: targetProductId,
       page: queryArgs.page ?? page,
       pageSize: Math.min(50, Math.max(1, effectivePageSize)),
       inventoryOnly: queryArgs.inventoryOnly ?? (tab === 'inventory' || tab === 'manage' || tab === 'transfer' || includeDisabled)
@@ -731,7 +736,7 @@ export function createStockWorkspace({
           const key = `${storeId}:${p.nativeProductId}`;
           if (variantsCache.has(key)) return;
           try {
-            const res = await searchProducts({ productId: p.nativeProductId, page: 0, pageSize: 50 });
+            const res = await searchProducts({ storeId, productId: p.nativeProductId, page: 0, pageSize: 50 });
             if (run === generation && selectedStoreId === storeId) variantsCache.set(key, res.items);
           } catch {}
         }));
@@ -1461,7 +1466,7 @@ export function createStockWorkspace({
             const cacheKey = `${selectedStoreId}:${items[0].nativeProductId}`;
             let vList = variantsCache.get(cacheKey);
             if (!vList) {
-              const vRes = await searchProducts({ productId: items[0].nativeProductId, page: 0, pageSize: 50 });
+              const vRes = await searchProducts({ productId: items[0].nativeProductId, page: 0, pageSize: 50, inventoryOnly: true });
               if (run !== generation) return;
               vList = vRes.items;
               variantsCache.set(cacheKey, vList);
