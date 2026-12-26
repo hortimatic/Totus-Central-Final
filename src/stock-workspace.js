@@ -1,9 +1,9 @@
-import { createStockIntakePanel } from './stock-intake-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import { createStockInventoryPanel } from './stock-inventory-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import { createStockManagePanel } from './stock-manage-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import { createStockTransferPanel } from './stock-transfer-panel.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {tablePagination} from './table-pagination.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import { moneyCents } from './utils.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import { createStockIntakePanel } from './stock-intake-panel.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import { createStockInventoryPanel } from './stock-inventory-panel.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import { createStockManagePanel } from './stock-manage-panel.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import { createStockTransferPanel } from './stock-transfer-panel.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {tablePagination} from './table-pagination.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import { moneyCents } from './utils.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = cents => Number.isSafeInteger(cents) ? moneyCents(cents) : '—';
@@ -184,9 +184,9 @@ export function createStockWorkspace({
     saveProduct: saveStockProduct
       ? (product, edits, expected) => saveStockProduct({ storeId: selectedStoreId, productId: product.productId, variantId: product.variantId, edits, expected })
       : null,
-    resolveImage: line => productImageMap.get(`${line.productId}:${line.attributeId || 0}`)
-      || productImageMap.get(`${line.productId}:0`)
-      || productImageMap.get(`name:${String(line.label || '').trim().toLowerCase()}`)
+    resolveImage: line => productImageMap.get(`${selectedStoreId}:${line.productId}:${line.attributeId || 0}`)
+      || productImageMap.get(`${selectedStoreId}:${line.productId}:0`)
+      || productImageMap.get(`${selectedStoreId}:name:${String(line.label || '').trim().toLowerCase()}`)
       || '',
     findProduct: id => products.find(p => p.id === id) || variantItems.find(p => p.id === id) || null
   });
@@ -483,7 +483,7 @@ export function createStockWorkspace({
       vatRate,
       reRate: equivalenceSurchargeRate(vatRate),
       categoryId: Number(item.category_id || item.id_category_default || 0),
-      imageUrl: catalogueImageUrl(imageOrigin, item.image_path) || item.image_url || '',
+      imageUrl: item.image_url || catalogueImageUrl(imageOrigin, item.image_path) || '',
       chooseVariant: Boolean(item.choose_variant),
       variantCount: Number.isSafeInteger(item.variant_count) ? item.variant_count : 0,
       saleEnabled: item.active !== false
@@ -525,11 +525,11 @@ export function createStockWorkspace({
     for (const item of items) {
       if (!item.chooseVariant) indexBarcodeItem(targetStoreId, item);
       if (!item.imageUrl) continue;
-      productImageMap.set(`${item.nativeProductId}:${item.nativeAttributeId}`, item.imageUrl);
-      if (!productImageMap.has(`${item.nativeProductId}:0`)) {
-        productImageMap.set(`${item.nativeProductId}:0`, item.imageUrl);
+      productImageMap.set(`${targetStoreId}:${item.nativeProductId}:${item.nativeAttributeId}`, item.imageUrl);
+      if (!productImageMap.has(`${targetStoreId}:${item.nativeProductId}:0`)) {
+        productImageMap.set(`${targetStoreId}:${item.nativeProductId}:0`, item.imageUrl);
       }
-      if (item.name) productImageMap.set(`name:${item.name.trim().toLowerCase()}`, item.imageUrl);
+      if (item.name) productImageMap.set(`${targetStoreId}:name:${item.name.trim().toLowerCase()}`, item.imageUrl);
     }
     const total = Number.isSafeInteger(res?.product_count)
       ? res.product_count
@@ -2033,7 +2033,7 @@ export function createStockWorkspace({
     if (btn.dataset.stockReceipt) return work(async () => {
       const receipt = await intake.select(btn.dataset.stockReceipt);
       const lines = Array.isArray(receipt?.lines) ? receipt.lines : [];
-      const missingIds = [...new Set(lines.map(l => Number(l.productId)).filter(id => Number.isSafeInteger(id) && id > 0 && !productImageMap.has(`${id}:0`)))];
+      const missingIds = [...new Set(lines.map(l => Number(l.productId)).filter(id => Number.isSafeInteger(id) && id > 0 && !productImageMap.has(`${selectedStoreId}:${id}:0`)))];
       if (missingIds.length) {
         const storeId = selectedStoreId, run = generation;
         void (async () => {

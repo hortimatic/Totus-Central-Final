@@ -1,7 +1,7 @@
-import {parseDecimal,manualClosingReconciled,sourceClosingReconciled,closingContributesIncome} from './calculations.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {centralSalesDate} from './central-sales-data.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {archiveAccepted} from './historical-acceptance.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {inRange,money} from './utils.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import {parseDecimal,manualClosingReconciled,sourceClosingReconciled,closingContributesIncome} from './calculations.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {centralSalesDate} from './central-sales-data.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {archiveAccepted} from './historical-acceptance.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {inRange,money} from './utils.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
 export const DRAWER_MONEY_FIELDS=['opening_cash','closing_cash','card_sales','bizum_sales','online_sales','other_income','cash_withdrawals','cash_expenses_declared','cash_extra_in','cash_extra_out','cash_discrepancy'];
 export const DRAWER_FORM_FIELDS=[['Open','opening_cash'],['Close','closing_cash'],['Card','card_sales'],['Bizum','bizum_sales'],['Online','online_sales'],['Other','other_income'],['Withdraw','cash_withdrawals'],['CashExpense','cash_expenses_declared'],['ExtraIn','cash_extra_in'],['ExtraOut','cash_extra_out'],['Discrepancy','cash_discrepancy']];
 export const roundMoney=value=>Math.round((Number(value||0)+Number.EPSILON)*100)/100;

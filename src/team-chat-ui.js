@@ -1,9 +1,9 @@
-import {bindChatViewport} from './chat-viewport.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {CHAT_SOUNDS,CHAT_BACKGROUNDS,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
-import {storeDisplayName} from './utils.js?v=a27bb244bc66f98d2210a025b745e387eeec117f';
+import {bindChatViewport} from './chat-viewport.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {CHAT_SOUNDS,CHAT_BACKGROUNDS,chatPreferences,applyChatBackground,prepareChatBackground} from './chat-preferences.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {prepareChatSound,playChatSound,requestChatDesktopPermission,chatDesktopStatus} from './chat-alerts.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {uploadChatFile,chatFileMetadata,chatFileHash} from './chat-files.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {CHAT_CHANNEL_ICONS,chatRetiredDirect,chatChannelIdentity,chatChannelMatches,chatSearchText,chatMoveChannel,chatText,chatChannelInput,chatDateRange,chatGroups,chatLayout,chatTaskPrompt,CHAT_REACTIONS,CHAT_TASK_STATES,CHAT_GROUPS} from './team-chat-core.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
+import {storeDisplayName} from './utils.js?v=100bb449a7cf8fae4a119c2ac23cf72fe9602869';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chatIcons={'mobile-channels':'←','channel-files':'▱','search-toggle':'⌕','refresh':'↻'};
 const chatButton=(label,action,attrs='',kind='secondary')=>'<button type="button" class="btn '+kind+'" data-chat="'+action+'" '+attrs+(chatIcons[action]&&!attrs.includes('title=')?' title="'+esc(label)+'"':'')+'>'+(chatIcons[action]?'<span class="chat-action-icon" aria-hidden="true">'+chatIcons[action]+'</span><span class="chat-action-label">'+esc(label)+'</span>':esc(label))+'</button>';
